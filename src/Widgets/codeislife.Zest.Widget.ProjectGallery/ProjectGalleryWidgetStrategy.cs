@@ -1,29 +1,36 @@
+using System.Globalization;
 using System.Text.Json;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Widgets;
 
 namespace codeislife.Zest.Widget.ProjectGallery;
 
 /// <summary>
-/// Proje galerisi — item/media/lead şablonları + <c>zest.settings.json</c> defaults.
+/// Proje galerisi — seçili kartlar veya <c>queryMode</c> ile canlı <c>project</c> CT;
+/// galeri JSON / kapak alanı; href → <c>/projeler/{slug}</c>; sahte yıldız yok.
 /// </summary>
 public sealed class ProjectGalleryWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
+    private readonly ICatalogStore? _catalog;
+
     public ProjectGalleryWidgetStrategy()
-        : this(null, null)
+        : this(null, null, null)
     {
     }
 
     public ProjectGalleryWidgetStrategy(
         IWidgetMarkupTemplateResolver? templates,
-        IZestSettings? settings = null)
+        IZestSettings? settings = null,
+        ICatalogStore? catalog = null)
         : base(templates, settings)
     {
+        _catalog = catalog;
     }
 
     protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
-        var heading = ConfigOrDefault(configJson, "heading", "Projelerimiz");
+        var heading = ConfigOrDefault(configJson, "heading", "Projeler");
         var lead = ConfigOrDefault(configJson, "lead");
         var items = ReadItems(configJson);
 
@@ -66,7 +73,7 @@ public sealed class ProjectGalleryWidgetStrategy : PackageTemplatedWidgetRenderi
 
             itemTokens.Add(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
-                ["index"] = i.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["index"] = i.ToString(CultureInfo.InvariantCulture),
                 ["title"] = Encode(item.Title),
                 ["media"] = media,
                 ["captionHtml"] = captionHtml,
@@ -89,6 +96,33 @@ public sealed class ProjectGalleryWidgetStrategy : PackageTemplatedWidgetRenderi
 
     private IReadOnlyList<GalleryItem> ReadItems(string? configJson)
     {
+        if (IsQueryMode(configJson) && _catalog is not null)
+        {
+            try
+            {
+                var projects = _catalog
+                    .ListAsync(ZestCatalogAliases.Project, publishedOnly: true)
+                    .GetAwaiter()
+                    .GetResult();
+                var limit = ReadLimit(configJson);
+                var ordered = projects
+                    .OrderBy(p =>
+                    {
+                        p.Values.TryGetValue(ZestCatalogFieldKeys.SortOrder, out var raw);
+                        return int.TryParse(raw, out var n) ? n : int.MaxValue;
+                    })
+                    .ThenBy(p => p.Title, StringComparer.OrdinalIgnoreCase)
+                    .Take(limit > 0 ? limit : 6)
+                    .Select(ToGalleryItem)
+                    .ToList();
+                return ordered;
+            }
+            catch
+            {
+                // Widget render exception fırlatmaz
+            }
+        }
+
         var fromConfig = TryParseItems(configJson);
         if (fromConfig.Count > 0)
             return fromConfig;
@@ -110,6 +144,68 @@ public sealed class ProjectGalleryWidgetStrategy : PackageTemplatedWidgetRenderi
         }
 
         return list;
+    }
+
+    private static GalleryItem ToGalleryItem(CatalogEntryDocument project)
+    {
+        project.Values.TryGetValue(ZestCatalogFieldKeys.Summary, out var summary);
+        project.Values.TryGetValue(ZestCatalogFieldKeys.Image, out var image);
+        var gallery = ProjectGalleryJson.Parse(
+            project.Values.TryGetValue(ZestCatalogFieldKeys.GalleryJson, out var raw) ? raw : null);
+        var first = gallery.Count > 0 ? gallery[0] : default;
+        var imageSrc = !string.IsNullOrWhiteSpace(image)
+            ? image!
+            : first.ImageSrc ?? string.Empty;
+        var imageAlt = !string.IsNullOrWhiteSpace(first.ImageAlt)
+            ? first.ImageAlt
+            : project.Title;
+        return new GalleryItem(
+            project.Title,
+            summary ?? first.Caption ?? string.Empty,
+            imageSrc,
+            imageAlt,
+            "/projeler/" + project.Slug);
+    }
+
+    private static bool IsQueryMode(string? configJson)
+    {
+        if (string.IsNullOrWhiteSpace(configJson))
+            return false;
+        try
+        {
+            using var doc = JsonDocument.Parse(configJson);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                return false;
+            var raw = WidgetConfigReader.GetObjectString(doc.RootElement, "queryMode")
+                      ?? WidgetConfigReader.GetObjectString(doc.RootElement, "query-mode");
+            return !string.IsNullOrWhiteSpace(raw)
+                   && (raw.Equals("true", StringComparison.OrdinalIgnoreCase)
+                       || raw.Equals("1", StringComparison.Ordinal)
+                       || raw.Equals("yes", StringComparison.OrdinalIgnoreCase)
+                       || raw.Equals("on", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static int ReadLimit(string? configJson)
+    {
+        if (string.IsNullOrWhiteSpace(configJson))
+            return 6;
+        try
+        {
+            using var doc = JsonDocument.Parse(configJson);
+            var raw = WidgetConfigReader.GetObjectString(doc.RootElement, "limit") ?? "6";
+            return int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n > 0
+                ? n
+                : 6;
+        }
+        catch (JsonException)
+        {
+            return 6;
+        }
     }
 
     private static List<GalleryItem> TryParseItems(string? configJson)

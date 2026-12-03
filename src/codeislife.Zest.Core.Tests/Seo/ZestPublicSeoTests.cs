@@ -172,10 +172,25 @@ public sealed class ZestPublicSeoTests
         Assert.Contains("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/urunler</loc>", xml, StringComparison.Ordinal);
+        Assert.Contains("<loc>https://site.test/projeler</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/teklif</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/kvkk</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/iletisim</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/urunler/seo-urun</loc>", xml, StringComparison.Ordinal);
+
+        await catalog.CreateAsync(new CatalogEntryInput
+        {
+            ContentTypeAlias = ZestCatalogAliases.Project,
+            Title = "SEO Proje",
+            Slug = "seo-proje",
+            Publish = true,
+            Values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+            {
+                [ZestCatalogFieldKeys.Summary] = "Proje özet"
+            }
+        });
+        xml = await sitemap.BuildXmlAsync("https://site.test");
+        Assert.Contains("<loc>https://site.test/projeler/seo-proje</loc>", xml, StringComparison.Ordinal);
     }
 
     [Fact]

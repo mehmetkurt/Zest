@@ -50,14 +50,18 @@ public static class ZestCatalogTypeSeeds
     public static ContentTypeDefinition Project() => ContentTypeDefinition.Create(
         alias: ZestCatalogAliases.Project,
         name: "Proje",
-        description: "Proje stub — referans galeri için şema iskeleti.",
+        description: "Referans proje — özet/gövde, kapak, galeri JSON, PDF; project-gallery ile uyumlu.",
         usesCanvas: false,
         isSystem: true,
         fields:
         [
             ContentTypeField.Create(ZestCatalogFieldKeys.Summary, "Özet", ContentTypeFieldKind.Text, required: false, sortOrder: 1),
-            ContentTypeField.Create(ZestCatalogFieldKeys.Image, "Görsel", ContentTypeFieldKind.Media, required: false, sortOrder: 2),
-            ContentTypeField.Create(ZestCatalogFieldKeys.SeoTitle, "SEO başlık", ContentTypeFieldKind.Text, required: false, sortOrder: 3),
-            ContentTypeField.Create(ZestCatalogFieldKeys.SeoDescription, "SEO açıklama", ContentTypeFieldKind.Text, required: false, sortOrder: 4)
+            ContentTypeField.Create(ZestCatalogFieldKeys.Body, "Gövde", ContentTypeFieldKind.RichText, required: false, sortOrder: 2),
+            ContentTypeField.Create(ZestCatalogFieldKeys.Image, "Kapak görseli", ContentTypeFieldKind.Media, required: false, sortOrder: 3),
+            ContentTypeField.Create(ZestCatalogFieldKeys.GalleryJson, "Galeri (JSON)", ContentTypeFieldKind.Json, required: false, sortOrder: 4),
+            ContentTypeField.Create(ZestCatalogFieldKeys.PdfUrl, "PDF URL", ContentTypeFieldKind.Text, required: false, sortOrder: 5),
+            ContentTypeField.Create(ZestCatalogFieldKeys.SeoTitle, "SEO başlık", ContentTypeFieldKind.Text, required: false, sortOrder: 6),
+            ContentTypeField.Create(ZestCatalogFieldKeys.SeoDescription, "SEO açıklama", ContentTypeFieldKind.Text, required: false, sortOrder: 7),
+            ContentTypeField.Create(ZestCatalogFieldKeys.SortOrder, "Sıra", ContentTypeFieldKind.Number, required: false, sortOrder: 8)
         ]);
 }

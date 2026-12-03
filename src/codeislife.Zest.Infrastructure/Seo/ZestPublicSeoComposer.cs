@@ -170,6 +170,64 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             product: null);
     }
 
+    public ZestSeoMeta ForProjectList(
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        var name = siteName ?? theme.Manifest.Name;
+        var crumbs = ZestJsonLdBuilder.BuildTrail(
+            publicBaseUrl,
+            ("Ana Sayfa", "/"),
+            ("Projeler", "/projeler"));
+        return Build(
+            title: "Projeler",
+            description: FirstNonEmpty("Referans kurulumlar ve proje galerisi.", theme.Manifest.Description),
+            publicBaseUrl: publicBaseUrl,
+            path: "/projeler",
+            imageUrl: null,
+            siteName: name,
+            ogType: "website",
+            breadcrumbs: crumbs,
+            product: null);
+    }
+
+    public ZestSeoMeta ForProjectDetail(
+        CatalogEntryDocument project,
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(theme);
+
+        var path = "/projeler/" + project.Slug;
+        var title = FirstNonEmpty(Get(project, ZestCatalogFieldKeys.SeoTitle), project.Title) ?? project.Title;
+        var description = FirstNonEmpty(
+            Get(project, ZestCatalogFieldKeys.SeoDescription),
+            Get(project, ZestCatalogFieldKeys.Summary),
+            theme.Manifest.Description);
+        var image = Get(project, ZestCatalogFieldKeys.Image);
+        var name = siteName ?? theme.Manifest.Name;
+        var crumbs = ZestJsonLdBuilder.BuildTrail(
+            publicBaseUrl,
+            ("Ana Sayfa", "/"),
+            ("Projeler", "/projeler"),
+            (project.Title, path));
+
+        return Build(
+            title: title,
+            description: description,
+            publicBaseUrl: publicBaseUrl,
+            path: path,
+            imageUrl: image,
+            siteName: name,
+            ogType: "website",
+            breadcrumbs: crumbs,
+            product: null);
+    }
+
     public string BuildRobotsTxt(string publicBaseUrl)
     {
         var sitemap = ZestPublicUrl.Combine(publicBaseUrl, "/sitemap.xml");

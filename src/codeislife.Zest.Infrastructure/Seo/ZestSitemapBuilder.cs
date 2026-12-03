@@ -21,6 +21,7 @@ public sealed class ZestSitemapBuilder(
     [
         "/",
         "/urunler",
+        "/projeler",
         "/teklif",
         "/kvkk"
     ];
@@ -87,6 +88,14 @@ public sealed class ZestSitemapBuilder(
             Add("/urunler/" + product.Slug, product.UpdatedAtUtc, "weekly", 0.7m);
         }
 
+        var projects = await catalog
+            .ListAsync(ZestCatalogAliases.Project, publishedOnly: true, cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var project in projects.OrderBy(p => p.Slug, StringComparer.OrdinalIgnoreCase))
+        {
+            Add("/projeler/" + project.Slug, project.UpdatedAtUtc, "weekly", 0.65m);
+        }
+
         return entries;
     }
 
@@ -137,6 +146,7 @@ public sealed class ZestSitemapBuilder(
 
     private static bool IsReservedSlug(string slug) =>
         string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(slug, "projeler", StringComparison.OrdinalIgnoreCase)
         || string.Equals(slug, "teklif", StringComparison.OrdinalIgnoreCase)
         || string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase)
         || string.Equals(slug, "api", StringComparison.OrdinalIgnoreCase)

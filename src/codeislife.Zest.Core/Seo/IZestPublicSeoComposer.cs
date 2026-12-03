@@ -47,5 +47,18 @@ public interface IZestPublicSeoComposer
         string? siteName = null,
         string ogType = "website");
 
+    /// <summary>Proje listesi — breadcrumb: Ana Sayfa → Projeler.</summary>
+    ZestSeoMeta ForProjectList(
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null);
+
+    /// <summary>Proje detay — breadcrumb: Ana Sayfa → Projeler → başlık.</summary>
+    ZestSeoMeta ForProjectDetail(
+        CatalogEntryDocument project,
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null);
+
     string BuildRobotsTxt(string publicBaseUrl);
 }

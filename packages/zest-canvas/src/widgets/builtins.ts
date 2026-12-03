@@ -171,26 +171,30 @@ const trustCounters: WidgetDefinition = {
   preview: (config) => String(config.heading ?? "Güven sayaçları"),
 };
 
-/** Paket `codeislife.Zest.Widget.ProjectGallery` — gerçek proje foto yuvaları. */
+/** Paket `codeislife.Zest.Widget.ProjectGallery` — seçili kartlar veya queryMode canlı project CT. */
 const projectGallery: WidgetDefinition = {
   type: "project-gallery",
   label: "Proje galerisi",
-  description: "Kurulum / proje foto yuvaları — sahte yıldız yok",
+  description: "Proje kartları veya queryMode — /projeler; sahte yıldız yok",
   defaultConfig: {
-    heading: "Projelerimiz",
-    lead: "Müşteri ahırında yerinde montaj ve kurulum örnekleri.",
+    heading: "Projeler",
+    lead: "Referans kurulum örnekleri — tüm liste için /projeler.",
+    queryMode: false,
+    limit: "6",
     itemsJson: `[
-  {"title": "Büyükbaş yemlik kurulumu", "caption": "Yerinde montaj", "imageSrc": "", "imageAlt": "Büyükbaş yemlik kurulumu", "href": ""},
-  {"title": "Küçükbaş suluk hattı", "caption": "Özel ölçü imalat", "imageSrc": "", "imageAlt": "Küçükbaş suluk hattı", "href": ""},
-  {"title": "Ahır ekipman seti", "caption": "Türkiye geneli sevkiyat", "imageSrc": "", "imageAlt": "Ahır ekipman seti", "href": ""}
+  {"title": "Kurulum örneği A", "caption": "Yerinde montaj", "imageSrc": "", "imageAlt": "Kurulum örneği A", "href": "/projeler/ornek-kurulum-a"},
+  {"title": "Kurulum örneği B", "caption": "Özel ölçü", "imageSrc": "", "imageAlt": "Kurulum örneği B", "href": "/projeler/ornek-kurulum-b"},
+  {"title": "Kurulum örneği C", "caption": "Teslim", "imageSrc": "", "imageAlt": "Kurulum örneği C", "href": ""}
 ]`,
   },
   fields: [
     { key: "heading", label: "Başlık", kind: "text" },
     { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "queryMode", label: "Canlı katalog (queryMode true/false)", kind: "text" },
+    { key: "limit", label: "Limit (query)", kind: "text" },
     { key: "itemsJson", label: "Proje listesi (JSON)", kind: "textarea" },
   ],
-  preview: (config) => String(config.heading ?? "Proje galerisi"),
+  preview: (config) => String(config.heading ?? "Projeler"),
 };
 
 /** Paket `codeislife.Zest.Widget.SpecList` — teknik özellik label/value. */

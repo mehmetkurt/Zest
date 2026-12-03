@@ -249,6 +249,46 @@ public sealed class ZestDbInitializer(
                     }),
                 cancellationToken)
             .ConfigureAwait(false);
+
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.Project,
+                    title: "Örnek Kurulum A",
+                    slug: "ornek-kurulum-a",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "Referans kurulum — örnek proje kaydı.",
+                        [ZestCatalogFieldKeys.Body] = "Sahada montaj ve teslim özeti. Sepet yok.",
+                        [ZestCatalogFieldKeys.GalleryJson] =
+                            """[{"title":"Kurulum detay","caption":"Yerinde montaj","imageSrc":"","imageAlt":"Kurulum detay","href":""}]""",
+                        [ZestCatalogFieldKeys.PdfUrl] = "",
+                        [ZestCatalogFieldKeys.SeoTitle] = "Örnek Kurulum A | Projeler",
+                        [ZestCatalogFieldKeys.SeoDescription] = "Referans proje örnek kaydı.",
+                        [ZestCatalogFieldKeys.SortOrder] = "10"
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.Project,
+                    title: "Örnek Kurulum B",
+                    slug: "ornek-kurulum-b",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "İkinci referans proje — galeri/PDF kancası.",
+                        [ZestCatalogFieldKeys.Body] = "Özet gövde metni.",
+                        [ZestCatalogFieldKeys.GalleryJson] =
+                            """[{"title":"Hat detayı","caption":"Özel ölçü","imageSrc":"","imageAlt":"Hat detayı","href":""}]""",
+                        [ZestCatalogFieldKeys.SeoTitle] = "Örnek Kurulum B | Projeler",
+                        [ZestCatalogFieldKeys.SortOrder] = "20"
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private static async Task EnsureCatalogEntryAsync(

@@ -1,17 +1,21 @@
 {
   "id": "project-gallery",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "label": "Proje galerisi",
-  "description": "Gerçek kurulum / proje foto yuvaları — sahte yıldız yok",
+  "description": "Seçili proje kartları veya queryMode ile canlı project CT — /projeler; sahte yıldız yok",
   "requiresZest": ">=0.1.0",
   "defaultConfig": {
-    "heading": "Projelerimiz",
-    "lead": "Müşteri ahırında yerinde montaj ve kurulum örnekleri.",
-    "itemsJson": "[\n  {\"title\": \"Büyükbaş yemlik kurulumu\", \"caption\": \"Yerinde montaj\", \"imageSrc\": \"\", \"imageAlt\": \"Büyükbaş yemlik kurulumu\", \"href\": \"\"},\n  {\"title\": \"Küçükbaş suluk hattı\", \"caption\": \"Özel ölçü imalat\", \"imageSrc\": \"\", \"imageAlt\": \"Küçükbaş suluk hattı\", \"href\": \"\"},\n  {\"title\": \"Ahır ekipman seti\", \"caption\": \"Türkiye geneli sevkiyat\", \"imageSrc\": \"\", \"imageAlt\": \"Ahır ekipman seti\", \"href\": \"\"}\n]"
+    "heading": "Projeler",
+    "lead": "Referans kurulum örnekleri — tüm liste için /projeler.",
+    "queryMode": false,
+    "limit": "6",
+    "itemsJson": "[\n  {\"title\": \"Kurulum örneği A\", \"caption\": \"Yerinde montaj\", \"imageSrc\": \"\", \"imageAlt\": \"Kurulum örneği A\", \"href\": \"/projeler/ornek-kurulum-a\"},\n  {\"title\": \"Kurulum örneği B\", \"caption\": \"Özel ölçü\", \"imageSrc\": \"\", \"imageAlt\": \"Kurulum örneği B\", \"href\": \"/projeler/ornek-kurulum-b\"},\n  {\"title\": \"Kurulum örneği C\", \"caption\": \"Teslim\", \"imageSrc\": \"\", \"imageAlt\": \"Kurulum örneği C\", \"href\": \"\"}\n]"
   },
   "fields": [
     { "key": "heading", "label": "Başlık", "kind": "text" },
     { "key": "lead", "label": "Destek metni", "kind": "textarea" },
+    { "key": "queryMode", "label": "Canlı katalog (queryMode true/false)", "kind": "text" },
+    { "key": "limit", "label": "Limit (query)", "kind": "text" },
     { "key": "itemsJson", "label": "Proje listesi (JSON)", "kind": "textarea" }
   ]
 }
