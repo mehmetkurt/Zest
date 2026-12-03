@@ -14,15 +14,21 @@ import { usePreviewPublisher } from "../hooks/usePreviewPublisher";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
 import { widgetRegistry } from "../widgets/registry";
-import { Inspector } from "./Inspector";
 import { RowBlock } from "./RowBlock";
+import { SettingsDrawer } from "./SettingsDrawer";
 import { Toolbar } from "./Toolbar";
+import { WidgetPalette, parsePaletteType } from "./WidgetPalette";
 
 export interface CanvasAppProps {
   hubUrl?: string;
   draftToken?: string;
   previewUrl?: string;
 }
+
+type ActiveDrag =
+  | { kind: "widget"; widget: CanvasWidget }
+  | { kind: "palette"; type: string }
+  | null;
 
 function locateWidget(widgetId: string) {
   const rows = useCanvasStore.getState().rows;
@@ -35,6 +41,31 @@ function locateWidget(widgetId: string) {
     }
   }
   return null;
+}
+
+function resolveDropTarget(overId: string): {
+  rowId: string;
+  cellId: string;
+  index: number;
+} | null {
+  if (overId.startsWith("cell:")) {
+    const [, rowId, cellId] = overId.split(":");
+    if (!rowId || !cellId) return null;
+    const targetCell = useCanvasStore
+      .getState()
+      .rows.find((r) => r.id === rowId)
+      ?.cells.find((c) => c.id === cellId);
+    if (!targetCell) return null;
+    return { rowId, cellId, index: targetCell.widgets.length };
+  }
+
+  const overWidget = locateWidget(overId);
+  if (!overWidget) return null;
+  return {
+    rowId: overWidget.rowId,
+    cellId: overWidget.cellId,
+    index: overWidget.index,
+  };
 }
 
 export function CanvasApp(props: CanvasAppProps = {}) {
@@ -58,9 +89,10 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     enabled: Boolean(draftToken && pageId),
   });
 
-  const [activeWidget, setActiveWidget] = useState<CanvasWidget | null>(null);
+  const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
+  const drawerOpen = selection?.kind === "widget";
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -72,7 +104,6 @@ export function CanvasApp(props: CanvasAppProps = {}) {
           target.tagName === "SELECT" ||
           target.isContentEditable)
       ) {
-        // Alan içindeyken Ctrl+Z tarayıcı varsayılanına bırak — toolbar ile geçmiş ayrı.
         return;
       }
       const mod = event.ctrlKey || event.metaKey;
@@ -95,19 +126,37 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   );
 
   const onDragStart = (event: DragStartEvent) => {
-    const located = locateWidget(String(event.active.id));
-    setActiveWidget(located?.widget ?? null);
+    const id = String(event.active.id);
+    const paletteType = parsePaletteType(id);
+    if (paletteType) {
+      setActiveDrag({ kind: "palette", type: paletteType });
+      return;
+    }
+    const located = locateWidget(id);
+    setActiveDrag(
+      located ? { kind: "widget", widget: located.widget } : null,
+    );
   };
 
   const onDragEnd = (event: DragEndEvent) => {
-    setActiveWidget(null);
+    setActiveDrag(null);
     const { active, over } = event;
     if (!over) return;
 
-    const from = locateWidget(String(active.id));
+    const activeId = String(active.id);
+    const overId = String(over.id);
+    const paletteType = parsePaletteType(activeId);
+
+    if (paletteType) {
+      const target = resolveDropTarget(overId);
+      if (!target) return;
+      addWidget(target.rowId, target.cellId, paletteType, target.index);
+      return;
+    }
+
+    const from = locateWidget(activeId);
     if (!from) return;
 
-    const overId = String(over.id);
     if (overId.startsWith("cell:")) {
       const [, rowId, cellId] = overId.split(":");
       if (!rowId || !cellId) return;
@@ -151,19 +200,30 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     );
   };
 
+  const overlayLabel =
+    activeDrag?.kind === "palette"
+      ? widgetRegistry.labelFor(activeDrag.type)
+      : activeDrag?.kind === "widget"
+        ? widgetRegistry.labelFor(activeDrag.widget.type)
+        : null;
+
   return (
     <div className="zc-root" onClick={() => select(null)}>
       <Toolbar
         previewUrl={props.previewUrl}
         publisherStatus={publisherStatus}
       />
-      <div className="zc-body">
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => setActiveDrag(null)}
+      >
+        <div
+          className={`zc-body${drawerOpen ? " is-drawer-open" : ""}`}
         >
+          <WidgetPalette />
           <div className="zc-board">
             {rows.length === 0 ? (
               <div className="zc-empty-board">
@@ -201,9 +261,6 @@ export function CanvasApp(props: CanvasAppProps = {}) {
                       widgetId,
                     })
                   }
-                  onAddWidget={(cellId, type) =>
-                    addWidget(row.id, cellId, type)
-                  }
                   onRemoveWidget={(cellId, widgetId) =>
                     removeWidget(row.id, cellId, widgetId)
                   }
@@ -211,18 +268,23 @@ export function CanvasApp(props: CanvasAppProps = {}) {
               ))
             )}
           </div>
-          <DragOverlay>
-            {activeWidget ? (
-              <div className="zc-widget is-overlay">
-                <span className="zc-widget-type">
-                  {widgetRegistry.labelFor(activeWidget.type)}
-                </span>
-              </div>
-            ) : null}
-          </DragOverlay>
-        </DndContext>
-        <Inspector />
-      </div>
+          <SettingsDrawer />
+        </div>
+        <DragOverlay dropAnimation={null}>
+          {overlayLabel ? (
+            <div
+              className={`zc-widget is-overlay${
+                activeDrag?.kind === "palette" ? " is-palette" : ""
+              }`}
+            >
+              <span className="zc-widget-type">{overlayLabel}</span>
+              {activeDrag?.kind === "palette" ? (
+                <p className="zc-widget-preview">Hücreye bırak</p>
+              ) : null}
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
     </div>
   );
 }

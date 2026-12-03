@@ -29,12 +29,19 @@ Admin Razor host:
 
 React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 
+## v0.5.0 (Palette + drawer)
+
+- **Widget palette** — sol panel; registry’den builtin listesi
+- **Settings drawer** — sağ ayar çekmecesi (seçimde açılır); media picker korunur
+- **DnD polish** — paletten hücreye sürükle-bırak + mevcut widget sıralama/taşıma
+- **Korunan:** registry, undo/redo, Admin media picker, PreviewHub
+- **Yok:** widget marketplace
+
 ## v0.4.0 (Canvas v2)
 
 - **Widget registry** — builtin `heading` / `text` / `image`; `widgets/zest.widget.schema.json`
 - **Undo / redo** — geçmiş yığını + toolbar + Ctrl/Cmd+Z / Shift+Z (yazım birleştirmeli)
 - **Media picker** — Inspector → Admin `/admin/api/media` (aynı kütüphane)
-- **Yok:** widget marketplace, persist API, imzalı kısa ömürlü token
 
 ## v0.3.0 (PreviewHub sync)
 

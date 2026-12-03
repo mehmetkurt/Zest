@@ -3,8 +3,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
-import type { CanvasCell, WidgetType } from "../types/canvas";
-import { listWidgetOptions } from "../widgets/registry";
+import type { CanvasCell } from "../types/canvas";
 import { WidgetCard } from "./WidgetCard";
 
 interface CellBoardProps {
@@ -13,7 +12,6 @@ interface CellBoardProps {
   selectedWidgetId: string | null;
   onSelectWidget: (widgetId: string) => void;
   onSelectCell: () => void;
-  onAddWidget: (type: WidgetType) => void;
   onRemoveWidget: (widgetId: string) => void;
 }
 
@@ -23,15 +21,12 @@ export function CellBoard({
   selectedWidgetId,
   onSelectWidget,
   onSelectCell,
-  onAddWidget,
   onRemoveWidget,
 }: CellBoardProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: `cell:${rowId}:${cell.id}`,
-    data: { rowId, cellId: cell.id },
+    data: { rowId, cellId: cell.id, accepts: ["widget", "palette"] },
   });
-
-  const options = listWidgetOptions();
 
   return (
     <div
@@ -48,7 +43,11 @@ export function CellBoard({
           strategy={verticalListSortingStrategy}
         >
           {cell.widgets.length === 0 ? (
-            <p className="zc-empty">Widget sürükle veya ekle</p>
+            <p className="zc-empty">
+              {isOver
+                ? "Bırak — widget eklenecek"
+                : "Paletten widget sürükleyin"}
+            </p>
           ) : (
             cell.widgets.map((widget) => (
               <WidgetCard
@@ -63,21 +62,6 @@ export function CellBoard({
             ))
           )}
         </SortableContext>
-      </div>
-      <div className="zc-cell-actions">
-        {options.map((w) => (
-          <button
-            key={w.type}
-            type="button"
-            className="zc-chip"
-            onClick={(e) => {
-              e.stopPropagation();
-              onAddWidget(w.type);
-            }}
-          >
-            + {w.label}
-          </button>
-        ))}
       </div>
     </div>
   );
