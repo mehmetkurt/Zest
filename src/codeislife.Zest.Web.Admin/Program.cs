@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Modules.Contents;
@@ -8,6 +9,7 @@ using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Web.Admin.Api;
 using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
+using codeislife.Zest.Widget.Callout;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,11 +29,13 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
     typeof(FormsFeature).Assembly);
+builder.Services.AddZestWidgetStrategiesFromAssemblies(typeof(CalloutWidgetStrategy).Assembly);
 builder.Services.AddZestAdminAuth();
 
 var app = builder.Build();
 app.UseZestFeatures();
 app.UseZestSiteAndCulture();
+app.UseZestWidgets();
 
 if (!app.Environment.IsDevelopment())
 {

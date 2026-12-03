@@ -102,6 +102,26 @@ body.zest-theme {
   font-size: 0.9rem;
 }
 
+.zest-widget-callout {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--zest-moss);
+  background: color-mix(in srgb, var(--zest-moss) 8%, transparent);
+}
+
+.zest-widget-callout-title {
+  display: block;
+  margin: 0 0 0.35rem;
+  font-family: var(--zest-font);
+  color: var(--zest-moss);
+}
+
+.zest-widget-callout-text {
+  margin: 0;
+  line-height: 1.5;
+  max-width: 42rem;
+}
+
 .zest-nested {
   margin-top: 0.75rem;
   padding-left: 0.75rem;

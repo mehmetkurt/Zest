@@ -9,6 +9,7 @@ using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Infrastructure.Updates;
+using codeislife.Zest.Infrastructure.Widgets;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -105,7 +106,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
         });
         services.AddSingleton<IZestTheme>(sp => sp.GetRequiredService<IZestThemeRegistry>().GetActiveTheme());
         services.AddSingleton<IThemePageRenderer, DefaultThemePageRenderer>();
-        services.AddSingleton<ICanvasHtmlRenderer, BuiltinCanvasHtmlRenderer>();
+        services.AddZestWidgets();
         services.AddSingleton<IPublicLivePageRenderer, PublicLivePageRenderer>();
         return services;
     }

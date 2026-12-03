@@ -3,6 +3,7 @@ using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
+using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
@@ -11,6 +12,7 @@ using codeislife.Zest.Modules.Contents.Persistence;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Web.Public.Api;
+using codeislife.Zest.Widget.Callout;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,12 +21,30 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
     typeof(FormsFeature).Assembly);
+builder.Services.AddZestWidgetStrategiesFromAssemblies(typeof(CalloutWidgetStrategy).Assembly);
 
 var app = builder.Build();
 app.UseZestFeatures();
 app.UseZestSiteAndCulture();
 app.UseZestThemes();
+app.UseZestWidgets();
 app.UseStaticFiles();
+
+// Teşhis — kayıtlı widget strategies (marketplace yok)
+app.MapGet("/_zest/widgets", (IWidgetStrategyRegistry widgets) =>
+{
+    return Results.Json(new
+    {
+        types = widgets.Types,
+        strategies = widgets.Strategies.Select(s => new
+        {
+            id = s.Manifest.Id,
+            version = s.Manifest.Version,
+            label = s.Manifest.Label,
+            description = s.Manifest.Description
+        })
+    });
+});
 
 // Teşhis — aktif tema manifest
 app.MapGet("/_zest/theme", (IZestThemeRegistry registry) =>

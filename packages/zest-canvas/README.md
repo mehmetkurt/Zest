@@ -29,6 +29,13 @@ Admin Razor host:
 
 React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 
+## v0.7.0 (Widget package coexist)
+
+- **Registry** — builtin `heading` / `text` / `image` + örnek `callout` (`codeislife.Zest.Widget.Callout` tip id eşleşmesi)
+- **Public** — sunucu `IWidgetRenderingStrategy` ile aynı tip kimlikleri; canvas registry FE tarafında kalır
+- **Korunan:** autosave, revision, palette, settings drawer, undo/redo, media picker, PreviewHub
+- **Yok:** widget marketplace
+
 ## v0.6.0 (Autosave + revision UI)
 
 - **Autosave** — debounce ile `PUT /admin/api/pages/{id}/draft` (Save ≠ Publish)

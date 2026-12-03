@@ -6,5 +6,6 @@
     <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Contents\codeislife.Zest.Modules.Contents.csproj" />
     <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Media\codeislife.Zest.Modules.Media.csproj" />
     <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Forms\codeislife.Zest.Modules.Forms.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Callout\codeislife.Zest.Widget.Callout.csproj" />
   </ItemGroup>
 </Project>
