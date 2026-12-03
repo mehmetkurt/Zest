@@ -4,6 +4,6 @@
     <ProjectReference Include="..\..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="zest.module.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="zest.module.json" />
   </ItemGroup>
 </Project>

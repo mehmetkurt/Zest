@@ -10,14 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
 builder.Services.AddZestInfrastructureStubs();
-builder.Services.AddZestFeatures(host =>
-{
-    host.AddFeature(new ContentsFeature());
-    host.AddFeature(new MediaFeature());
-    host.AddFeature(new FormsFeature());
-});
+builder.Services.AddZestFeaturesFromAssemblies(
+    typeof(ContentsFeature).Assembly,
+    typeof(MediaFeature).Assembly,
+    typeof(FormsFeature).Assembly);
 
 var app = builder.Build();
+app.UseZestFeatures();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -28,6 +27,15 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.MapGet("/", () => Results.Redirect("/admin"));
+
+app.MapGet("/admin/api/features", (IZestFeatureRegistry registry) =>
+    Results.Json(registry.Features.Select(f => new
+    {
+        id = f.Manifest.Id,
+        name = f.Manifest.Name,
+        version = f.Manifest.Version,
+        state = registry.GetState(f.Manifest.Id).ToString()
+    })));
 
 app.MapAreaControllerRoute(
     name: "admin",

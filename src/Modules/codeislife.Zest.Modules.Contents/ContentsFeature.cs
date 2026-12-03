@@ -3,20 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace codeislife.Zest.Modules.Contents;
 
-/// <summary>Contents Feature stub — sayfa/canvas içerik (sonraki faz).</summary>
-public sealed class ContentsFeature : IZestFeature
+/// <summary>Contents Feature — sayfa/canvas içerik (CRUD sonraki faz).</summary>
+public sealed class ContentsFeature : ZestFeatureBase
 {
-    public ZestModuleManifest Manifest { get; } = new()
+    public override void ConfigureServices(IServiceCollection services)
     {
-        Id = "Zest.Contents",
-        Name = "Contents",
-        Version = "0.1.0",
-        RequiresZest = ">=0.1.0",
-        Description = "İçerik / sayfa / canvas şema (MVP stub)"
-    };
-
-    public void ConfigureServices(IServiceCollection services)
-    {
+        services.AddSingleton(this);
         // Canvas/ContentType registry sonraki faz.
     }
 }
