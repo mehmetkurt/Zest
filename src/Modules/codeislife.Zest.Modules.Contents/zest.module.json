@@ -1,8 +1,73 @@
 {
   "id": "Zest.Contents",
   "name": "Contents",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish)"
+  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish); Admin menü contribution (pages/CT/katalog/pane)",
+  "adminMenu": [
+    {
+      "id": "contents.pages",
+      "label": "Sayfalar",
+      "href": "/admin/pages",
+      "navKey": "pages",
+      "section": "main",
+      "order": 20,
+      "permission": "zest.edit"
+    },
+    {
+      "id": "contents.content-types",
+      "label": "İçerik tipleri",
+      "href": "/admin/content-types",
+      "navKey": "content-types",
+      "section": "main",
+      "order": 30,
+      "permission": "zest.content-types"
+    },
+    {
+      "id": "contents.products",
+      "label": "Ürünler",
+      "href": "/admin/products",
+      "navKey": "products",
+      "section": "main",
+      "order": 40,
+      "permission": "zest.content-types"
+    },
+    {
+      "id": "contents.product-categories",
+      "label": "Kategoriler",
+      "href": "/admin/productcategories",
+      "navKey": "product-categories",
+      "section": "main",
+      "order": 50,
+      "permission": "zest.content-types"
+    },
+    {
+      "id": "contents.projects",
+      "label": "Projeler",
+      "href": "/admin/projects",
+      "navKey": "projects",
+      "section": "main",
+      "order": 60,
+      "permission": "zest.content-types"
+    },
+    {
+      "id": "contents.articles",
+      "label": "Yazılar",
+      "href": "/admin/articles",
+      "navKey": "articles",
+      "section": "main",
+      "order": 70,
+      "permission": "zest.content-types"
+    },
+    {
+      "id": "contents.panes",
+      "label": "Pane / region",
+      "href": "/admin/panes",
+      "navKey": "panes",
+      "section": "main",
+      "order": 80,
+      "permission": "zest.panes"
+    }
+  ]
 }

@@ -1,9 +1,11 @@
 using System.Text.Json.Serialization;
+using codeislife.Zest.Core.Admin;
 
 namespace codeislife.Zest.Core.Features;
 
 /// <summary>
 /// <c>zest.module.json</c> karşılığı — Feature keşif / uyumluluk sözleşmesi.
+/// Opsiyonel <see cref="AdminMenu"/> — headless Admin nav contribution.
 /// </summary>
 public sealed class ZestModuleManifest
 {
@@ -24,4 +26,8 @@ public sealed class ZestModuleManifest
 
     [JsonPropertyName("description")]
     public string? Description { get; init; }
+
+    /// <summary>Admin sidebar katkıları — shell hard-code yerine modül kaydı.</summary>
+    [JsonPropertyName("adminMenu")]
+    public IReadOnlyList<ZestAdminMenuItem> AdminMenu { get; init; } = [];
 }
