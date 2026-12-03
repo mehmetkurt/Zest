@@ -51,6 +51,11 @@ React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 - **Undo / redo** — geçmiş yığını + toolbar + Ctrl/Cmd+Z / Shift+Z (yazım birleştirmeli)
 - **Media picker** — Inspector → Admin `/admin/api/media` (aynı kütüphane)
 
+## Preview token
+
+- `data-draft-token` — host’un ürettiği **imzalı kısa ömürlü** token (HMAC; `Zest:PreviewToken`); kararlı pageId hash yok
+- Join/Push süresi dolmuş / geçersiz token’ı reddeder; FE token’ı opak taşır
+
 ## v0.3.0 (PreviewHub sync)
 
 - SignalR `/hubs/preview` — `JoinPreviewAsync` / `PushDraftAsync` / `DraftUpdated`
