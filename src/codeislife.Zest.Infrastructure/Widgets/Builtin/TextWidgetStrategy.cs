@@ -1,17 +1,20 @@
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Widgets;
 
 namespace codeislife.Zest.Infrastructure.Widgets.Builtin;
 
-/// <summary>Builtin <c>text</c> — Public HTML (şablon + tema override).</summary>
+/// <summary>Builtin <c>text</c> — şablon + <c>zest.settings.json</c> defaults.</summary>
 public sealed class TextWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 {
     public TextWidgetStrategy()
-        : this(null)
+        : this(null, null)
     {
     }
 
-    public TextWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
-        : base(templates)
+    public TextWidgetStrategy(
+        IWidgetMarkupTemplateResolver? templates,
+        IZestSettings? settings = null)
+        : base(templates, settings)
     {
     }
 
@@ -30,20 +33,13 @@ public sealed class TextWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 
     protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
-        var text = WidgetConfigJson.ReadString(configJson, "text")
-                   ?? WidgetConfigJson.ReadString(configJson, "v")
+        var text = WidgetConfigReader.ReadString(configJson, "text")
+                   ?? WidgetConfigReader.ReadString(configJson, "v")
+                   ?? Settings.GetWidgetString(WidgetType, "text")
                    ?? string.Empty;
         return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["text"] = Encode(text)
         };
-    }
-
-    protected override string RenderFallbackHtml(
-        IReadOnlyDictionary<string, string> tokens,
-        string? configJson)
-    {
-        var text = tokens.GetValueOrDefault("text") ?? string.Empty;
-        return $"        <p class=\"zest-widget-text\">{text}</p>\n";
     }
 }

@@ -9,5 +9,14 @@
   <ItemGroup>
     <EmbeddedResource Include="zest.widget.json" />
     <EmbeddedResource Include="templates/widgets/project-gallery.html" LogicalName="zest.widget.templates.project-gallery.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.item.html" LogicalName="zest.widget.templates.project-gallery.item.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.media.html" LogicalName="zest.widget.templates.project-gallery.media.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.media-empty.html" LogicalName="zest.widget.templates.project-gallery.media-empty.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.caption.html" LogicalName="zest.widget.templates.project-gallery.caption.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.lead.html" LogicalName="zest.widget.templates.project-gallery.lead.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.card-open-link.html" LogicalName="zest.widget.templates.project-gallery.card-open-link.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.card-open-div.html" LogicalName="zest.widget.templates.project-gallery.card-open-div.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.card-close-link.html" LogicalName="zest.widget.templates.project-gallery.card-close-link.html" />
+    <EmbeddedResource Include="templates/widgets/project-gallery.card-close-div.html" LogicalName="zest.widget.templates.project-gallery.card-close-div.html" />
   </ItemGroup>
 </Project>

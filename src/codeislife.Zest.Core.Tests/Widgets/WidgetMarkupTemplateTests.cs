@@ -59,12 +59,17 @@ public sealed class WidgetMarkupTemplateTests
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(HeadingWidgetStrategy).Assembly, "heading"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(TextWidgetStrategy).Assembly, "text"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(ImageWidgetStrategy).Assembly, "image"));
+        Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(ImageWidgetStrategy).Assembly, "image.empty"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(HeroSlideshowWidgetStrategy).Assembly, "hero-slideshow"));
+        Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(HeroSlideshowWidgetStrategy).Assembly, "hero-slideshow.media"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(CategoryTilesWidgetStrategy).Assembly, "category-tiles"));
+        Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(CategoryTilesWidgetStrategy).Assembly, "category-tiles.item"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(TrustCountersWidgetStrategy).Assembly, "trust-counters"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(ProjectGalleryWidgetStrategy).Assembly, "project-gallery"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(FaqWidgetStrategy).Assembly, "faq"));
+        Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(FaqWidgetStrategy).Assembly, "faq.item"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(QuoteFormWidgetStrategy).Assembly, "quote-form"));
+        Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(QuoteFormWidgetStrategy).Assembly, "quote-form.field"));
     }
 
     [Fact]

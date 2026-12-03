@@ -9,5 +9,8 @@
   <ItemGroup>
     <EmbeddedResource Include="zest.widget.json" />
     <EmbeddedResource Include="templates/widgets/trust-counters.html" LogicalName="zest.widget.templates.trust-counters.html" />
+    <EmbeddedResource Include="templates/widgets/trust-counters.item.html" LogicalName="zest.widget.templates.trust-counters.item.html" />
+    <EmbeddedResource Include="templates/widgets/trust-counters.hint.html" LogicalName="zest.widget.templates.trust-counters.hint.html" />
+    <EmbeddedResource Include="templates/widgets/trust-counters.lead.html" LogicalName="zest.widget.templates.trust-counters.lead.html" />
   </ItemGroup>
 </Project>

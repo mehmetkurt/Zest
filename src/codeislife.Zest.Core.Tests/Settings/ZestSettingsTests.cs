@@ -1,0 +1,53 @@
+using codeislife.Zest.Core.Settings;
+using codeislife.Zest.Widget.CategoryTiles;
+using codeislife.Zest.Widget.Faq;
+using codeislife.Zest.Widget.QuoteForm;
+using Xunit;
+
+namespace codeislife.Zest.Core.Tests.Settings;
+
+/// <summary>Global <c>zest.settings.json</c> + widget defaults.</summary>
+public sealed class ZestSettingsTests
+{
+    [Fact]
+    public void Loader_reads_embedded_settings()
+    {
+        var settings = ZestSettingsLoader.LoadEmbedded();
+        Assert.Equal("0.1.0", settings.Version);
+        Assert.NotNull(settings.GetWidgetDefaults("category-tiles"));
+        Assert.Equal("Kategoriler", settings.GetWidgetString("category-tiles", "heading"));
+        Assert.Equal(2, settings.GetWidgetArray("category-tiles", "tiles").Count);
+        Assert.Equal(4, settings.GetWidgetArray("faq", "items").Count);
+        Assert.Equal("Teklif Al", settings.GetWidgetString("quote-form", "heading"));
+        Assert.True(settings.GetWidgetArray("quote-form", "fields").Count >= 5);
+    }
+
+    [Fact]
+    public void Category_tiles_defaults_come_from_settings_not_csharp()
+    {
+        var html = new CategoryTilesWidgetStrategy().RenderHtml(null);
+        Assert.Contains(">Büyükbaş</span>", html, StringComparison.Ordinal);
+        Assert.Contains(">Küçükbaş</span>", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/urunler/buyukbas\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Faq_defaults_and_item_template_render()
+    {
+        var html = new FaqWidgetStrategy().RenderHtml(null);
+        Assert.Contains("data-faq=\"true\"", html, StringComparison.Ordinal);
+        Assert.Contains("<details", html, StringComparison.Ordinal);
+        Assert.Contains("open", html, StringComparison.Ordinal);
+        Assert.Contains("Türkiye geneli sevkiyat", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Quote_form_fields_come_from_settings_templates()
+    {
+        var html = new QuoteFormWidgetStrategy().RenderHtml("""{"heading":"Teklif"}""");
+        Assert.Contains("name=\"phone\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"kvkk\"", html, StringComparison.Ordinal);
+        Assert.Contains("required", html, StringComparison.Ordinal);
+        Assert.Contains("zest-widget-quote-form__submit", html, StringComparison.Ordinal);
+    }
+}

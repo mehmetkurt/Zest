@@ -1,0 +1,158 @@
+{
+  "version": "0.1.0",
+  "widgets": {
+    "heading": {
+      "text": "Yeni başlık"
+    },
+    "text": {
+      "text": "Yeni metin"
+    },
+    "image": {
+      "alt": "Görsel",
+      "src": "",
+      "mediaId": ""
+    },
+    "callout": {
+      "title": "",
+      "text": ""
+    },
+    "hero-slideshow": {
+      "eyebrow": "",
+      "headline": "",
+      "support": "",
+      "src": "",
+      "alt": "",
+      "ctaPrimaryLabel": "Teklif Al",
+      "ctaPrimaryHref": "/teklif",
+      "ctaSecondaryLabel": "",
+      "ctaSecondaryHref": ""
+    },
+    "category-tiles": {
+      "heading": "Kategoriler",
+      "tiles": [
+        {
+          "title": "Büyükbaş",
+          "href": "/urunler/buyukbas",
+          "imageSrc": "",
+          "imageAlt": "Büyükbaş ekipman"
+        },
+        {
+          "title": "Küçükbaş",
+          "href": "/urunler/kucukbas",
+          "imageSrc": "",
+          "imageAlt": "Küçükbaş ekipman"
+        }
+      ]
+    },
+    "trust-counters": {
+      "heading": "Neden biz?",
+      "lead": "Ölçüye göre imalat, yerinde montaj ve Türkiye geneli sevkiyat.",
+      "counters": [
+        { "value": "15+", "label": "Yıl tecrübe", "hint": "" },
+        { "value": "TR", "label": "Türkiye geneli sevkiyat", "hint": "" },
+        { "value": "Montaj", "label": "Yerinde kurulum", "hint": "" }
+      ]
+    },
+    "project-gallery": {
+      "heading": "Projelerimiz",
+      "lead": "Müşteri ahırında yerinde montaj ve kurulum örnekleri.",
+      "items": [
+        {
+          "title": "Büyükbaş yemlik kurulumu",
+          "caption": "Yerinde montaj",
+          "imageSrc": "",
+          "imageAlt": "Büyükbaş yemlik kurulumu",
+          "href": ""
+        },
+        {
+          "title": "Küçükbaş suluk hattı",
+          "caption": "Özel ölçü imalat",
+          "imageSrc": "",
+          "imageAlt": "Küçükbaş suluk hattı",
+          "href": ""
+        },
+        {
+          "title": "Ahır ekipman seti",
+          "caption": "Türkiye geneli sevkiyat",
+          "imageSrc": "",
+          "imageAlt": "Ahır ekipman seti",
+          "href": ""
+        }
+      ]
+    },
+    "faq": {
+      "heading": "Sıkça sorulan sorular",
+      "lead": "Sevkiyat, özel ölçü üretim ve yerinde montaj hakkında.",
+      "items": [
+        {
+          "question": "Türkiye geneli sevkiyat yapıyor musunuz?",
+          "answer": "Evet. Ürünleri Türkiye geneline sevk ediyoruz; süre ve ücret teklif aşamasında netleşir."
+        },
+        {
+          "question": "Özel ölçü üretim mümkün mü?",
+          "answer": "Evet. Büyükbaş ve küçükbaş ekipmanlarını ölçüye göre imal ediyoruz; ihtiyacınızı teklif formunda belirtin."
+        },
+        {
+          "question": "Yerinde montaj hizmetiniz var mı?",
+          "answer": "Evet. Kurulum ve yerinde montaj desteği sunuyoruz; kapsam projeye göre planlanır."
+        },
+        {
+          "question": "Teklif nasıl alınır?",
+          "answer": "Teklif Al formunu doldurun veya telefon / WhatsApp ile ulaşın. Ürün sayfasından da doğrudan talep açabilirsiniz."
+        }
+      ]
+    },
+    "quote-form": {
+      "formSlug": "teklif",
+      "heading": "Teklif Al",
+      "lead": "Ürün ve iletişim bilgilerinizi bırakın; ekibimiz dönüş yapsın.",
+      "submitLabel": "Teklif Gönder",
+      "submitAction": "/teklif",
+      "kvkkHref": "/kvkk",
+      "kvkkLabel": "KVKK aydınlatma metnini okudum ve kabul ediyorum.",
+      "successMessage": "Talebiniz alındı. En kısa sürede dönüş yapacağız.",
+      "productSlug": "",
+      "productTitle": "",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Ad Soyad",
+          "type": "text",
+          "required": true,
+          "autocomplete": "name"
+        },
+        {
+          "name": "phone",
+          "label": "Telefon",
+          "type": "tel",
+          "required": true,
+          "autocomplete": "tel",
+          "placeholder": "05xx xxx xx xx"
+        },
+        {
+          "name": "email",
+          "label": "E-posta",
+          "type": "email",
+          "required": false,
+          "autocomplete": "email"
+        },
+        {
+          "name": "product",
+          "label": "Ürün",
+          "type": "text",
+          "required": false,
+          "placeholder": "Ürün adı veya slug",
+          "valueFrom": "product"
+        },
+        {
+          "name": "message",
+          "label": "Mesaj / not",
+          "type": "textarea",
+          "required": false,
+          "rows": 4,
+          "placeholder": "Ölçü, adet veya özel istek…"
+        }
+      ]
+    }
+  }
+}

@@ -1,17 +1,20 @@
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Widgets;
 
 namespace codeislife.Zest.Infrastructure.Widgets.Builtin;
 
-/// <summary>Builtin <c>image</c> — Public HTML (şablon + tema override).</summary>
+/// <summary>Builtin <c>image</c> — şablon + partial + settings defaults.</summary>
 public sealed class ImageWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 {
     public ImageWidgetStrategy()
-        : this(null)
+        : this(null, null)
     {
     }
 
-    public ImageWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
-        : base(templates)
+    public ImageWidgetStrategy(
+        IWidgetMarkupTemplateResolver? templates,
+        IZestSettings? settings = null)
+        : base(templates, settings)
     {
     }
 
@@ -36,12 +39,16 @@ public sealed class ImageWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 
     protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
-        var src = WidgetConfigJson.ReadString(configJson, "src") ?? string.Empty;
-        var alt = WidgetConfigJson.ReadString(configJson, "alt") ?? string.Empty;
-        // #if yok — boş src için encode-safe fragment; dolu src için img iskeleti token’ları.
+        var src = ConfigOrDefault(configJson, "src");
+        var alt = ConfigOrDefault(configJson, "alt");
+        var partialTokens = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["src"] = Encode(src),
+            ["alt"] = Encode(alt)
+        };
         var html = string.IsNullOrWhiteSpace(src)
-            ? "        <p class=\"zest-widget-image-empty\">Görsel yok</p>"
-            : $"        <img class=\"zest-widget-image\" src=\"{Encode(src)}\" alt=\"{Encode(alt)}\" width=\"1200\" height=\"800\" loading=\"lazy\" decoding=\"async\" />";
+            ? RenderPartial(WidgetType + ".empty", partialTokens)
+            : RenderPartial(WidgetType + ".img", partialTokens);
 
         return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -49,13 +56,5 @@ public sealed class ImageWidgetStrategy : TemplatedWidgetRenderingStrategyBase
             ["alt"] = Encode(alt),
             ["html"] = html
         };
-    }
-
-    protected override string RenderFallbackHtml(
-        IReadOnlyDictionary<string, string> tokens,
-        string? configJson)
-    {
-        var html = tokens.GetValueOrDefault("html") ?? string.Empty;
-        return html.EndsWith('\n') ? html : html + "\n";
     }
 }
