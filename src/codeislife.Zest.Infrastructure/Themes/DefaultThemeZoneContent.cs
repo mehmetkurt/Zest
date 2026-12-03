@@ -1,23 +1,30 @@
 using System.Net;
 using System.Text;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 
 namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
 /// Varsayılan zone chrome (Header/Footer) + Content stub veya live gövde + pane stub.
+/// Header IA nav <c>zest.settings.json</c> <c>chrome.headerNav</c> ile config-driven.
 /// Atanmış region HTML'i <paramref name="assignedZoneHtml"/> ile override edilir.
 /// </summary>
 public static class DefaultThemeZoneContent
 {
+    private static readonly Lazy<IZestSettings> EmbeddedSettings =
+        new(() => ZestSettingsLoader.LoadEmbedded());
+
     public static IReadOnlyDictionary<string, string> Build(
         IZestTheme theme,
         IZestFeatureRegistry? features = null,
         string? contentHtml = null,
-        IReadOnlyDictionary<string, string>? assignedZoneHtml = null)
+        IReadOnlyDictionary<string, string>? assignedZoneHtml = null,
+        IZestSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
+        settings ??= EmbeddedSettings.Value;
 
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var zone in theme.Manifest.Zones)
@@ -33,7 +40,7 @@ public static class DefaultThemeZoneContent
 
             map[zone.Id] = zone.Role switch
             {
-                ZestThemeZoneRole.Header => RenderHeader(theme),
+                ZestThemeZoneRole.Header => RenderHeader(theme, settings),
                 ZestThemeZoneRole.Content => string.IsNullOrWhiteSpace(contentHtml)
                     ? RenderContentStub(theme, features)
                     : contentHtml,
@@ -45,17 +52,53 @@ public static class DefaultThemeZoneContent
         return map;
     }
 
-    private static string RenderHeader(IZestTheme theme) =>
-        $$"""
-            <header class="zest-site-header">
-              <p class="zest-brand">Zest</p>
-              <p class="zest-tagline">code is life · {{Encode(theme.Manifest.Name)}} tema</p>
-              <nav class="zest-site-nav" aria-label="Ana">
-                <a href="/">Ana sayfa</a>
-                <a href="/urunler">Ürünler</a>
+    private static string RenderHeader(IZestTheme theme, IZestSettings settings)
+    {
+        var brand = settings.GetChromeString("brand");
+        if (string.IsNullOrWhiteSpace(brand))
+            brand = "Zest";
+
+        var nav = settings.GetHeaderNav();
+        if (nav.Count == 0)
+        {
+            // Güvenli fallback — chrome yoksa minimal IA
+            nav =
+            [
+                new ZestChromeNavItem { Label = "Ana sayfa", Href = "/", Enabled = true },
+                new ZestChromeNavItem { Label = "Ürünler", Href = "/urunler", Enabled = true }
+            ];
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("""
+            <header class="zest-site-header" data-chrome-header="true">
+              <p class="zest-brand">
+            """);
+        sb.Append(Encode(brand));
+        sb.Append("""
+            </p>
+              <p class="zest-tagline">code is life · 
+            """);
+        sb.Append(Encode(theme.Manifest.Name));
+        sb.Append("""
+             tema</p>
+              <nav class="zest-site-nav" aria-label="Ana" data-chrome-nav="true">
+            """);
+        foreach (var item in nav)
+        {
+            sb.Append("    <a href=\"")
+                .Append(Encode(item.Href))
+                .Append("\">")
+                .Append(Encode(item.Label))
+                .Append("</a>\n");
+        }
+
+        sb.Append("""
               </nav>
             </header>
-        """;
+            """);
+        return sb.ToString();
+    }
 
     private static string RenderContentStub(IZestTheme theme, IZestFeatureRegistry? features)
     {
