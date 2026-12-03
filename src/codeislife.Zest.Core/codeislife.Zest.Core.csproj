@@ -3,4 +3,7 @@
     <IsPackable>true</IsPackable>
     <Description>Zest CMS core contracts (Feature / Theme / Widget / Recipe / Update).</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="zest.settings.json" LogicalName="zest.settings.json" />
+  </ItemGroup>
 </Project>

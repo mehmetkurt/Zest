@@ -9,5 +9,13 @@
   <ItemGroup>
     <EmbeddedResource Include="zest.widget.json" />
     <EmbeddedResource Include="templates/widgets/quote-form.html" LogicalName="zest.widget.templates.quote-form.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.field.html" LogicalName="zest.widget.templates.quote-form.field.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.textarea.html" LogicalName="zest.widget.templates.quote-form.textarea.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.hidden.html" LogicalName="zest.widget.templates.quote-form.hidden.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.kvkk.html" LogicalName="zest.widget.templates.quote-form.kvkk.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.submit.html" LogicalName="zest.widget.templates.quote-form.submit.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.flash-ok.html" LogicalName="zest.widget.templates.quote-form.flash-ok.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.flash-error.html" LogicalName="zest.widget.templates.quote-form.flash-error.html" />
+    <EmbeddedResource Include="templates/widgets/quote-form.prefill.html" LogicalName="zest.widget.templates.quote-form.prefill.html" />
   </ItemGroup>
 </Project>

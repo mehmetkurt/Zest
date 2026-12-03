@@ -9,5 +9,8 @@
   <ItemGroup>
     <EmbeddedResource Include="zest.widget.json" />
     <EmbeddedResource Include="templates/widgets/category-tiles.html" LogicalName="zest.widget.templates.category-tiles.html" />
+    <EmbeddedResource Include="templates/widgets/category-tiles.item.html" LogicalName="zest.widget.templates.category-tiles.item.html" />
+    <EmbeddedResource Include="templates/widgets/category-tiles.media.html" LogicalName="zest.widget.templates.category-tiles.media.html" />
+    <EmbeddedResource Include="templates/widgets/category-tiles.media-empty.html" LogicalName="zest.widget.templates.category-tiles.media-empty.html" />
   </ItemGroup>
 </Project>

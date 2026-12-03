@@ -25,5 +25,7 @@
     <EmbeddedResource Include="templates/widgets/heading.html" LogicalName="zest.widget.templates.heading.html" />
     <EmbeddedResource Include="templates/widgets/text.html" LogicalName="zest.widget.templates.text.html" />
     <EmbeddedResource Include="templates/widgets/image.html" LogicalName="zest.widget.templates.image.html" />
+    <EmbeddedResource Include="templates/widgets/image.img.html" LogicalName="zest.widget.templates.image.img.html" />
+    <EmbeddedResource Include="templates/widgets/image.empty.html" LogicalName="zest.widget.templates.image.empty.html" />
   </ItemGroup>
 </Project>

@@ -1,17 +1,20 @@
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Widgets;
 
 namespace codeislife.Zest.Infrastructure.Widgets.Builtin;
 
-/// <summary>Builtin <c>heading</c> — Public HTML (şablon + tema override).</summary>
+/// <summary>Builtin <c>heading</c> — şablon + <c>zest.settings.json</c> defaults.</summary>
 public sealed class HeadingWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 {
     public HeadingWidgetStrategy()
-        : this(null)
+        : this(null, null)
     {
     }
 
-    public HeadingWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
-        : base(templates)
+    public HeadingWidgetStrategy(
+        IWidgetMarkupTemplateResolver? templates,
+        IZestSettings? settings = null)
+        : base(templates, settings)
     {
     }
 
@@ -30,18 +33,10 @@ public sealed class HeadingWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 
     protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
-        var text = WidgetConfigJson.ReadString(configJson, "text") ?? string.Empty;
+        var text = ConfigOrDefault(configJson, "text");
         return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["text"] = Encode(text)
         };
-    }
-
-    protected override string RenderFallbackHtml(
-        IReadOnlyDictionary<string, string> tokens,
-        string? configJson)
-    {
-        var text = tokens.GetValueOrDefault("text") ?? string.Empty;
-        return $"        <h1 class=\"zest-widget-heading\">{text}</h1>\n";
     }
 }

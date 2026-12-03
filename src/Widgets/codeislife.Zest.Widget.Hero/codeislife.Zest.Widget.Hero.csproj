@@ -9,5 +9,10 @@
   <ItemGroup>
     <EmbeddedResource Include="zest.widget.json" />
     <EmbeddedResource Include="templates/widgets/hero-slideshow.html" LogicalName="zest.widget.templates.hero-slideshow.html" />
+    <EmbeddedResource Include="templates/widgets/hero-slideshow.media.html" LogicalName="zest.widget.templates.hero-slideshow.media.html" />
+    <EmbeddedResource Include="templates/widgets/hero-slideshow.media-empty.html" LogicalName="zest.widget.templates.hero-slideshow.media-empty.html" />
+    <EmbeddedResource Include="templates/widgets/hero-slideshow.eyebrow.html" LogicalName="zest.widget.templates.hero-slideshow.eyebrow.html" />
+    <EmbeddedResource Include="templates/widgets/hero-slideshow.support.html" LogicalName="zest.widget.templates.hero-slideshow.support.html" />
+    <EmbeddedResource Include="templates/widgets/hero-slideshow.cta-secondary.html" LogicalName="zest.widget.templates.hero-slideshow.cta-secondary.html" />
   </ItemGroup>
 </Project>

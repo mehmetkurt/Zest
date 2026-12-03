@@ -1,0 +1,16 @@
+                      <script>
+                      (function () {
+                        var root = document.currentScript && document.currentScript.closest
+                          ? document.currentScript.closest('[data-quote-form="true"]')
+                          : document.querySelector('[data-quote-form="true"]');
+                        if (!root) return;
+                        var form = root.querySelector('form');
+                        if (!form) return;
+                        var params = new URLSearchParams(window.location.search);
+                        var urun = params.get('urun') || params.get('product') || root.getAttribute('data-product-slug') || '';
+                        var product = form.querySelector('[name="product"]');
+                        if (product && urun && !String(product.value || '').trim()) {
+                          product.value = urun;
+                        }
+                      })();
+                      </script>
