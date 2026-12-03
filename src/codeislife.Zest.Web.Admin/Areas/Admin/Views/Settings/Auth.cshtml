@@ -1,0 +1,170 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsAuthViewModel
+@{
+    ViewData["Title"] = "Auth / OIDC";
+    ViewData["Nav"] = "settings-auth";
+}
+
+<section class="zest-forms zest-settings-auth">
+    <p class="zest-lead">
+        Auth teşhis — <code>Zest:Auth</code> Mode / OIDC / ClaimMappings (salt okuma).
+        CookieStub varsayılan; canlı IdP yalnız <code>Mode=OpenIdConnect</code>.
+        Staff≠Audience full product OUT.
+    </p>
+    <p class="zest-meta"><a href="/admin/settings">← Ayarlar</a> · <a href="/admin/settings/users">Kullanıcılar</a></p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <h2 class="zest-forms-section-title">Mod</h2>
+    <div class="zest-forms-grid">
+        <label class="zest-field">
+            <span>Mode</span>
+            <input type="text" readonly value="@Model.Mode" />
+        </label>
+        <label class="zest-field zest-field-wide">
+            <span>Users yazma politikası</span>
+            <input type="text" readonly value="@Model.UsersWritePolicy" />
+        </label>
+    </div>
+    @if (!Model.UsersWritable)
+    {
+        <p class="zest-flash zest-flash-warn" role="status">
+            OIDC: Users CRUD kapalı. Yetki IdP role/group → <code>ClaimMappings</code> → <code>zest_permission</code>.
+        </p>
+    }
+
+    <h2 class="zest-forms-section-title">OpenIdConnect</h2>
+    <p class="zest-meta">
+        Authority + ClientId <code>Mode=OpenIdConnect</code> iken zorunlu (startup Validate).
+        Secret burada gösterilmez.
+    </p>
+    <div class="zest-forms-grid">
+        <label class="zest-field zest-field-wide">
+            <span>Authority</span>
+            <input type="text" readonly value="@(string.IsNullOrWhiteSpace(Model.Authority) ? "(boş)" : Model.Authority)" />
+        </label>
+        <label class="zest-field">
+            <span>ClientId</span>
+            <input type="text" readonly value="@(string.IsNullOrWhiteSpace(Model.ClientId) ? "(boş)" : Model.ClientId)" />
+        </label>
+        <label class="zest-field">
+            <span>ClientSecret</span>
+            <input type="text" readonly value="@(Model.HasClientSecret ? "(ayarlı)" : "(yok)")" />
+        </label>
+        <label class="zest-field">
+            <span>Callback</span>
+            <input type="text" readonly value="@Model.CallbackPath" />
+        </label>
+        <label class="zest-field">
+            <span>RoleClaimType</span>
+            <input type="text" readonly value="@Model.RoleClaimType" />
+        </label>
+        <label class="zest-field">
+            <span>NameClaimType</span>
+            <input type="text" readonly value="@Model.NameClaimType" />
+        </label>
+        <label class="zest-field zest-field-wide">
+            <span>Scopes</span>
+            <input type="text" readonly value="@string.Join(' ', Model.Scopes)" />
+        </label>
+    </div>
+
+    <h2 class="zest-forms-section-title">ClaimMappings (aktif)</h2>
+    <p class="zest-meta">
+        Kaynak: <code>Zest:Auth:ClaimMappings</code> (appsettings). OnTokenValidated +
+        <code>IClaimsTransformation</code> → <code>zest_permission</code>.
+    </p>
+    @if (Model.ClaimMappings.Count == 0)
+    {
+        <p class="zest-meta">Aktif mapping yok (CookieStub için normal). OIDC açmadan önce örnekleri appsettings’e kopyalayın.</p>
+    }
+    else
+    {
+        <div class="zest-forms-list-wrap">
+            <table class="zest-dt-table">
+                <thead>
+                    <tr>
+                        <th>SourceClaimType</th>
+                        <th>SourceValue</th>
+                        <th>Permission</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.ClaimMappings)
+                {
+                    <tr>
+                        <td><code>@row.SourceClaimType</code></td>
+                        <td><code>@row.SourceValue</code></td>
+                        <td><code>@row.Permission</code></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h2 class="zest-forms-section-title">Örnek mapping’ler (uygulanmaz)</h2>
+    <p class="zest-meta"><code>ZestClaimMappingExamples.RecommendedRoleMappings</code> — admin/editor/publisher + passthrough.</p>
+    <div class="zest-forms-list-wrap">
+        <table class="zest-dt-table">
+            <thead>
+                <tr>
+                    <th>SourceClaimType</th>
+                    <th>SourceValue</th>
+                    <th>Permission</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Model.ExampleMappings.Take(8))
+            {
+                <tr>
+                    <td><code>@row.SourceClaimType</code></td>
+                    <td><code>@row.SourceValue</code></td>
+                    <td><code>@row.Permission</code></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="zest-meta">… toplam @Model.ExampleMappings.Count örnek kural (runbook).</p>
+
+    <h2 class="zest-forms-section-title">Probe — IdP claim → zest_permission</h2>
+    <p class="zest-meta">Aktif ClaimMappings ile dry-run (oturum açmaz). OIDC challenge smoke için unit testler.</p>
+    <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Settings" asp-action="AuthProbe">
+        @Html.AntiForgeryToken()
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>Claim tipi</span>
+                <input type="text" name="claimType" value="@Model.ProbeClaimType" placeholder="role" />
+            </label>
+            <label class="zest-field">
+                <span>Claim değeri</span>
+                <input type="text" name="claimValue" value="@Model.ProbeClaimValue" placeholder="editor" required />
+            </label>
+        </div>
+        <button type="submit" class="zest-btn zest-btn-primary">Eşle</button>
+    </form>
+    @if (Model.ProbePermissions.Count > 0)
+    {
+        <p class="zest-flash zest-flash-ok" role="status">
+            Sonuç: @string.Join(" · ", Model.ProbePermissions)
+        </p>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.ProbeClaimValue))
+    {
+        <p class="zest-flash zest-flash-warn" role="status">
+            Eşleşme yok — ClaimMappings boş veya değer uyuşmuyor.
+        </p>
+    }
+
+    <p class="zest-meta">
+        API: <code>GET /admin/api/settings/auth</code> ·
+        Login OIDC: <code>/admin/account/login</code> → challenge
+    </p>
+</section>

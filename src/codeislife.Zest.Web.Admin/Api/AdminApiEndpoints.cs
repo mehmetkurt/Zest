@@ -802,6 +802,58 @@ public static class AdminApiEndpoints
         var settings = api.MapGroup("/settings")
             .RequireAuthorization(ZestAuthPolicies.CanManageSettings);
 
+        settings.MapGet("/auth", (IOptions<ZestAuthOptions> authOptions) =>
+        {
+            var auth = authOptions.Value;
+            var oidc = auth.OpenIdConnect;
+            return Results.Json(new
+            {
+                mode = auth.Mode.ToString(),
+                usersWritable = auth.Mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity,
+                openIdConnect = new
+                {
+                    authority = oidc.Authority,
+                    clientId = oidc.ClientId,
+                    hasClientSecret = !string.IsNullOrWhiteSpace(oidc.ClientSecret),
+                    callbackPath = oidc.CallbackPath,
+                    roleClaimType = oidc.RoleClaimType,
+                    nameClaimType = oidc.NameClaimType,
+                    scopes = oidc.Scopes
+                },
+                claimMappings = auth.ClaimMappings.Select(r => new
+                {
+                    sourceClaimType = r.SourceClaimType,
+                    sourceValue = r.SourceValue,
+                    permission = r.Permission
+                }),
+                exampleMappingCount = ZestClaimMappingExamples.RecommendedRoleMappings.Count,
+                probeNote = "POST /admin/settings/auth/probe (Razor) veya unit smoke; API dry-run yok."
+            });
+        });
+
+        settings.MapPost("/auth/probe", (
+            AuthClaimProbeRequest? request,
+            IOptions<ZestAuthOptions> authOptions,
+            IZestPermissionClaimMapper mapper) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.ClaimValue))
+                return Results.BadRequest(new { error = "claimValue gerekli." });
+
+            var type = string.IsNullOrWhiteSpace(request.ClaimType)
+                ? authOptions.Value.OpenIdConnect.RoleClaimType
+                : request.ClaimType.Trim();
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(type, request.ClaimValue.Trim()), new Claim(ClaimTypes.Name, "probe")],
+                "oidc-probe"));
+            var mapped = mapper.MapPermissions(principal);
+            return Results.Json(new
+            {
+                claimType = type,
+                claimValue = request.ClaimValue.Trim(),
+                permissions = mapped
+            });
+        });
+
         settings.MapGet("/themes", (IZestThemeRegistry themes) =>
         {
             var activeId = themes.ActiveThemeId;
@@ -1187,6 +1239,8 @@ public static class AdminApiEndpoints
         displayName = user.DisplayName,
         permissions = user.Permissions
     };
+
+    private sealed record AuthClaimProbeRequest(string? ClaimType, string? ClaimValue);
 
     private sealed record ActivateThemeRequest(string? ThemeId);
 

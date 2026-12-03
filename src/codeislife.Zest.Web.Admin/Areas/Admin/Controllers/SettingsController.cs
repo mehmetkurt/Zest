@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Settings;
@@ -5,11 +6,12 @@ using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Ayarlar — site kimliği/chrome + Forms Notify + tema listesi/aktivasyon + widget enable/disable.
+/// Ayarlar — site kimliği/chrome + Forms Notify + Auth teşhis + tema/widget.
 /// Theme/widget marketplace yok; registry yüzeyi.
 /// </summary>
 [Area("Admin")]
@@ -22,7 +24,9 @@ public sealed class SettingsController(
     IZestSettings settings,
     IZestSiteSettingsStore siteSettingsStore,
     IZestFormsNotifySettings formsNotifySettings,
-    IZestFormsNotifySettingsStore formsNotifyStore) : Controller
+    IZestFormsNotifySettingsStore formsNotifyStore,
+    IOptions<ZestAuthOptions> authOptions,
+    IZestPermissionClaimMapper permissionMapper) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -236,12 +240,95 @@ public sealed class SettingsController(
     private static string? EmptyToNull(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
+    [HttpGet("auth")]
+    public IActionResult Auth()
+    {
+        ViewData["Title"] = "Auth / OIDC";
+        ViewData["Nav"] = "settings-auth";
+        return View(BuildAuthViewModel());
+    }
+
+    [HttpPost("auth/probe")]
+    [ValidateAntiForgeryToken]
+    public IActionResult AuthProbe(string? claimType, string? claimValue)
+    {
+        ViewData["Title"] = "Auth / OIDC";
+        ViewData["Nav"] = "settings-auth";
+
+        var type = string.IsNullOrWhiteSpace(claimType)
+            ? authOptions.Value.OpenIdConnect.RoleClaimType
+            : claimType.Trim();
+        var value = claimValue?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            TempData["Error"] = "Claim değeri gerekli (ör. editor / admin).";
+            return RedirectToAction(nameof(Auth));
+        }
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(type, value), new Claim(ClaimTypes.Name, "probe")],
+            authenticationType: "oidc-probe"));
+        var mapped = permissionMapper.MapPermissions(principal);
+        var model = BuildAuthViewModel();
+        model.ProbeClaimType = type;
+        model.ProbeClaimValue = value;
+        model.ProbePermissions = mapped;
+        return View("Auth", model);
+    }
+
     [HttpGet("forms-notify")]
     public IActionResult FormsNotify()
     {
         ViewData["Title"] = "Forms Notify";
         ViewData["Nav"] = "settings-forms-notify";
         return View(BuildFormsNotifyViewModel());
+    }
+
+    private SettingsAuthViewModel BuildAuthViewModel()
+    {
+        var auth = authOptions.Value;
+        var oidc = auth.OpenIdConnect;
+        return new SettingsAuthViewModel
+        {
+            Mode = auth.Mode,
+            UsersWritable = auth.Mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity,
+            UsersWritePolicy = auth.Mode switch
+            {
+                ZestAuthMode.CookieStub =>
+                    "CookieStub: /admin/settings/users yazılabilir (store CRUD).",
+                ZestAuthMode.OpenIdConnect =>
+                    "OpenIdConnect: Users yazma kapalı — IdP birincil; Admin liste teşhis stub.",
+                ZestAuthMode.AspNetIdentity =>
+                    "AspNetIdentity: Users yazılabilir (UserManager + EF; HostWiringComplete).",
+                _ => "Bilinmeyen mod."
+            },
+            Authority = oidc.Authority,
+            ClientId = oidc.ClientId,
+            HasClientSecret = !string.IsNullOrWhiteSpace(oidc.ClientSecret),
+            CallbackPath = oidc.CallbackPath,
+            RoleClaimType = oidc.RoleClaimType,
+            NameClaimType = oidc.NameClaimType,
+            Scopes = oidc.Scopes,
+            ClaimMappings = auth.ClaimMappings
+                .Select(r => new SettingsClaimMappingRow
+                {
+                    SourceClaimType = r.SourceClaimType,
+                    SourceValue = r.SourceValue,
+                    Permission = r.Permission
+                })
+                .ToList(),
+            ExampleMappings = ZestClaimMappingExamples.RecommendedRoleMappings
+                .Select(r => new SettingsClaimMappingRow
+                {
+                    SourceClaimType = r.SourceClaimType,
+                    SourceValue = r.SourceValue,
+                    Permission = r.Permission
+                })
+                .ToList(),
+            ProbeClaimType = oidc.RoleClaimType,
+            ProbeClaimValue = string.Empty,
+            ProbePermissions = []
+        };
     }
 
     [HttpPost("forms-notify")]
@@ -447,6 +534,33 @@ public sealed class SettingsSiteViewModel
     public required string FloatingMailtoHref { get; init; }
     public required string FloatingMailtoLabel { get; init; }
     public required string FloatingMailtoAria { get; init; }
+}
+
+/// <summary>Ayarlar → Auth / OIDC teşhis view modeli.</summary>
+public sealed class SettingsAuthViewModel
+{
+    public required ZestAuthMode Mode { get; init; }
+    public required bool UsersWritable { get; init; }
+    public required string UsersWritePolicy { get; init; }
+    public required string Authority { get; init; }
+    public required string ClientId { get; init; }
+    public required bool HasClientSecret { get; init; }
+    public required string CallbackPath { get; init; }
+    public required string RoleClaimType { get; init; }
+    public required string NameClaimType { get; init; }
+    public required IReadOnlyList<string> Scopes { get; init; }
+    public required IReadOnlyList<SettingsClaimMappingRow> ClaimMappings { get; init; }
+    public required IReadOnlyList<SettingsClaimMappingRow> ExampleMappings { get; init; }
+    public string ProbeClaimType { get; set; } = "role";
+    public string ProbeClaimValue { get; set; } = string.Empty;
+    public IReadOnlyList<string> ProbePermissions { get; set; } = [];
+}
+
+public sealed class SettingsClaimMappingRow
+{
+    public required string SourceClaimType { get; init; }
+    public required string SourceValue { get; init; }
+    public required string Permission { get; init; }
 }
 
 /// <summary>Ayarlar → Forms Notify view modeli.</summary>

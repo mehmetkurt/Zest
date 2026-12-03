@@ -238,15 +238,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — medya alt envanter (Phase 8 madde 8)
-- [x] **Context `docs/zest-phase-8.md`** — madde 8
-- [x] **Context `docs/zest-platform-operator-runbook.md`** — alt inventory + BlockPublishOnMissingAlt
+- [x] **README durum tablosu** — OIDC ClaimMappings teşhis (Phase 8 madde 9)
+- [x] **Context `docs/zest-phase-8.md`** — madde 9
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — Auth/OIDC ClaimMappings
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.6**)
-- [x] **Breaking API / sözleşme** — additive alt inventory API + publish soft/hard; S3 OUT
+- [x] **Breaking API / sözleşme** — additive `/admin/settings/auth` + probe API; CookieStub varsayılan; canlı IdP OUT zorunluluğu yok
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 8** — handoff `internal/phase-8-media-alt-inventory.md`
+- [x] **Context Phase 8** — handoff `internal/phase-8-oidc-claim-mappings.md`
 
 ## Notlar
 

@@ -7,13 +7,20 @@
 <section class="zest-settings zest-forms">
     <p class="zest-lead">
         Admin kullanıcıları — CookieStub store üzerinde liste / davet / yetki.
-        OIDC ve AspNetIdentity’de IdP / UserManager birincildir; paralel auth yok.
+        OIDC’de IdP birincil (yazma kapalı); AspNetIdentity’de UserManager birincil; paralel auth yok.
     </p>
     <p class="zest-meta">
         Mod: <code>@Model.AuthMode</code>
         · <a href="/admin/settings">Ayarlar</a>
+        · <a href="/admin/settings/auth">Auth / ClaimMappings</a>
     </p>
     <p class="zest-meta">@Model.ModeNotice</p>
+    @if (!Model.CanMutate)
+    {
+        <p class="zest-flash zest-flash-warn" role="status">
+            Yazma kapalı. Yetkiler IdP claim → <code>Zest:Auth:ClaimMappings</code> → <code>zest_permission</code>.
+        </p>
+    }
 
     @if (TempData["Message"] is string message)
     {
