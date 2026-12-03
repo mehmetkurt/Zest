@@ -1,0 +1,74 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.FormDetailModel
+@{
+    var form = Model.Definition;
+    ViewData["Title"] = form.Name;
+    ViewData["Nav"] = "forms";
+}
+
+<section class="zest-forms-detail">
+    <p class="zest-meta">
+        <a href="/admin/forms">← Formlar</a>
+        · slug <code>@form.Slug</code>
+        · @(form.IsPublished ? "yayında" : "taslak")
+        · Public submit: <code>POST /api/forms/@form.Slug/submit</code>
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(form.Description))
+    {
+        <p class="zest-lead">@form.Description</p>
+    }
+
+    <h2 class="zest-forms-section-title">Alanlar</h2>
+    <ul class="zest-forms-fields">
+        @foreach (var field in form.Fields)
+        {
+            <li>
+                <strong>@field.Label</strong>
+                <span class="zest-forms-card-meta">
+                    <code>@field.Key</code> · @field.FieldType @(field.Required ? "· zorunlu" : "")
+                    @if (field.Options.Count > 0)
+                    {
+                        <text>· @string.Join(", ", field.Options)</text>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+
+    <h2 class="zest-forms-section-title">Gönderimler (@Model.Submissions.Count)</h2>
+    @if (Model.Submissions.Count == 0)
+    {
+        <p class="zest-forms-empty">Henüz gönderim yok.</p>
+    }
+    else
+    {
+        <div class="zest-forms-table-wrap">
+            <table class="zest-forms-table">
+                <thead>
+                    <tr>
+                        <th>Zaman (UTC)</th>
+                        <th>Id</th>
+                        <th>Değerler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var submission in Model.Submissions)
+                    {
+                        <tr>
+                            <td>@submission.SubmittedAtUtc.ToString("u")</td>
+                            <td><code>@submission.Id</code></td>
+                            <td>
+                                <ul class="zest-forms-values">
+                                    @foreach (var pair in submission.Values)
+                                    {
+                                        <li><code>@pair.Key</code>: @pair.Value</li>
+                                    }
+                                </ul>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

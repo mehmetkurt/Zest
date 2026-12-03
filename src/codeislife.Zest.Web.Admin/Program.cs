@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Modules.Contents;
@@ -97,6 +98,119 @@ app.MapDelete("/admin/api/media/{id:guid}", async (Guid id, IMediaLibrary librar
     return deleted ? Results.NoContent() : Results.NotFound();
 });
 
+app.MapGet("/admin/api/forms", async (IFormRuntime forms, CancellationToken cancellationToken) =>
+{
+    var definitions = await forms.ListDefinitionsAsync(cancellationToken).ConfigureAwait(false);
+    return Results.Json(definitions.Select(ToFormApi));
+});
+
+app.MapGet("/admin/api/forms/{id:guid}", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
+{
+    var definition = await forms.GetDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
+    return definition is null ? Results.NotFound() : Results.Json(ToFormApi(definition));
+});
+
+app.MapPost("/admin/api/forms", async (CreateFormRequest? request, IFormRuntime forms, CancellationToken cancellationToken) =>
+{
+    if (request is null || string.IsNullOrWhiteSpace(request.Name))
+        return Results.BadRequest(new { error = "name gerekli." });
+
+    var fields = (request.Fields is { Count: > 0 } ? request.Fields : DefaultContactFields())
+        .Select(ToFieldInput)
+        .ToList();
+
+    try
+    {
+        var created = await forms.CreateDefinitionAsync(
+                request.Name,
+                request.Slug,
+                request.Description,
+                fields,
+                request.Publish,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return Results.Created($"/admin/api/forms/{created.Id}", ToFormApi(created));
+    }
+    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
+app.MapPut("/admin/api/forms/{id:guid}", async (Guid id, UpdateFormRequest? request, IFormRuntime forms, CancellationToken cancellationToken) =>
+{
+    if (request is null || string.IsNullOrWhiteSpace(request.Name))
+        return Results.BadRequest(new { error = "name gerekli." });
+    if (request.Fields is null || request.Fields.Count == 0)
+        return Results.BadRequest(new { error = "fields gerekli." });
+
+    try
+    {
+        var updated = await forms.UpdateDefinitionAsync(
+                id,
+                request.Name,
+                request.Slug,
+                request.Description,
+                request.Fields.Select(ToFieldInput).ToList(),
+                request.Publish,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return updated is null ? Results.NotFound() : Results.Json(ToFormApi(updated));
+    }
+    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
+app.MapDelete("/admin/api/forms/{id:guid}", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
+{
+    var deleted = await forms.DeleteDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
+    return deleted ? Results.NoContent() : Results.NotFound();
+});
+
+app.MapGet("/admin/api/forms/{id:guid}/submissions", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
+{
+    var definition = await forms.GetDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
+    if (definition is null)
+        return Results.NotFound();
+
+    var submissions = await forms.ListSubmissionsAsync(id, cancellationToken).ConfigureAwait(false);
+    return Results.Json(submissions.Select(ToSubmissionApi));
+});
+
+// Admin smoke / runtime doğrulama — Content submit Public `/api/forms/{slug}/submit`
+app.MapPost("/admin/api/forms/{slug}/submit", async (
+    string slug,
+    HttpRequest request,
+    IFormRuntime forms,
+    CancellationToken cancellationToken) =>
+{
+    IReadOnlyDictionary<string, string?> values;
+    if (request.HasFormContentType)
+    {
+        var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+        values = form.ToDictionary(
+            kv => kv.Key,
+            kv => (string?)kv.Value.ToString(),
+            StringComparer.OrdinalIgnoreCase);
+    }
+    else
+    {
+        var body = await request.ReadFromJsonAsync<Dictionary<string, string?>>(cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        if (body is null)
+            return Results.BadRequest(new { error = "JSON veya form-urlencoded body bekleniyor." });
+        values = body;
+    }
+
+    var result = await forms.SubmitAsync(slug, values, cancellationToken).ConfigureAwait(false);
+    if (!result.Succeeded)
+        return Results.ValidationProblem(result.Errors.ToDictionary(kv => kv.Key, kv => new[] { kv.Value }));
+
+    return Results.Created($"/admin/api/forms/{result.Submission!.FormId}/submissions", ToSubmissionApi(result.Submission));
+});
+
 app.MapAreaControllerRoute(
     name: "admin",
     areaName: "Admin",
@@ -120,3 +234,76 @@ static object ToApi(MediaAssetDocument asset) => new
     createdAtUtc = asset.CreatedAtUtc,
     updatedAtUtc = asset.UpdatedAtUtc
 };
+
+static object ToFormApi(FormDefinitionDocument form) => new
+{
+    id = form.Id,
+    name = form.Name,
+    slug = form.Slug,
+    description = form.Description,
+    isPublished = form.IsPublished,
+    fields = form.Fields.Select(f => new
+    {
+        key = f.Key,
+        label = f.Label,
+        fieldType = f.FieldType.ToString(),
+        required = f.Required,
+        placeholder = f.Placeholder,
+        options = f.Options,
+        sortOrder = f.SortOrder
+    }),
+    createdAtUtc = form.CreatedAtUtc,
+    updatedAtUtc = form.UpdatedAtUtc
+};
+
+static object ToSubmissionApi(FormSubmissionDocument submission) => new
+{
+    id = submission.Id,
+    formId = submission.FormId,
+    formSlug = submission.FormSlug,
+    values = submission.Values,
+    submittedAtUtc = submission.SubmittedAtUtc
+};
+
+static FormFieldInput ToFieldInput(FormFieldRequest field) => new()
+{
+    Key = field.Key,
+    Label = field.Label,
+    FieldType = Enum.TryParse<FormFieldType>(field.FieldType, ignoreCase: true, out var type)
+        ? type
+        : FormFieldType.Text,
+    Required = field.Required,
+    Placeholder = field.Placeholder,
+    Options = field.Options,
+    SortOrder = field.SortOrder
+};
+
+static List<FormFieldRequest> DefaultContactFields() =>
+[
+    new FormFieldRequest("name", "Ad Soyad", "Text", true, null, null, 1),
+    new FormFieldRequest("email", "E-posta", "Email", true, null, null, 2),
+    new FormFieldRequest("message", "Mesaj", "TextArea", true, null, null, 3)
+];
+
+internal sealed record CreateFormRequest(
+    string Name,
+    string? Slug,
+    string? Description,
+    bool Publish = true,
+    IReadOnlyList<FormFieldRequest>? Fields = null);
+
+internal sealed record UpdateFormRequest(
+    string Name,
+    string? Slug,
+    string? Description,
+    bool? Publish,
+    IReadOnlyList<FormFieldRequest> Fields);
+
+internal sealed record FormFieldRequest(
+    string Key,
+    string Label,
+    string? FieldType = "Text",
+    bool Required = false,
+    string? Placeholder = null,
+    IReadOnlyList<string>? Options = null,
+    int SortOrder = 0);

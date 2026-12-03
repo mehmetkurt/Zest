@@ -29,13 +29,13 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Proje | Rol |
 |-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media sözleşmeleri |
-| `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, Row/Cell/Widget, `PageRevision`) |
+| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms sözleşmeleri |
+| `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
 | `codeislife.Zest.Infrastructure` | Stub implementasyonlar (ledger, in-memory blob, theme) |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
-| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media birim testleri |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms birim testleri |
 
 ### Modules / Theme sözleşmeleri
 
@@ -52,10 +52,11 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); in-memory store |
 | Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + Admin `/admin/media` picker; transform/pipeline yok |
+| Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; advanced builder UI yok |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public HTML render; marketplace yok |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
-| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub draft senkron (`/hubs/preview`); `/admin/pages/{id}/preview`; `/admin/media` + `/admin/api/media`; `/admin/api/features` |
-| Public host | Aktif tema zone render (`/`) + `/_zest/theme` + `/themes/default/theme.css` |
+| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub draft senkron (`/hubs/preview`); `/admin/pages/{id}/preview`; `/admin/media` + `/admin/api/media`; `/admin/forms` + `/admin/api/forms`; `/admin/api/features` |
+| Public host | Aktif tema zone render (`/`) + `/_zest/theme` + Content Forms API (`/api/forms/{slug}`) + `/themes/default/theme.css` |
 | `packages/zest-canvas` | React 19 island 0.3.0 — DnD/edit + SignalR PreviewHub publisher/consumer; marketplace yok |
 
 ## Ağaç
@@ -118,13 +119,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Media kütüphanesi: blob + Admin picker
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Media library + picker IN; transform/pipeline OUT
-- [x] **Context `docs/zest-agent-rules/`** — `02-modules` Media kütüphane notu
-- [x] **Module / theme manifest** — `Zest.Media` 0.2.0 EmbeddedResource (`zest.module.json`)
+- [x] **README durum tablosu** — Forms runtime: tanımlar + gönderimler
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Forms runtime IN; advanced builder UI OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` / `04-admin-frontend` Forms runtime notu
+- [x] **Module / theme manifest** — `Zest.Forms` 0.2.0 EmbeddedResource (`zest.module.json`)
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.3.0; `#zest-canvas` + `#zest-preview` + SignalR
-- [x] **Breaking API / sözleşme** — `IMediaLibrary` + `MediaAsset` + `IBlobStorage.DeleteAsync` (additive)
+- [x] **Breaking API / sözleşme** — `IFormRuntime` + `FormDefinition`/`FormSubmission` (additive)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

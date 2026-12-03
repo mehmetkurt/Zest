@@ -200,4 +200,101 @@
   .zest-media-dialog-body {
     @apply overflow-y-auto px-5 py-5;
   }
+
+  .zest-forms {
+    @apply flex flex-col gap-8;
+  }
+
+  .zest-forms-section-title {
+    @apply m-0 mb-3 text-base font-semibold text-zest-navy;
+  }
+
+  .zest-forms-create,
+  .zest-forms-list-wrap,
+  .zest-forms-detail {
+    @apply flex flex-col gap-4;
+  }
+
+  .zest-forms-create {
+    @apply rounded-lg border border-zest-line bg-zest-panel p-5;
+  }
+
+  .zest-forms-grid {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+  }
+
+  .zest-field {
+    @apply flex flex-col gap-1 text-sm font-medium text-zest-navy;
+  }
+
+  .zest-field-wide {
+    @apply md:col-span-2;
+  }
+
+  .zest-field-check {
+    @apply flex-row items-center gap-2 md:col-span-2;
+  }
+
+  .zest-field input[type="text"],
+  .zest-field textarea {
+    @apply rounded-md border border-zest-line bg-white px-3 py-2 text-sm font-normal text-zest-ink outline-none focus:border-zest-gold;
+  }
+
+  .zest-forms-list {
+    @apply m-0 flex list-none flex-col gap-3 p-0;
+  }
+
+  .zest-forms-card {
+    @apply flex items-center justify-between gap-4 rounded-lg border border-zest-line bg-zest-panel px-4 py-3;
+  }
+
+  .zest-forms-card-main {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  .zest-forms-card-title {
+    @apply text-sm font-semibold text-zest-navy no-underline hover:text-zest-gold;
+  }
+
+  .zest-forms-card-meta {
+    @apply text-xs text-zest-muted;
+  }
+
+  .zest-forms-empty {
+    @apply rounded-lg border border-dashed border-zest-line bg-zest-panel px-4 py-6 text-sm text-zest-muted;
+  }
+
+  .zest-forms-fields,
+  .zest-forms-values {
+    @apply m-0 flex list-none flex-col gap-2 p-0 text-sm;
+  }
+
+  .zest-forms-table-wrap {
+    @apply overflow-x-auto rounded-lg border border-zest-line bg-zest-panel;
+  }
+
+  .zest-forms-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .zest-forms-table th,
+  .zest-forms-table td {
+    @apply border-b border-zest-line px-4 py-3 align-top;
+  }
+
+  .zest-forms-table th {
+    @apply bg-zest-surface font-semibold text-zest-navy;
+  }
+
+  .zest-flash {
+    @apply rounded-md px-3 py-2 text-sm;
+  }
+
+  .zest-flash-ok {
+    @apply border border-emerald-200 bg-emerald-50 text-emerald-900;
+  }
+
+  .zest-flash-error {
+    @apply border border-red-200 bg-red-50 text-red-800;
+  }
 }
