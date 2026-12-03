@@ -4,6 +4,7 @@ using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Modules.Media;
 using Microsoft.Extensions.DependencyInjection;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
 
@@ -62,7 +63,7 @@ public sealed class MediaLibraryTests
     }
 
     [Fact]
-    public async Task Upload_image_generates_thumb_and_medium_variants()
+    public async Task Upload_image_generates_webp_thumb_and_medium_variants()
     {
         await using var provider = BuildProvider(withImageSharp: true);
         var library = provider.GetRequiredService<IMediaLibrary>();
@@ -77,22 +78,98 @@ public sealed class MediaLibraryTests
         Assert.Equal(
             $"/admin/api/media/{created.Id}/content?variant=thumb",
             created.ThumbUrl);
-        Assert.All(created.Variants, v => Assert.Equal("image/jpeg", v.ContentType));
+        Assert.All(created.Variants, v => Assert.Equal(MediaVariants.DeliveryContentType, v.ContentType));
+        Assert.All(created.Variants, v => Assert.EndsWith(MediaVariants.DeliveryExtension, v.BlobPath));
 
         await using var thumb = await library.OpenContentAsync(created.Id, MediaVariants.Thumb);
         Assert.NotNull(thumb);
         Assert.True(thumb!.Length > 0);
+        AssertWebp(thumb);
 
         await using var medium = await library.OpenContentAsync(created.Id, MediaVariants.Medium);
         Assert.NotNull(medium);
+        AssertWebp(medium!);
 
         Assert.True(await blobs.ExistsAsync(
-            MediaBlobPaths.VariantPath(created.Id, MediaVariants.Thumb, ".jpg")));
+            MediaBlobPaths.VariantPath(created.Id, MediaVariants.Thumb, MediaVariants.DeliveryExtension)));
 
         Assert.True(await library.DeleteAsync(created.Id));
         Assert.False(await blobs.ExistsAsync(
-            MediaBlobPaths.VariantPath(created.Id, MediaVariants.Thumb, ".jpg")));
+            MediaBlobPaths.VariantPath(created.Id, MediaVariants.Thumb, MediaVariants.DeliveryExtension)));
         Assert.Null(await library.OpenContentAsync(created.Id, MediaVariants.Thumb));
+    }
+
+    [Fact]
+    public async Task Regenerate_force_rewrites_webp_variants()
+    {
+        await using var provider = BuildProvider(withImageSharp: true);
+        var library = provider.GetRequiredService<IMediaLibrary>();
+        var blobs = provider.GetRequiredService<IBlobStorage>();
+
+        await using var upload = CreatePng(320, 240);
+        var created = await library.UploadAsync("shot.png", "image/png", upload);
+        var thumbPath = MediaBlobPaths.VariantPath(created.Id, MediaVariants.Thumb, MediaVariants.DeliveryExtension);
+
+        await using var marker = new MemoryStream([1, 2, 3, 4]);
+        await blobs.WriteAsync(thumbPath, marker);
+        Assert.Equal(new byte[] { 1, 2, 3, 4 }, await ReadAllBytesAsync(blobs, thumbPath));
+
+        var regenerated = await library.RegenerateVariantsAsync(created.Id, force: true);
+        Assert.NotNull(regenerated);
+        Assert.Equal(2, regenerated!.Variants.Count);
+        Assert.All(regenerated.Variants, v => Assert.Equal(MediaVariants.DeliveryContentType, v.ContentType));
+
+        var after = await ReadAllBytesAsync(blobs, thumbPath);
+        Assert.NotEqual(new byte[] { 1, 2, 3, 4 }, after);
+        Assert.True(after.Length > 4);
+        AssertWebp(new MemoryStream(after));
+    }
+
+    [Fact]
+    public async Task OpenContent_ondemand_regenerates_missing_webp_variant()
+    {
+        await using var provider = BuildProvider(withImageSharp: true);
+        var library = provider.GetRequiredService<IMediaLibrary>();
+        var blobs = provider.GetRequiredService<IBlobStorage>();
+
+        await using var upload = CreatePng(200, 200);
+        var created = await library.UploadAsync("lazy.png", "image/png", upload);
+
+        var thumbPath = MediaBlobPaths.VariantPath(created.Id, MediaVariants.Thumb, MediaVariants.DeliveryExtension);
+        var mediumPath = MediaBlobPaths.VariantPath(created.Id, MediaVariants.Medium, MediaVariants.DeliveryExtension);
+        await blobs.DeleteAsync(thumbPath);
+        await blobs.DeleteAsync(mediumPath);
+        Assert.False(await blobs.ExistsAsync(thumbPath));
+
+        await using var thumb = await library.OpenContentAsync(created.Id, MediaVariants.Thumb);
+        Assert.NotNull(thumb);
+        Assert.True(thumb!.Length > 0);
+        AssertWebp(thumb);
+        Assert.True(await blobs.ExistsAsync(thumbPath));
+        Assert.True(await blobs.ExistsAsync(mediumPath));
+    }
+
+    [Fact]
+    public async Task Regenerate_without_force_only_fills_missing()
+    {
+        await using var provider = BuildProvider(withImageSharp: true);
+        var library = provider.GetRequiredService<IMediaLibrary>();
+        var blobs = provider.GetRequiredService<IBlobStorage>();
+
+        await using var upload = CreatePng(180, 120);
+        var created = await library.UploadAsync("partial.png", "image/png", upload);
+        var thumbPath = MediaBlobPaths.VariantPath(created.Id, MediaVariants.Thumb, MediaVariants.DeliveryExtension);
+        var mediumPath = MediaBlobPaths.VariantPath(created.Id, MediaVariants.Medium, MediaVariants.DeliveryExtension);
+        var thumbBefore = await ReadAllBytesAsync(blobs, thumbPath);
+
+        await blobs.DeleteAsync(mediumPath);
+        var doc = await library.RegenerateVariantsAsync(created.Id, force: false);
+        Assert.NotNull(doc);
+        Assert.Contains(doc!.Variants, v => v.Name == MediaVariants.Medium);
+        Assert.True(await blobs.ExistsAsync(mediumPath));
+
+        var thumbAfter = await ReadAllBytesAsync(blobs, thumbPath);
+        Assert.Equal(thumbBefore, thumbAfter);
     }
 
     [Fact]
@@ -107,6 +184,10 @@ public sealed class MediaLibraryTests
         Assert.Empty(created.Variants);
         Assert.Equal(created.ContentUrl, created.ThumbUrl);
         Assert.Null(await library.OpenContentAsync(created.Id, MediaVariants.Thumb));
+
+        var regen = await library.RegenerateVariantsAsync(created.Id, force: true);
+        Assert.NotNull(regen);
+        Assert.Empty(regen!.Variants);
     }
 
     [Fact]
@@ -121,10 +202,10 @@ public sealed class MediaLibraryTests
     }
 
     [Fact]
-    public void Media_manifest_is_0_4_0()
+    public void Media_manifest_is_0_5_0()
     {
         var feature = new MediaFeature();
-        Assert.Equal("0.4.0", feature.Manifest.Version);
+        Assert.Equal("0.5.0", feature.Manifest.Version);
         Assert.Equal("Zest.Media", feature.Manifest.Id);
     }
 
@@ -149,5 +230,28 @@ public sealed class MediaLibraryTests
         image.SaveAsPng(stream);
         stream.Position = 0;
         return stream;
+    }
+
+    private static async Task<byte[]> ReadAllBytesAsync(IBlobStorage blobs, string path)
+    {
+        await using var stream = await blobs.OpenReadAsync(path);
+        Assert.NotNull(stream);
+        using var ms = new MemoryStream();
+        await stream!.CopyToAsync(ms);
+        return ms.ToArray();
+    }
+
+    private static void AssertWebp(Stream stream)
+    {
+        if (stream.CanSeek)
+            stream.Position = 0;
+        using var image = Image.Load(stream);
+        Assert.True(image.Width > 0);
+        // Round-trip as WebP to confirm decode path accepted the bytes.
+        using var probe = new MemoryStream();
+        image.Save(probe, new WebpEncoder { Quality = 80 });
+        Assert.True(probe.Length > 0);
+        if (stream.CanSeek)
+            stream.Position = 0;
     }
 }

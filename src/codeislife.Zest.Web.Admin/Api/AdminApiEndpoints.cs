@@ -268,11 +268,16 @@ public static class AdminApiEndpoints
                 : asset.Variants.FirstOrDefault(v =>
                       string.Equals(v.Name, MediaVariants.Normalize(variant!), StringComparison.OrdinalIgnoreCase))
                   ?.ContentType
-                  ?? "image/jpeg";
+                  ?? MediaVariants.DeliveryContentType;
 
+            var ext = isOriginal
+                ? Path.GetExtension(asset.FileName)
+                : (contentType.Equals(MediaVariants.LegacyJpegContentType, StringComparison.OrdinalIgnoreCase)
+                    ? MediaVariants.LegacyJpegExtension
+                    : MediaVariants.DeliveryExtension);
             var downloadName = isOriginal
                 ? asset.FileName
-                : $"{Path.GetFileNameWithoutExtension(asset.FileName)}-{MediaVariants.Normalize(variant!)}.jpg";
+                : $"{Path.GetFileNameWithoutExtension(asset.FileName)}-{MediaVariants.Normalize(variant!)}{ext}";
 
             return Results.File(stream, contentType, fileDownloadName: downloadName, enableRangeProcessing: true);
         });
@@ -301,6 +306,18 @@ public static class AdminApiEndpoints
                 .ConfigureAwait(false);
 
             return Results.Created($"{ZestApiSurfaces.AdminPrefix}/media/{asset.Id}", ToMediaApi(asset));
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
+
+        api.MapPost("/media/{id:guid}/regenerate", async (
+            Guid id,
+            bool? force,
+            IMediaLibrary library,
+            CancellationToken cancellationToken) =>
+        {
+            var asset = await library
+                .RegenerateVariantsAsync(id, force ?? false, cancellationToken)
+                .ConfigureAwait(false);
+            return asset is null ? Results.NotFound() : Results.Json(ToMediaApi(asset));
         }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
         api.MapDelete("/media/{id:guid}", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>

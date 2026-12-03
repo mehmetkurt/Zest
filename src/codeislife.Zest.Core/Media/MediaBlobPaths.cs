@@ -12,10 +12,22 @@ public static class MediaBlobPaths
         return $"media/{assetId:N}/v/{name}{ext.ToLowerInvariant()}";
     }
 
-    /// <summary>Bilinen JPEG varyant path’leri (thumb/medium).</summary>
-    public static IEnumerable<string> KnownJpegVariantPaths(Guid assetId)
+    /// <summary>Bilinen teslimat (WebP) varyant path’leri (thumb/medium).</summary>
+    public static IEnumerable<string> KnownDeliveryVariantPaths(Guid assetId)
     {
         foreach (var spec in MediaVariants.DefaultImageSpecs)
-            yield return VariantPath(assetId, spec.Name, ".jpg");
+            yield return VariantPath(assetId, spec.Name, MediaVariants.DeliveryExtension);
+    }
+
+    /// <summary>
+    /// Silme/force-regenerate temizliği — WebP + eski JPEG path’leri.
+    /// </summary>
+    public static IEnumerable<string> KnownCleanupVariantPaths(Guid assetId)
+    {
+        foreach (var spec in MediaVariants.DefaultImageSpecs)
+        {
+            yield return VariantPath(assetId, spec.Name, MediaVariants.DeliveryExtension);
+            yield return VariantPath(assetId, spec.Name, MediaVariants.LegacyJpegExtension);
+        }
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Medya kütüphanesi shell — picker + thumb varyant önizleme.</summary>
+/// <summary>Medya kütüphanesi shell — picker + WebP thumb/medium + regenerate.</summary>
 [Area("Admin")]
 [Authorize]
 public sealed class MediaController(IMediaLibrary library) : Controller
