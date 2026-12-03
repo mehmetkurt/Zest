@@ -10,7 +10,7 @@
         : string.Join(" · ", caps.Select(c => c.StartsWith("zest.", StringComparison.Ordinal)
             ? c["zest.".Length..]
             : c));
-    var menuItems = AdminMenu.GetItemsFor(p => User.HasZestPermission(p));
+    var menuTree = AdminMenu.GetTreeFor(p => User.HasZestPermission(p));
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -31,8 +31,9 @@
             <nav class="zest-nav">
 @{
     string? lastSection = null;
-    foreach (var item in menuItems)
+    foreach (var node in menuTree)
     {
+        var item = node.Item;
         var section = string.IsNullOrWhiteSpace(item.Section) ? ZestAdminMenuSections.Main : item.Section;
         if (!string.Equals(lastSection, section, StringComparison.OrdinalIgnoreCase))
         {
@@ -43,8 +44,8 @@
             }
             lastSection = section;
         }
-        var active = item.IsActive(nav) ? "is-active" : null;
-                <a class="zest-nav-link @active" href="@item.Href">@item.Label</a>
+        ViewData["MenuDepth"] = 0;
+        <partial name="_AdminMenuNode" model="node" />
     }
 }
             </nav>

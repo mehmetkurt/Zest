@@ -27,6 +27,9 @@ public sealed class ZestAdminMenuRegistry(
             .ToArray();
     }
 
+    public IReadOnlyList<ZestAdminMenuNode> GetTreeFor(Func<string, bool>? hasPermission) =>
+        ZestAdminMenuTree.Build(GetItemsFor(hasPermission));
+
     private IReadOnlyList<ZestAdminMenuItem> Build()
     {
         var byId = new Dictionary<string, ZestAdminMenuItem>(StringComparer.OrdinalIgnoreCase);

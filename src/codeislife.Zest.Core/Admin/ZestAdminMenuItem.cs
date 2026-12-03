@@ -14,8 +14,11 @@ public sealed class ZestAdminMenuItem
     [JsonPropertyName("label")]
     public required string Label { get; init; }
 
+    /// <summary>
+    /// Absolute Admin path. Boş → yalnızca grup başlığı (link yok; çocuklar <see cref="ParentId"/> ile bağlanır).
+    /// </summary>
     [JsonPropertyName("href")]
-    public required string Href { get; init; }
+    public string Href { get; init; } = "";
 
     /// <summary>ViewData["Nav"] ile eşleşen birincil anahtar.</summary>
     [JsonPropertyName("navKey")]
@@ -36,6 +39,20 @@ public sealed class ZestAdminMenuItem
     /// </summary>
     [JsonPropertyName("permission")]
     public string? Permission { get; init; }
+
+    /// <summary>
+    /// Üst menü <see cref="Id"/>. Boş/null → section kökü. Eksik parent → kök gibi davranır.
+    /// </summary>
+    [JsonPropertyName("parentId")]
+    public string? ParentId { get; init; }
+
+    /// <summary>
+    /// Opsiyonel ikon anahtarı (CSS <c>zest-nav-icon--{icon}</c>). Marketplace ikon seti OUT.
+    /// </summary>
+    [JsonPropertyName("icon")]
+    public string? Icon { get; init; }
+
+    public bool HasHref => !string.IsNullOrWhiteSpace(Href);
 
     public bool IsActive(string? currentNav)
     {

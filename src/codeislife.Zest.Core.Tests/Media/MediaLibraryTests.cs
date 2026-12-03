@@ -238,7 +238,7 @@ public sealed class MediaLibraryTests
     public void Media_manifest_is_0_5_0()
     {
         var feature = new MediaFeature();
-        Assert.Equal("0.5.1", feature.Manifest.Version);
+        Assert.Equal("0.5.2", feature.Manifest.Version);
         Assert.Equal("Zest.Media", feature.Manifest.Id);
     }
 
