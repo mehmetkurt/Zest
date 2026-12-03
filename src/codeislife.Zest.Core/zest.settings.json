@@ -1,5 +1,5 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "chrome": {
     "brand": "Zest",
     "floatingContact": {
@@ -154,6 +154,27 @@
         {
           "question": "Teklif nasıl alınır?",
           "answer": "Teklif Al formunu doldurun veya telefon / WhatsApp ile ulaşın. Ürün sayfasından da doğrudan talep açabilirsiniz."
+        }
+      ]
+    },
+    "testimonial": {
+      "heading": "Müşteri görüşleri",
+      "lead": "Kısa alıntılar — sayısal sayaçlardan ayrı sözlü kanıt.",
+      "items": [
+        {
+          "quote": "Ölçüye göre üretim ve yerinde montaj süreci net ilerledi.",
+          "name": "Ahmet K.",
+          "role": "İşletme sahibi"
+        },
+        {
+          "quote": "Teslim ve kurulum planı teklif aşamasında netleşti.",
+          "name": "Selin Y.",
+          "role": "Proje sorumlusu"
+        },
+        {
+          "quote": "Teknik ekip ihtiyaçlarımızı doğru anladı.",
+          "name": "Murat D.",
+          "role": "Çiftlik yöneticisi"
         }
       ]
     },

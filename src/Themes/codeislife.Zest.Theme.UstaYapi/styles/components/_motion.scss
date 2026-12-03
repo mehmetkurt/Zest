@@ -95,6 +95,18 @@
   }
 }
 
+@keyframes usta-testimonial-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .zest-floating-contact__slot {
   animation: usta-fab-in 420ms ease both;
 }
@@ -114,7 +126,8 @@
   .zest-widget-trust-counters__item,
   .zest-widget-project-gallery__item,
   .zest-widget-project-gallery__card,
-  .zest-widget-faq__item {
+  .zest-widget-faq__item,
+  .zest-widget-testimonial__item {
     transition: none !important;
     animation: none !important;
     transform: none !important;

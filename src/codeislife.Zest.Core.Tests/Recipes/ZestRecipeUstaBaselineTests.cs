@@ -13,6 +13,7 @@ using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
 using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.SpecList;
+using codeislife.Zest.Widget.Testimonial;
 using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.TrustCounters;
@@ -169,6 +170,7 @@ public sealed class ZestRecipeUstaBaselineTests
             typeof(TrustCountersWidgetStrategy).Assembly,
             typeof(ProjectGalleryWidgetStrategy).Assembly,
             typeof(FaqWidgetStrategy).Assembly,
+            typeof(TestimonialWidgetStrategy).Assembly,
             typeof(ProductGridWidgetStrategy).Assembly,
             typeof(SpecListWidgetStrategy).Assembly);
         services.AddZestRecipes();

@@ -10,6 +10,7 @@ using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
 using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.SpecList;
+using codeislife.Zest.Widget.Testimonial;
 using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.TrustCounters;
@@ -70,6 +71,8 @@ public sealed class WidgetMarkupTemplateTests
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(ProjectGalleryWidgetStrategy).Assembly, "project-gallery"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(FaqWidgetStrategy).Assembly, "faq"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(FaqWidgetStrategy).Assembly, "faq.item"));
+        Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(TestimonialWidgetStrategy).Assembly, "testimonial"));
+        Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(TestimonialWidgetStrategy).Assembly, "testimonial.item"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(QuoteFormWidgetStrategy).Assembly, "quote-form"));
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(QuoteFormWidgetStrategy).Assembly, "quote-form.field"));
     }
@@ -178,6 +181,10 @@ public sealed class WidgetMarkupTemplateTests
         Assert.Contains("data-faq=\"true\"", faq, StringComparison.Ordinal);
         Assert.Contains("<details", faq, StringComparison.Ordinal);
 
+        var testimonial = new TestimonialWidgetStrategy().RenderHtml(null);
+        Assert.Contains("data-testimonial=\"true\"", testimonial, StringComparison.Ordinal);
+        Assert.Contains("<blockquote", testimonial, StringComparison.Ordinal);
+
         var quote = new QuoteFormWidgetStrategy().RenderHtml("""{"heading":"Teklif"}""");
         Assert.Contains("data-quote-form=\"true\"", quote, StringComparison.Ordinal);
         Assert.Contains("name=\"phone\"", quote, StringComparison.Ordinal);
@@ -197,6 +204,7 @@ public sealed class WidgetMarkupTemplateTests
             typeof(TrustCountersWidgetStrategy).Assembly,
             typeof(ProjectGalleryWidgetStrategy).Assembly,
             typeof(FaqWidgetStrategy).Assembly,
+            typeof(TestimonialWidgetStrategy).Assembly,
             typeof(ProductGridWidgetStrategy).Assembly,
             typeof(SpecListWidgetStrategy).Assembly);
         return services.BuildServiceProvider();

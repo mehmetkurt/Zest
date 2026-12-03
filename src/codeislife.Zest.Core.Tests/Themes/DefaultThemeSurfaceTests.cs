@@ -89,7 +89,7 @@ public sealed class DefaultThemeSurfaceTests
 
         Assert.Equal("Zest.Theme.UstaYapi", theme.Manifest.Id);
         Assert.Equal("UstaYapi", theme.Manifest.Name);
-        Assert.Equal("0.2.3", theme.Manifest.Version);
+        Assert.Equal("0.2.4", theme.Manifest.Version);
         Assert.Equal(["Header", "Content", "Footer", "FloatingContact"], theme.Manifest.ZoneIds);
         Assert.Contains(theme.Manifest.Zones, z => z.Id == "FloatingContact" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
