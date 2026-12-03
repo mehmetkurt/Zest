@@ -23,6 +23,19 @@ public sealed class MediaAltRulesTests
     }
 
     [Fact]
+    public void RequireAlt_hard_gate_throws_only_when_enabled()
+    {
+        MediaAltRules.EnsureAltOrThrow("image/png", null, requireAlt: false);
+        MediaAltRules.EnsureAltOrThrow("application/pdf", null, requireAlt: true);
+        MediaAltRules.EnsureAltOrThrow("image/png", "Atölye", requireAlt: true);
+
+        var ex = Assert.Throws<MediaAltRequiredException>(
+            () => MediaAltRules.EnsureAltOrThrow("image/webp", "  ", requireAlt: true));
+        Assert.Contains("RequireAlt", ex.Message, StringComparison.Ordinal);
+        Assert.Equal(MediaAltRules.MissingAltRequiredMessage, ex.Message);
+    }
+
+    [Fact]
     public void Document_exposes_medium_url_and_alt_missing()
     {
         var missing = new MediaAssetDocument
