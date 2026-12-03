@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-zest-navy: #0b1f3a;
+  --color-zest-navy-soft: #142a4a;
+  --color-zest-gold: #c4a35a;
+  --color-zest-gold-soft: #e8d5a3;
+  --color-zest-ink: #0f172a;
+  --color-zest-muted: #64748b;
+  --color-zest-surface: #f7f5f0;
+  --color-zest-panel: #ffffff;
+  --color-zest-line: #e2e0d8;
+}
+
+@layer base {
+  html {
+    @apply h-full;
+  }
+
+  body.zest-admin {
+    @apply m-0 min-h-full bg-zest-surface font-sans text-zest-ink antialiased;
+  }
+
+  code {
+    @apply rounded bg-zest-gold-soft/40 px-1 py-0.5 text-[0.9em];
+  }
+}
+
+@layer components {
+  .zest-shell {
+    @apply flex min-h-screen;
+  }
+
+  .zest-sidebar {
+    @apply flex w-60 shrink-0 flex-col gap-2 border-r border-zest-navy-soft bg-zest-navy px-5 py-6 text-white;
+  }
+
+  .zest-brand {
+    @apply text-2xl font-semibold tracking-tight text-zest-gold no-underline;
+  }
+
+  .zest-brand-sub {
+    @apply m-0 mb-6 text-xs uppercase tracking-[0.14em] text-zest-gold-soft/80;
+  }
+
+  .zest-nav {
+    @apply flex flex-col gap-1;
+  }
+
+  .zest-nav-link {
+    @apply rounded-md px-3 py-2 text-sm font-medium text-white/80 no-underline transition hover:bg-white/10 hover:text-white;
+  }
+
+  .zest-nav-link.is-active {
+    @apply bg-white/10 text-zest-gold;
+  }
+
+  .zest-main {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .zest-header {
+    @apply border-b border-zest-line bg-zest-panel px-8 py-5;
+  }
+
+  .zest-header-title {
+    @apply m-0 text-xl font-semibold tracking-tight text-zest-navy;
+  }
+
+  .zest-content {
+    @apply flex-1 px-8 py-8;
+  }
+
+  .zest-lead {
+    @apply m-0 max-w-2xl text-base leading-relaxed text-zest-ink;
+  }
+
+  .zest-meta {
+    @apply mt-4 text-sm text-zest-muted;
+  }
+
+  .zest-canvas-mount {
+    @apply mt-6 min-h-60 rounded-lg border border-dashed border-zest-muted/50 bg-zest-panel p-6;
+  }
+
+  .zest-canvas-placeholder {
+    @apply m-0 text-sm text-zest-muted;
+  }
+}
