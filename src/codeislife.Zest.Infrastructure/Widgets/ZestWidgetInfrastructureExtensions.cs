@@ -16,6 +16,8 @@ public static class ZestWidgetInfrastructureExtensions
     /// </summary>
     public static IServiceCollection AddZestWidgets(this IServiceCollection services)
     {
+        services.TryAddSingleton<IWidgetMarkupTemplateResolver, ZestWidgetMarkupTemplateResolver>();
+
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWidgetRenderingStrategy, HeadingWidgetStrategy>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWidgetRenderingStrategy, TextWidgetStrategy>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWidgetRenderingStrategy, ImageWidgetStrategy>());

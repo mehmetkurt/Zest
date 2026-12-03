@@ -4,20 +4,42 @@ using codeislife.Zest.Core.Widgets;
 namespace codeislife.Zest.Widget.Callout;
 
 /// <summary>
-/// Örnek widget paketi — <c>callout</c> Public HTML render strategy.
+/// Örnek widget paketi — <c>callout</c> Public HTML; markup şablon + tema override.
 /// </summary>
-public sealed class CalloutWidgetStrategy : WidgetRenderingStrategyBase
+public sealed class CalloutWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 {
-    public override string RenderHtml(string? configJson)
+    public CalloutWidgetStrategy()
+        : this(null)
+    {
+    }
+
+    public CalloutWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
+        : base(templates)
+    {
+    }
+
+    protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
         var title = ReadString(configJson, "title") ?? string.Empty;
         var text = ReadString(configJson, "text") ?? string.Empty;
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["title"] = Encode(title),
+            ["text"] = Encode(text)
+        };
+    }
 
+    protected override string RenderFallbackHtml(
+        IReadOnlyDictionary<string, string> tokens,
+        string? configJson)
+    {
+        var title = tokens.GetValueOrDefault("title") ?? string.Empty;
+        var text = tokens.GetValueOrDefault("text") ?? string.Empty;
         return
             $"""
                     <aside class="zest-widget-callout" role="note">
-                      <strong class="zest-widget-callout-title">{Encode(title)}</strong>
-                      <p class="zest-widget-callout-text">{Encode(text)}</p>
+                      <strong class="zest-widget-callout-title">{title}</strong>
+                      <p class="zest-widget-callout-text">{text}</p>
                     </aside>
 
             """;
@@ -42,12 +64,4 @@ public sealed class CalloutWidgetStrategy : WidgetRenderingStrategyBase
             return null;
         }
     }
-
-    private static string Encode(string value) =>
-        value
-            .Replace("&", "&amp;", StringComparison.Ordinal)
-            .Replace("<", "&lt;", StringComparison.Ordinal)
-            .Replace(">", "&gt;", StringComparison.Ordinal)
-            .Replace("\"", "&quot;", StringComparison.Ordinal)
-            .Replace("'", "&#39;", StringComparison.Ordinal);
 }

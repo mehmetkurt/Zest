@@ -44,7 +44,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 - Feature: `IZestFeature` + gömülü `zest.module.json` (EmbeddedResource)
 - Theme: `IZestTheme` + gömülü `zest.theme.json` (zones/assets); paketler `Themes/`
 - Recipe: `IZestRecipe` / `IZestRecipeExecutor` + `*.zest.json` (baseline içerik/tema; marketplace yok)
-- Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`
+- Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`; **markup şablon** `templates/widgets/{id}.html` + tema override (`IWidgetMarkupTemplateResolver`; Callout dilimi)
 - Feature keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
 - Tema keşif: `AddZestThemes` / `AddZestTheme<T>` / `AddZestThemesFromAssemblies` / `UseZestThemes` + `IZestThemeRegistry.SetActive` (aktif Default; Harbor örnek; `Theme.UstaYapi` müşteri; marketplace yok)
 - Recipe: `AddZestRecipes` + `Zest:Recipes:RootPath` / `ApplyOnStartup` (boş = kör auto-apply yok)
@@ -60,7 +60,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article` + **`product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` (DataTable) + `/admin/api/catalog`; Public `/urunler` + `/urunler/{slug}` + Content `/api/products*`; fiyat gizlenebilir; related/PDF/video şema kancaları; ürün CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Teklif kutusu** `/admin/forms/inbox` (DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK zorunlu checkbox); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif`; submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
-| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.1** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; Public live HTML; marketplace yok; Theme.Forge/base değil |
+| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.2** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout widget markup override**; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; Public live HTML; marketplace yok; Theme.Forge/base değil |
 | **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + `recipes/baseline.zest.json` (Harbor + home) + **`recipes/usta-baseline.zest.json`** (UstaYapi + Header/Footer/FloatingContact panes + home/katalog/urun-ornek/iletisim/kvkk canvas stubs); `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
@@ -70,7 +70,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler** (`/admin/products`, `/admin/productcategories`); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama + klavye/`aria-sort`/pager label; jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog** `/urunler` + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (statik + live sayfa + katalog URL) + OG/Twitter/canonical meta + **perf/a11y MVP** (skip-link, `focus-visible`, img lazy+boyut, font preconnect/`display=swap`, FAB padding, kontrast) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`, `/api/products*`) + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA aria; draft yok |
-| Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image; paketler `Callout` + **`Hero`** + **`CategoryTiles`** + **`QuoteForm`** + **`TrustCounters` (`trust-counters`)** + **`ProjectGallery` (`project-gallery`)** + **`Faq` (`faq`)**; sahte yıldız yok; marketplace yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry` + **`IWidgetMarkupTemplateResolver`** (tema→paket şablon); builtin heading/text/image; paketler **`Callout` (şablon dilimi)** + **`Hero`** + **`CategoryTiles`** + **`QuoteForm`** + **`TrustCounters` (`trust-counters`)** + **`ProjectGallery` (`project-gallery`)** + **`Faq` (`faq`)**; sahte yıldız yok; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.0** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
@@ -216,13 +216,13 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — dokunulmadı (kod yok; yalnız Belgeler işaretçisi)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Admin içerik runbook (M10) IN; Phase 5 11/11
-- [x] **Context `docs/zest-agent-rules/`** — dokunulmadı
-- [x] **Module / theme / widget manifest** — dokunulmadı
+- [x] **README durum tablosu** — widget markup şablon + Theme.UstaYapi **0.2.2** callout override
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — widget-theme-render dilimi IN; Admin runbook (M10) + Phase 5 11/11; Razor Public rewrite OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02` / `03` + `docs/widget-theme-render.md`
+- [x] **Module / theme / widget manifest** — `Theme.UstaYapi` **0.2.2** (+ callout template); Callout embedded template
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.0**)
-- [x] **Breaking API / sözleşme** — yok (docs-only)
+- [x] **Breaking API / sözleşme** — yok (`RenderHtml` imzası aynı; şablon opt-in)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
 - [x] **Context Admin runbook** — `docs/usta-yapi-admin-content-runbook.md` + gaps M10 IN
 
