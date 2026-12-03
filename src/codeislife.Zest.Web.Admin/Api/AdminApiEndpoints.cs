@@ -861,6 +861,55 @@ public static class AdminApiEndpoints
             });
         });
 
+        settings.MapGet("/sites", (
+            IZestSiteCatalog catalog,
+            IZestSiteContext siteContext,
+            IZestCultureCatalog cultures) =>
+        {
+            return Results.Json(new
+            {
+                resolvedSiteId = siteContext.Current.Id,
+                note = "Hostname→site stub; Orchard Shell / tek DB çok müşteri OUT.",
+                cultures = cultures.Cultures.Select(c => new { name = c.Name, displayName = c.DisplayName }),
+                sites = catalog.Sites.Select(ToAdminSiteApi)
+            });
+        });
+
+        settings.MapPut("/sites/{id}", (
+            string id,
+            SiteCatalogPutRequest? request,
+            IZestSiteCatalog catalog,
+            IZestCultureCatalog cultures) =>
+        {
+            if (request is null)
+                return Results.BadRequest(new { error = "body gerekli." });
+
+            if (!string.IsNullOrWhiteSpace(request.DefaultCultureName)
+                && cultures.Find(request.DefaultCultureName) is null)
+            {
+                return Results.BadRequest(new { error = $"Bilinmeyen kültür: {request.DefaultCultureName}" });
+            }
+
+            try
+            {
+                var ok = catalog.TryUpdate(id, new ZestSiteUpdateInput
+                {
+                    Name = request.Name,
+                    HostName = request.HostName,
+                    DefaultCultureName = request.DefaultCultureName
+                });
+                if (!ok)
+                    return Results.NotFound();
+
+                var updated = catalog.FindById(id);
+                return updated is null ? Results.NotFound() : Results.Json(ToAdminSiteApi(updated));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
         settings.MapGet("/themes", (IZestThemeRegistry themes) =>
         {
             var activeId = themes.ActiveThemeId;
@@ -1278,7 +1327,21 @@ public static class AdminApiEndpoints
         isEnabled = user.IsEnabled
     };
 
+    private static object ToAdminSiteApi(ZestSite site) => new
+    {
+        id = site.Id,
+        name = site.Name,
+        hostName = site.HostName,
+        defaultCultureName = site.DefaultCultureName,
+        isDefault = site.IsDefault
+    };
+
     private sealed record AuthClaimProbeRequest(string? ClaimType, string? ClaimValue);
+
+    private sealed record SiteCatalogPutRequest(
+        string? Name,
+        string? HostName,
+        string? DefaultCultureName);
 
     private sealed record ActivateThemeRequest(string? ThemeId);
 
