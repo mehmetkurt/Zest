@@ -873,6 +873,8 @@ public static class AdminApiEndpoints
                 },
                 headerNav = zestSettings.GetHeaderNav(includeDisabled: true)
                     .Select(n => new { label = n.Label, href = n.Href, enabled = n.Enabled }),
+                footerNav = zestSettings.GetFooterNav(includeDisabled: true)
+                    .Select(n => new { label = n.Label, href = n.Href, enabled = n.Enabled }),
                 disclosureBand = new
                 {
                     enabled = band.Enabled,
@@ -896,20 +898,14 @@ public static class AdminApiEndpoints
             if (request is null)
                 return Results.BadRequest(new { error = "body gerekli." });
 
-            var nav = (request.HeaderNav ?? [])
-                .Where(n => !string.IsNullOrWhiteSpace(n.Label) && !string.IsNullOrWhiteSpace(n.Href))
-                .Select(n => new ZestChromeNavItem
-                {
-                    Label = n.Label!.Trim(),
-                    Href = n.Href!.Trim(),
-                    Enabled = n.Enabled
-                })
-                .ToList();
+            var nav = MapNavItems(request.HeaderNav);
+            var footerNav = MapNavItems(request.FooterNav);
 
             var overlay = new ZestSiteSettingsOverlay
             {
                 Brand = string.IsNullOrWhiteSpace(request.Brand) ? null : request.Brand.Trim(),
                 HeaderNav = nav,
+                FooterNav = footerNav,
                 DisclosureBand = request.DisclosureBand is null
                     ? null
                     : new ZestDisclosureBandSettings
@@ -1052,6 +1048,17 @@ public static class AdminApiEndpoints
                 AriaLabel = string.IsNullOrWhiteSpace(slot.AriaLabel) ? defaultAria : slot.AriaLabel.Trim()
             };
 
+    private static List<ZestChromeNavItem> MapNavItems(IReadOnlyList<SiteNavItemRequest>? items)
+        => (items ?? [])
+            .Where(n => !string.IsNullOrWhiteSpace(n.Label) && !string.IsNullOrWhiteSpace(n.Href))
+            .Select(n => new ZestChromeNavItem
+            {
+                Label = n.Label!.Trim(),
+                Href = n.Href!.Trim(),
+                Enabled = n.Enabled
+            })
+            .ToList();
+
     private static string? EmptyToNull(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
@@ -1179,6 +1186,7 @@ public static class AdminApiEndpoints
         string? Brand,
         SiteOrganizationRequest? Organization,
         IReadOnlyList<SiteNavItemRequest>? HeaderNav,
+        IReadOnlyList<SiteNavItemRequest>? FooterNav,
         SiteDisclosureRequest? DisclosureBand,
         SiteFloatingContactRequest? FloatingContact);
 

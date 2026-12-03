@@ -16,7 +16,7 @@ public sealed class ZestSettingsTests
     public void Loader_reads_embedded_settings()
     {
         var settings = ZestSettingsLoader.LoadEmbedded();
-        Assert.Equal("0.2.2", settings.Version);
+        Assert.Equal("0.2.3", settings.Version);
         Assert.NotNull(settings.GetWidgetDefaults("category-tiles"));
         Assert.Equal("Kategoriler", settings.GetWidgetString("category-tiles", "heading"));
         Assert.Equal(2, settings.GetWidgetArray("category-tiles", "tiles").Count);
@@ -31,6 +31,9 @@ public sealed class ZestSettingsTests
         Assert.Equal(3, settings.GetWidgetArray("spec-list", "specs").Count);
         Assert.Equal("Zest", settings.GetChromeString("brand"));
         Assert.True(settings.GetHeaderNav().Count >= 3);
+        Assert.True(settings.GetFooterNav().Count >= 2);
+        Assert.Contains(settings.GetFooterNav(), n => n.Href == "/kvkk");
+        Assert.Contains(settings.GetFooterNav(), n => n.Href == "/teklif");
         Assert.True(settings.GetDisclosureBand().Enabled);
         Assert.Equal("Zest", settings.GetOrganization().Name);
         Assert.Equal("TR", settings.GetOrganization().Address?.AddressCountry);
@@ -52,6 +55,11 @@ public sealed class ZestSettingsTests
                 new ZestChromeNavItem { Label = "Home", Href = "/", Enabled = true },
                 new ZestChromeNavItem { Label = "Hidden", Href = "/x", Enabled = false }
             ],
+            FooterNav =
+            [
+                new ZestChromeNavItem { Label = "Privacy", Href = "/privacy", Enabled = true },
+                new ZestChromeNavItem { Label = "Hidden Footer", Href = "/x", Enabled = false }
+            ],
             DisclosureBand = new ZestDisclosureBandSettings
             {
                 Enabled = false,
@@ -69,6 +77,9 @@ public sealed class ZestSettingsTests
         Assert.Equal("Acme", settings.GetChromeString("brand"));
         Assert.Single(settings.GetHeaderNav());
         Assert.Equal(2, settings.GetHeaderNav(includeDisabled: true).Count);
+        Assert.Single(settings.GetFooterNav());
+        Assert.Equal("/privacy", settings.GetFooterNav()[0].Href);
+        Assert.Equal(2, settings.GetFooterNav(includeDisabled: true).Count);
         Assert.False(settings.GetDisclosureBand().Enabled);
         Assert.Equal("Acme Org", settings.GetOrganization().Name);
         Assert.Equal("+90 555", settings.GetOrganization().Telephone);

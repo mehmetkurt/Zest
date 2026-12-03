@@ -1,5 +1,5 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "chrome": {
     "brand": "Zest",
     "floatingContact": {
@@ -32,6 +32,10 @@
       { "label": "Kategori 1", "href": "/urunler?kategori=kategori-1", "enabled": false },
       { "label": "Kategori 2", "href": "/urunler?kategori=kategori-2", "enabled": false },
       { "label": "Teklif", "href": "/teklif", "enabled": true }
+    ],
+    "footerNav": [
+      { "label": "KVKK Aydınlatma", "href": "/kvkk", "enabled": true },
+      { "label": "Teklif Al", "href": "/teklif", "enabled": true }
     ],
     "disclosureBand": {
       "enabled": true,

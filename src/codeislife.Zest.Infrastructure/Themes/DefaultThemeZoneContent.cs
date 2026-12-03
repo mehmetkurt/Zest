@@ -8,7 +8,7 @@ namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
 /// Varsayılan zone chrome (Header/Footer) + Content stub veya live gövde + pane stub.
-/// Header IA nav <c>zest.settings.json</c> <c>chrome.headerNav</c> ile config-driven.
+/// Header/Footer IA nav <c>zest.settings.json</c> <c>chrome.headerNav</c> / <c>chrome.footerNav</c> ile config-driven.
 /// Atanmış region HTML'i <paramref name="assignedZoneHtml"/> ile override edilir.
 /// </summary>
 public static class DefaultThemeZoneContent
@@ -44,7 +44,7 @@ public static class DefaultThemeZoneContent
                 ZestThemeZoneRole.Content => string.IsNullOrWhiteSpace(contentHtml)
                     ? RenderContentStub(theme, features)
                     : contentHtml,
-                ZestThemeZoneRole.Footer => RenderFooter(),
+                ZestThemeZoneRole.Footer => RenderFooter(settings),
                 _ => RenderPane(zone, settings)
             };
         }
@@ -164,13 +164,51 @@ public static class DefaultThemeZoneContent
         return sb.ToString();
     }
 
-    private static string RenderFooter() =>
-        """
-            <footer class="zest-site-footer">
-              <p>code is life · Zest CMS</p>
-              <p class="zest-site-footer__legal"><a href="/kvkk">KVKK Aydınlatma</a> · <a href="/teklif">Teklif Al</a></p>
+    private static string RenderFooter(IZestSettings settings)
+    {
+        var brand = settings.GetChromeString("brand");
+        if (string.IsNullOrWhiteSpace(brand))
+            brand = "Zest";
+
+        var nav = settings.GetFooterNav();
+        if (nav.Count == 0)
+        {
+            nav =
+            [
+                new ZestChromeNavItem { Label = "KVKK Aydınlatma", Href = "/kvkk", Enabled = true },
+                new ZestChromeNavItem { Label = "Teklif Al", Href = "/teklif", Enabled = true }
+            ];
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("""
+            <footer class="zest-site-footer" data-chrome-footer="true">
+              <p>code is life · 
+            """);
+        sb.Append(Encode(brand));
+        sb.Append("""
+             CMS</p>
+              <nav class="zest-site-footer__legal" aria-label="Footer" data-chrome-footer-nav="true">
+            """);
+        for (var i = 0; i < nav.Count; i++)
+        {
+            if (i > 0)
+                sb.Append(" · ");
+            var item = nav[i];
+            sb.Append("<a href=\"")
+                .Append(Encode(item.Href))
+                .Append("\">")
+                .Append(Encode(item.Label))
+                .Append("</a>");
+        }
+
+        sb.Append("""
+
+              </nav>
             </footer>
-        """;
+            """);
+        return sb.ToString();
+    }
 
     private static string RenderPane(ZestThemeZone zone, IZestSettings settings)
     {

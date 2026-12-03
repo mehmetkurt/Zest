@@ -59,6 +59,9 @@ public sealed class SettingsController(
         string[]? navLabel,
         string[]? navHref,
         string[]? navEnabled,
+        string[]? footerNavLabel,
+        string[]? footerNavHref,
+        string[]? footerNavEnabled,
         bool disclosureEnabled = false,
         string? disclosureText = null,
         string? disclosureLinkLabel = null,
@@ -78,23 +81,8 @@ public sealed class SettingsController(
         string? floatingMailtoLabel = null,
         string? floatingMailtoAria = null)
     {
-        var nav = new List<ZestChromeNavItem>();
-        var labelCount = navLabel?.Length ?? 0;
-        for (var i = 0; i < labelCount; i++)
-        {
-            var label = navLabel![i]?.Trim();
-            var href = i < (navHref?.Length ?? 0) ? navHref![i]?.Trim() : null;
-            if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(href))
-                continue;
-            var enabled = i < (navEnabled?.Length ?? 0)
-                          && string.Equals(navEnabled![i], "true", StringComparison.OrdinalIgnoreCase);
-            nav.Add(new ZestChromeNavItem
-            {
-                Label = label,
-                Href = href,
-                Enabled = enabled
-            });
-        }
+        var nav = ParseNavRows(navLabel, navHref, navEnabled);
+        var footerNav = ParseNavRows(footerNavLabel, footerNavHref, footerNavEnabled);
 
         var sameAsList = (sameAs ?? string.Empty)
             .Split(['\r', '\n', ',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -105,6 +93,7 @@ public sealed class SettingsController(
         {
             Brand = string.IsNullOrWhiteSpace(brand) ? null : brand.Trim(),
             HeaderNav = nav,
+            FooterNav = footerNav,
             DisclosureBand = new ZestDisclosureBandSettings
             {
                 Enabled = disclosureEnabled,
@@ -196,6 +185,7 @@ public sealed class SettingsController(
             AddressCountry = org.Address?.AddressCountry ?? "TR",
             SameAs = string.Join('\n', org.SameAs),
             HeaderNav = settings.GetHeaderNav(includeDisabled: true),
+            FooterNav = settings.GetFooterNav(includeDisabled: true),
             DisclosureEnabled = band.Enabled,
             DisclosureText = band.Text,
             DisclosureLinkLabel = band.LinkLabel,
@@ -215,6 +205,32 @@ public sealed class SettingsController(
             FloatingMailtoLabel = fab.Mailto.Label,
             FloatingMailtoAria = fab.Mailto.AriaLabel
         };
+    }
+
+    private static List<ZestChromeNavItem> ParseNavRows(
+        string[]? labels,
+        string[]? hrefs,
+        string[]? enabledFlags)
+    {
+        var nav = new List<ZestChromeNavItem>();
+        var labelCount = labels?.Length ?? 0;
+        for (var i = 0; i < labelCount; i++)
+        {
+            var label = labels![i]?.Trim();
+            var href = i < (hrefs?.Length ?? 0) ? hrefs![i]?.Trim() : null;
+            if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(href))
+                continue;
+            var enabled = i < (enabledFlags?.Length ?? 0)
+                          && string.Equals(enabledFlags![i], "true", StringComparison.OrdinalIgnoreCase);
+            nav.Add(new ZestChromeNavItem
+            {
+                Label = label,
+                Href = href,
+                Enabled = enabled
+            });
+        }
+
+        return nav;
     }
 
     private static string? EmptyToNull(string? value)
@@ -412,6 +428,7 @@ public sealed class SettingsSiteViewModel
     public required string AddressCountry { get; init; }
     public required string SameAs { get; init; }
     public required IReadOnlyList<ZestChromeNavItem> HeaderNav { get; init; }
+    public required IReadOnlyList<ZestChromeNavItem> FooterNav { get; init; }
     public required bool DisclosureEnabled { get; init; }
     public required string DisclosureText { get; init; }
     public required string DisclosureLinkLabel { get; init; }

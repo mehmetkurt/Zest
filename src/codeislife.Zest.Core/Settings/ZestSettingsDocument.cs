@@ -62,10 +62,16 @@ public sealed class ZestSettingsDocument : IZestSettings
     }
 
     public IReadOnlyList<ZestChromeNavItem> GetHeaderNav(bool includeDisabled = false)
+        => ReadChromeNav("headerNav", includeDisabled);
+
+    public IReadOnlyList<ZestChromeNavItem> GetFooterNav(bool includeDisabled = false)
+        => ReadChromeNav("footerNav", includeDisabled);
+
+    private IReadOnlyList<ZestChromeNavItem> ReadChromeNav(string propertyName, bool includeDisabled)
     {
         if (_chrome is null || _chrome.Value.ValueKind != JsonValueKind.Object)
             return Array.Empty<ZestChromeNavItem>();
-        if (!_chrome.Value.TryGetProperty("headerNav", out var arr) || arr.ValueKind != JsonValueKind.Array)
+        if (!_chrome.Value.TryGetProperty(propertyName, out var arr) || arr.ValueKind != JsonValueKind.Array)
             return Array.Empty<ZestChromeNavItem>();
 
         var list = new List<ZestChromeNavItem>();
