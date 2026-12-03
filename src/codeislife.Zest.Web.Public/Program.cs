@@ -1,12 +1,15 @@
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
+using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Infrastructure.ContentTypes;
+using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
@@ -22,6 +25,7 @@ using codeislife.Zest.Web.Public.Api;
 using codeislife.Zest.Widget.Callout;
 using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Hero;
+using codeislife.Zest.Widget.QuoteForm;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,7 +46,8 @@ builder.Services.AddZestFeaturesFromAssemblies(
 builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(CalloutWidgetStrategy).Assembly,
     typeof(HeroSlideshowWidgetStrategy).Assembly,
-    typeof(CategoryTilesWidgetStrategy).Assembly);
+    typeof(CategoryTilesWidgetStrategy).Assembly,
+    typeof(QuoteFormWidgetStrategy).Assembly);
 
 var app = builder.Build();
 app.UseZestFeatures();
@@ -176,7 +181,90 @@ app.MapGet("/_zest/context", (
 // Content API ≠ Admin API — yalnızca yayınlanmış içerik (JSON)
 app.MapZestContentApi();
 
-// Katalog — product list/detail (Theme.UstaYapi Content zone; quote/cart OUT)
+// Teklif formu + KVKK aydınlatma kancası (quote-form widget; cart OUT)
+app.MapGet("/teklif", async (
+    string? urun,
+    ICatalogStore catalog,
+    QuoteFormPublicHtmlRenderer quoteHtml,
+    IZestTheme theme,
+    CancellationToken cancellationToken) =>
+{
+    string? productTitle = null;
+    if (!string.IsNullOrWhiteSpace(urun))
+    {
+        var product = await catalog
+            .GetBySlugAsync(ZestCatalogAliases.Product, urun, publishedOnly: true, cancellationToken)
+            .ConfigureAwait(false);
+        productTitle = product?.Title;
+    }
+
+    var html = await quoteHtml
+        .RenderQuotePageAsync(theme, urun, productTitle, showSuccess: false, cancellationToken: cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
+app.MapPost("/teklif", async (
+    HttpRequest request,
+    IFormRuntime forms,
+    ICatalogStore catalog,
+    QuoteFormPublicHtmlRenderer quoteHtml,
+    IZestTheme theme,
+    CancellationToken cancellationToken) =>
+{
+    var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+    var values = form
+        .Where(kv => !string.Equals(kv.Key, "__RequestVerificationToken", StringComparison.OrdinalIgnoreCase)
+                     && !string.Equals(kv.Key, "formSlug", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(kv => kv.Key, kv => (string?)kv.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+
+    var slug = form.TryGetValue("formSlug", out var slugValues) && !string.IsNullOrWhiteSpace(slugValues.ToString())
+        ? slugValues.ToString()!
+        : ZestFormSeeds.QuoteSlug;
+
+    var result = await forms.SubmitAsync(slug, values, cancellationToken).ConfigureAwait(false);
+    if (!result.Succeeded)
+    {
+        values.TryGetValue("product", out var productRaw);
+        var productSlug = productRaw;
+        string? productTitle = null;
+        if (!string.IsNullOrWhiteSpace(productSlug))
+        {
+            var product = await catalog
+                .GetBySlugAsync(ZestCatalogAliases.Product, productSlug, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            productTitle = product?.Title ?? productSlug;
+        }
+
+        var error = string.Join(" ", result.Errors.Values);
+        var failHtml = await quoteHtml
+            .RenderQuotePageAsync(
+                theme,
+                productSlug,
+                productTitle,
+                showSuccess: false,
+                errorMessage: string.IsNullOrWhiteSpace(error) ? "Gönderim doğrulanamadı." : error,
+                cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        return Results.Content(failHtml, "text/html; charset=utf-8");
+    }
+
+    var okHtml = await quoteHtml
+        .RenderQuotePageAsync(theme, showSuccess: true, cancellationToken: cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(okHtml, "text/html; charset=utf-8");
+});
+
+app.MapGet("/kvkk", async (
+    QuoteFormPublicHtmlRenderer quoteHtml,
+    IZestTheme theme,
+    CancellationToken cancellationToken) =>
+{
+    var html = await quoteHtml.RenderKvkkPageAsync(theme, cancellationToken).ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
+// Katalog — product list/detail (Theme.UstaYapi Content zone; cart OUT)
 app.MapGet("/urunler", async (
     string? kategori,
     ICatalogStore catalog,
@@ -278,4 +366,6 @@ static bool IsReservedPublicPath(string slug) =>
     string.Equals(slug, "api", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "themes", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase) ||
-    string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase);
+    string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "teklif", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase);

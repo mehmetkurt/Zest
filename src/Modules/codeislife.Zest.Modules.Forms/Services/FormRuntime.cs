@@ -4,7 +4,7 @@ using codeislife.Zest.Modules.Forms.Mapping;
 
 namespace codeislife.Zest.Modules.Forms.Services;
 
-/// <summary>Forms runtime — tanım + gönderim; koşullu görünürlük + çok adımlı şema.</summary>
+/// <summary>Forms runtime — tanım + gönderim; koşullu görünürlük + çok adımlı şema + teklif seed.</summary>
 public sealed class FormRuntime(
     IFormDefinitionRepository definitions,
     IFormSubmissionRepository submissions) : IFormRuntime
@@ -162,31 +162,44 @@ public sealed class FormRuntime(
     private async Task EnsureSeedAsync(CancellationToken cancellationToken)
     {
         if (Interlocked.Exchange(ref _seedGate, 1) == 1)
+        {
+            await EnsureQuoteSeedAsync(cancellationToken).ConfigureAwait(false);
             return;
+        }
 
-        var existing = await definitions.GetBySlugAsync("iletisim", cancellationToken).ConfigureAwait(false);
+        var existing = await definitions.GetBySlugAsync(ZestFormSeeds.ContactSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (existing is null)
+        {
+            try
+            {
+                await definitions.AddAsync(ZestFormSeeds.CreateContactForm(), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (InvalidOperationException)
+            {
+                // Yarış: başka çağrı seed’ledi.
+            }
+        }
+
+        await EnsureQuoteSeedAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task EnsureQuoteSeedAsync(CancellationToken cancellationToken)
+    {
+        var existing = await definitions.GetBySlugAsync(ZestFormSeeds.QuoteSlug, cancellationToken)
+            .ConfigureAwait(false);
         if (existing is not null)
             return;
 
-        var seed = FormDefinition.Create(
-            name: "İletişim",
-            slug: "iletisim",
-            description: "Varsayılan iletişim formu (seed).",
-            fields:
-            [
-                FormField.Create("name", "Ad Soyad", FormFieldType.Text, required: true, sortOrder: 1),
-                FormField.Create("email", "E-posta", FormFieldType.Email, required: true, sortOrder: 2),
-                FormField.Create("message", "Mesaj", FormFieldType.TextArea, required: true, sortOrder: 3)
-            ],
-            publish: true);
-
         try
         {
-            await definitions.AddAsync(seed, cancellationToken).ConfigureAwait(false);
+            await definitions.AddAsync(ZestFormSeeds.CreateQuoteForm(), cancellationToken)
+                .ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {
-            // Yarış: başka çağrı seed’ledi.
+            // Yarış / unique slug
         }
     }
 

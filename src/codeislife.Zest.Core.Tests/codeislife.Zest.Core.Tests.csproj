@@ -26,5 +26,6 @@
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Callout\codeislife.Zest.Widget.Callout.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Hero\codeislife.Zest.Widget.Hero.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.CategoryTiles\codeislife.Zest.Widget.CategoryTiles.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.QuoteForm\codeislife.Zest.Widget.QuoteForm.csproj" />
   </ItemGroup>
 </Project>

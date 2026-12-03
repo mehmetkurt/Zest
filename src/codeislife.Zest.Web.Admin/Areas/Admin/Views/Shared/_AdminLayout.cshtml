@@ -33,7 +33,8 @@
                 <a class="zest-nav-link @(nav == "product-categories" ? "is-active" : null)" href="/admin/productcategories">Kategoriler</a>
                 <a class="zest-nav-link @(nav == "panes" ? "is-active" : null)" href="/admin/panes">Pane / region</a>
                 <a class="zest-nav-link @(nav == "media" ? "is-active" : null)" href="/admin/media">Medya</a>
-                <a class="zest-nav-link @(nav == "forms" ? "is-active" : null)" href="/admin/forms">Formlar</a>
+                <a class="zest-nav-link @(nav == "forms" || nav == "forms-inbox" ? "is-active" : null)" href="/admin/forms">Formlar</a>
+                <a class="zest-nav-link @(nav == "forms-inbox" ? "is-active" : null)" href="/admin/forms/inbox">Teklif kutusu</a>
                 <a class="zest-nav-link @(nav == "updates" ? "is-active" : null)" href="/admin/updates">Güncelleme</a>
             </nav>
             <div class="zest-sidebar-user">

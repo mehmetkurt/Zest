@@ -1,4 +1,4 @@
-// Intentional motion budget: FAB entrance, hero kenburn + CTA fade-in, tile reveal.
+// Intentional motion budget: FAB entrance, hero kenburn + CTA fade-in, tile reveal, quote form.
 // Continuous pulse / glow stacks avoided.
 
 @keyframes usta-fab-in {
@@ -47,6 +47,18 @@
   }
 }
 
+@keyframes usta-quote-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.55rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .zest-floating-contact__slot {
   animation: usta-fab-in 420ms ease both;
 }
@@ -61,7 +73,8 @@
   .zest-widget-hero__media,
   .zest-widget-hero__content,
   .zest-widget-category-tiles__item,
-  .zest-widget-category-tiles__link {
+  .zest-widget-category-tiles__link,
+  .zest-widget-quote-form {
     transition: none !important;
     animation: none !important;
     transform: none !important;
