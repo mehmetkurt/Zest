@@ -55,8 +55,10 @@
                     <li><code>admin</code> / <code>admin</code> — tüm capability’ler (+ <strong>updates</strong>)</li>
                     <li><code>media</code> / <code>media</code> — yalnız <strong>zest.media</strong> (403 smoke)</li>
                 </ul>
-                <p class="zest-login-hint-title">Prod IdP</p>
-                <p><code>Zest:Auth:Mode</code> = <code>OpenIdConnect</code> veya <code>AspNetIdentity</code> — canlı credential CookieStub’ta gerekmez; bkz. README.</p>
+                <p class="zest-login-hint-title">AspNetIdentity (HostWiringComplete)</p>
+                <p>Seed: <code>admin</code> / <code>Admin123!</code> · <code>editor</code> / <code>Editor123!</code> — <code>Mode=AspNetIdentity</code> + <code>HostWiringComplete=true</code>.</p>
+                <p class="zest-login-hint-title">OIDC</p>
+                <p><code>Mode=OpenIdConnect</code> — form yerine challenge; CookieStub’ta canlı IdP gerekmez.</p>
             </aside>
         </div>
     </main>

@@ -979,15 +979,15 @@ public static class AdminApiEndpoints
             return Results.Json(new
             {
                 authMode = mode.ToString(),
-                canMutate = mode == ZestAuthMode.CookieStub,
+                canMutate = mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity,
                 users = users.ListUsers().Select(ToAdminUserApi)
             });
         });
 
         usersApi.MapPost("", (CreateAdminUserRequest? request, IZestAdminUserStore users, IOptions<ZestAuthOptions> authOptions) =>
         {
-            if (authOptions.Value.Mode != ZestAuthMode.CookieStub)
-                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP / Identity birincildir." });
+            if (authOptions.Value.Mode is not (ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity))
+                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP birincildir." });
 
             if (request is null || string.IsNullOrWhiteSpace(request.UserName) || string.IsNullOrWhiteSpace(request.Password))
                 return Results.BadRequest(new { error = "userName ve password gerekli." });
@@ -1015,8 +1015,8 @@ public static class AdminApiEndpoints
             IZestAdminUserStore users,
             IOptions<ZestAuthOptions> authOptions) =>
         {
-            if (authOptions.Value.Mode != ZestAuthMode.CookieStub)
-                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP / Identity birincildir." });
+            if (authOptions.Value.Mode is not (ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity))
+                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP birincildir." });
 
             if (request is null)
                 return Results.BadRequest(new { error = "body gerekli." });
@@ -1047,8 +1047,8 @@ public static class AdminApiEndpoints
             IZestAdminUserStore users,
             IOptions<ZestAuthOptions> authOptions) =>
         {
-            if (authOptions.Value.Mode != ZestAuthMode.CookieStub)
-                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP / Identity birincildir." });
+            if (authOptions.Value.Mode is not (ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity))
+                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP birincildir." });
 
             if (string.Equals(principal.Identity?.Name, userName, StringComparison.OrdinalIgnoreCase))
                 return Results.BadRequest(new { error = "Oturumdaki kullanıcı silinemez." });
