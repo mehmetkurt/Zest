@@ -2,7 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { CSSProperties } from "react";
 import type { CanvasWidget } from "../types/canvas";
-import { WIDGET_TYPES } from "../types/canvas";
+import { widgetRegistry } from "../widgets/registry";
 
 interface WidgetCardProps {
   widget: CanvasWidget;
@@ -11,21 +11,6 @@ interface WidgetCardProps {
   selected: boolean;
   onSelect: () => void;
   onRemove: () => void;
-}
-
-function labelFor(type: string): string {
-  return WIDGET_TYPES.find((w) => w.type === type)?.label ?? type;
-}
-
-function previewText(widget: CanvasWidget): string {
-  try {
-    const cfg = widget.configJson
-      ? (JSON.parse(widget.configJson) as { text?: string; alt?: string })
-      : {};
-    return cfg.text ?? cfg.alt ?? "—";
-  } catch {
-    return "—";
-  }
 }
 
 export function WidgetCard({
@@ -49,6 +34,21 @@ export function WidgetCard({
     opacity: isDragging ? 0.55 : 1,
   };
 
+  const label = widgetRegistry.labelFor(widget.type);
+  const preview = widgetRegistry.previewText(widget.type, widget.configJson);
+
+  let thumbSrc = "";
+  if (widget.type === "image") {
+    try {
+      const cfg = widget.configJson
+        ? (JSON.parse(widget.configJson) as { src?: string })
+        : {};
+      thumbSrc = cfg.src ?? "";
+    } catch {
+      thumbSrc = "";
+    }
+  }
+
   return (
     <article
       ref={setNodeRef}
@@ -69,7 +69,7 @@ export function WidgetCard({
         >
           ⋮⋮
         </button>
-        <span className="zc-widget-type">{labelFor(widget.type)}</span>
+        <span className="zc-widget-type">{label}</span>
         <button
           type="button"
           className="zc-icon-btn"
@@ -82,7 +82,13 @@ export function WidgetCard({
           ×
         </button>
       </header>
-      <p className="zc-widget-preview">{previewText(widget)}</p>
+      {thumbSrc ? (
+        <div className="zc-widget-thumb">
+          <img src={thumbSrc} alt="" />
+        </div>
+      ) : (
+        <p className="zc-widget-preview">{preview}</p>
+      )}
     </article>
   );
 }

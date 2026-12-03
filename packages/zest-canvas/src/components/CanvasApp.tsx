@@ -9,10 +9,11 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePreviewPublisher } from "../hooks/usePreviewPublisher";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
+import { widgetRegistry } from "../widgets/registry";
 import { Inspector } from "./Inspector";
 import { RowBlock } from "./RowBlock";
 import { Toolbar } from "./Toolbar";
@@ -58,6 +59,36 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   });
 
   const [activeWidget, setActiveWidget] = useState<CanvasWidget | null>(null);
+  const undo = useCanvasStore((s) => s.undo);
+  const redo = useCanvasStore((s) => s.redo);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        // Alan içindeyken Ctrl+Z tarayıcı varsayılanına bırak — toolbar ile geçmiş ayrı.
+        return;
+      }
+      const mod = event.ctrlKey || event.metaKey;
+      if (!mod) return;
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+      } else if (key === "y" || (key === "z" && event.shiftKey)) {
+        event.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -183,7 +214,9 @@ export function CanvasApp(props: CanvasAppProps = {}) {
           <DragOverlay>
             {activeWidget ? (
               <div className="zc-widget is-overlay">
-                <span className="zc-widget-type">{activeWidget.type}</span>
+                <span className="zc-widget-type">
+                  {widgetRegistry.labelFor(activeWidget.type)}
+                </span>
               </div>
             ) : null}
           </DragOverlay>

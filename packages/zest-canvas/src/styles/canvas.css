@@ -179,3 +179,84 @@ a.zc-btn {
 .zc-empty-board {
   @apply flex min-h-40 flex-col items-start justify-center gap-3 rounded-lg border border-dashed border-zest-line bg-zest-panel p-6;
 }
+
+.zc-field-actions {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.zc-media-preview {
+  @apply overflow-hidden rounded-md border border-zest-line bg-zest-surface;
+}
+
+.zc-media-preview img {
+  @apply max-h-32 w-full object-cover;
+}
+
+.zc-media-meta-line {
+  @apply m-0 text-xs text-zest-muted;
+}
+
+.zc-widget-thumb {
+  @apply mt-1 overflow-hidden rounded border border-zest-line;
+}
+
+.zc-widget-thumb img {
+  @apply max-h-24 w-full object-cover;
+}
+
+.zc-media-backdrop {
+  @apply fixed inset-0 z-50 flex items-center justify-center bg-zest-navy/40 p-4;
+}
+
+.zc-media-dialog {
+  @apply flex max-h-[min(36rem,90vh)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-zest-line bg-zest-panel shadow-lg;
+}
+
+.zc-media-dialog-head {
+  @apply flex items-center justify-between border-b border-zest-line px-4 py-3;
+}
+
+.zc-media-dialog-head h2 {
+  @apply m-0 text-sm font-semibold text-zest-navy;
+}
+
+.zc-media-dialog-body {
+  @apply overflow-y-auto p-4;
+}
+
+.zc-media-grid {
+  @apply m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3;
+}
+
+.zc-media-card {
+  @apply flex w-full cursor-pointer flex-col gap-1 rounded-md border border-zest-line bg-zest-surface p-2 text-left transition hover:border-zest-gold;
+}
+
+.zc-media-thumb {
+  @apply flex h-24 items-center justify-center overflow-hidden rounded bg-zest-panel;
+}
+
+.zc-media-thumb img {
+  @apply h-full w-full object-cover;
+}
+
+.zc-media-file {
+  @apply text-xs font-semibold tracking-wide text-zest-muted;
+}
+
+.zc-media-name {
+  @apply line-clamp-1 text-xs font-medium text-zest-ink;
+}
+
+.zc-media-size {
+  @apply text-[0.65rem] text-zest-muted;
+}
+
+.zc-btn:disabled,
+.zc-btn-secondary:disabled {
+  @apply cursor-not-allowed opacity-40;
+}
+
+.zc-inspector a {
+  @apply text-zest-navy underline;
+}

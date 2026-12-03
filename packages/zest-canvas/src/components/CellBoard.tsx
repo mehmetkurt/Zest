@@ -3,9 +3,8 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
-import type { CanvasCell } from "../types/canvas";
-import type { WidgetType } from "../types/canvas";
-import { WIDGET_TYPES } from "../types/canvas";
+import type { CanvasCell, WidgetType } from "../types/canvas";
+import { listWidgetOptions } from "../widgets/registry";
 import { WidgetCard } from "./WidgetCard";
 
 interface CellBoardProps {
@@ -31,6 +30,8 @@ export function CellBoard({
     id: `cell:${rowId}:${cell.id}`,
     data: { rowId, cellId: cell.id },
   });
+
+  const options = listWidgetOptions();
 
   return (
     <div
@@ -64,7 +65,7 @@ export function CellBoard({
         </SortableContext>
       </div>
       <div className="zc-cell-actions">
-        {WIDGET_TYPES.map((w) => (
+        {options.map((w) => (
           <button
             key={w.type}
             type="button"

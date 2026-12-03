@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Zest canvas designer island + PreviewHub draft sync — React 19 + TypeScript + Vite + @dnd-kit + SignalR",
+  "description": "Zest canvas designer island v2 — widget registry, undo/redo, Admin media picker + PreviewHub",
   "license": "UNLICENSED",
   "scripts": {
     "dev": "vite",

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeislife.dev/zest/zest.widget.schema.json",
+  "title": "Zest widget manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "label", "defaultConfig"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Widget tipi (ör. heading, text, image).",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "description": "Semver widget sürümü.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "defaultConfig": {
+      "type": "object",
+      "description": "Yeni örnek oluşturulurken kullanılan configJson nesnesi."
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "kind"],
+        "properties": {
+          "key": { "type": "string" },
+          "label": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": ["text", "textarea", "media"]
+          }
+        }
+      }
+    }
+  }
+}

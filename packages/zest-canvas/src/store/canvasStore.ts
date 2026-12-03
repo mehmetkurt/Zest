@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createId } from "../lib/ids";
+import { widgetRegistry } from "../widgets/registry";
 import type { CanvasRow, CanvasWidget, WidgetType } from "../types/canvas";
 
 export type Selection =
@@ -8,11 +9,54 @@ export type Selection =
   | { kind: "widget"; rowId: string; cellId: string; widgetId: string }
   | null;
 
+const MAX_HISTORY = 50;
+const COALESCE_MS = 600;
+
+let coalesceKey: string | null = null;
+let coalesceTimer: ReturnType<typeof setTimeout> | null = null;
+
+function clearCoalesce(): void {
+  coalesceKey = null;
+  if (coalesceTimer) {
+    clearTimeout(coalesceTimer);
+    coalesceTimer = null;
+  }
+}
+
+/** Aynı tuş için kısa pencerede history birleştir (metin yazımı). */
+function shouldRecordHistory(key: string | null): boolean {
+  if (key === null) {
+    clearCoalesce();
+    return true;
+  }
+  if (coalesceKey === key) {
+    if (coalesceTimer) clearTimeout(coalesceTimer);
+    coalesceTimer = setTimeout(() => {
+      coalesceKey = null;
+      coalesceTimer = null;
+    }, COALESCE_MS);
+    return false;
+  }
+  coalesceKey = key;
+  if (coalesceTimer) clearTimeout(coalesceTimer);
+  coalesceTimer = setTimeout(() => {
+    coalesceKey = null;
+    coalesceTimer = null;
+  }, COALESCE_MS);
+  return true;
+}
+
+function cloneRows(rows: CanvasRow[]): CanvasRow[] {
+  return structuredClone(rows);
+}
+
 interface CanvasState {
   pageId: string;
   rows: CanvasRow[];
   selection: Selection;
   dirty: boolean;
+  past: CanvasRow[][];
+  future: CanvasRow[][];
   setPageId: (pageId: string) => void;
   loadRows: (rows: CanvasRow[]) => void;
   select: (selection: Selection) => void;
@@ -31,6 +75,8 @@ interface CanvasState {
     from: { rowId: string; cellId: string; widgetId: string },
     to: { rowId: string; cellId: string; index: number },
   ) => void;
+  undo: () => void;
+  redo: () => void;
 }
 
 function emptyRow(): CanvasRow {
@@ -64,7 +110,7 @@ function demoRows(pageId: string): CanvasRow[] {
               id: createId("wgt"),
               type: "text",
               configJson: JSON.stringify({
-                text: "Temel canvas island — sürükle, seç, düzenle. PreviewHub draft senkronu açık.",
+                text: "Canvas v2 — widget registry, undo/redo, Admin medya picker.",
               }),
             },
           ],
@@ -74,26 +120,66 @@ function demoRows(pageId: string): CanvasRow[] {
   ];
 }
 
+type Mutator = (
+  state: CanvasState,
+) => Partial<
+  Pick<CanvasState, "rows" | "selection" | "dirty" | "past" | "future">
+>;
+
+function withHistory(
+  set: (
+    partial:
+      | Partial<CanvasState>
+      | ((state: CanvasState) => Partial<CanvasState>),
+  ) => void,
+  get: () => CanvasState,
+  mutate: Mutator,
+  coalesce: string | null = null,
+): void {
+  const state = get();
+  const patch = mutate(state);
+  if (!patch.rows) {
+    set(patch);
+    return;
+  }
+
+  const record = shouldRecordHistory(coalesce);
+  if (record) {
+    set({
+      ...patch,
+      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      future: [],
+    });
+  } else {
+    set(patch);
+  }
+}
+
 export const useCanvasStore = create<CanvasState>((set, get) => ({
   pageId: "",
   rows: [],
   selection: null,
   dirty: false,
+  past: [],
+  future: [],
 
   setPageId: (pageId) => set({ pageId }),
 
-  loadRows: (rows) => set({ rows, dirty: false, selection: null }),
+  loadRows: (rows) => {
+    clearCoalesce();
+    set({ rows, dirty: false, selection: null, past: [], future: [] });
+  },
 
   select: (selection) => set({ selection }),
 
   addRow: () =>
-    set((state) => ({
+    withHistory(set, get, (state) => ({
       rows: [...state.rows, emptyRow()],
       dirty: true,
     })),
 
   removeRow: (rowId) =>
-    set((state) => ({
+    withHistory(set, get, (state) => ({
       rows: state.rows.filter((r) => r.id !== rowId),
       selection:
         state.selection &&
@@ -105,16 +191,11 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     })),
 
   addWidget: (rowId, cellId, type) =>
-    set((state) => {
-      const defaults: Record<WidgetType, string> = {
-        heading: JSON.stringify({ text: "Yeni başlık" }),
-        text: JSON.stringify({ text: "Yeni metin" }),
-        image: JSON.stringify({ alt: "Görsel", src: "" }),
-      };
+    withHistory(set, get, (state) => {
       const widget: CanvasWidget = {
         id: createId("wgt"),
         type,
-        configJson: defaults[type],
+        configJson: widgetRegistry.defaultConfigJson(type),
       };
       return {
         dirty: true,
@@ -135,7 +216,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     }),
 
   removeWidget: (rowId, cellId, widgetId) =>
-    set((state) => ({
+    withHistory(set, get, (state) => ({
       dirty: true,
       selection:
         state.selection?.kind === "widget" &&
@@ -160,29 +241,34 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     })),
 
   updateWidget: (rowId, cellId, widgetId, patch) =>
-    set((state) => ({
-      dirty: true,
-      rows: state.rows.map((row) =>
-        row.id !== rowId
-          ? row
-          : {
-              ...row,
-              cells: row.cells.map((cell) =>
-                cell.id !== cellId
-                  ? cell
-                  : {
-                      ...cell,
-                      widgets: cell.widgets.map((w) =>
-                        w.id !== widgetId ? w : { ...w, ...patch },
-                      ),
-                    },
-              ),
-            },
-      ),
-    })),
+    withHistory(
+      set,
+      get,
+      (state) => ({
+        dirty: true,
+        rows: state.rows.map((row) =>
+          row.id !== rowId
+            ? row
+            : {
+                ...row,
+                cells: row.cells.map((cell) =>
+                  cell.id !== cellId
+                    ? cell
+                    : {
+                        ...cell,
+                        widgets: cell.widgets.map((w) =>
+                          w.id !== widgetId ? w : { ...w, ...patch },
+                        ),
+                      },
+                ),
+              },
+        ),
+      }),
+      `widget:${widgetId}`,
+    ),
 
   reorderWidgets: (rowId, cellId, orderedIds) =>
-    set((state) => ({
+    withHistory(set, get, (state) => ({
       dirty: true,
       rows: state.rows.map((row) =>
         row.id !== rowId
@@ -238,15 +324,44 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       };
     });
 
+    clearCoalesce();
     set({
       rows: next,
       dirty: true,
+      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      future: [],
       selection: {
         kind: "widget",
         rowId: to.rowId,
         cellId: to.cellId,
         widgetId: from.widgetId,
       },
+    });
+  },
+
+  undo: () => {
+    const state = get();
+    if (state.past.length === 0) return;
+    clearCoalesce();
+    const previous = state.past[state.past.length - 1]!;
+    set({
+      rows: previous,
+      past: state.past.slice(0, -1),
+      future: [cloneRows(state.rows), ...state.future].slice(0, MAX_HISTORY),
+      dirty: true,
+    });
+  },
+
+  redo: () => {
+    const state = get();
+    if (state.future.length === 0) return;
+    clearCoalesce();
+    const next = state.future[0]!;
+    set({
+      rows: next,
+      future: state.future.slice(1),
+      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      dirty: true,
     });
   },
 }));

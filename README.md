@@ -60,7 +60,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
 | Admin host | Razor Area `/admin` layout + dashboard; login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/me|pages|media|forms|updates|features` |
 | Public host | Aktif tema zone render (`/`) + `/_zest/theme` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css` |
-| `packages/zest-canvas` | React 19 island 0.3.0 — DnD/edit + SignalR PreviewHub publisher/consumer; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.4.0** — widget registry + undo/redo + Admin media picker + DnD + PreviewHub; marketplace yok |
 
 ## Ağaç
 
@@ -136,13 +136,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Admin auth cookie stub + edit≠publish
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Admin auth IN
-- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` / `04-admin-frontend` auth
+- [x] **README durum tablosu** — Canvas v2 (0.4.0 registry + undo/redo + media picker)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Canvas v2 IN
+- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` v0.4.0
 - [ ] **Module / theme manifest** — bu PR’da dokunulmadı
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.3.0; `#zest-canvas` + `#zest-preview` + SignalR
-- [x] **Breaking API / sözleşme** — Admin `/admin` + `/admin/api` kimlik zorunlu; publish policy ayrı
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.4.0; registry + undo/redo + `/admin/api/media` picker
+- [ ] **Breaking API / sözleşme** — bu PR’da yok
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

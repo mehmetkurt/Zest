@@ -2,7 +2,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { CanvasApp } from "./components/CanvasApp";
 import { bootstrapCanvas } from "./store/canvasStore";
+import { registerBuiltinWidgets } from "./widgets/builtins";
 import "./styles/canvas.css";
+
+registerBuiltinWidgets();
 
 const mount = document.getElementById("zest-canvas");
 
