@@ -13,6 +13,7 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
     public DbSet<ContentTypeRecord> ContentTypes => Set<ContentTypeRecord>();
     public DbSet<CatalogEntryRecord> CatalogEntries => Set<CatalogEntryRecord>();
     public DbSet<PaneAssignmentRecord> PaneAssignments => Set<PaneAssignmentRecord>();
+    public DbSet<ActiveThemeRecord> ActiveThemes => Set<ActiveThemeRecord>();
     public DbSet<MigrationLedgerRecord> MigrationLedger => Set<MigrationLedgerRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -103,6 +104,15 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
             entity.Property(x => x.WidgetType).HasMaxLength(128).IsRequired();
             entity.Property(x => x.ConfigJson);
             entity.Property(x => x.SortOrder);
+        });
+
+        modelBuilder.Entity<ActiveThemeRecord>(entity =>
+        {
+            entity.ToTable("ActiveThemes");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.ThemeId).HasMaxLength(256).IsRequired();
+            entity.Property(x => x.UpdatedAtUtc);
         });
 
         modelBuilder.Entity<MigrationLedgerRecord>(entity =>

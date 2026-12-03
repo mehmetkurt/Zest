@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
@@ -141,6 +142,8 @@ public sealed class EfPersistenceTests
             harness.Services.GetRequiredService<IPaneAssignmentRepository>());
         Assert.IsType<Infrastructure.Persistence.Repositories.EfMigrationLedger>(
             harness.Services.GetRequiredService<IMigrationLedger>());
+        Assert.IsType<Infrastructure.Persistence.Repositories.EfActiveThemeStore>(
+            harness.Services.GetRequiredService<IActiveThemeStore>());
     }
 
     [Fact]
@@ -254,6 +257,7 @@ public sealed class EfPersistenceTests
             services.AddSingleton<ICatalogEntryRepository, Infrastructure.Persistence.Repositories.EfCatalogEntryRepository>();
             services.AddSingleton<ICatalogStore, CatalogStore>();
             services.AddSingleton<IPaneAssignmentRepository, Infrastructure.Persistence.Repositories.EfPaneAssignmentRepository>();
+            services.AddSingleton<IActiveThemeStore, Infrastructure.Persistence.Repositories.EfActiveThemeStore>();
             services.AddSingleton<IMigrationLedger, Infrastructure.Persistence.Repositories.EfMigrationLedger>();
 
             if (registerFeatures)

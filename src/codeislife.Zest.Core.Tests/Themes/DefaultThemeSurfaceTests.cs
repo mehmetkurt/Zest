@@ -55,7 +55,7 @@ public sealed class DefaultThemeSurfaceTests
     public void Registry_rejects_duplicate_theme_registration()
     {
         var validator = new PassThroughThemeActivationValidator();
-        var registry = new ZestThemeRegistry(validator);
+        var registry = new ZestThemeRegistry(validator, new InMemoryActiveThemeStore());
         var theme = new DefaultZestTheme();
         registry.Register(theme);
 

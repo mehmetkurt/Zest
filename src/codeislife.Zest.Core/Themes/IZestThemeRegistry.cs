@@ -13,6 +13,9 @@ public interface IZestThemeRegistry
 
     string ActiveThemeId { get; }
 
-    /// <summary>Aktif temayı değiştirir (recipe / host wiring). Marketplace yok.</summary>
+    /// <summary>
+    /// Aktif temayı değiştirir ve <see cref="IActiveThemeStore"/>’a yazar
+    /// (Admin→Public paylaşılan SQLite; restart-free). Marketplace / cookie yok.
+    /// </summary>
     void SetActive(string themeId);
 }

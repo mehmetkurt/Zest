@@ -3,24 +3,36 @@ using codeislife.Zest.Core.Themes;
 namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
-/// Basit tema kaydı — aktif tema çözümü; marketplace / store yok.
+/// Tema kaydı — aktif tema <see cref="IActiveThemeStore"/> üzerinden (Admin→Public; restart-free).
+/// Marketplace / store UI yok.
 /// </summary>
 public sealed class ZestThemeRegistry : IZestThemeRegistry
 {
     private readonly Dictionary<string, IZestTheme> _themes = new(StringComparer.OrdinalIgnoreCase);
     private readonly IThemeActivationValidator _validator;
-    private string? _activeThemeId;
+    private readonly IActiveThemeStore _activeThemeStore;
+    private string? _memoryActiveThemeId;
 
-    public ZestThemeRegistry(IThemeActivationValidator validator)
+    public ZestThemeRegistry(IThemeActivationValidator validator, IActiveThemeStore activeThemeStore)
     {
         _validator = validator ?? throw new ArgumentNullException(nameof(validator));
+        _activeThemeStore = activeThemeStore ?? throw new ArgumentNullException(nameof(activeThemeStore));
     }
 
     public IReadOnlyList<IZestTheme> Themes => _themes.Values.ToArray();
 
-    public string ActiveThemeId =>
-        _activeThemeId
-        ?? throw new InvalidOperationException("Aktif tema seçilmedi.");
+    public string ActiveThemeId
+    {
+        get
+        {
+            var stored = _activeThemeStore.GetActiveThemeId();
+            if (!string.IsNullOrWhiteSpace(stored) && _themes.ContainsKey(stored))
+                return stored;
+
+            return _memoryActiveThemeId
+                   ?? throw new InvalidOperationException("Aktif tema seçilmedi.");
+        }
+    }
 
     public IZestTheme? GetTheme(string themeId)
     {
@@ -59,6 +71,8 @@ public sealed class ZestThemeRegistry : IZestThemeRegistry
         if (!_themes.ContainsKey(themeId))
             throw new InvalidOperationException($"Tema kayıtlı değil: {themeId}");
 
-        _activeThemeId = themeId;
+        var normalized = themeId.Trim();
+        _memoryActiveThemeId = normalized;
+        _activeThemeStore.SetActiveThemeId(normalized);
     }
 }

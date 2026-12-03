@@ -15,12 +15,30 @@ partial class ZestDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203192618_AddCatalogEntries";
+    public override string LastMigrationId => "20261203211207_AddActiveThemes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+
+        modelBuilder.Entity("codeislife.Zest.Infrastructure.Persistence.Entities.ActiveThemeRecord", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ThemeId")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("UpdatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("ActiveThemes");
+            });
 
         modelBuilder.Entity("codeislife.Zest.Infrastructure.Persistence.Entities.CatalogEntryRecord", b =>
             {
