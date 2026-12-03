@@ -72,4 +72,51 @@ public sealed class SiteResolverTests
         Assert.Equal("en-US", cultureContext.ContentCultureName);
         Assert.Equal("tr-TR", cultureContext.Current.Name);
     }
+
+    [Fact]
+    public void TryUpdate_renames_and_moves_hostname()
+    {
+        var catalog = new StubZestSiteCatalog();
+        Assert.True(catalog.TryUpdate("demo", new ZestSiteUpdateInput
+        {
+            Name = "Demo Site",
+            HostName = "preview.localhost",
+            DefaultCultureName = "tr-TR"
+        }));
+
+        var demo = catalog.FindById("demo")!;
+        Assert.Equal("Demo Site", demo.Name);
+        Assert.Equal("preview.localhost", demo.HostName);
+        Assert.Equal("tr-TR", demo.DefaultCultureName);
+        Assert.False(demo.IsDefault);
+        Assert.Equal("demo", catalog.FindByHost("preview.localhost")!.Id);
+        Assert.Null(catalog.FindByHost("demo.localhost"));
+    }
+
+    [Fact]
+    public void TryUpdate_rejects_hostname_conflict()
+    {
+        var catalog = new StubZestSiteCatalog();
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            catalog.TryUpdate("default", new ZestSiteUpdateInput { HostName = "demo.localhost" }));
+        Assert.Contains("Hostname zaten kullanılıyor", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryUpdate_clears_hostname_with_empty_string()
+    {
+        var catalog = new StubZestSiteCatalog();
+        Assert.True(catalog.TryUpdate("demo", new ZestSiteUpdateInput { HostName = "" }));
+        Assert.Null(catalog.FindById("demo")!.HostName);
+        Assert.Null(catalog.FindByHost("demo.localhost"));
+    }
+
+    [Fact]
+    public void Host_resolver_sees_catalog_edits()
+    {
+        var catalog = new StubZestSiteCatalog();
+        Assert.True(catalog.TryUpdate("demo", new ZestSiteUpdateInput { HostName = "shop.localhost" }));
+        var resolver = new HostHeaderSiteResolver(catalog);
+        Assert.Equal("demo", resolver.Resolve(new ZestSiteResolveRequest("shop.localhost", null)).Id);
+    }
 }

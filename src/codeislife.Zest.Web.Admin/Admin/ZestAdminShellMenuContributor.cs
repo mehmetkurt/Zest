@@ -57,6 +57,18 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
         },
         new()
         {
+            Id = "shell.settings.sites",
+            Label = "Siteler",
+            Href = "/admin/settings/sites",
+            NavKey = "settings-sites",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 22,
+            Permission = ZestPermissions.Settings,
+            ParentId = "shell.settings",
+            Icon = "sites"
+        },
+        new()
+        {
             Id = "shell.settings.forms-notify",
             Label = "Forms Notify",
             Href = "/admin/settings/forms-notify",

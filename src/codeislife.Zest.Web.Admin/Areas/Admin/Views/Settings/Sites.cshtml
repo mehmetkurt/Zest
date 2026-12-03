@@ -1,0 +1,139 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsSitesViewModel
+@{
+    ViewData["Title"] = "Siteler";
+    ViewData["Nav"] = "settings-sites";
+}
+
+<section class="zest-settings zest-forms">
+    <p class="zest-lead">
+        Hostname → site kataloğu (<code>IZestSiteCatalog</code>). Public resolver Host /
+        <code>?site=</code> / <code>X-Zest-Site</code> okur. Orchard Shell / tenant marketplace yok.
+    </p>
+    <p class="zest-meta">
+        Ambient: <code>@(Model.ResolvedSiteId ?? "—")</code>
+        · <a href="/admin/settings">Ayarlar</a>
+        · teşhis Public <code>/_zest/context</code>
+    </p>
+    @if (!string.IsNullOrWhiteSpace(Model.HygieneNote))
+    {
+        <p class="zest-meta">@Model.HygieneNote</p>
+    }
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <div class="zest-forms-list-wrap">
+        <h2 class="zest-forms-section-title">Siteler</h2>
+        @if (Model.Sites.Count == 0)
+        {
+            ViewData["EmptyTitle"] = "Site yok";
+            ViewData["EmptyBody"] = "Stub katalog boş — beklenmeyen durum.";
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="zest-dt" data-zest-datatable data-page-size="10">
+                <div class="zest-dt-toolbar">
+                    <label class="zest-dt-search">
+                        Ara
+                        <input type="search" data-zest-dt-search placeholder="Id, ad, host…" />
+                    </label>
+                    <label class="zest-dt-filter">
+                        Tür
+                        <select data-zest-dt-filter="kind">
+                            <option value="">Tümü</option>
+                            <option value="varsayılan">Varsayılan</option>
+                            <option value="hostname">Hostname</option>
+                        </select>
+                    </label>
+                    <label class="zest-dt-page-size">
+                        Sayfa boyutu
+                        <select data-zest-dt-page-size>
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="zest-dt-table-wrap">
+                    <table class="zest-dt-table">
+                        <thead>
+                            <tr>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="id">Id</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="name">Ad</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="host">Hostname</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="culture">Kültür</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="kind">Tür</button></th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var site in Model.Sites)
+                        {
+                            var kind = site.IsDefault ? "varsayılan" : (string.IsNullOrEmpty(site.HostName) ? "id" : "hostname");
+                            <tr data-zest-dt-row
+                                data-id="@site.Id"
+                                data-name="@site.Name"
+                                data-host="@(site.HostName ?? "")"
+                                data-culture="@site.DefaultCultureName"
+                                data-kind="@kind">
+                                <td data-zest-dt-col="id"><code>@site.Id</code></td>
+                                <td data-zest-dt-col="name">@site.Name</td>
+                                <td data-zest-dt-col="host">
+                                    @(string.IsNullOrEmpty(site.HostName) ? "—" : site.HostName)
+                                </td>
+                                <td data-zest-dt-col="culture"><code>@site.DefaultCultureName</code></td>
+                                <td data-zest-dt-col="kind" data-value="@kind">@kind</td>
+                                <td>
+                                    <details class="zest-user-edit">
+                                        <summary>Düzenle</summary>
+                                        <form method="post" asp-area="Admin" asp-controller="Settings" asp-action="UpdateSite"
+                                              class="zest-user-edit-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@site.Id" />
+                                            <label class="zest-field">
+                                                <span>Ad</span>
+                                                <input type="text" name="name" value="@site.Name" required />
+                                            </label>
+                                            <label class="zest-field">
+                                                <span>Hostname (boş = catch-all / Id)</span>
+                                                <input type="text" name="hostName" value="@site.HostName"
+                                                       placeholder="demo.localhost" autocomplete="off" />
+                                            </label>
+                                            <label class="zest-field">
+                                                <span>Varsayılan kültür</span>
+                                                <select name="defaultCultureName" required>
+                                                    @foreach (var culture in Model.Cultures)
+                                                    {
+                                                        var isSelected = string.Equals(
+                                                            culture.Name, site.DefaultCultureName, StringComparison.OrdinalIgnoreCase);
+                                                        <option value="@culture.Name" selected="@isSelected">
+                                                            @culture.DisplayName (@culture.Name)
+                                                        </option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <p class="zest-meta">Id ve varsayılan bayrak değiştirilemez.</p>
+                                            <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+                                        </form>
+                                    </details>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="zest-dt-footer">
+                    <p class="zest-dt-info" data-zest-dt-info></p>
+                    <nav class="zest-dt-pager" data-zest-dt-pager aria-label="Site sayfalama"></nav>
+                </div>
+                <p class="zest-dt-empty" data-zest-dt-empty hidden>Eşleşen site yok.</p>
+            </div>
+        }
+    </div>
+</section>

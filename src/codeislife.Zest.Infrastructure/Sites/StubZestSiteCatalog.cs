@@ -1,16 +1,19 @@
+using System.Collections.Concurrent;
+using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Sites;
 
 namespace codeislife.Zest.Infrastructure.Sites;
 
 /// <summary>
-/// Stub site kataloğu — varsayılan site + örnek hostname eşlemesi.
-/// Çok müşteri / ayrı shell DB yok.
+/// In-memory site kataloğu — varsayılan + demo.localhost; Admin edit destekli.
+/// Çok müşteri / ayrı shell DB / Orchard Shell yok.
 /// </summary>
 public sealed class StubZestSiteCatalog : IZestSiteCatalog
 {
-    private readonly IReadOnlyList<ZestSite> _sites;
-    private readonly Dictionary<string, ZestSite> _byId;
-    private readonly Dictionary<string, ZestSite> _byHost;
+    private readonly ConcurrentDictionary<string, ZestSite> _byId =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly object _gate = new();
 
     public StubZestSiteCatalog()
     {
@@ -21,7 +24,6 @@ public sealed class StubZestSiteCatalog : IZestSiteCatalog
             hostName: null,
             isDefault: true);
 
-        // Hostname smoke — gerçek multi-tenant shell değil
         var demo = new ZestSite(
             id: "demo",
             name: "Zest Demo",
@@ -29,22 +31,18 @@ public sealed class StubZestSiteCatalog : IZestSiteCatalog
             hostName: "demo.localhost",
             isDefault: false);
 
-        _sites = [primary, demo];
+        _byId[primary.Id] = primary;
+        _byId[demo.Id] = demo;
         DefaultSite = primary;
-
-        _byId = new Dictionary<string, ZestSite>(StringComparer.OrdinalIgnoreCase);
-        _byHost = new Dictionary<string, ZestSite>(StringComparer.OrdinalIgnoreCase);
-        foreach (var site in _sites)
-        {
-            _byId[site.Id] = site;
-            if (site.HostName is not null)
-                _byHost[site.HostName] = site;
-        }
     }
 
-    public IReadOnlyList<ZestSite> Sites => _sites;
+    public IReadOnlyList<ZestSite> Sites =>
+        _byId.Values
+            .OrderByDescending(s => s.IsDefault)
+            .ThenBy(s => s.Id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
-    public ZestSite DefaultSite { get; }
+    public ZestSite DefaultSite { get; private set; }
 
     public ZestSite? FindById(string? id)
     {
@@ -60,7 +58,66 @@ public sealed class StubZestSiteCatalog : IZestSiteCatalog
         if (normalized is null)
             return null;
 
-        return _byHost.TryGetValue(normalized, out var site) ? site : null;
+        return _byId.Values.FirstOrDefault(s =>
+            s.HostName is not null
+            && string.Equals(s.HostName, normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public bool TryUpdate(string id, ZestSiteUpdateInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+
+        var key = id.Trim();
+        lock (_gate)
+        {
+            if (!_byId.TryGetValue(key, out var existing))
+                return false;
+
+            var name = string.IsNullOrWhiteSpace(input.Name)
+                ? existing.Name
+                : input.Name.Trim();
+
+            var culture = string.IsNullOrWhiteSpace(input.DefaultCultureName)
+                ? existing.DefaultCultureName
+                : ZestCultureInfo.Normalize(input.DefaultCultureName);
+
+            string? hostName;
+            if (input.HostName is null)
+                hostName = existing.HostName;
+            else if (string.IsNullOrWhiteSpace(input.HostName))
+                hostName = null;
+            else
+                hostName = NormalizeHost(input.HostName);
+
+            if (hostName is not null)
+            {
+                var conflict = _byId.Values.FirstOrDefault(s =>
+                    !string.Equals(s.Id, existing.Id, StringComparison.OrdinalIgnoreCase)
+                    && s.HostName is not null
+                    && string.Equals(s.HostName, hostName, StringComparison.OrdinalIgnoreCase));
+                if (conflict is not null)
+                {
+                    throw new InvalidOperationException(
+                        $"Hostname zaten kullanılıyor: {hostName} → site '{conflict.Id}'. " +
+                        "Tek DB çok müşteri tuzağına girme — Orchard Shell OUT.");
+                }
+            }
+
+            var updated = new ZestSite(
+                existing.Id,
+                name,
+                culture,
+                hostName,
+                existing.IsDefault);
+
+            _byId[existing.Id] = updated;
+            if (updated.IsDefault)
+                DefaultSite = updated;
+
+            return true;
+        }
     }
 
     internal static string? NormalizeHost(string? hostName)

@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Settings;
+using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using Microsoft.AspNetCore.Authorization;
@@ -11,8 +13,8 @@ using Microsoft.Extensions.Options;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Ayarlar — site kimliği/chrome + Forms Notify + Auth teşhis + tema/widget.
-/// Theme/widget marketplace yok; registry yüzeyi.
+/// Ayarlar — site kimliği/chrome + multi-site katalog + Forms Notify + Auth teşhis + tema/widget.
+/// Theme/widget marketplace / Orchard Shell yok; registry yüzeyi.
 /// </summary>
 [Area("Admin")]
 [Route("admin/settings")]
@@ -23,6 +25,9 @@ public sealed class SettingsController(
     IWidgetEnablementStore enablement,
     IZestSettings settings,
     IZestSiteSettingsStore siteSettingsStore,
+    IZestSiteCatalog siteCatalog,
+    IZestSiteContext siteContext,
+    IZestCultureCatalog cultureCatalog,
     IZestFormsNotifySettings formsNotifySettings,
     IZestFormsNotifySettingsStore formsNotifyStore,
     IOptions<ZestAuthOptions> authOptions,
@@ -401,6 +406,76 @@ public sealed class SettingsController(
         };
     }
 
+    [HttpGet("sites")]
+    public IActionResult Sites()
+    {
+        ViewData["Title"] = "Siteler";
+        ViewData["Nav"] = "settings-sites";
+        return View(BuildSitesViewModel());
+    }
+
+    [HttpPost("sites/update")]
+    [ValidateAntiForgeryToken]
+    public IActionResult UpdateSite(
+        string id,
+        string name,
+        string? hostName,
+        string defaultCultureName)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            TempData["Error"] = "Site id gerekli.";
+            return RedirectToAction(nameof(Sites));
+        }
+
+        var culture = cultureCatalog.Find(defaultCultureName);
+        if (culture is null)
+        {
+            TempData["Error"] = $"Bilinmeyen kültür: {defaultCultureName}";
+            return RedirectToAction(nameof(Sites));
+        }
+
+        try
+        {
+            var ok = siteCatalog.TryUpdate(id.Trim(), new ZestSiteUpdateInput
+            {
+                Name = name,
+                HostName = hostName ?? string.Empty,
+                DefaultCultureName = culture.Name
+            });
+            TempData[ok ? "Message" : "Error"] = ok
+                ? $"Site güncellendi: {id.Trim()}"
+                : $"Site bulunamadı: {id.Trim()}";
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Sites));
+    }
+
+    private SettingsSitesViewModel BuildSitesViewModel() =>
+        new()
+        {
+            ResolvedSiteId = siteContext.Current.Id,
+            Cultures = cultureCatalog.Cultures
+                .Select(c => new SettingsCultureOption { Name = c.Name, DisplayName = c.DisplayName })
+                .ToList(),
+            Sites = siteCatalog.Sites
+                .Select(s => new SettingsSiteRow
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    HostName = s.HostName,
+                    DefaultCultureName = s.DefaultCultureName,
+                    IsDefault = s.IsDefault
+                })
+                .ToList(),
+            HygieneNote =
+                "Hostname → site iskeleti (Public resolver). Tek DB çok müşteri / Orchard Shell OUT — stub edit; tenant marketplace yok."
+        };
+
     [HttpGet("themes")]
     public IActionResult Themes()
     {
@@ -614,4 +689,28 @@ public sealed class SettingsWidgetRow
     public string? Description { get; init; }
     public required int FieldCount { get; init; }
     public required bool IsEnabled { get; init; }
+}
+
+/// <summary>Ayarlar → multi-site katalog view modeli.</summary>
+public sealed class SettingsSitesViewModel
+{
+    public required string? ResolvedSiteId { get; init; }
+    public required IReadOnlyList<SettingsSiteRow> Sites { get; init; }
+    public required IReadOnlyList<SettingsCultureOption> Cultures { get; init; }
+    public required string HygieneNote { get; init; }
+}
+
+public sealed class SettingsSiteRow
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public string? HostName { get; init; }
+    public required string DefaultCultureName { get; init; }
+    public required bool IsDefault { get; init; }
+}
+
+public sealed class SettingsCultureOption
+{
+    public required string Name { get; init; }
+    public required string DisplayName { get; init; }
 }
