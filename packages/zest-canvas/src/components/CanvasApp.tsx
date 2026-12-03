@@ -243,7 +243,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
           <div className="zc-board">
             {rows.length === 0 ? (
               <div className="zc-empty-board">
-                <p>Henüz satır yok.</p>
+                <p>Henüz satır yok. Boş satır ekleyin veya soldan bir kalıp seçin.</p>
                 <button type="button" className="zc-btn" onClick={addRow}>
                   İlk satırı ekle
                 </button>

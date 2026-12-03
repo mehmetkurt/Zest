@@ -29,6 +29,12 @@ Admin Razor host:
 
 React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 
+## v0.9.6 (Pattern inserter)
+
+- **Kalıplar** — palet altında tıkla → draft sonuna satır ekle: `hero-tiles` · `catalog-cta` · `faq-quote`
+- **Korunan:** autosave, revision, palette DnD, drawer, undo/redo, media picker, PreviewHub, testimonial coexist
+- **Yok:** widget marketplace · kör recipe auto-apply
+
 ## v0.9.2 (Spec list)
 
 - **Registry** — `spec-list` (`Widget.SpecList` — teknik özellik label/value; ürün detay canvas)

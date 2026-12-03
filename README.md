@@ -71,7 +71,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler/Projeler/Yazılar** (`/admin/products`, `/admin/productcategories`, **`/admin/projects`**, **`/admin/articles`**); **Pane/region** (`/admin/panes`); **Formlar + Gönderim kutusu** (`/admin/forms`, `/admin/forms/inbox?form=`); **Ayarlar** (`/admin/settings` — **site kimliği** `/admin/settings/site` brand/Organization/chrome + temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** + **`IZestSiteSettingsStore`/EF** overlay + widget enable/disable + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable**; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.9.5** — autosave + revision + palette + drawer + registry (**project-gallery / product-grid queryMode** + **testimonial** coexist) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.9.6** — autosave + revision + palette + **pattern inserter** (hero+tiles / katalog+CTA / FAQ+quote → draft) + drawer + registry (**testimonial** coexist) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -238,15 +238,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Testimonial widget (Phase 7 madde 8)
-- [x] **Context `docs/zest-phase-7.md`** — madde 8 checkbox
-- [x] **Context `docs/zest-agent-rules/`** — testimonial widget
-- [x] **Module / theme / widget manifest** — Testimonial **0.1.0** · Theme.UstaYapi **0.2.4** · settings **0.2.2**
+- [x] **README durum tablosu** — canvas pattern inserter (Phase 7 madde 9)
+- [x] **Context `docs/zest-phase-7.md`** — madde 9 checkbox
+- [x] **Context `docs/zest-agent-rules/`** — canvas patterns
+- [x] **Module / theme / widget manifest** — dokunulmadı (canvas FE)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.5** (+ testimonial palette)
-- [x] **Breaking API / sözleşme** — testimonial additive; sahte yıldız yok
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.6** (pattern inserter)
+- [x] **Breaking API / sözleşme** — pattern inserter additive; marketplace yok
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 7** — madde 8 handoff `internal/phase-7-testimonial.md`
+- [x] **Context Phase 7** — madde 9 handoff `internal/phase-7-canvas-patterns.md`
 
 ## Notlar
 
