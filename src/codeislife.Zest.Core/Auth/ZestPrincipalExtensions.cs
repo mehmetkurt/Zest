@@ -19,6 +19,34 @@ public static class ZestPrincipalExtensions
     public static bool CanPublish(this ClaimsPrincipal? user) =>
         user.HasZestPermission(ZestPermissions.Publish);
 
+    public static bool CanManageMedia(this ClaimsPrincipal? user) =>
+        user.HasZestPermission(ZestPermissions.Media);
+
+    public static bool CanManageForms(this ClaimsPrincipal? user) =>
+        user.HasZestPermission(ZestPermissions.Forms);
+
+    public static bool CanManageContentTypes(this ClaimsPrincipal? user) =>
+        user.HasZestPermission(ZestPermissions.ContentTypes);
+
+    public static bool CanManagePanes(this ClaimsPrincipal? user) =>
+        user.HasZestPermission(ZestPermissions.Panes);
+
+    public static bool CanRunUpdates(this ClaimsPrincipal? user) =>
+        user.HasZestPermission(ZestPermissions.Updates);
+
+    public static IReadOnlyList<string> GetZestPermissions(this ClaimsPrincipal? user)
+    {
+        if (user is null)
+            return [];
+
+        return user.FindAll(ZestClaimTypes.Permission)
+            .Select(c => c.Value)
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(v => v, StringComparer.Ordinal)
+            .ToArray();
+    }
+
     public static string? GetZestDisplayName(this ClaimsPrincipal? user) =>
         user?.FindFirst(ZestClaimTypes.DisplayName)?.Value
         ?? user?.Identity?.Name;

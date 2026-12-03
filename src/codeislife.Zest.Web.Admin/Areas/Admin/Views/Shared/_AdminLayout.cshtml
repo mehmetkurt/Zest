@@ -2,7 +2,12 @@
 @{
     var nav = (ViewData["Nav"] as string) ?? "dashboard";
     var displayName = User.GetZestDisplayName() ?? User.Identity?.Name ?? "—";
-    var canPublish = User.CanPublish();
+    var caps = User.GetZestPermissions();
+    var capsLabel = caps.Count == 0
+        ? "—"
+        : string.Join(" · ", caps.Select(c => c.StartsWith("zest.", StringComparison.Ordinal)
+            ? c["zest.".Length..]
+            : c));
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -31,8 +36,8 @@
             </nav>
             <div class="zest-sidebar-user">
                 <p class="zest-sidebar-user-name">@displayName</p>
-                <p class="zest-sidebar-user-caps">
-                    @(canPublish ? "edit + publish" : "edit")
+                <p class="zest-sidebar-user-caps" title="@string.Join(", ", caps)">
+                    @capsLabel
                 </p>
                 <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
                     @Html.AntiForgeryToken()

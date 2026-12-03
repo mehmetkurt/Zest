@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Cookie login/logout stub — edit ≠ publish claim'leri cookie'de.</summary>
+/// <summary>Cookie login/logout stub — capability claim'leri cookie'de (prod IdP OUT).</summary>
 [Area("Admin")]
 [Route("admin/account")]
 public sealed class AccountController(IZestAdminUserStore users) : Controller

@@ -4,7 +4,8 @@ namespace codeislife.Zest.Infrastructure.Auth;
 
 /// <summary>
 /// In-memory admin kullanıcı stub'ı — cookie auth için; prod IdP / Identity sonra.
-/// Seed: <c>editor</c> (yalnız edit), <c>publisher</c> / <c>admin</c> (edit+publish).
+/// Seed: <c>editor</c> (edit+yüzeyler, publish/updates yok), <c>publisher</c> (+publish),
+/// <c>admin</c> (tümü), <c>media</c> (yalnız <c>zest.media</c> — 403 smoke).
 /// </summary>
 public sealed class StubZestAdminUserStore : IZestAdminUserStore
 {
@@ -15,17 +16,22 @@ public sealed class StubZestAdminUserStore : IZestAdminUserStore
                 "editor",
                 "Editör",
                 "editor",
-                [ZestPermissions.Edit]),
+                ZestPermissions.EditorDefaults),
             ["publisher"] = new ZestAdminUser(
                 "publisher",
                 "Yayıncı",
                 "publisher",
-                [ZestPermissions.Edit, ZestPermissions.Publish]),
+                ZestPermissions.PublisherDefaults),
             ["admin"] = new ZestAdminUser(
                 "admin",
                 "Yönetici",
                 "admin",
-                [ZestPermissions.Edit, ZestPermissions.Publish])
+                ZestPermissions.AdminDefaults),
+            ["media"] = new ZestAdminUser(
+                "media",
+                "Medya editörü",
+                "media",
+                [ZestPermissions.Media])
         };
 
     public ZestAdminUser? FindByUserName(string userName)

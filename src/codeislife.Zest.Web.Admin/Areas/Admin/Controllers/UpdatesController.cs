@@ -6,10 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Update / backup boru hattı — yalnızca manuel tetik (kör self-update yok).
+/// Update / backup boru hattı — yalnızca manuel tetik (<c>zest.updates</c>; kör self-update yok).
 /// </summary>
 [Area("Admin")]
-[Authorize(Policy = ZestAuthPolicies.CanEdit)]
+[Authorize(Policy = ZestAuthPolicies.CanRunUpdates)]
 public sealed class UpdatesController(
     IUpdatePipeline pipeline,
     IUpdateQuarantine quarantine) : Controller

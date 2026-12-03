@@ -66,7 +66,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/PaneAssignments/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
-| **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
+| **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); capability string’ler: `zest.edit` ≠ `zest.publish` + `zest.media` / `zest.forms` / `zest.content-types` / `zest.panes` / `zest.updates`; seed `editor` / `publisher` / `admin` / `media`; prod IdP yok; Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Pane/region** (`/admin/panes`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|panes|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default|harbor/theme.css`; draft yok |
@@ -179,9 +179,12 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 ### Admin auth (stub)
 
 - Cookie scheme `ZestAdminCookie` · login `/admin/account/login`
-- Capability: `zest.edit` (draft/CRUD) ≠ `zest.publish` (publish/unpublish)
-- Stub hesaplar: `editor`/`editor` (edit), `publisher`/`publisher` + `admin`/`admin` (edit+publish)
-- `GET /admin/api/me` — oturum + yetkiler + site/culture context; prod IdP / Identity zorunlu değil
+- Capability string’ler (yüzey bazlı Authorize):
+  - `zest.edit` — sayfa draft CRUD · `zest.publish` — publish/unpublish
+  - `zest.media` · `zest.forms` · `zest.content-types` · `zest.panes` · `zest.updates`
+- Policy’ler: `ZestCanEdit` / `ZestCanPublish` / `ZestCanManageMedia` / `ZestCanManageForms` / `ZestCanManageContentTypes` / `ZestCanManagePanes` / `ZestCanRunUpdates`
+- Stub hesaplar: `editor` (yüzeyler, publish/updates yok), `publisher` (+publish), `admin` (tümü), `media` (yalnız medya — 403 smoke)
+- `GET /admin/api/me` — oturum + capability bayrakları + site/culture; prod IdP / Identity zorunlu değil; Staff≠Audience OUT
 
 ### Site + culture context (iskelet)
 
@@ -199,14 +202,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — CI + NuGet pack iskeleti
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — CI/NuGet pack IN; auto-publish / prod deploy OUT
-- [x] **Context `docs/zest-agent-rules/`** — `06-update-backup` CI/NuGet dağıtım notu
-- [x] **Module / theme / widget manifest** — dokunulmadı (pack metadata csproj)
-- [x] **`Directory.Build.props` / TFM** — `Version` `0.1.0-preview.1` + pack metadata; TFM `net11.0`
+- [x] **README durum tablosu** — capability string genişletme (media/forms/ct/panes/updates)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — capability expansion IN; prod IdP / Staff≠Audience OUT
+- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` + `04-admin-frontend` capability politikaları
+- [x] **Module / theme / widget manifest** — dokunulmadı
+- [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — yok (yalnız pack/CI)
-- [x] **Solution hijyeni** — `/src/` solution-folder yok; CI workflow eklendi
+- [x] **Breaking API / sözleşme** — Admin yüzeyleri artık domain capability ister (`zest.edit` tek başına medya/form açmaz)
+- [x] **Solution hijyeni** — `/src/` solution-folder yok
 
 ## Notlar
 
