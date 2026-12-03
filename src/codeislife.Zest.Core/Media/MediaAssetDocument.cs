@@ -13,6 +13,20 @@ public sealed class MediaAssetDocument
     public required DateTimeOffset CreatedAtUtc { get; init; }
     public required DateTimeOffset UpdatedAtUtc { get; init; }
 
-    /// <summary>Admin içerik URL’i (blob stream endpoint).</summary>
+    /// <summary>Üretilmiş görsel varyantlar (thumb/medium); görsel değilse boş.</summary>
+    public IReadOnlyList<MediaVariantDocument> Variants { get; init; } = [];
+
+    /// <summary>Admin içerik URL’i (orijinal blob stream endpoint).</summary>
     public string ContentUrl => $"/admin/api/media/{Id}/content";
+
+    /// <summary>Grid/picker için thumb URL; yoksa orijinal.</summary>
+    public string ThumbUrl
+    {
+        get
+        {
+            var thumb = Variants.FirstOrDefault(v =>
+                string.Equals(v.Name, MediaVariants.Thumb, StringComparison.OrdinalIgnoreCase));
+            return thumb?.ContentUrl ?? ContentUrl;
+        }
+    }
 }

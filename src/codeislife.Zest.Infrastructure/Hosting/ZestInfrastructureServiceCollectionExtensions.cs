@@ -53,6 +53,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
         });
         services.AddSingleton<IUpdatePipeline, UpdatePipeline>();
         services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
+        services.AddSingleton<IMediaTransformPipeline, ImageSharpMediaTransformPipeline>();
         services.AddZestThemes();
         return services;
     }

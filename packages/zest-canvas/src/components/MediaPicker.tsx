@@ -105,7 +105,7 @@ export function MediaPicker({ open, onClose, onSelect }: MediaPickerProps) {
                     <div className="zc-media-thumb">
                       {isImageContentType(asset.contentType) ? (
                         <img
-                          src={asset.contentUrl}
+                          src={asset.thumbUrl || asset.contentUrl}
                           alt={asset.altText || asset.fileName}
                           loading="lazy"
                         />

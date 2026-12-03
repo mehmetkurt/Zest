@@ -51,7 +51,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); Admin `/admin/api/pages` + Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
-| Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + Admin `/admin/media` picker; metadata **EF SQLite**; transform/pipeline yok |
+| Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + **ImageSharp** thumb/medium transform + Admin `/admin/media` picker; metadata **EF SQLite** |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı**; advanced builder UI yok |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
@@ -136,13 +136,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Public live DynamicPage + tema zone HTML
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Public page render IN
-- [x] **Context `docs/zest-agent-rules/`** — `03-themes` live Content zone
-- [ ] **Module / theme manifest** — bu PR’da dokunulmadı
-- [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
-- [ ] **`packages/zest-canvas` sürüm / giriş notu** — bu PR’da dokunulmadı
-- [x] **Breaking API / sözleşme** — `IThemePageRenderer.Render` + `documentTitle`; `ICanvasHtmlRenderer` / `IPublicLivePageRenderer`
+- [x] **README durum tablosu** — Media transform (thumb/medium + ImageSharp)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Media transform/pipeline IN
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` Media transform
+- [x] **Module / theme manifest** — `Zest.Media` **0.3.0**
+- [x] **`Directory.Build.props` / TFM** — ImageSharp 3.x NU190x `NoWarn` notu
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — media `thumbUrl` (0.4.0 yüzey)
+- [x] **Breaking API / sözleşme** — `IMediaTransformPipeline`; `OpenContentAsync(..., variant)`; media API `thumbUrl`/`variants`
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

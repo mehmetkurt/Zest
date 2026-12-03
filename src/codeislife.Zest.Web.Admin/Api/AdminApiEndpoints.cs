@@ -192,17 +192,33 @@ public static class AdminApiEndpoints
             return asset is null ? Results.NotFound() : Results.Json(ToMediaApi(asset));
         });
 
-        api.MapGet("/media/{id:guid}/content", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>
+        api.MapGet("/media/{id:guid}/content", async (
+            Guid id,
+            string? variant,
+            IMediaLibrary library,
+            CancellationToken cancellationToken) =>
         {
             var asset = await library.GetAsync(id, cancellationToken).ConfigureAwait(false);
             if (asset is null)
                 return Results.NotFound();
 
-            var stream = await library.OpenContentAsync(id, cancellationToken).ConfigureAwait(false);
+            var stream = await library.OpenContentAsync(id, variant, cancellationToken).ConfigureAwait(false);
             if (stream is null)
                 return Results.NotFound();
 
-            return Results.File(stream, asset.ContentType, fileDownloadName: asset.FileName, enableRangeProcessing: true);
+            var isOriginal = MediaVariants.IsOriginal(variant);
+            var contentType = isOriginal
+                ? asset.ContentType
+                : asset.Variants.FirstOrDefault(v =>
+                      string.Equals(v.Name, MediaVariants.Normalize(variant!), StringComparison.OrdinalIgnoreCase))
+                  ?.ContentType
+                  ?? "image/jpeg";
+
+            var downloadName = isOriginal
+                ? asset.FileName
+                : $"{Path.GetFileNameWithoutExtension(asset.FileName)}-{MediaVariants.Normalize(variant!)}.jpg";
+
+            return Results.File(stream, contentType, fileDownloadName: downloadName, enableRangeProcessing: true);
         });
 
         api.MapPost("/media", async (HttpRequest request, IMediaLibrary library, CancellationToken cancellationToken) =>
@@ -431,6 +447,15 @@ public static class AdminApiEndpoints
         title = asset.Title,
         altText = asset.AltText,
         contentUrl = asset.ContentUrl,
+        thumbUrl = asset.ThumbUrl,
+        variants = asset.Variants.Select(v => new
+        {
+            name = v.Name,
+            contentType = v.ContentType,
+            sizeBytes = v.SizeBytes,
+            blobPath = v.BlobPath,
+            contentUrl = v.ContentUrl
+        }),
         createdAtUtc = asset.CreatedAtUtc,
         updatedAtUtc = asset.UpdatedAtUtc
     };
