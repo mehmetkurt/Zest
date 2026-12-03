@@ -6,6 +6,8 @@ export type MediaAssetDto = {
   contentType: string;
   sizeBytes: number;
   contentUrl: string;
+  /** Grid/picker önizleme — thumb varyant; yoksa contentUrl. */
+  thumbUrl?: string;
   altText?: string | null;
   title?: string | null;
 };

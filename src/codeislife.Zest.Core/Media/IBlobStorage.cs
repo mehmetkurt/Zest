@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Core.Media;
 
 /// <summary>
-/// Medya blob adaptörü (Ghost/Squidex ruhu) — transform/pipeline sonraki faz.
+/// Medya blob adaptörü (Ghost/Squidex ruhu) — original + transform varyant baytları.
 /// </summary>
 public interface IBlobStorage
 {

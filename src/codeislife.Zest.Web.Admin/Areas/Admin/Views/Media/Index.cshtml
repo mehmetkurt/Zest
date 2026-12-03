@@ -7,7 +7,7 @@
 <section class="zest-media" data-zest-media-library>
     <div class="zest-media-toolbar">
         <p class="zest-lead">
-            Medya kütüphanesi — blob storage + picker. Transform / pipeline sonraki fazda.
+            Medya kütüphanesi — blob storage + ImageSharp thumb/medium transform + picker.
         </p>
         <form class="zest-media-upload" data-zest-media-upload enctype="multipart/form-data">
             <label class="zest-media-upload-label">
@@ -50,11 +50,12 @@
                     data-media-id="@asset.Id"
                     data-media-name="@asset.FileName"
                     data-media-type="@asset.ContentType"
-                    data-media-url="@asset.ContentUrl">
+                    data-media-url="@asset.ContentUrl"
+                    data-media-thumb="@asset.ThumbUrl">
                     <div class="zest-media-thumb">
                         @if (asset.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
                         {
-                            <img src="@asset.ContentUrl" alt="@(asset.AltText ?? asset.FileName)" loading="lazy" />
+                            <img src="@asset.ThumbUrl" alt="@(asset.AltText ?? asset.FileName)" loading="lazy" />
                         }
                         else
                         {

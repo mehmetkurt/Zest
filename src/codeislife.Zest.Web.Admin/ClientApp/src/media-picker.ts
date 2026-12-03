@@ -1,9 +1,18 @@
+type MediaVariantDto = {
+  name: string;
+  contentType: string;
+  sizeBytes: number;
+  contentUrl: string;
+};
+
 type MediaAssetDto = {
   id: string;
   fileName: string;
   contentType: string;
   sizeBytes: number;
   contentUrl: string;
+  thumbUrl?: string;
+  variants?: MediaVariantDto[];
   altText?: string | null;
   title?: string | null;
 };
@@ -33,12 +42,14 @@ function renderCard(asset: MediaAssetDto, { selectable = false } = {}): HTMLLIEl
   li.dataset.mediaName = asset.fileName;
   li.dataset.mediaType = asset.contentType;
   li.dataset.mediaUrl = asset.contentUrl;
+  const thumbUrl = asset.thumbUrl || asset.contentUrl;
+  li.dataset.mediaThumb = thumbUrl;
 
   const thumb = document.createElement("div");
   thumb.className = "zest-media-thumb";
   if (isImage(asset.contentType)) {
     const img = document.createElement("img");
-    img.src = asset.contentUrl;
+    img.src = thumbUrl;
     img.alt = asset.altText || asset.fileName;
     img.loading = "lazy";
     thumb.appendChild(img);

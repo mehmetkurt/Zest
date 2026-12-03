@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Core.Media;
 
 /// <summary>
-/// Medya kütüphanesi — metadata + blob koordinasyonu (transform yok).
+/// Medya kütüphanesi — metadata + blob + transform/varyant pipeline.
 /// </summary>
 public interface IMediaLibrary
 {
@@ -19,5 +19,12 @@ public interface IMediaLibrary
 
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<Stream?> OpenContentAsync(Guid id, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Orijinal veya adlandırılmış varyant içeriğini açar.
+    /// <paramref name="variant"/> null/original → kaynak blob; thumb/medium → üretilmiş JPEG.
+    /// </summary>
+    Task<Stream?> OpenContentAsync(
+        Guid id,
+        string? variant = null,
+        CancellationToken cancellationToken = default);
 }

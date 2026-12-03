@@ -7,5 +7,7 @@
     <Company>code is life</Company>
     <Product>Zest</Product>
     <Authors>code is life</Authors>
+    <!-- ImageSharp 3.x Apache (OSS); 4.x ticari. Transitive NU190x ta ki SixLabors 3.x patch. -->
+    <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
   </PropertyGroup>
 </Project>
