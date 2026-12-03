@@ -1,11 +1,65 @@
+@model codeislife.Zest.Core.Canvas.DynamicPageDocument
 @{
-    ViewData["Title"] = "Sayfa düzenle";
-    var pageId = ViewData["PageId"] as string ?? "";
+    ViewData["Title"] = Model.Title;
+    ViewData["Nav"] = "pages";
+    var pageId = ViewData["PageId"] as string ?? Model.Id.ToString("D");
     var draftToken = ViewData["DraftToken"] as string ?? "";
     var previewUrl = ViewData["PreviewUrl"] as string ?? "";
+    var canPublish = ViewData["CanPublish"] as bool? == true;
+    var statusLabel = Model.Status switch
+    {
+        codeislife.Zest.Core.Canvas.PagePublicationStatus.Published => "yayında",
+        codeislife.Zest.Core.Canvas.PagePublicationStatus.Archived => "arşiv",
+        _ => "taslak"
+    };
 }
 
 <section class="zest-canvas-page">
+    <div class="zest-pages-edit-bar">
+        <div class="zest-pages-edit-meta">
+            <a class="zest-pages-back" href="/admin/pages">← Sayfalar</a>
+            <p class="zest-pages-edit-status">
+                <code>@Model.Slug</code>
+                · @statusLabel
+                @if (Model.HasUnpublishedChanges)
+                {
+                    <text>· yayınlanmamış değişiklik</text>
+                }
+            </p>
+        </div>
+        <div class="zest-pages-edit-actions">
+            <a class="zest-btn" href="@previewUrl" target="_blank" rel="noopener">Önizleme</a>
+            @if (canPublish)
+            {
+                @if (Model.Status == codeislife.Zest.Core.Canvas.PagePublicationStatus.Published)
+                {
+                    <form method="post" asp-area="Admin" asp-controller="Pages" asp-action="Unpublish" asp-route-pageId="@pageId">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="zest-btn">Yayından kaldır</button>
+                    </form>
+                }
+                <form class="zest-pages-publish" method="post" asp-area="Admin" asp-controller="Pages" asp-action="Publish" asp-route-pageId="@pageId">
+                    @Html.AntiForgeryToken()
+                    <input type="text" name="note" placeholder="Yayın notu (opsiyonel)" />
+                    <button type="submit" class="zest-btn zest-btn-primary">Yayınla</button>
+                </form>
+            }
+            else
+            {
+                <p class="zest-meta zest-pages-edit-hint">Yayınlama yetkisi yok (edit ≠ publish). Canvas kaydı taslak kalır.</p>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
     <p class="zest-lead">
         Canvas v2 — widget registry, undo/redo, Admin medya picker. Save ≠ Publish; PreviewHub açık.
     </p>
@@ -21,6 +75,7 @@
         PreviewHub: <code>/hubs/preview</code>
         · token: <code>@draftToken</code>
         · paket: <code>@@codeislife/zest-canvas</code> 0.4.0
+        · Admin API draft: <code>PUT /admin/api/pages/@pageId/draft</code>
     </p>
 </section>
 

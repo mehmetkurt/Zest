@@ -1,28 +1,126 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
+using codeislife.Zest.Core.Contents;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Canvas edit + draft preview sayfaları — React island mount ve PreviewHub token.
-/// Edit yetkisi gerekir; publish ayrı API claim'i.
+/// Contents Admin shell — sayfa listesi/oluşturma + canvas edit mount + draft preview.
+/// Create/Save draft = edit; Publish/Unpublish = ayrı yetki (Save ≠ Publish).
 /// </summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanEdit)]
 [Route("admin/pages")]
-public sealed class PagesController : Controller
+public sealed class PagesController(
+    IPageDraftEditor drafts,
+    IPagePublisher publisher) : Controller
 {
-    [HttpGet("{pageId}/edit")]
-    public IActionResult Edit(string pageId)
+    [HttpGet("")]
+    [HttpGet("index")]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var token = PreviewDraftTokens.FromPageId(pageId);
-        ViewData["PageId"] = pageId;
+        ViewData["Title"] = "Sayfalar";
+        ViewData["Nav"] = "pages";
+        var pages = await drafts.ListDraftsAsync(cancellationToken).ConfigureAwait(false);
+        return View(pages);
+    }
+
+    [HttpPost("")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(
+        string title,
+        string? slug,
+        CancellationToken cancellationToken = default)
+    {
+        ViewData["Title"] = "Sayfalar";
+        ViewData["Nav"] = "pages";
+
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            TempData["Error"] = "Sayfa başlığı gerekli.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            // Create yalnızca draft üretir — yayın burada yok (Save ≠ Publish).
+            var created = await drafts.CreateAsync(title, slug, cancellationToken).ConfigureAwait(false);
+            TempData["Message"] = $"Sayfa oluşturuldu: {created.Title}";
+            return RedirectToAction(nameof(Edit), new { pageId = created.Id });
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
+    [HttpGet("{pageId:guid}/edit")]
+    public async Task<IActionResult> Edit(Guid pageId, CancellationToken cancellationToken)
+    {
+        var page = await drafts.GetDraftAsync(pageId, cancellationToken).ConfigureAwait(false);
+        if (page is null)
+            return NotFound();
+
+        var token = PreviewDraftTokens.FromPageId(pageId.ToString("D"));
+        ViewData["Title"] = page.Title;
+        ViewData["Nav"] = "pages";
+        ViewData["PageId"] = pageId.ToString("D");
         ViewData["DraftToken"] = token;
         ViewData["PreviewUrl"] = Url.Action(nameof(Preview), new { pageId, token })
-            ?? $"/admin/pages/{pageId}/preview?token={Uri.EscapeDataString(token)}";
-        return View();
+            ?? $"/admin/pages/{pageId:D}/preview?token={Uri.EscapeDataString(token)}";
+        ViewData["CanPublish"] = User.CanPublish();
+        return View(page);
+    }
+
+    [HttpPost("{pageId:guid}/publish")]
+    [Authorize(Policy = ZestAuthPolicies.CanPublish)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Publish(
+        Guid pageId,
+        string? note,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var revision = await publisher.PublishAsync(pageId, note, cancellationToken)
+                .ConfigureAwait(false);
+            TempData["Message"] = $"Yayınlandı — revizyon #{revision.Number}";
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Edit), new { pageId });
+    }
+
+    [HttpPost("{pageId:guid}/unpublish")]
+    [Authorize(Policy = ZestAuthPolicies.CanPublish)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Unpublish(Guid pageId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await publisher.UnpublishAsync(pageId, cancellationToken).ConfigureAwait(false);
+            TempData["Message"] = "Yayından kaldırıldı.";
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Edit), new { pageId });
     }
 
     /// <summary>Draft viewport — iframe / yeni pencere; SignalR ile editor senkronu.</summary>

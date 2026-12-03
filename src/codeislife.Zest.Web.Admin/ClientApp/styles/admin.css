@@ -88,6 +88,87 @@
     @apply break-all;
   }
 
+  .zest-pages {
+    @apply flex flex-col gap-8;
+  }
+
+  .zest-pages-section-title {
+    @apply m-0 mb-3 text-base font-semibold text-zest-navy;
+  }
+
+  .zest-pages-create,
+  .zest-pages-list-wrap {
+    @apply flex flex-col gap-4;
+  }
+
+  .zest-pages-create {
+    @apply rounded-lg border border-zest-line bg-zest-panel p-5;
+  }
+
+  .zest-pages-grid {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+  }
+
+  .zest-pages-hint {
+    @apply m-0;
+  }
+
+  .zest-pages-list {
+    @apply m-0 flex list-none flex-col gap-3 p-0;
+  }
+
+  .zest-pages-card {
+    @apply flex items-center justify-between gap-4 rounded-lg border border-zest-line bg-zest-panel px-4 py-3;
+  }
+
+  .zest-pages-card-main {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  .zest-pages-card-title {
+    @apply text-sm font-semibold text-zest-navy no-underline hover:text-zest-gold;
+  }
+
+  .zest-pages-card-meta {
+    @apply text-xs text-zest-muted;
+  }
+
+  .zest-pages-empty {
+    @apply rounded-lg border border-dashed border-zest-line bg-zest-panel px-4 py-6 text-sm text-zest-muted;
+  }
+
+  .zest-pages-edit-bar {
+    @apply mb-4 flex flex-col gap-4 rounded-lg border border-zest-line bg-zest-panel px-4 py-3 lg:flex-row lg:items-center lg:justify-between;
+  }
+
+  .zest-pages-edit-meta {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  .zest-pages-back {
+    @apply text-sm font-medium text-zest-navy no-underline hover:text-zest-gold;
+  }
+
+  .zest-pages-edit-status {
+    @apply m-0 text-xs text-zest-muted;
+  }
+
+  .zest-pages-edit-actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .zest-pages-edit-hint {
+    @apply m-0 max-w-xs;
+  }
+
+  .zest-pages-publish {
+    @apply inline-flex flex-wrap items-center gap-2;
+  }
+
+  .zest-pages-publish input[type="text"] {
+    @apply rounded-md border border-zest-line bg-white px-3 py-2 text-sm text-zest-ink outline-none focus:border-zest-gold;
+  }
+
   .zest-btn {
     @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-zest-line bg-zest-panel px-3 py-2 text-sm font-medium text-zest-navy transition hover:border-zest-gold hover:bg-zest-gold-soft/40;
   }

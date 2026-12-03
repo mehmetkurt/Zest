@@ -1,0 +1,80 @@
+@model IReadOnlyList<codeislife.Zest.Core.Canvas.DynamicPageDocument>
+@{
+    ViewData["Title"] = "Sayfalar";
+    ViewData["Nav"] = "pages";
+}
+
+<section class="zest-pages">
+    <p class="zest-lead">
+        DynamicPage listesi + oluşturma. Düzenle canvas mount’a açılır (Save ≠ Publish).
+        Admin API <code>/admin/api/pages</code> · Content API live-only.
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <form class="zest-pages-create" method="post" asp-area="Admin" asp-controller="Pages" asp-action="Create">
+        @Html.AntiForgeryToken()
+        <h2 class="zest-pages-section-title">Yeni sayfa</h2>
+        <div class="zest-pages-grid">
+            <label class="zest-field">
+                <span>Başlık</span>
+                <input type="text" name="title" required placeholder="Ana Sayfa" />
+            </label>
+            <label class="zest-field">
+                <span>Slug</span>
+                <input type="text" name="slug" placeholder="ana-sayfa (boş bırakılırsa başlıktan üretilir)" />
+            </label>
+        </div>
+        <p class="zest-meta zest-pages-hint">
+            Oluşturma yalnızca taslak üretir — yayın edit ekranında <code>zest.publish</code> ile yapılır.
+        </p>
+        <button type="submit" class="zest-btn zest-btn-primary">Oluştur ve düzenle</button>
+    </form>
+
+    <div class="zest-pages-list-wrap">
+        <h2 class="zest-pages-section-title">Sayfalar</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="zest-pages-empty">Henüz sayfa yok. Yukarıdan bir taslak oluşturun.</p>
+        }
+        else
+        {
+            <ul class="zest-pages-list">
+                @foreach (var item in Model.OrderByDescending(p => p.UpdatedAtUtc))
+                {
+                    var statusLabel = item.Status switch
+                    {
+                        codeislife.Zest.Core.Canvas.PagePublicationStatus.Published => "yayında",
+                        codeislife.Zest.Core.Canvas.PagePublicationStatus.Archived => "arşiv",
+                        _ => "taslak"
+                    };
+                    <li class="zest-pages-card">
+                        <div class="zest-pages-card-main">
+                            <a class="zest-pages-card-title" href="/admin/pages/@(item.Id)/edit">@item.Title</a>
+                            <span class="zest-pages-card-meta">
+                                <code>@item.Slug</code>
+                                · @statusLabel
+                                @if (item.HasUnpublishedChanges)
+                                {
+                                    <text>· yayınlanmamış değişiklik</text>
+                                }
+                                @if (item.LatestRevisionNumber > 0)
+                                {
+                                    <text>· rev #@item.LatestRevisionNumber</text>
+                                }
+                            </span>
+                        </div>
+                        <a class="zest-btn zest-btn-primary" href="/admin/pages/@(item.Id)/edit">Düzenle</a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>
