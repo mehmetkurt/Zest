@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Widget.Callout;
@@ -30,6 +31,8 @@ public sealed class TrustProjectFaqWidgetTests
 
         var gallery = ZestWidgetManifestLoader.LoadFromAssembly(typeof(ProjectGalleryWidgetStrategy).Assembly);
         Assert.Equal("project-gallery", gallery.Id);
+        Assert.Equal("0.2.0", gallery.Version);
+        Assert.Contains(gallery.Fields, f => f.Key == "queryMode");
         Assert.Equal("Proje galerisi", gallery.Label);
         Assert.Contains(gallery.Fields, f => f.Key == "itemsJson");
 
@@ -93,8 +96,38 @@ public sealed class TrustProjectFaqWidgetTests
         Assert.Contains("zest-widget-project-gallery", html, StringComparison.Ordinal);
         Assert.Contains("data-project-gallery=\"true\"", html, StringComparison.Ordinal);
         Assert.Contains("zest-widget-project-gallery__media--empty", html, StringComparison.Ordinal);
-        Assert.Contains(">Büyükbaş yemlik kurulumu</span>", html, StringComparison.Ordinal);
+        Assert.Contains(">Kurulum örneği A</span>", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/projeler/ornek-kurulum-a\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("★", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Project_gallery_query_mode_uses_catalog_store()
+    {
+        var catalog = new StubProjectCatalog(
+        [
+            new CatalogEntryDocument
+            {
+                Id = Guid.NewGuid(),
+                ContentTypeAlias = ZestCatalogAliases.Project,
+                Title = "Canlı Proje",
+                Slug = "canli-proje",
+                IsPublished = true,
+                UpdatedAtUtc = DateTimeOffset.UtcNow,
+                Values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [ZestCatalogFieldKeys.Summary] = "Query mode",
+                    [ZestCatalogFieldKeys.SortOrder] = "1"
+                }
+            }
+        ]);
+
+        var strategy = new ProjectGalleryWidgetStrategy(null, null, catalog);
+        var html = strategy.RenderHtml("""{"heading":"Canlı","queryMode":true,"limit":"3"}""");
+
+        Assert.Contains(">Canlı Proje</span>", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/projeler/canli-proje\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kurulum örneği A", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -212,5 +245,39 @@ public sealed class TrustProjectFaqWidgetTests
             typeof(ProductGridWidgetStrategy).Assembly,
             typeof(SpecListWidgetStrategy).Assembly);
         return services.BuildServiceProvider();
+    }
+
+    private sealed class StubProjectCatalog(IReadOnlyList<CatalogEntryDocument> projects) : ICatalogStore
+    {
+        public Task<IReadOnlyList<CatalogEntryDocument>> ListAsync(
+            string? contentTypeAlias = null,
+            bool publishedOnly = false,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(projects);
+
+        public Task<CatalogEntryDocument?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(projects.FirstOrDefault(p => p.Id == id));
+
+        public Task<CatalogEntryDocument?> GetBySlugAsync(
+            string contentTypeAlias,
+            string slug,
+            bool publishedOnly = false,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(projects.FirstOrDefault(p =>
+                string.Equals(p.Slug, slug, StringComparison.OrdinalIgnoreCase)));
+
+        public Task<CatalogEntryDocument> CreateAsync(
+            CatalogEntryInput input,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<CatalogEntryDocument?> UpdateAsync(
+            Guid id,
+            CatalogEntryInput input,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
     }
 }

@@ -70,28 +70,28 @@
       ]
     },
     "project-gallery": {
-      "heading": "Projelerimiz",
-      "lead": "Müşteri ahırında yerinde montaj ve kurulum örnekleri.",
+      "heading": "Projeler",
+      "lead": "Referans kurulum örnekleri — tüm liste için /projeler.",
       "items": [
         {
-          "title": "Büyükbaş yemlik kurulumu",
+          "title": "Kurulum örneği A",
           "caption": "Yerinde montaj",
           "imageSrc": "",
-          "imageAlt": "Büyükbaş yemlik kurulumu",
-          "href": ""
+          "imageAlt": "Kurulum örneği A",
+          "href": "/projeler/ornek-kurulum-a"
         },
         {
-          "title": "Küçükbaş suluk hattı",
-          "caption": "Özel ölçü imalat",
+          "title": "Kurulum örneği B",
+          "caption": "Özel ölçü",
           "imageSrc": "",
-          "imageAlt": "Küçükbaş suluk hattı",
-          "href": ""
+          "imageAlt": "Kurulum örneği B",
+          "href": "/projeler/ornek-kurulum-b"
         },
         {
-          "title": "Ahır ekipman seti",
-          "caption": "Türkiye geneli sevkiyat",
+          "title": "Kurulum örneği C",
+          "caption": "Teslim",
           "imageSrc": "",
-          "imageAlt": "Ahır ekipman seti",
+          "imageAlt": "Kurulum örneği C",
           "href": ""
         }
       ]

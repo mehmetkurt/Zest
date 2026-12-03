@@ -477,6 +477,56 @@ app.MapGet("/urunler/{slug}", async (
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
+// Projeler — project CT liste/detay (galeri/PDF; sepet yok)
+app.MapGet("/projeler", async (
+    HttpRequest request,
+    ICatalogStore catalog,
+    ProjectPublicHtmlRenderer projectHtml,
+    IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
+    CancellationToken cancellationToken) =>
+{
+    var projects = await catalog
+        .ListAsync(ZestCatalogAliases.Project, publishedOnly: true, cancellationToken)
+        .ConfigureAwait(false);
+    var seo = seoComposer.ForProjectList(
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        siteName: siteContext.Current.Name);
+    var html = await projectHtml
+        .RenderListAsync(projects, theme, seo, cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
+app.MapGet("/projeler/{slug}", async (
+    HttpRequest request,
+    string slug,
+    ICatalogStore catalog,
+    ProjectPublicHtmlRenderer projectHtml,
+    IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
+    CancellationToken cancellationToken) =>
+{
+    var project = await catalog
+        .GetBySlugAsync(ZestCatalogAliases.Project, slug, publishedOnly: true, cancellationToken)
+        .ConfigureAwait(false);
+    if (project is null)
+        return Results.NotFound();
+
+    var seo = seoComposer.ForProjectDetail(
+        project,
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        siteName: siteContext.Current.Name);
+    var html = await projectHtml
+        .RenderDetailAsync(project, theme, seo, cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
 // Live DynamicPage + tema zone HTML + pane assignment — draft yok
 app.MapGet("/", async (
     HttpRequest request,
@@ -553,6 +603,7 @@ static bool IsReservedPublicPath(string slug) =>
     string.Equals(slug, "themes", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "projeler", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "teklif", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "robots.txt", StringComparison.OrdinalIgnoreCase) ||

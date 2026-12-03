@@ -175,6 +175,43 @@ public static class ContentApiEndpoints
                 .ConfigureAwait(false);
             return Results.Json(categories.Select(ToCatalogApi));
         });
+
+        api.MapGet("/projects", async (
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var projects = await catalog
+                .ListAsync(ZestCatalogAliases.Project, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            return Results.Json(projects.Select(ToCatalogApi));
+        });
+
+        api.MapGet("/projects/{slug}", async (
+            string slug,
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var project = await catalog
+                .GetBySlugAsync(ZestCatalogAliases.Project, slug, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            if (project is null)
+                return Results.NotFound();
+
+            var gallery = ProjectGalleryJson.Parse(
+                project.Values.TryGetValue(ZestCatalogFieldKeys.GalleryJson, out var raw) ? raw : null);
+            return Results.Json(new
+            {
+                project = ToCatalogApi(project),
+                gallery = gallery.Select(g => new
+                {
+                    title = g.Title,
+                    caption = g.Caption,
+                    imageSrc = g.ImageSrc,
+                    imageAlt = g.ImageAlt,
+                    href = g.Href
+                })
+            });
+        });
     }
 
     private static object ToCatalogApi(CatalogEntryDocument entry) => new
