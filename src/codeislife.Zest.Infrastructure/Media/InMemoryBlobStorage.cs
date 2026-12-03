@@ -3,7 +3,7 @@ using codeislife.Zest.Core.Media;
 
 namespace codeislife.Zest.Infrastructure.Media;
 
-/// <summary>In-memory blob store — Admin kütüphane / picker için çalışır stub.</summary>
+/// <summary>In-memory blob store — birim test / stub; host varsayılanı <see cref="DiskBlobStorage"/>.</summary>
 public sealed class InMemoryBlobStorage : IBlobStorage
 {
     private readonly ConcurrentDictionary<string, byte[]> _blobs = new(StringComparer.Ordinal);

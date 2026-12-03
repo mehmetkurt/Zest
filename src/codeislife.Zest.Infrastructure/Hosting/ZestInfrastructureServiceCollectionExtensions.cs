@@ -17,24 +17,51 @@ namespace codeislife.Zest.Infrastructure.Hosting;
 public static class ZestInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Update pipeline + tema + blob + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/Ledger).
+    /// Update pipeline + tema + disk blob + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/Ledger).
     /// </summary>
     public static IServiceCollection AddZestInfrastructure(
         this IServiceCollection services,
         IConfiguration? configuration = null,
         string? connectionString = null)
     {
-        services.AddZestInfrastructureStubs(includeInMemoryLedger: false);
+        services.AddZestInfrastructureStubs(includeInMemoryLedger: false, includeInMemoryBlob: false);
+        services.AddZestDiskBlobStorage(configuration);
         services.AddZestPersistence(configuration, connectionString);
         return services;
     }
 
     /// <summary>
-    /// Test / stub yüzeyi — kalıcılık yok. Ledger varsayılan in-memory.
+    /// Disk <see cref="IBlobStorage"/> — <c>Zest:BlobStorage:RootPath</c> (varsayılan <c>zest-blobs</c>). S3 yok.
+    /// </summary>
+    public static IServiceCollection AddZestDiskBlobStorage(
+        this IServiceCollection services,
+        IConfiguration? configuration = null,
+        string? rootPath = null)
+    {
+        if (configuration is not null)
+            services.Configure<ZestBlobStorageOptions>(configuration.GetSection(ZestBlobStorageOptions.SectionName));
+        else
+            services.Configure<ZestBlobStorageOptions>(_ => { });
+
+        if (!string.IsNullOrWhiteSpace(rootPath))
+        {
+            services.PostConfigure<ZestBlobStorageOptions>(options =>
+            {
+                options.RootPath = rootPath;
+            });
+        }
+
+        services.AddSingleton<IBlobStorage, DiskBlobStorage>();
+        return services;
+    }
+
+    /// <summary>
+    /// Test / stub yüzeyi — kalıcılık yok. Ledger varsayılan in-memory; blob varsayılan in-memory.
     /// </summary>
     public static IServiceCollection AddZestInfrastructureStubs(
         this IServiceCollection services,
-        bool includeInMemoryLedger = true)
+        bool includeInMemoryLedger = true,
+        bool includeInMemoryBlob = true)
     {
         if (includeInMemoryLedger)
             services.AddSingleton<IMigrationLedger, InMemoryMigrationLedger>();
@@ -53,7 +80,8 @@ public static class ZestInfrastructureServiceCollectionExtensions
             return new FeatureAwareUpdatePreflight(features, themeValidator, themes);
         });
         services.AddSingleton<IUpdatePipeline, UpdatePipeline>();
-        services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
+        if (includeInMemoryBlob)
+            services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
         services.AddSingleton<IMediaTransformPipeline, ImageSharpMediaTransformPipeline>();
         services.AddZestSiteAndCulture();
         services.AddZestThemes();

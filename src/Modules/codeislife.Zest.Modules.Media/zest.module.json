@@ -1,8 +1,8 @@
 {
   "id": "Zest.Media",
   "name": "Media",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "Medya kütüphanesi + blob adapter + ImageSharp thumb/medium transform pipeline"
+  "description": "Medya kütüphanesi + disk IBlobStorage + ImageSharp thumb/medium transform + Admin picker; metadata EF"
 }
