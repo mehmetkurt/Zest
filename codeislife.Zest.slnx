@@ -11,6 +11,8 @@
   </Folder>
   <Folder Name="/Widgets/">
     <Project Path="src/Widgets/codeislife.Zest.Widget.Callout/codeislife.Zest.Widget.Callout.csproj" />
+    <Project Path="src/Widgets/codeislife.Zest.Widget.Hero/codeislife.Zest.Widget.Hero.csproj" />
+    <Project Path="src/Widgets/codeislife.Zest.Widget.CategoryTiles/codeislife.Zest.Widget.CategoryTiles.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj" />
