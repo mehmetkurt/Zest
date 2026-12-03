@@ -10,8 +10,24 @@
     "specsJson": "[\n  {\"label\": \"Ölçü\", \"value\": \"Özel üretim\"},\n  {\"label\": \"Malzeme\", \"value\": \"Galvaniz / paslanmaz\"},\n  {\"label\": \"Sevkiyat\", \"value\": \"Türkiye geneli\"}\n]"
   },
   "fields": [
-    { "key": "heading", "label": "Başlık", "kind": "text" },
-    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
-    { "key": "specsJson", "label": "Özellik listesi (JSON)", "kind": "textarea" }
+    {
+      "key": "heading",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "lead",
+      "label": "Destek metni",
+      "kind": "textarea"
+    },
+    {
+      "key": "specsJson",
+      "label": "Özellik listesi (JSON)",
+      "kind": "textarea"
+    }
+  ],
+  "allowedParents": [],
+  "allowInAreas": [
+    "content"
   ]
 }

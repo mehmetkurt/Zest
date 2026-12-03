@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "private": true,
   "type": "module",
-  "description": "Zest canvas designer island — autosave draft, revision restore, palette, pattern inserter (hero+tiles / catalog+CTA / faq+quote), settings drawer, registry (+ testimonial coexist), undo/redo, Admin media picker + PreviewHub",
+  "description": "Zest canvas designer island — autosave, revision, palette (+ allowInAreas/allowedParents), pattern inserter, settings drawer, registry, undo/redo, media picker, PreviewHub",
   "license": "UNLICENSED",
   "scripts": {
     "dev": "vite",

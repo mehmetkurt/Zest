@@ -49,18 +49,22 @@ function PaletteItem({ definition }: { definition: WidgetDefinition }) {
 }
 
 export function WidgetPalette() {
-  const widgets = widgetRegistry.list();
+  const widgets = widgetRegistry.listForArea("content");
 
   return (
     <aside className="zc-palette" aria-label="Widget paleti">
       <h2 className="zc-palette-title">Widget’lar</h2>
-      <p className="zc-palette-hint">Sürükleyip hücreye bırakın</p>
+      <p className="zc-palette-hint">
+        Sürükleyip hücreye bırakın — content area + parent kısıtları
+      </p>
       <ul className="zc-palette-list">
         {widgets.map((definition) => (
           <PaletteItem key={definition.type} definition={definition} />
         ))}
       </ul>
-      <p className="zc-palette-footer">Marketplace yok — yalnızca kayıtlı builtin’ler.</p>
+      <p className="zc-palette-footer">
+        Marketplace yok — allowInAreas/allowedParents filtreli.
+      </p>
       <PatternInserter />
     </aside>
   );

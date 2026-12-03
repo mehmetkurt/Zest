@@ -9,7 +9,23 @@
     "text": "Önemli bir bilgi"
   },
   "fields": [
-    { "key": "title", "label": "Başlık", "kind": "text" },
-    { "key": "text", "label": "İçerik", "kind": "textarea" }
+    {
+      "key": "title",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "text",
+      "label": "İçerik",
+      "kind": "textarea"
+    }
+  ],
+  "allowedParents": [
+    "*"
+  ],
+  "allowInAreas": [
+    "content",
+    "pane",
+    "footer"
   ]
 }

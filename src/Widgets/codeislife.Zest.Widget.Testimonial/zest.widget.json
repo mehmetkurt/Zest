@@ -10,8 +10,24 @@
     "itemsJson": "[\n  {\"quote\": \"Ölçüye göre üretim ve yerinde montaj süreci net ilerledi.\", \"name\": \"Ahmet K.\", \"role\": \"İşletme sahibi\"},\n  {\"quote\": \"Teslim ve kurulum planı teklif aşamasında netleşti.\", \"name\": \"Selin Y.\", \"role\": \"Proje sorumlusu\"},\n  {\"quote\": \"Teknik ekip ihtiyaçlarımızı doğru anladı.\", \"name\": \"Murat D.\", \"role\": \"Çiftlik yöneticisi\"}\n]"
   },
   "fields": [
-    { "key": "heading", "label": "Başlık", "kind": "text" },
-    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
-    { "key": "itemsJson", "label": "Alıntı listesi (JSON)", "kind": "textarea" }
+    {
+      "key": "heading",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "lead",
+      "label": "Destek metni",
+      "kind": "textarea"
+    },
+    {
+      "key": "itemsJson",
+      "label": "Alıntı listesi (JSON)",
+      "kind": "textarea"
+    }
+  ],
+  "allowedParents": [],
+  "allowInAreas": [
+    "content"
   ]
 }

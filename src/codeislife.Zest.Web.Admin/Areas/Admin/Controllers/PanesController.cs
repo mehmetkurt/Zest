@@ -38,6 +38,14 @@ public sealed class PanesController(
             WidgetTypes = widgets.Types
                 .Where(enablement.IsEnabled)
                 .ToArray(),
+            WidgetPlacements = widgets.Strategies
+                .Where(s => enablement.IsEnabled(s.WidgetType))
+                .Select(s => new PaneWidgetPlacementRow
+                {
+                    Type = s.WidgetType,
+                    AllowInAreas = s.Manifest.AllowInAreas?.ToArray() ?? ["*"]
+                })
+                .ToArray(),
             Assignments = assignments
         };
         return View(model);
@@ -115,5 +123,12 @@ public sealed class PaneAdminViewModel
     public required string ThemeVersion { get; init; }
     public required IReadOnlyList<ZestThemeZone> Zones { get; init; }
     public required IReadOnlyList<string> WidgetTypes { get; init; }
+    public required IReadOnlyList<PaneWidgetPlacementRow> WidgetPlacements { get; init; }
     public required IReadOnlyList<PaneAssignmentDocument> Assignments { get; init; }
+}
+
+public sealed class PaneWidgetPlacementRow
+{
+    public required string Type { get; init; }
+    public required IReadOnlyList<string> AllowInAreas { get; init; }
 }

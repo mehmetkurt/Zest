@@ -956,7 +956,9 @@ public static class AdminApiEndpoints
                     version = s.Manifest.Version,
                     description = s.Manifest.Description,
                     fieldCount = s.Manifest.Fields.Count,
-                    enabled = enablement.IsEnabled(s.WidgetType)
+                    enabled = enablement.IsEnabled(s.WidgetType),
+                    allowedParents = s.Manifest.AllowedParents,
+                    allowInAreas = s.Manifest.AllowInAreas
                 })));
 
         settings.MapPost("/widgets/enablement", (

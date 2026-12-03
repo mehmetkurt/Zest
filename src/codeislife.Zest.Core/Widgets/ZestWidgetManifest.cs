@@ -29,4 +29,18 @@ public sealed class ZestWidgetManifest
 
     [JsonPropertyName("fields")]
     public IReadOnlyList<ZestWidgetField> Fields { get; init; } = [];
+
+    /// <summary>
+    /// İzin verilen parent widget tipleri. <c>null</c> = kısıtsız.
+    /// Boş dizi = yalnızca canvas hücre kökü. <c>*</c> = her parent; <c>__cell__</c> = kök.
+    /// </summary>
+    [JsonPropertyName("allowedParents")]
+    public IReadOnlyList<string>? AllowedParents { get; init; }
+
+    /// <summary>
+    /// İzin verilen tema area’ları (<c>header</c>/<c>content</c>/<c>footer</c>/<c>pane</c>).
+    /// <c>null</c> = kısıtsız. Canvas gövde = <c>content</c>.
+    /// </summary>
+    [JsonPropertyName("allowInAreas")]
+    public IReadOnlyList<string>? AllowInAreas { get; init; }
 }

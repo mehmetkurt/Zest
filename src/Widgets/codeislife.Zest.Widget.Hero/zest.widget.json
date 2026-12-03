@@ -17,14 +17,54 @@
     "ctaSecondaryHref": "/urunler"
   },
   "fields": [
-    { "key": "eyebrow", "label": "Eyebrow", "kind": "text" },
-    { "key": "headline", "label": "Başlık", "kind": "text" },
-    { "key": "support", "label": "Destek cümlesi", "kind": "textarea" },
-    { "key": "src", "label": "Görsel", "kind": "media" },
-    { "key": "alt", "label": "Görsel alt", "kind": "text" },
-    { "key": "ctaPrimaryLabel", "label": "Birincil CTA", "kind": "text" },
-    { "key": "ctaPrimaryHref", "label": "Birincil CTA link", "kind": "text" },
-    { "key": "ctaSecondaryLabel", "label": "İkincil CTA", "kind": "text" },
-    { "key": "ctaSecondaryHref", "label": "İkincil CTA link", "kind": "text" }
+    {
+      "key": "eyebrow",
+      "label": "Eyebrow",
+      "kind": "text"
+    },
+    {
+      "key": "headline",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "support",
+      "label": "Destek cümlesi",
+      "kind": "textarea"
+    },
+    {
+      "key": "src",
+      "label": "Görsel",
+      "kind": "media"
+    },
+    {
+      "key": "alt",
+      "label": "Görsel alt",
+      "kind": "text"
+    },
+    {
+      "key": "ctaPrimaryLabel",
+      "label": "Birincil CTA",
+      "kind": "text"
+    },
+    {
+      "key": "ctaPrimaryHref",
+      "label": "Birincil CTA link",
+      "kind": "text"
+    },
+    {
+      "key": "ctaSecondaryLabel",
+      "label": "İkincil CTA",
+      "kind": "text"
+    },
+    {
+      "key": "ctaSecondaryHref",
+      "label": "İkincil CTA link",
+      "kind": "text"
+    }
+  ],
+  "allowedParents": [],
+  "allowInAreas": [
+    "content"
   ]
 }

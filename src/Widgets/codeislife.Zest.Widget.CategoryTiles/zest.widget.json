@@ -9,7 +9,19 @@
     "tilesJson": "[\n  {\"title\": \"Büyükbaş\", \"href\": \"/urunler/buyukbas\", \"imageSrc\": \"\", \"imageAlt\": \"Büyükbaş ekipman\"},\n  {\"title\": \"Küçükbaş\", \"href\": \"/urunler/kucukbas\", \"imageSrc\": \"\", \"imageAlt\": \"Küçükbaş ekipman\"}\n]"
   },
   "fields": [
-    { "key": "heading", "label": "Başlık", "kind": "text" },
-    { "key": "tilesJson", "label": "Karo listesi (JSON)", "kind": "textarea" }
+    {
+      "key": "heading",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "tilesJson",
+      "label": "Karo listesi (JSON)",
+      "kind": "textarea"
+    }
+  ],
+  "allowedParents": [],
+  "allowInAreas": [
+    "content"
   ]
 }

@@ -12,10 +12,34 @@
     "itemsJson": "[\n  {\"title\": \"Kurulum örneği A\", \"caption\": \"Yerinde montaj\", \"imageSrc\": \"\", \"imageAlt\": \"Kurulum örneği A\", \"href\": \"/projeler/ornek-kurulum-a\"},\n  {\"title\": \"Kurulum örneği B\", \"caption\": \"Özel ölçü\", \"imageSrc\": \"\", \"imageAlt\": \"Kurulum örneği B\", \"href\": \"/projeler/ornek-kurulum-b\"},\n  {\"title\": \"Kurulum örneği C\", \"caption\": \"Teslim\", \"imageSrc\": \"\", \"imageAlt\": \"Kurulum örneği C\", \"href\": \"\"}\n]"
   },
   "fields": [
-    { "key": "heading", "label": "Başlık", "kind": "text" },
-    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
-    { "key": "queryMode", "label": "Canlı katalog (queryMode true/false)", "kind": "text" },
-    { "key": "limit", "label": "Limit (query)", "kind": "text" },
-    { "key": "itemsJson", "label": "Proje listesi (JSON)", "kind": "textarea" }
+    {
+      "key": "heading",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "lead",
+      "label": "Destek metni",
+      "kind": "textarea"
+    },
+    {
+      "key": "queryMode",
+      "label": "Canlı katalog (queryMode true/false)",
+      "kind": "text"
+    },
+    {
+      "key": "limit",
+      "label": "Limit (query)",
+      "kind": "text"
+    },
+    {
+      "key": "itemsJson",
+      "label": "Proje listesi (JSON)",
+      "kind": "textarea"
+    }
+  ],
+  "allowedParents": [],
+  "allowInAreas": [
+    "content"
   ]
 }

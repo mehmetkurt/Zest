@@ -15,6 +15,10 @@ export interface WidgetDefinition {
   defaultConfig: Record<string, unknown>;
   fields: WidgetField[];
   preview: (config: Record<string, unknown>) => string;
+  /** null/undefined = unrestricted; [] = cell root only; includes * = any */
+  allowedParents?: string[] | null;
+  /** null/undefined = unrestricted; canvas uses content */
+  allowInAreas?: string[] | null;
 }
 
 export type WidgetType = string;

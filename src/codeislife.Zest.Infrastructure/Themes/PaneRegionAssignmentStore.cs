@@ -50,7 +50,14 @@ public sealed class PaneRegionAssignmentStore(
 
         var theme = themes.GetActiveTheme();
         var zone = ResolveAssignableZone(theme, input.ZoneId);
-        EnsureWidgetRegistered(input.WidgetType);
+        var strategy = EnsureWidgetRegistered(input.WidgetType);
+        if (!ZestWidgetPlacement.AllowsArea(strategy.Manifest, zone.Role))
+        {
+            throw new InvalidOperationException(
+                ZestWidgetPlacement.DescribeDenial(
+                    strategy.Manifest,
+                    $"area '{ZestWidgetPlacement.AreaName(zone.Role)}' (zone {zone.Id}) izinli değil."));
+        }
 
         var assignment = PaneAssignment.Create(
             zoneId: zone.Id,
@@ -116,13 +123,16 @@ public sealed class PaneRegionAssignmentStore(
         return zone;
     }
 
-    private void EnsureWidgetRegistered(string widgetType)
+    private IWidgetRenderingStrategy EnsureWidgetRegistered(string widgetType)
     {
-        if (widgets.GetStrategy(widgetType) is null)
+        var strategy = widgets.GetStrategy(widgetType);
+        if (strategy is null)
         {
             throw new InvalidOperationException(
                 $"Widget tipi kayıtlı değil: '{widgetType}'. Marketplace yok.");
         }
+
+        return strategy;
     }
 
     private string RenderZoneWidgets(ZestThemeZone zone, IReadOnlyList<PaneAssignment> assignments)
@@ -176,6 +186,14 @@ public sealed class PaneRegionAssignmentStore(
             if (strategy is null)
             {
                 sb.Append("    <p class=\"zest-widget-unknown\">Bilinmeyen widget: ")
+                    .Append(Encode(assignment.WidgetType))
+                    .Append("</p>\n");
+            }
+            else if (!ZestWidgetPlacement.AllowsArea(strategy.Manifest, zone.Role))
+            {
+                sb.Append("    <p class=\"zest-widget-placement\" data-placement=\"area\">Placement yasak (")
+                    .Append(Encode(ZestWidgetPlacement.AreaName(zone.Role)))
+                    .Append("): ")
                     .Append(Encode(assignment.WidgetType))
                     .Append("</p>\n");
             }

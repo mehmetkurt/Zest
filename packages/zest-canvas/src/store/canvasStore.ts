@@ -2,7 +2,11 @@ import { create } from "zustand";
 import { createId } from "../lib/ids";
 import { fetchPageDraft } from "../lib/pagesApi";
 import { buildPatternRows, getCanvasPattern } from "../patterns";
-import { widgetRegistry } from "../widgets/registry";
+import {
+  allowsArea,
+  allowsParent,
+  widgetRegistry,
+} from "../widgets/registry";
 import type { CanvasRow, CanvasWidget, WidgetType } from "../types/canvas";
 
 export type Selection =
@@ -287,6 +291,15 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
 
   addWidget: (rowId, cellId, type, index) =>
     withHistory(set, get, (state) => {
+      const definition = widgetRegistry.get(type);
+      if (!definition) return state;
+      // Canvas hücre kökü — content area + cell parent
+      if (
+        !allowsArea(definition, "content") ||
+        !allowsParent(definition, null)
+      ) {
+        return state;
+      }
       const widget: CanvasWidget = {
         id: createId("wgt"),
         type,

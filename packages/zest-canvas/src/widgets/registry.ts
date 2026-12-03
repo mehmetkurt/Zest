@@ -27,6 +27,12 @@ class WidgetRegistry {
     return [...this.byType.values()];
   }
 
+  /** Canvas gövde = content area; allowInAreas null/* /content geçer. */
+  listForArea(area: string): WidgetDefinition[] {
+    const normalized = area.trim().toLowerCase();
+    return this.list().filter((d) => allowsArea(d, normalized));
+  }
+
   types(): WidgetType[] {
     return this.list().map((d) => d.type);
   }
@@ -56,6 +62,37 @@ class WidgetRegistry {
 
 export const widgetRegistry = new WidgetRegistry();
 
+export function allowsArea(
+  definition: WidgetDefinition,
+  area: string,
+): boolean {
+  const areas = definition.allowInAreas;
+  if (areas == null) return true;
+  if (areas.length === 0) return false;
+  return areas.some(
+    (a) => a === "*" || a.trim().toLowerCase() === area.toLowerCase(),
+  );
+}
+
+export function allowsParent(
+  definition: WidgetDefinition,
+  parentWidgetType: string | null | undefined,
+): boolean {
+  const parents = definition.allowedParents;
+  if (parents == null) return true;
+  const isCell = !parentWidgetType?.trim();
+  if (parents.length === 0) return isCell;
+  if (parents.some((p) => p === "*")) return true;
+  if (isCell) return parents.some((p) => p === "__cell__");
+  const parent = parentWidgetType!.trim();
+  return parents.some(
+    (p) => p.trim().toLowerCase() === parent.toLowerCase(),
+  );
+}
+
 export function listWidgetOptions(): { type: WidgetType; label: string }[] {
-  return widgetRegistry.list().map((d) => ({ type: d.type, label: d.label }));
+  return widgetRegistry.listForArea("content").map((d) => ({
+    type: d.type,
+    label: d.label,
+  }));
 }
