@@ -60,7 +60,6 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 ├── Directory.Build.props
 ├── README.md
 ├── codeislife.Zest.slnx
-├── docs/
 ├── packages/zest-canvas/
 └── src/
     ├── codeislife.Zest.Core/
@@ -84,18 +83,15 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 ## Belgeler
 
-- [MVP kapsamı](docs/zest-mvp.md)
-- [Agent rules](docs/zest-agent-rules/) — her Zest işinde oku (`00` → `01` → ilgili → `07` + `08`)
-- [CMS referans analizi](docs/zest-cms-reference-analysis.md)
-- [Admin FE kararı](docs/zest-admin-frontend-tech.md) (shell vs canvas)
+MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
 
 ## Her geliştirmede güncellenmesi gerekenler
 
-Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da güncelle:
+Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
 - [ ] **README durum tablosu** — yeni/ değişen Feature, host veya paket durumunu yansıt
-- [ ] **`docs/zest-mvp.md` IN/OUT** — kapsam kayarsa güncelle
-- [ ] **`docs/zest-agent-rules/`** — mimari/sözleşme/FE kararı değiştiyse ilgili madde (`02`–`06`; commit öncesi `07`+`08`)
+- [ ] **Context `docs/zest-mvp.md` IN/OUT** — kapsam kayarsa güncelle
+- [ ] **Context `docs/zest-agent-rules/`** — mimari/sözleşme/FE kararı değiştiyse ilgili madde (`02`–`06`; commit öncesi `07`+`08`)
 - [ ] **Module / theme manifest** — `zest.module.json` / `zest.theme.json` / `zest.widget.json` alanları veya Id/Version
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — paket API veya mount sözleşmesi değiştiyse
@@ -106,3 +102,4 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 
 - **Merge** ve **prod deploy** yalnızca Mehmet’in açık onayıyla.
 - Agent otomatik merge/deploy yapmaz.
+- Public repo; `docs/` gitignore’da — AI/docs Context’te tutulur.

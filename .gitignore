@@ -26,3 +26,6 @@ npm-debug.log*
 Thumbs.db
 *.swp
 .idea/
+
+## Project / agent docs (public repo’da yok; Context store’da tutulur)
+docs/
