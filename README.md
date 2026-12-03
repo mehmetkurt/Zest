@@ -29,21 +29,24 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Proje | Rol |
 |-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
+| `codeislife.Zest.Core` | Feature / Theme / Widget / Canvas / Contents / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme, site/culture context |
+| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme, widget strategies, site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
-| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms / Update / Persistence / Site+Culture birim testleri |
+| `Widget.Callout` (örnek) | Widget paketi + `zest.widget.json` + `IWidgetRenderingStrategy` |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms / Widgets / Update / Persistence / Site+Culture birim testleri |
 
-### Modules / Theme sözleşmeleri
+### Modules / Theme / Widget sözleşmeleri
 
 - Feature: `IZestFeature` + gömülü `zest.module.json` (EmbeddedResource)
-- Theme: `IZestTheme` + gömülü `zest.theme.json` (zones/assets); widget için `zest.widget.json`
-- Keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
+- Theme: `IZestTheme` + gömülü `zest.theme.json` (zones/assets)
+- Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`
+- Feature keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
 - Tema: `AddZestThemes` / `UseZestThemes` + `IZestThemeRegistry` (aktif Default; marketplace yok)
 - Yaşam döngüsü: Install → Activate → Deactivate (host `IHostedService` + `UseZestFeatures`)
+- Public canvas: strategy registry → HTML; canvas FE registry ayrı kalır (tip id coexist); **widget marketplace yok**
 
 ### Durum (MVP iskelet)
 
@@ -60,8 +63,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|media|forms|updates|features` |
-| Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
-| `packages/zest-canvas` | React 19 island **0.6.0** — **autosave draft** + **revision list/restore** + widget palette + settings drawer + registry + undo/redo + Admin media picker + DnD + PreviewHub; marketplace yok |
+| Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image strategy arkasında; örnek `codeislife.Zest.Widget.Callout`; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.7.0** — autosave + revision + palette + drawer + registry (**callout coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 
 ## Ağaç
 
@@ -83,13 +87,15 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
     ├── codeislife.Zest.Web.Public/
     │   └── wwwroot/themes/default/   # Default theme.css
-    └── Modules/
-        ├── codeislife.Zest.Modules.Contents/
-        ├── codeislife.Zest.Modules.Media/
-        └── codeislife.Zest.Modules.Forms/
+    ├── Modules/
+    │   ├── codeislife.Zest.Modules.Contents/
+    │   ├── codeislife.Zest.Modules.Media/
+    │   └── codeislife.Zest.Modules.Forms/
+    └── Widgets/
+        └── codeislife.Zest.Widget.Callout/   # örnek paket + zest.widget.json
 ```
 
-> Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz.
+> Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz (`/Modules/`, `/Widgets/`, `/tests/` solution-folder OK).
 
 ## Derleme
 
@@ -152,14 +158,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — PreviewHub imzalı kısa ömürlü token (`Zest:PreviewToken`)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — imzalı preview token IN; marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` imzalı kısa ömürlü token
-- [x] **Module / theme manifest** — dokunulmadı
+- [x] **README durum tablosu** — Widget paketleri + `IWidgetRenderingStrategy` + Callout örneği
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — widget paketleri / strategy IN; marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` / `03-themes` / `05-canvas` widget strategy
+- [x] **Module / theme / widget manifest** — örnek `zest.widget.json` (Callout); schema `requiresZest`
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.6.0** (token opak; FE sürüm bump yok)
-- [x] **Breaking API / sözleşme** — kararlı pageId hash token kaldırıldı; Join/Push/Preview imzalı+TTL doğrular
-- [x] **Solution hijyeni** — `/src/` solution-folder yok; yeni solution-folder eklenmedi
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.7.0** (callout registry coexist)
+- [x] **Breaking API / sözleşme** — Public canvas render strategy registry üzerinden; builtin HTML davranışı korunur
+- [x] **Solution hijyeni** — `/src/` solution-folder yok; `/Widgets/` solution-folder + örnek paket eklendi
 
 ## Notlar
 

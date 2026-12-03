@@ -37,12 +37,30 @@ const image: WidgetDefinition = {
   },
 };
 
+/** Örnek paket `codeislife.Zest.Widget.Callout` ile tip id eşleşmesi (Public strategy coexist). */
+const callout: WidgetDefinition = {
+  type: "callout",
+  label: "Vurgu kutusu",
+  description: "Önemli not veya uyarı metni (örnek widget paketi)",
+  defaultConfig: { title: "Not", text: "Önemli bir bilgi" },
+  fields: [
+    { key: "title", label: "Başlık", kind: "text" },
+    { key: "text", label: "İçerik", kind: "textarea" },
+  ],
+  preview: (config) => {
+    const title = String(config.title ?? "");
+    const text = String(config.text ?? "");
+    if (title && text) return `${title}: ${text}`;
+    return title || text || "—";
+  },
+};
+
 let registered = false;
 
-/** Builtin heading / text / image kayıtları (idempotent). */
+/** Builtin + örnek paket tipi kayıtları (idempotent); marketplace yok. */
 export function registerBuiltinWidgets(): void {
   if (registered) return;
-  for (const def of [heading, text, image]) {
+  for (const def of [heading, text, image, callout]) {
     widgetRegistry.register(def);
   }
   registered = true;

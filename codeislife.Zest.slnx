@@ -4,6 +4,9 @@
     <Project Path="src/Modules/codeislife.Zest.Modules.Forms/codeislife.Zest.Modules.Forms.csproj" />
     <Project Path="src/Modules/codeislife.Zest.Modules.Media/codeislife.Zest.Modules.Media.csproj" />
   </Folder>
+  <Folder Name="/Widgets/">
+    <Project Path="src/Widgets/codeislife.Zest.Widget.Callout/codeislife.Zest.Widget.Callout.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj" />
   </Folder>

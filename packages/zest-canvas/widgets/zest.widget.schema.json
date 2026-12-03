@@ -23,6 +23,11 @@
     "description": {
       "type": "string"
     },
+    "requiresZest": {
+      "type": "string",
+      "description": "Minimum Zest sürüm aralığı (ör. >=0.1.0).",
+      "default": ">=0.1.0"
+    },
     "defaultConfig": {
       "type": "object",
       "description": "Yeni örnek oluşturulurken kullanılan configJson nesnesi."

@@ -1,0 +1,15 @@
+{
+  "id": "callout",
+  "version": "0.1.0",
+  "label": "Vurgu kutusu",
+  "description": "Önemli not veya uyarı metni (örnek widget paketi)",
+  "requiresZest": ">=0.1.0",
+  "defaultConfig": {
+    "title": "Not",
+    "text": "Önemli bir bilgi"
+  },
+  "fields": [
+    { "key": "title", "label": "Başlık", "kind": "text" },
+    { "key": "text", "label": "İçerik", "kind": "textarea" }
+  ]
+}
