@@ -50,6 +50,10 @@ public static class DefaultThemeZoneContent
             <header class="zest-site-header">
               <p class="zest-brand">Zest</p>
               <p class="zest-tagline">code is life · {{Encode(theme.Manifest.Name)}} tema</p>
+              <nav class="zest-site-nav" aria-label="Ana">
+                <a href="/">Ana sayfa</a>
+                <a href="/urunler">Ürünler</a>
+              </nav>
             </header>
         """;
 

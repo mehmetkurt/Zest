@@ -218,6 +218,41 @@ internal static class PersistenceMapper
         record.UpdatedAtUtc = definition.UpdatedAtUtc;
     }
 
+    public static CatalogEntry ToDomain(CatalogEntryRecord record)
+        => CatalogEntry.Rehydrate(
+            record.Id,
+            record.ContentTypeAlias,
+            record.Title,
+            record.Slug,
+            record.IsPublished,
+            record.CreatedAtUtc,
+            record.UpdatedAtUtc,
+            PersistenceJson.DeserializeValues(record.ValuesJson));
+
+    public static CatalogEntryRecord ToRecord(CatalogEntry entry) => new()
+    {
+        Id = entry.Id,
+        ContentTypeAlias = entry.ContentTypeAlias,
+        Title = entry.Title,
+        Slug = entry.Slug,
+        IsPublished = entry.IsPublished,
+        ValuesJson = PersistenceJson.SerializeValues(entry.Values),
+        CreatedAtUtc = entry.CreatedAtUtc,
+        UpdatedAtUtc = entry.UpdatedAtUtc
+    };
+
+    public static void CopyToRecord(CatalogEntry entry, CatalogEntryRecord record)
+    {
+        record.Id = entry.Id;
+        record.ContentTypeAlias = entry.ContentTypeAlias;
+        record.Title = entry.Title;
+        record.Slug = entry.Slug;
+        record.IsPublished = entry.IsPublished;
+        record.ValuesJson = PersistenceJson.SerializeValues(entry.Values);
+        record.CreatedAtUtc = entry.CreatedAtUtc;
+        record.UpdatedAtUtc = entry.UpdatedAtUtc;
+    }
+
     public static PaneAssignment ToDomain(PaneAssignmentRecord record)
         => PaneAssignment.Rehydrate(
             record.Id,

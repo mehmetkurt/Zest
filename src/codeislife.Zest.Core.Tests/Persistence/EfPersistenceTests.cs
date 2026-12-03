@@ -251,6 +251,8 @@ public sealed class EfPersistenceTests
             services.AddSingleton<IFormSubmissionRepository, Infrastructure.Persistence.Repositories.EfFormSubmissionRepository>();
             services.AddSingleton<IContentTypeRepository, Infrastructure.Persistence.Repositories.EfContentTypeRepository>();
             services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
+            services.AddSingleton<ICatalogEntryRepository, Infrastructure.Persistence.Repositories.EfCatalogEntryRepository>();
+            services.AddSingleton<ICatalogStore, CatalogStore>();
             services.AddSingleton<IPaneAssignmentRepository, Infrastructure.Persistence.Repositories.EfPaneAssignmentRepository>();
             services.AddSingleton<IMigrationLedger, Infrastructure.Persistence.Repositories.EfMigrationLedger>();
 

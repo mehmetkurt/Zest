@@ -1,10 +1,12 @@
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
+using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
@@ -174,6 +176,59 @@ app.MapGet("/_zest/context", (
 // Content API ≠ Admin API — yalnızca yayınlanmış içerik (JSON)
 app.MapZestContentApi();
 
+// Katalog — product list/detail (Theme.UstaYapi Content zone; quote/cart OUT)
+app.MapGet("/urunler", async (
+    string? kategori,
+    ICatalogStore catalog,
+    CatalogPublicHtmlRenderer catalogHtml,
+    IZestTheme theme,
+    CancellationToken cancellationToken) =>
+{
+    var products = await catalog
+        .ListAsync(ZestCatalogAliases.Product, publishedOnly: true, cancellationToken)
+        .ConfigureAwait(false);
+    var categories = await catalog
+        .ListAsync(ZestCatalogAliases.ProductCategory, publishedOnly: true, cancellationToken)
+        .ConfigureAwait(false);
+    var html = await catalogHtml
+        .RenderListAsync(products, categories, theme, kategori, cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
+app.MapGet("/urunler/{slug}", async (
+    string slug,
+    ICatalogStore catalog,
+    CatalogPublicHtmlRenderer catalogHtml,
+    IZestTheme theme,
+    CancellationToken cancellationToken) =>
+{
+    var product = await catalog
+        .GetBySlugAsync(ZestCatalogAliases.Product, slug, publishedOnly: true, cancellationToken)
+        .ConfigureAwait(false);
+    if (product is null)
+        return Results.NotFound();
+
+    var relatedSlugs = CatalogPublicHtmlRenderer.ParseRelatedSlugs(
+        product.Values.TryGetValue(ZestCatalogFieldKeys.RelatedProductSlugs, out var raw) ? raw : null);
+    var related = new List<CatalogEntryDocument>();
+    foreach (var relatedSlug in relatedSlugs)
+    {
+        if (string.Equals(relatedSlug, product.Slug, StringComparison.OrdinalIgnoreCase))
+            continue;
+        var item = await catalog
+            .GetBySlugAsync(ZestCatalogAliases.Product, relatedSlug, publishedOnly: true, cancellationToken)
+            .ConfigureAwait(false);
+        if (item is not null)
+            related.Add(item);
+    }
+
+    var html = await catalogHtml
+        .RenderDetailAsync(product, related, theme, cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
 // Live DynamicPage + tema zone HTML + pane assignment — draft yok
 app.MapGet("/", async (
     IPagePublisher publisher,
@@ -222,4 +277,5 @@ static bool IsReservedPublicPath(string slug) =>
     slug.StartsWith('_') ||
     string.Equals(slug, "api", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "themes", StringComparison.OrdinalIgnoreCase) ||
-    string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase);
+    string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase);

@@ -1,0 +1,196 @@
+using codeislife.Zest.Core.Auth;
+using codeislife.Zest.Core.ContentTypes;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
+
+/// <summary>Ürün katalog CRUD — DataTable liste + detay (<c>zest.content-types</c>).</summary>
+[Area("Admin")]
+[Authorize(Policy = ZestAuthPolicies.CanManageContentTypes)]
+public sealed class ProductsController(ICatalogStore catalog) : Controller
+{
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        ViewData["Title"] = "Ürünler";
+        ViewData["Nav"] = "products";
+        ViewData["CanPublish"] = User.CanPublish();
+        var items = await catalog
+            .ListAsync(ZestCatalogAliases.Product, publishedOnly: false, cancellationToken)
+            .ConfigureAwait(false);
+        return View(items);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(
+        string title,
+        string? slug,
+        string? summary,
+        string? body,
+        string? categorySlug,
+        string? sku,
+        string? price,
+        bool showPrice = false,
+        string? specsJson = null,
+        string? relatedProductSlugs = null,
+        string? pdfUrl = null,
+        string? videoUrl = null,
+        string? seoTitle = null,
+        string? seoDescription = null,
+        bool publish = false,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            TempData["Error"] = "Ürün adı gerekli.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (publish && !User.CanPublish())
+        {
+            TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            var created = await catalog.CreateAsync(
+                    new CatalogEntryInput
+                    {
+                        ContentTypeAlias = ZestCatalogAliases.Product,
+                        Title = title,
+                        Slug = slug,
+                        Publish = publish && User.CanPublish(),
+                        Values = BuildValues(
+                            summary, body, categorySlug, sku, price, showPrice,
+                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription)
+                    },
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            TempData["Message"] = $"Ürün oluşturuldu: {created.Title}";
+            return RedirectToAction(nameof(Detail), new { id = created.Id });
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Detail(Guid id, CancellationToken cancellationToken)
+    {
+        var item = await catalog.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+        if (item is null || item.ContentTypeAlias != ZestCatalogAliases.Product)
+            return NotFound();
+
+        ViewData["Title"] = item.Title;
+        ViewData["Nav"] = "products";
+        ViewData["CanPublish"] = User.CanPublish();
+        return View(item);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(
+        Guid id,
+        string title,
+        string? slug,
+        string? summary,
+        string? body,
+        string? categorySlug,
+        string? sku,
+        string? price,
+        bool showPrice = false,
+        string? specsJson = null,
+        string? relatedProductSlugs = null,
+        string? pdfUrl = null,
+        string? videoUrl = null,
+        string? seoTitle = null,
+        string? seoDescription = null,
+        bool? publish = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            TempData["Error"] = "Ürün adı gerekli.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var wantPublish = publish == true;
+        if (wantPublish && !User.CanPublish())
+        {
+            TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        try
+        {
+            var updated = await catalog.UpdateAsync(
+                    id,
+                    new CatalogEntryInput
+                    {
+                        ContentTypeAlias = ZestCatalogAliases.Product,
+                        Title = title,
+                        Slug = slug,
+                        Publish = User.CanPublish() ? wantPublish : null,
+                        Values = BuildValues(
+                            summary, body, categorySlug, sku, price, showPrice,
+                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription)
+                    },
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            if (updated is null)
+                return NotFound();
+
+            TempData["Message"] = "Ürün kaydedildi.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await catalog.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+        TempData["Message"] = "Ürün silindi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private static IReadOnlyDictionary<string, string?> BuildValues(
+        string? summary,
+        string? body,
+        string? categorySlug,
+        string? sku,
+        string? price,
+        bool showPrice,
+        string? specsJson,
+        string? relatedProductSlugs,
+        string? pdfUrl,
+        string? videoUrl,
+        string? seoTitle,
+        string? seoDescription) => new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+    {
+        [ZestCatalogFieldKeys.Summary] = summary,
+        [ZestCatalogFieldKeys.Body] = body,
+        [ZestCatalogFieldKeys.CategorySlug] = categorySlug,
+        [ZestCatalogFieldKeys.Sku] = sku,
+        [ZestCatalogFieldKeys.Price] = price,
+        [ZestCatalogFieldKeys.ShowPrice] = showPrice ? "true" : "false",
+        [ZestCatalogFieldKeys.SpecsJson] = specsJson,
+        [ZestCatalogFieldKeys.RelatedProductSlugs] = relatedProductSlugs,
+        [ZestCatalogFieldKeys.PdfUrl] = pdfUrl,
+        [ZestCatalogFieldKeys.VideoUrl] = videoUrl,
+        [ZestCatalogFieldKeys.SeoTitle] = seoTitle,
+        [ZestCatalogFieldKeys.SeoDescription] = seoDescription
+    };
+}

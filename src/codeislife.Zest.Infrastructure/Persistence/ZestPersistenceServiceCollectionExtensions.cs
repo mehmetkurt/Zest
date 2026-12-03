@@ -19,7 +19,7 @@ public static class ZestPersistenceServiceCollectionExtensions
     public const string DefaultSqliteConnection = "Data Source=zest.db";
 
     /// <summary>
-    /// EF Core + SQLite kalıcılık: Pages/Media/Forms/ContentTypes/PaneAssignments + MigrationLedger.
+    /// EF Core + SQLite kalıcılık: Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments + MigrationLedger.
     /// Feature in-memory kayıtlarının üzerine yazar (host’ta Features’tan önce çağır).
     /// </summary>
     public static IServiceCollection AddZestPersistence(
@@ -39,6 +39,9 @@ public static class ZestPersistenceServiceCollectionExtensions
         services.AddSingleton<IFormSubmissionRepository, EfFormSubmissionRepository>();
         services.AddSingleton<IContentTypeRepository, EfContentTypeRepository>();
         services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
+        services.AddSingleton<ICatalogEntryRepository, EfCatalogEntryRepository>();
+        services.AddSingleton<ICatalogStore, CatalogStore>();
+        services.AddSingleton<CatalogPublicHtmlRenderer>();
         services.AddSingleton<IPaneAssignmentRepository, EfPaneAssignmentRepository>();
         services.AddSingleton<IMigrationLedger, EfMigrationLedger>();
         services.AddHostedService<ZestDbInitializer>();

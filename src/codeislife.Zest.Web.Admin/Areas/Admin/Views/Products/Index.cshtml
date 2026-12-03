@@ -1,0 +1,133 @@
+@model IReadOnlyList<codeislife.Zest.Core.ContentTypes.CatalogEntryDocument>
+@using codeislife.Zest.Core.ContentTypes
+@{
+    ViewData["Title"] = "Ürünler";
+    ViewData["Nav"] = "products";
+    var canPublish = ViewData["CanPublish"] as bool? == true;
+}
+
+<section class="zest-forms zest-catalog-admin">
+    <p class="zest-lead">
+        Ürün katalog kayıtları (<code>product</code> CT). Fiyat varsayılan gizli; related / PDF / video şema kancaları.
+        Quote form ve sepet yok.
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Products" asp-action="Create">
+        @Html.AntiForgeryToken()
+        <h2 class="zest-forms-section-title">Yeni ürün</h2>
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>Ad</span>
+                <input type="text" name="title" required placeholder="Örnek Yemlik" />
+            </label>
+            <label class="zest-field">
+                <span>Slug</span>
+                <input type="text" name="slug" placeholder="ornek-yemlik" />
+            </label>
+            <label class="zest-field">
+                <span>Kategori slug</span>
+                <input type="text" name="categorySlug" placeholder="buyukbas" />
+            </label>
+            <label class="zest-field">
+                <span>SKU</span>
+                <input type="text" name="sku" placeholder="UY-001" />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Özet</span>
+                <input type="text" name="summary" placeholder="Kısa açıklama" />
+            </label>
+            @if (canPublish)
+            {
+                <label class="zest-field zest-field-check">
+                    <input type="checkbox" name="publish" value="true" />
+                    <span>Yayınla</span>
+                </label>
+            }
+            else
+            {
+                <p class="zest-meta zest-field-wide">Yayınlama yetkisi yok — taslak kaydedilir (edit ≠ publish).</p>
+            }
+        </div>
+        <button type="submit" class="zest-btn zest-btn-primary">Oluştur</button>
+    </form>
+
+    <div class="zest-forms-list-wrap">
+        <h2 class="zest-forms-section-title">Ürünler</h2>
+        @if (Model.Count == 0)
+        {
+            ViewData["EmptyTitle"] = "Henüz ürün yok";
+            ViewData["EmptyBody"] = "Yukarıdan bir ürün oluşturun veya seed kayıtlarını kontrol edin.";
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="zest-dt" data-zest-datatable data-page-size="10">
+                <div class="zest-dt-toolbar">
+                    <label class="zest-dt-search">
+                        Ara
+                        <input type="search" data-zest-dt-search placeholder="Ad, slug, SKU…" />
+                    </label>
+                    <label class="zest-dt-filter">
+                        Durum
+                        <select data-zest-dt-filter="status">
+                            <option value="">Tümü</option>
+                            <option value="yayında">Yayında</option>
+                            <option value="taslak">Taslak</option>
+                        </select>
+                    </label>
+                    <label class="zest-dt-page-size">
+                        Sayfa boyutu
+                        <select data-zest-dt-page-size>
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="zest-dt-table-wrap">
+                    <table class="zest-dt-table">
+                        <thead>
+                            <tr>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="name">Ad</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="slug">Slug</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="category">Kategori</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="status">Durum</button></th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var status = item.IsPublished ? "yayında" : "taslak";
+                            item.Values.TryGetValue(ZestCatalogFieldKeys.CategorySlug, out var category);
+                            item.Values.TryGetValue(ZestCatalogFieldKeys.Sku, out var sku);
+                            <tr data-search="@item.Title @item.Slug @sku @category">
+                                <td data-zest-dt-key="name" data-value="@item.Title">@item.Title</td>
+                                <td data-zest-dt-key="slug" data-value="@item.Slug"><code>@item.Slug</code></td>
+                                <td data-zest-dt-key="category" data-value="@(category ?? "")">@(category ?? "—")</td>
+                                <td data-zest-dt-key="status" data-value="@status">@status</td>
+                                <td>
+                                    <a class="zest-btn zest-btn-ghost" href="/admin/products/detail/@item.Id">Detay</a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="zest-dt-footer">
+                    <p class="zest-dt-info" data-zest-dt-info></p>
+                    <div class="zest-dt-pager" data-zest-dt-pager></div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

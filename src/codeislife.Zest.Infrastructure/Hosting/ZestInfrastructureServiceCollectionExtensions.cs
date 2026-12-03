@@ -28,7 +28,7 @@ namespace codeislife.Zest.Infrastructure.Hosting;
 public static class ZestInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Update pipeline + tema + pane assignment + disk blob + disk backup + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/PaneAssignments/Ledger).
+    /// Update pipeline + tema + pane assignment + disk blob + disk backup + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/Ledger).
     /// </summary>
     public static IServiceCollection AddZestInfrastructure(
         this IServiceCollection services,
