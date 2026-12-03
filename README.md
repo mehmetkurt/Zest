@@ -2,18 +2,47 @@
 
 **Zest**, **code is life** tarafından geliştirilen modüler CMS iskeletidir.
 
-Bu depo bağımsız bir solution köküdür (`codeislife.Zest`). Usta Yapı (`ustayapi`) uygulamasından ayrılmıştır; `src/UstaYapi.*` buraya taşınmaz.
-
-## Naming
-
 | Kavram | Değer |
 |--------|--------|
 | Şirket | `code is life` |
 | Ürün / CMS | `Zest` |
 | Root namespace / solution | `codeislife.Zest` |
 | Solution dosyası | `codeislife.Zest.slnx` |
+| Hedef framework | `net11.0` (`Directory.Build.props`) |
 
-## MVP iskelet
+Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stub host’lar ve canvas mount noktası. Tam ürün davranışı sonraki fazlarda.
+
+## Mimari özet
+
+İki yüzey ayrı tutulur:
+
+| Yüzey | Stack | Rol |
+|-------|--------|-----|
+| **Admin shell** | Razor Area `/admin` + Tailwind v4 + TypeScript ES modules (Vite) | CRUD, settings, listeler, medya picker kabuğu |
+| **Canvas** | React 19 + TS + Vite **island** + SignalR `PreviewHub` | Page designer (`#zest-canvas`) |
+
+- Full React Admin SPA yok · Blazor / Angular / Vue shell yok · Canvas birincil Blazor değil.
+- Canvas-first: Row/Cell/Widget gövde; pane/region yan ürün (sözleşme).
+- Content API ≠ Admin API · Draft ≠ live (Save ≠ Publish).
+
+### Katmanlar
+
+| Proje | Rol |
+|-------|-----|
+| `codeislife.Zest.Core` | Feature / Theme / Canvas / Update / Media sözleşmeleri |
+| `codeislife.Zest.Domain` | Domain varlıkları |
+| `codeislife.Zest.Infrastructure` | Stub implementasyonlar (ledger, blob, theme) |
+| `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs) |
+| `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
+| `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
+
+### Modules / Theme sözleşmeleri
+
+- Feature: `IZestFeature` + `zest.module.json`
+- Theme: `IZestTheme` + `zest.theme.json` (widget için `zest.widget.json`)
+- Yaşam döngüsü: Install → Activate → Update → Deactivate → Uninstall (stub → gerçek)
+
+### Durum (MVP iskelet)
 
 | Parça | Durum |
 |-------|--------|
@@ -24,25 +53,13 @@ Bu depo bağımsız bir solution köküdür (`codeislife.Zest`). Usta Yapı (`us
 | Public host | Feature + theme zone stub |
 | `packages/zest-canvas` | React island placeholder |
 
-## Katmanlar
-
-| Proje | Rol |
-|-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Canvas / Update / Media sözleşmeleri |
-| `codeislife.Zest.Domain` | Domain varlıkları |
-| `codeislife.Zest.Infrastructure` | Stub implementasyonlar (ledger, blob, theme) |
-| `codeislife.Zest.Web.Admin` | Yönetim host |
-| `codeislife.Zest.Web.Public` | Genel site host |
-| `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
-
 ## Ağaç
 
-``
+```text
 .
 ├── Directory.Build.props
 ├── README.md
 ├── codeislife.Zest.slnx
-├── docs/
 ├── packages/zest-canvas/
 └── src/
     ├── codeislife.Zest.Core/
@@ -54,24 +71,35 @@ Bu depo bağımsız bir solution köküdür (`codeislife.Zest`). Usta Yapı (`us
         ├── codeislife.Zest.Modules.Contents/
         ├── codeislife.Zest.Modules.Media/
         └── codeislife.Zest.Modules.Forms/
-``
+```
 
 ## Derleme
 
-``bash
+```bash
 dotnet build codeislife.Zest.slnx
-``
+```
 
 Hedef framework: `net11.0` (`Directory.Build.props`).
 
 ## Belgeler
 
-- MVP: `docs/zest-mvp.md`
-- Agent rules: `docs/zest-agent-rules/` (her Zest işinde oku)
-- Referans: `docs/zest-cms-reference-analysis.md`
-- Admin FE: `docs/zest-admin-frontend-tech.md`
+MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
+
+## Her geliştirmede güncellenmesi gerekenler
+
+Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
+
+- [ ] **README durum tablosu** — yeni/ değişen Feature, host veya paket durumunu yansıt
+- [ ] **Context `docs/zest-mvp.md` IN/OUT** — kapsam kayarsa güncelle
+- [ ] **Context `docs/zest-agent-rules/`** — mimari/sözleşme/FE kararı değiştiyse ilgili madde (`02`–`06`; commit öncesi `07`+`08`)
+- [ ] **Module / theme manifest** — `zest.module.json` / `zest.theme.json` / `zest.widget.json` alanları veya Id/Version
+- [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
+- [ ] **`packages/zest-canvas` sürüm / giriş notu** — paket API veya mount sözleşmesi değiştiyse
+- [ ] **Breaking API / sözleşme** — `IZestFeature`, `IZestTheme`, hub route, Admin≠Content ayrımı vb. dokümante et
+- [ ] **Solution hijyeni** — yeni proje `codeislife.Zest.slnx` içinde; ağaç/README ile uyumlu
 
 ## Notlar
 
-- **Prod deploy yok** — yalnızca Mehmet açık onayı.
-- Usta Yapı `src/` bu depoda yoktur.
+- **Merge** ve **prod deploy** yalnızca Mehmet’in açık onayıyla.
+- Agent otomatik merge/deploy yapmaz.
+- Public repo; `docs/` gitignore’da — AI/docs Context’te tutulur.

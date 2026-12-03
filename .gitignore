@@ -27,5 +27,5 @@ Thumbs.db
 *.swp
 .idea/
 
-## Transient leftover from ustayapi split (VS lock); delete locally when unlocked
-/Zest/
+## Project / agent docs (public repo’da yok; Context store’da tutulur)
+docs/
