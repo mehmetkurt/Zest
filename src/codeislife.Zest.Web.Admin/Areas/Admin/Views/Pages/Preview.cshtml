@@ -1,0 +1,19 @@
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_PreviewLayout.cshtml";
+    var pageId = ViewData["PageId"] as string ?? "";
+    var draftToken = ViewData["DraftToken"] as string ?? "";
+}
+
+<div
+    id="zest-preview"
+    class="zp-root"
+    data-page-id="@pageId"
+    data-draft-token="@draftToken"
+    data-hub-url="/hubs/preview"
+    aria-label="Zest draft preview">
+    <p class="zp-waiting">PreviewHub bağlanıyor…</p>
+</div>
+
+@section Scripts {
+    <script type="module" src="~/assets/zest-preview.js" asp-append-version="true"></script>
+}

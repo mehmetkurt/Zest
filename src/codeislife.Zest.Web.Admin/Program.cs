@@ -3,12 +3,14 @@ using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
+using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Web.Admin.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<IPreviewSessionStore, InMemoryPreviewSessionStore>();
 builder.Services.AddZestInfrastructureStubs();
 builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,

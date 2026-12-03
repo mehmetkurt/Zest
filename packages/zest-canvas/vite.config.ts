@@ -16,19 +16,25 @@ export default defineConfig({
     emptyOutDir: false,
     // Ayrı manifest — admin-core .vite/manifest.json üzerine yazılmaz
     manifest: "zest-canvas.manifest.json",
-    cssCodeSplit: false,
+    cssCodeSplit: true,
     rollupOptions: {
       input: {
         "zest-canvas": resolve(rootDir, "src/main.tsx"),
+        "zest-preview": resolve(rootDir, "src/preview/main.tsx"),
       },
       output: {
         entryFileNames: "[name].js",
         assetFileNames: (info) => {
           const names = info.names ?? [];
+          const fromPreview =
+            names.some((n) => n.includes("preview")) ||
+            info.name?.includes("preview");
           if (names.some((n) => n.endsWith(".css")) || info.name?.endsWith(".css")) {
-            return "zest-canvas.css";
+            return fromPreview ? "zest-preview.css" : "zest-canvas.css";
           }
-          return "zest-canvas-[name][extname]";
+          return fromPreview
+            ? "zest-preview-[name][extname]"
+            : "zest-canvas-[name][extname]";
         },
         chunkFileNames: "chunks/[name].js",
       },

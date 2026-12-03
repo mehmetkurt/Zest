@@ -1,14 +1,27 @@
 @{
     ViewData["Title"] = "Sayfa düzenle";
     var pageId = ViewData["PageId"] as string ?? "";
+    var draftToken = ViewData["DraftToken"] as string ?? "";
+    var previewUrl = ViewData["PreviewUrl"] as string ?? "";
 }
 
 <section class="zest-canvas-page">
     <p class="zest-lead">
-        Canvas designer island — Row / Cell / Widget. Save ≠ Publish; PreviewHub senkronu sonraki faz.
+        Canvas designer island — Row / Cell / Widget. Save ≠ Publish; PreviewHub draft senkronu açık.
     </p>
-    <div id="zest-canvas" data-page-id="@pageId" class="zest-canvas-mount" aria-label="Zest canvas"></div>
-    <p class="zest-meta">Preview hub stub: <code>/hubs/preview</code> · paket: <code>@@codeislife/zest-canvas</code> 0.2.0</p>
+    <div
+        id="zest-canvas"
+        data-page-id="@pageId"
+        data-draft-token="@draftToken"
+        data-preview-url="@previewUrl"
+        data-hub-url="/hubs/preview"
+        class="zest-canvas-mount"
+        aria-label="Zest canvas"></div>
+    <p class="zest-meta">
+        PreviewHub: <code>/hubs/preview</code>
+        · token: <code>@draftToken</code>
+        · paket: <code>@@codeislife/zest-canvas</code> 0.3.0
+    </p>
 </section>
 
 @section Scripts {

@@ -1,12 +1,30 @@
 {
+  "_previewHub.js": {
+    "file": "chunks/previewHub.js",
+    "name": "previewHub"
+  },
   "src/main.tsx": {
     "file": "zest-canvas.js",
     "name": "zest-canvas",
     "src": "src/main.tsx",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_previewHub.js"
+    ],
+    "css": [
+      "zest-canvas.css"
+    ]
   },
-  "style.css": {
-    "file": "zest-canvas.css",
-    "src": "style.css"
+  "src/preview/main.tsx": {
+    "file": "zest-preview.js",
+    "name": "zest-preview",
+    "src": "src/preview/main.tsx",
+    "isEntry": true,
+    "imports": [
+      "_previewHub.js"
+    ],
+    "css": [
+      "zest-preview.css"
+    ]
   }
 }

@@ -151,6 +151,18 @@
   @apply bg-zest-gold-soft text-zest-navy;
 }
 
+.zc-badge.is-live {
+  @apply bg-emerald-100 text-emerald-900;
+}
+
+.zc-btn-secondary {
+  @apply bg-zest-panel text-zest-navy ring-1 ring-zest-line hover:bg-zest-gold-soft/40;
+}
+
+a.zc-btn {
+  @apply inline-flex items-center no-underline;
+}
+
 .zc-muted {
   @apply text-sm text-zest-muted;
 }
