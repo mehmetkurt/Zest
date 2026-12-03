@@ -94,23 +94,49 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         return View(new FormDetailModel(definition, submissions));
     }
 
-    /// <summary>Teklif kutusu — <c>teklif</c> form gönderimleri (DataTable).</summary>
+    /// <summary>Gönderim kutusu — form slug filtresi (teklif / partner / iletisim; DataTable).</summary>
     [HttpGet]
-    public async Task<IActionResult> Inbox(CancellationToken cancellationToken)
+    public async Task<IActionResult> Inbox(string? form = null, CancellationToken cancellationToken = default)
     {
-        ViewData["Title"] = "Teklif kutusu";
+        ViewData["Title"] = "Gönderim kutusu";
         ViewData["Nav"] = "forms-inbox";
-        var definition = await forms.GetDefinitionBySlugAsync(ZestFormSeeds.QuoteSlug, cancellationToken)
-            .ConfigureAwait(false);
+
+        var filterSlug = string.IsNullOrWhiteSpace(form)
+            ? ZestFormSeeds.QuoteSlug
+            : form.Trim().ToLowerInvariant();
+
+        var definitions = await forms.ListDefinitionsAsync(cancellationToken).ConfigureAwait(false);
+        var filterOptions = ZestFormSeeds.InboxFilterSlugs
+            .Select(slug => definitions.FirstOrDefault(d =>
+                string.Equals(d.Slug, slug, StringComparison.OrdinalIgnoreCase)))
+            .Where(d => d is not null)
+            .Select(d => d!)
+            .ToList();
+
+        // Seed dışı yayınlı formlar da filtrede görünsün.
+        foreach (var extra in definitions
+                     .Where(d => filterOptions.All(f =>
+                         !string.Equals(f.Slug, d.Slug, StringComparison.OrdinalIgnoreCase)))
+                     .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            filterOptions.Add(extra);
+        }
+
+        var definition = filterOptions.FirstOrDefault(d =>
+                             string.Equals(d.Slug, filterSlug, StringComparison.OrdinalIgnoreCase))
+                         ?? await forms.GetDefinitionBySlugAsync(filterSlug, cancellationToken)
+                             .ConfigureAwait(false);
+
         if (definition is null)
         {
-            ViewData["MissingQuoteForm"] = true;
-            return View(new FormInboxModel(null, []));
+            ViewData["MissingForm"] = true;
+            ViewData["FilterSlug"] = filterSlug;
+            return View(new FormInboxModel(null, [], filterSlug, filterOptions));
         }
 
         var submissions = await forms.ListSubmissionsAsync(definition.Id, cancellationToken)
             .ConfigureAwait(false);
-        return View(new FormInboxModel(definition, submissions));
+        return View(new FormInboxModel(definition, submissions, definition.Slug, filterOptions));
     }
 
     [HttpPost]
@@ -319,4 +345,6 @@ public sealed record FormDetailModel(
 
 public sealed record FormInboxModel(
     FormDefinitionDocument? Definition,
-    IReadOnlyList<FormSubmissionDocument> Submissions);
+    IReadOnlyList<FormSubmissionDocument> Submissions,
+    string FilterSlug,
+    IReadOnlyList<FormDefinitionDocument> FilterOptions);

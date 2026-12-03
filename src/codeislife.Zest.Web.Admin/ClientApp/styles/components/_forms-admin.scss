@@ -9,6 +9,36 @@
   font-size: 0.875rem;
 }
 
+.zest-forms-inbox-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zest-space-2);
+  margin: 0 0 var(--zest-space-4);
+}
+
+.zest-forms-inbox-filter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-color-panel);
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.875rem;
+
+  code {
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+
+  &.is-active {
+    border-color: var(--zest-color-accent, #1f4b7a);
+    background: color-mix(in srgb, var(--zest-color-accent, #1f4b7a) 12%, transparent);
+  }
+}
+
 .zest-forms-builder {
   display: flex;
   flex-direction: column;

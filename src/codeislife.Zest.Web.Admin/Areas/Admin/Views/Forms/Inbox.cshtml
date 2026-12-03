@@ -1,42 +1,69 @@
 @model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.FormInboxModel
 @{
-    ViewData["Title"] = "Teklif kutusu";
+    ViewData["Title"] = "Gönderim kutusu";
     ViewData["Nav"] = "forms-inbox";
     var definition = Model.Definition;
+    var filterSlug = Model.FilterSlug;
 }
 
 <section class="zest-forms zest-forms-inbox">
     <p class="zest-lead">
-        Teklif Al gönderimleri (<code>teklif</code>). FloatingContact tel+WA ayrı; sepet yok.
+        Form gönderimleri — slug filtresi (<code>teklif</code> / <code>partner</code> / diğer). FloatingContact tel+WA ayrı; sepet yok.
     </p>
     <p class="zest-meta">
         <a href="/admin/forms">← Formlar</a>
         @if (definition is not null)
         {
             <text>· tanım <a href="/admin/forms/detail/@definition.Id">@definition.Name</a></text>
-            <text>· Public <code>POST /teklif</code> · <code>POST /api/forms/@definition.Slug/submit</code></text>
+            @if (string.Equals(definition.Slug, "teklif", StringComparison.OrdinalIgnoreCase))
+            {
+                <text>· Public <code>POST /teklif</code></text>
+            }
+            else if (string.Equals(definition.Slug, "partner", StringComparison.OrdinalIgnoreCase))
+            {
+                <text>· Public <code>POST /partner</code></text>
+            }
+            <text>· <code>POST /api/forms/@definition.Slug/submit</code></text>
         }
     </p>
 
-    @if (ViewData["MissingQuoteForm"] as bool? == true || definition is null)
+    @if (Model.FilterOptions.Count > 0)
     {
-        ViewData["EmptyTitle"] = "Teklif formu yok";
-        ViewData["EmptyBody"] = "Seed henüz oluşmadı veya silindi. /admin/forms üzerinden slug=teklif tanımı ekleyin.";
+        <nav class="zest-forms-inbox-filters" aria-label="Form filtresi">
+            @foreach (var option in Model.FilterOptions)
+            {
+                var isActive = string.Equals(option.Slug, filterSlug, StringComparison.OrdinalIgnoreCase);
+                <a class="zest-forms-inbox-filter@(isActive ? " is-active" : null)"
+                   href="/admin/forms/inbox?form=@Uri.EscapeDataString(option.Slug)"
+                   @(isActive ? "aria-current=page" : null)>@option.Name <code>@option.Slug</code></a>
+            }
+        </nav>
+    }
+
+    @if (ViewData["MissingForm"] as bool? == true || definition is null)
+    {
+        ViewData["EmptyTitle"] = "Form bulunamadı";
+        ViewData["EmptyBody"] = $"Slug «{filterSlug}» için tanım yok. /admin/forms üzerinden ekleyin veya filtreyi değiştirin.";
         <partial name="_EmptyState" />
     }
     else if (Model.Submissions.Count == 0)
     {
-        ViewData["EmptyTitle"] = "Henüz teklif yok";
-        ViewData["EmptyBody"] = "Public /teklif veya ürün detay CTA üzerinden gelen gönderimler burada listelenir.";
+        ViewData["EmptyTitle"] = "Henüz gönderim yok";
+        ViewData["EmptyBody"] = $"«{definition.Name}» ({definition.Slug}) için gelen gönderimler burada listelenir.";
         <partial name="_EmptyState" />
     }
     else
     {
+        var showPhone = definition.Fields.Any(f => string.Equals(f.Key, "phone", StringComparison.OrdinalIgnoreCase));
+        var showProduct = definition.Fields.Any(f => string.Equals(f.Key, "product", StringComparison.OrdinalIgnoreCase));
+        var showCompany = definition.Fields.Any(f => string.Equals(f.Key, "company", StringComparison.OrdinalIgnoreCase));
+        var showTopic = definition.Fields.Any(f => string.Equals(f.Key, "topic", StringComparison.OrdinalIgnoreCase));
+        var showKvkk = definition.Fields.Any(f => string.Equals(f.Key, "kvkk", StringComparison.OrdinalIgnoreCase));
         <div class="zest-dt" data-zest-datatable data-page-size="10">
             <div class="zest-dt-toolbar">
                 <label class="zest-dt-search">
                     Ara
-                    <input type="search" data-zest-dt-search placeholder="Ad, telefon, ürün…" />
+                    <input type="search" data-zest-dt-search placeholder="Ad, e-posta, konu…" />
                 </label>
                 <label class="zest-dt-page-size">
                     Sayfa boyutu
@@ -53,9 +80,26 @@
                         <tr>
                             <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="when" data-type="text">Zaman (UTC)</button></th>
                             <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="name">Ad</button></th>
-                            <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="phone">Telefon</button></th>
-                            <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="product">Ürün</button></th>
-                            <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="kvkk">KVKK</button></th>
+                            @if (showCompany)
+                            {
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="company">Kurum</button></th>
+                            }
+                            @if (showPhone)
+                            {
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="phone">Telefon</button></th>
+                            }
+                            @if (showProduct)
+                            {
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="product">Ürün</button></th>
+                            }
+                            @if (showTopic)
+                            {
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="topic">Konu</button></th>
+                            }
+                            @if (showKvkk)
+                            {
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="kvkk">KVKK</button></th>
+                            }
                             <th>Özet</th>
                         </tr>
                     </thead>
@@ -65,14 +109,33 @@
                         var name = submission.Values.TryGetValue("name", out var n) ? n : "—";
                         var phone = submission.Values.TryGetValue("phone", out var p) ? p : "—";
                         var product = submission.Values.TryGetValue("product", out var pr) ? pr : "—";
+                        var company = submission.Values.TryGetValue("company", out var co) ? co : "—";
+                        var topic = submission.Values.TryGetValue("topic", out var tp) ? tp : "—";
                         var kvkk = submission.Values.TryGetValue("kvkk", out var k) ? k : "—";
                         var when = submission.SubmittedAtUtc.ToString("u");
                         <tr data-zest-dt-row>
                             <td data-zest-dt-col="when" data-value="@when">@when</td>
                             <td data-zest-dt-col="name" data-value="@name">@name</td>
-                            <td data-zest-dt-col="phone" data-value="@phone">@phone</td>
-                            <td data-zest-dt-col="product" data-value="@product">@product</td>
-                            <td data-zest-dt-col="kvkk" data-value="@kvkk">@kvkk</td>
+                            @if (showCompany)
+                            {
+                                <td data-zest-dt-col="company" data-value="@company">@company</td>
+                            }
+                            @if (showPhone)
+                            {
+                                <td data-zest-dt-col="phone" data-value="@phone">@phone</td>
+                            }
+                            @if (showProduct)
+                            {
+                                <td data-zest-dt-col="product" data-value="@product">@product</td>
+                            }
+                            @if (showTopic)
+                            {
+                                <td data-zest-dt-col="topic" data-value="@topic">@topic</td>
+                            }
+                            @if (showKvkk)
+                            {
+                                <td data-zest-dt-col="kvkk" data-value="@kvkk">@kvkk</td>
+                            }
                             <td>
                                 <ul class="zest-forms-values">
                                     @foreach (var pair in submission.Values)

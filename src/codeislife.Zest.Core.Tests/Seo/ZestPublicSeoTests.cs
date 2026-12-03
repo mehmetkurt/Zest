@@ -175,6 +175,7 @@ public sealed class ZestPublicSeoTests
         Assert.Contains("<loc>https://site.test/projeler</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/yazi</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/teklif</loc>", xml, StringComparison.Ordinal);
+        Assert.Contains("<loc>https://site.test/partner</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/kvkk</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/iletisim</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/urunler/seo-urun</loc>", xml, StringComparison.Ordinal);

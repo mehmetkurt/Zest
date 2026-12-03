@@ -40,6 +40,7 @@ public sealed class ZestDbInitializer(
         await SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedQuoteFormAsync(forms, cancellationToken).ConfigureAwait(false);
+        await SeedPartnerFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
         await SeedCatalogAsync(catalog, cancellationToken).ConfigureAwait(false);
         await SeedPaneAssignmentsAsync(panes, cancellationToken).ConfigureAwait(false);
@@ -118,6 +119,26 @@ public sealed class ZestDbInitializer(
         try
         {
             await repository.AddAsync(ZestFormSeeds.CreateQuoteForm(), cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Yarış / unique slug
+        }
+    }
+
+    internal static async Task SeedPartnerFormAsync(
+        IFormDefinitionRepository repository,
+        CancellationToken cancellationToken)
+    {
+        var existing = await repository.GetBySlugAsync(ZestFormSeeds.PartnerSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (existing is not null)
+            return;
+
+        try
+        {
+            await repository.AddAsync(ZestFormSeeds.CreatePartnerForm(), cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (InvalidOperationException)
