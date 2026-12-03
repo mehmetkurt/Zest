@@ -67,7 +67,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/**ActiveThemes**/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** `AddIdentity`+EF + password/lockout/seed hygiene + Users disable/reset; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
-| **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
+| **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` + **content culture association** (`IZestContentCultureAssociationStore`); UI ≠ content; `?content-culture=`; hostname→site stub; tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
@@ -223,10 +223,11 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog +
 ### Site + culture context (iskelet)
 
 - DI: `AddZestSiteAndCulture` (Infrastructure stubs ile birlikte) · middleware: `UseZestSiteAndCulture`
-- Kültür: `tr-TR` (varsayılan) + `en-US`; çözümleme sırası `?culture=` → `Accept-Language` → site varsayılanı
+- Kültür: `tr-TR` (varsayılan) + `en-US`; UI: `?culture=` → `Accept-Language` → site varsayılanı; içerik: `?content-culture=` (yalnız `IsContentCulture`)
+- Association: `IZestContentCultureAssociationStore` — slug↔culture (ör. EN `privacy`→ lookup `kvkk`); Public `/{slug}` · `/urunler/{slug}` · Content `/api/pages|products/{slug}`
 - Site: `default` (catch-all) + `demo` (`demo.localhost`); `?site=` / `X-Zest-Site` override
-- Teşhis: Public `GET /_zest/context`; Admin `GET /admin/api/me` site/culture alanları
-- **OUT:** Orchard Shell / çok müşteri tek DB, içerik association runtime, UI resource marketplace
+- Teşhis: Public `GET /_zest/context` (+ associations); Admin `GET /admin/api/me` site/culture/association
+- **OUT:** Orchard Shell / çok müşteri tek DB, i18n resource marketplace
 
 ## Belgeler
 
@@ -238,15 +239,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — AspNetIdentity prod hygiene (Phase 8 madde 10)
-- [x] **Context `docs/zest-phase-8.md`** — madde 10
-- [x] **Context `docs/zest-platform-operator-runbook.md`** — Identity password/lockout/seed/migrate
+- [x] **README durum tablosu** — content culture association (Phase 8 madde 11)
+- [x] **Context `docs/zest-phase-8.md`** — madde 11
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — culture association + content-culture query
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.6**)
-- [x] **Breaking API / sözleşme** — additive Identity password/lockout/seed options + Users disable; CookieStub varsayılan
+- [x] **Breaking API / sözleşme** — additive association store + Content API culture fields; UI≠content korunur
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 8** — handoff `internal/phase-8-identity-hygiene.md`
+- [x] **Context Phase 8** — handoff `internal/phase-8-culture-association.md`
 
 ## Notlar
 

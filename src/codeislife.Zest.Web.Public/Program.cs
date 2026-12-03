@@ -166,10 +166,12 @@ app.MapGet("/_zest/context", (
     IZestSiteContext siteContext,
     IZestCultureContext cultureContext,
     IZestSiteCatalog sites,
-    IZestCultureCatalog cultures) =>
+    IZestCultureCatalog cultures,
+    IZestContentCultureAssociationStore associations) =>
 {
     var site = siteContext.Current;
     var culture = cultureContext.Current;
+    var contentCulture = cultureContext.ContentCultureName;
     return Results.Json(new
     {
         site = new
@@ -185,12 +187,31 @@ app.MapGet("/_zest/context", (
             name = culture.Name,
             displayName = culture.DisplayName,
             uiCultureName = cultureContext.UiCultureName,
-            contentCultureName = cultureContext.ContentCultureName,
+            contentCultureName = contentCulture,
             isUiCulture = culture.IsUiCulture,
             isContentCulture = culture.IsContentCulture
         },
+        contentAssociations = new
+        {
+            count = associations.All.Count,
+            forContentCulture = associations.ListByCulture(contentCulture)
+                .Select(a => new
+                {
+                    key = a.AssociationKey,
+                    contentType = a.ContentTypeAlias,
+                    culture = a.CultureName,
+                    slug = a.Slug,
+                    lookupSlug = a.LookupSlug
+                })
+        },
         sites = sites.Sites.Select(s => new { id = s.Id, hostName = s.HostName, isDefault = s.IsDefault }),
-        cultures = cultures.Cultures.Select(c => new { name = c.Name, displayName = c.DisplayName })
+        cultures = cultures.Cultures.Select(c => new
+        {
+            name = c.Name,
+            displayName = c.DisplayName,
+            isUiCulture = c.IsUiCulture,
+            isContentCulture = c.IsContentCulture
+        })
     });
 });
 
@@ -440,13 +461,17 @@ app.MapGet("/kvkk", async (
     IZestTheme theme,
     IZestPublicSeoComposer seoComposer,
     IZestSiteContext siteContext,
+    IZestCultureContext cultureContext,
+    IZestContentCultureAssociationStore associations,
     CancellationToken cancellationToken) =>
 {
     var baseUrl = ZestPublicUrl.GetPublicBaseUrl(request);
     var siteName = siteContext.Current.Name;
 
-    // Recipe canvas stub varsa onu kullan; yoksa sabit aydınlatma kancası (M13).
-    var live = await publisher.GetLiveBySlugAsync("kvkk", cancellationToken).ConfigureAwait(false);
+    // Association: content-culture=en-US + /kvkk → lookup kvkk (EN alias privacy ayrı route)
+    var lookup = associations.ResolveLookup(
+        ZestContentCultureKinds.Page, "kvkk", cultureContext.ContentCultureName);
+    var live = await publisher.GetLiveBySlugAsync(lookup.LookupSlug, cancellationToken).ConfigureAwait(false);
     if (live is not null)
     {
         var pageSeo = seoComposer.ForLivePage(live, theme, baseUrl, "/kvkk", siteName);
@@ -536,10 +561,14 @@ app.MapGet("/urunler/{slug}", async (
     IZestTheme theme,
     IZestPublicSeoComposer seoComposer,
     IZestSiteContext siteContext,
+    IZestCultureContext cultureContext,
+    IZestContentCultureAssociationStore associations,
     CancellationToken cancellationToken) =>
 {
+    var lookup = associations.ResolveLookup(
+        ZestContentCultureKinds.Product, slug, cultureContext.ContentCultureName);
     var product = await catalog
-        .GetBySlugAsync(ZestCatalogAliases.Product, slug, publishedOnly: true, cancellationToken)
+        .GetBySlugAsync(ZestCatalogAliases.Product, lookup.LookupSlug, publishedOnly: true, cancellationToken)
         .ConfigureAwait(false);
     if (product is null)
         return Results.NotFound();
@@ -733,12 +762,16 @@ app.MapGet("/{slug}", async (
     IZestTheme theme,
     IZestPublicSeoComposer seoComposer,
     IZestSiteContext siteContext,
+    IZestCultureContext cultureContext,
+    IZestContentCultureAssociationStore associations,
     CancellationToken cancellationToken) =>
 {
     if (IsReservedPublicPath(slug))
         return Results.NotFound();
 
-    var live = await publisher.GetLiveBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+    var lookup = associations.ResolveLookup(
+        ZestContentCultureKinds.Page, slug, cultureContext.ContentCultureName);
+    var live = await publisher.GetLiveBySlugAsync(lookup.LookupSlug, cancellationToken).ConfigureAwait(false);
     if (live is null)
         return Results.NotFound();
 

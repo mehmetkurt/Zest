@@ -25,7 +25,8 @@ public sealed class ZestSiteAndCultureMiddleware
         HttpContext httpContext,
         ZestRequestAmbient ambient,
         IZestSiteResolver siteResolver,
-        IZestCultureResolver cultureResolver)
+        IZestCultureResolver cultureResolver,
+        IZestCultureCatalog cultureCatalog)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
 
@@ -44,7 +45,11 @@ public sealed class ZestSiteAndCultureMiddleware
             AcceptLanguage: httpContext.Request.Headers.AcceptLanguage.FirstOrDefault(),
             SiteDefaultCultureName: site.DefaultCultureName));
 
-        var contentCulture = FirstNonEmpty(query[ContentCultureQueryKey].FirstOrDefault(), culture.Name);
+        // content-culture query: yalnızca IsContentCulture katalog girdileri; UI kültüründen bağımsız kalabilir
+        var contentCulture = ResolveContentCultureName(
+            cultureCatalog,
+            query[ContentCultureQueryKey].FirstOrDefault(),
+            fallback: culture.Name);
 
         ambient.Set(site, culture, uiCultureName: culture.Name, contentCultureName: contentCulture);
 
@@ -66,6 +71,26 @@ public sealed class ZestSiteAndCultureMiddleware
         {
             return System.Globalization.CultureInfo.InvariantCulture;
         }
+    }
+
+    private static string ResolveContentCultureName(
+        IZestCultureCatalog catalog,
+        string? explicitContentCulture,
+        string fallback)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitContentCulture))
+        {
+            var found = catalog.Find(explicitContentCulture);
+            if (found is not null && found.IsContentCulture)
+                return found.Name;
+        }
+
+        var fallbackInfo = catalog.Find(fallback);
+        if (fallbackInfo is not null && fallbackInfo.IsContentCulture)
+            return fallbackInfo.Name;
+
+        return catalog.Cultures.FirstOrDefault(c => c.IsContentCulture)?.Name
+               ?? catalog.DefaultCulture.Name;
     }
 
     private static string? FirstNonEmpty(params string?[] values)
