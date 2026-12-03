@@ -12,7 +12,7 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 /// </summary>
 [Area("Admin")]
 [Route("admin/panes")]
-[Authorize(Policy = ZestAuthPolicies.CanEdit)]
+[Authorize(Policy = ZestAuthPolicies.CanManagePanes)]
 public sealed class PanesController(
     IPaneRegionAssignmentStore store,
     IZestThemeRegistry themes,

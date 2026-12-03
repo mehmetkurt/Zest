@@ -8,4 +8,19 @@ public static class ZestAuthPolicies
 
     /// <summary><see cref="ZestPermissions.Publish"/> claim zorunlu.</summary>
     public const string CanPublish = "ZestCanPublish";
+
+    /// <summary><see cref="ZestPermissions.Media"/> claim zorunlu.</summary>
+    public const string CanManageMedia = "ZestCanManageMedia";
+
+    /// <summary><see cref="ZestPermissions.Forms"/> claim zorunlu.</summary>
+    public const string CanManageForms = "ZestCanManageForms";
+
+    /// <summary><see cref="ZestPermissions.ContentTypes"/> claim zorunlu.</summary>
+    public const string CanManageContentTypes = "ZestCanManageContentTypes";
+
+    /// <summary><see cref="ZestPermissions.Panes"/> claim zorunlu.</summary>
+    public const string CanManagePanes = "ZestCanManagePanes";
+
+    /// <summary><see cref="ZestPermissions.Updates"/> claim zorunlu.</summary>
+    public const string CanRunUpdates = "ZestCanRunUpdates";
 }

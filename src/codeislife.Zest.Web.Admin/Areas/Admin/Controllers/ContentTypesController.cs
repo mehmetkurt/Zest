@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>ContentType registry stub — liste + kayıt (full CPT UI değil).</summary>
+/// <summary>ContentType registry stub — liste + kayıt (<c>zest.content-types</c>; full CPT UI değil).</summary>
 [Area("Admin")]
 [Route("admin/content-types")]
-[Authorize(Policy = ZestAuthPolicies.CanEdit)]
+[Authorize(Policy = ZestAuthPolicies.CanManageContentTypes)]
 public sealed class ContentTypesController(IContentTypeRegistry registry) : Controller
 {
     [HttpGet("")]

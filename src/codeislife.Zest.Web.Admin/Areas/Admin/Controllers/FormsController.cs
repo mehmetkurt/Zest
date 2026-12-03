@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Forms shell — builder UI (alan/adım/koşul) + gönderimler.</summary>
+/// <summary>Forms shell — builder UI (alan/adım/koşul) + gönderimler (<c>zest.forms</c>; publish ayrı).</summary>
 [Area("Admin")]
-[Authorize(Policy = ZestAuthPolicies.CanEdit)]
+[Authorize(Policy = ZestAuthPolicies.CanManageForms)]
 public sealed class FormsController(IFormRuntime forms) : Controller
 {
     private static readonly JsonSerializerOptions BuilderJsonOptions = new()
