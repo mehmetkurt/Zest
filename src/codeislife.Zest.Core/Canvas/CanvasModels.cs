@@ -32,11 +32,40 @@ public sealed class CanvasWidget
     public List<CanvasRow>? NestedRows { get; set; }
 }
 
-/// <summary>Dinamik sayfa iskelet modeli (MVP sözleşme).</summary>
+/// <summary>
+/// Dinamik sayfa belge DTO’su — draft ve live gövdeler ayrı (Save ≠ Publish).
+/// </summary>
 public sealed class DynamicPageDocument
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
+    public string Slug { get; set; } = string.Empty;
     public PagePublicationStatus Status { get; set; } = PagePublicationStatus.Draft;
+    public bool HasUnpublishedChanges { get; set; }
+    public List<CanvasRow> DraftRows { get; set; } = [];
+    public List<CanvasRow>? LiveRows { get; set; }
+    public int LatestRevisionNumber { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+    public DateTimeOffset? PublishedAtUtc { get; set; }
+
+    /// <summary>Geriye uyum: draft satırlarına erişim.</summary>
+    public List<CanvasRow> Rows
+    {
+        get => DraftRows;
+        set => DraftRows = value;
+    }
+}
+
+/// <summary>Yayın revision DTO’su.</summary>
+public sealed class PageRevisionDocument
+{
+    public Guid Id { get; set; }
+    public Guid PageId { get; set; }
+    public int Number { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Slug { get; set; } = string.Empty;
     public List<CanvasRow> Rows { get; set; } = [];
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public string? Note { get; set; }
 }

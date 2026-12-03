@@ -1,0 +1,55 @@
+using codeislife.Zest.Core.Canvas;
+using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Modules.Contents.Mapping;
+
+namespace codeislife.Zest.Modules.Contents.Services;
+
+/// <summary>Publish / Unpublish / Archive — SaveDraft ile karışmaz.</summary>
+public sealed class PagePublisher(IDynamicPageRepository repository) : IPagePublisher
+{
+    public async Task<PageRevisionDocument> PublishAsync(
+        Guid pageId,
+        string? note = null,
+        CancellationToken cancellationToken = default)
+    {
+        var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
+        var revision = page.Publish(note);
+        await repository.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
+        return PageCanvasMapper.ToDocument(revision);
+    }
+
+    public async Task UnpublishAsync(Guid pageId, CancellationToken cancellationToken = default)
+    {
+        var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
+        page.Unpublish();
+        await repository.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task ArchiveAsync(Guid pageId, CancellationToken cancellationToken = default)
+    {
+        var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
+        page.Archive();
+        await repository.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<DynamicPageDocument?> GetLiveAsync(
+        Guid pageId,
+        CancellationToken cancellationToken = default)
+    {
+        var page = await repository.GetByIdAsync(pageId, cancellationToken).ConfigureAwait(false);
+        if (page is null || page.Status != PagePublicationStatus.Published || page.Live is null)
+            return null;
+
+        var document = PageCanvasMapper.ToDocument(page);
+        // Public yüzey yalnızca live satırları görür.
+        document.DraftRows = document.LiveRows ?? [];
+        return document;
+    }
+
+    private async Task<DynamicPage> GetRequiredAsync(Guid pageId, CancellationToken cancellationToken)
+    {
+        var page = await repository.GetByIdAsync(pageId, cancellationToken).ConfigureAwait(false);
+        return page ?? throw new KeyNotFoundException($"Page '{pageId}' was not found.");
+    }
+}
