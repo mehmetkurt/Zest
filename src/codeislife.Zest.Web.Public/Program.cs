@@ -360,10 +360,12 @@ app.MapGet("/kvkk", async (
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
-// Katalog — product list/detail (Theme.UstaYapi Content zone; cart OUT)
+// Katalog — product list/detail (SSR arama/filtre/sıralama; cart OUT)
 app.MapGet("/urunler", async (
     HttpRequest request,
     string? kategori,
+    string? q,
+    string? sirala,
     ICatalogStore catalog,
     CatalogPublicHtmlRenderer catalogHtml,
     IZestTheme theme,
@@ -383,9 +385,8 @@ app.MapGet("/urunler", async (
         : categories.FirstOrDefault(c =>
             string.Equals(c.Slug, kategori, StringComparison.OrdinalIgnoreCase));
     var title = activeCategory?.Title ?? "Ürünler";
-    var path = string.IsNullOrWhiteSpace(kategori)
-        ? "/urunler"
-        : "/urunler?kategori=" + Uri.EscapeDataString(kategori);
+    // Canonical: kategori korunur; q/sirala canonical’a girmez (temiz liste URL).
+    var path = CatalogProductQuery.BuildListPath(kategori, forCanonical: true);
     var description = activeCategory is null
         ? null
         : (activeCategory.Values.TryGetValue(ZestCatalogFieldKeys.SeoDescription, out var seoDesc)
@@ -393,7 +394,7 @@ app.MapGet("/urunler", async (
             : activeCategory.Values.TryGetValue(ZestCatalogFieldKeys.Summary, out var summary) ? summary : null);
     var categoryPath = string.IsNullOrWhiteSpace(kategori)
         ? null
-        : "/urunler?kategori=" + Uri.EscapeDataString(kategori);
+        : CatalogProductQuery.BuildListPath(kategori, forCanonical: true);
     var seo = seoComposer.ForCatalogList(
         theme,
         ZestPublicUrl.GetPublicBaseUrl(request),
@@ -405,7 +406,15 @@ app.MapGet("/urunler", async (
         categoryPath: categoryPath);
 
     var html = await catalogHtml
-        .RenderListAsync(products, categories, theme, kategori, seo, cancellationToken)
+        .RenderListAsync(
+            products,
+            categories,
+            theme,
+            kategori,
+            seo,
+            cancellationToken,
+            search: q,
+            sort: sirala)
         .ConfigureAwait(false);
     return Results.Content(html, "text/html; charset=utf-8");
 });

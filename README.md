@@ -57,7 +57,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
-| **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article` + **`product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` (DataTable) + `/admin/api/catalog`; Public `/urunler` + `/urunler/{slug}` + Content `/api/products*`; fiyat gizlenebilir; related/PDF/video şema kancaları; ürün CTA → `/teklif?urun=`; full CPT / cart yok |
+| **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article` + **`product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` (DataTable) + `/admin/api/catalog`; Public `/urunler` SSR **arama (`q`) / kategori (`kategori`) / sıralama (`sirala=ad\|sort-order\|tarih`)** + `/urunler/{slug}` + Content `/api/products*` aynı query; ürün `sort-order`; `product-grid` **queryMode**; fiyat gizlenebilir; related/PDF/video; CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate + Admin `/admin/media` picker; **alt soft uyarı** (`altMissing` / `warnings`); `thumbUrl`/`mediumUrl`; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Teklif kutusu** `/admin/forms/inbox` (DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK zorunlu checkbox); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif`; submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.3** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override**; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
@@ -69,9 +69,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler** (`/admin/products`, `/admin/productcategories`); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); **Ayarlar** (`/admin/settings` — temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** (Public’e yansır) + widget enable/disable `IWidgetEnablementStore` + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama + klavye/`aria-sort`/pager label; jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
-| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog** `/urunler` + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** + OG/Twitter/canonical + **JSON-LD SSR** (Organization/LocalBusiness + Product/Offer + BreadcrumbList) + **breadcrumb chrome** + **config-driven Header IA** (`chrome.headerNav` Y/N kategori slotları) + **KVKK disclosure band** (`chrome.disclosureBand`) + **perf/a11y MVP** + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA aria; draft yok |
-| Widget paketleri | `IWidgetRenderingStrategy` + registry + **`IWidgetEnablementStore`** (Admin enable/disable) + **`IWidgetMarkupTemplateResolver`** + **`IZestSettings`** (`zest.settings.json`); builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery`/`ProductGrid`/`SpecList`/`Faq` — şablon + `.item`/partial; DefaultItems settings’te; sahte yıldız yok; marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.9.2** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / product-grid / spec-list / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
+| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` (SSR GET form) + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** + OG/Twitter/canonical + **JSON-LD SSR** (Organization/LocalBusiness + Product/Offer + BreadcrumbList) + **breadcrumb chrome** + **config-driven Header IA** (`chrome.headerNav` Y/N kategori slotları) + **KVKK disclosure band** (`chrome.disclosureBand`) + **perf/a11y MVP** + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA aria; draft yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + registry + **`IWidgetEnablementStore`** (Admin enable/disable) + **`IWidgetMarkupTemplateResolver`** + **`IZestSettings`** (`zest.settings.json`); builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery`/`ProductGrid` **0.2.0** (queryMode) / `SpecList`/`Faq` — şablon + `.item`/partial; DefaultItems settings’te; sahte yıldız yok; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.9.3** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / product-grid queryMode / spec-list / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -113,7 +113,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
         ├── codeislife.Zest.Widget.QuoteForm/      # quote-form (ürün prefıll + KVKK)
         ├── codeislife.Zest.Widget.TrustCounters/  # trust-counters (gerçek yuvalar)
         ├── codeislife.Zest.Widget.ProjectGallery/ # project-gallery
-        ├── codeislife.Zest.Widget.ProductGrid/    # product-grid (katalog canvas kartları)
+        ├── codeislife.Zest.Widget.ProductGrid/    # product-grid 0.2.0 (kartlar + queryMode)
         ├── codeislife.Zest.Widget.SpecList/       # spec-list (ürün detay özellik listesi)
         └── codeislife.Zest.Widget.Faq/            # faq (sevkiyat/özel ölçü)
 ```
@@ -237,15 +237,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — medya prod kurallar + baseline 0.2.0 + host prod checklist (Phase 6 madde 10–12)
-- [x] **Context `docs/zest-mvp.md` / `zest-phase-6.md`** — Phase 6 1–12 DONE
-- [x] **Context `docs/zest-agent-rules/`** — önceki SEO/chrome; medya alt soft kural README’de
-- [x] **Module / theme / widget manifest** — Hero varsayılan alt generic
+- [x] **README durum tablosu** — katalog discovery (`q`/`kategori`/`sirala`) + product-grid queryMode (Phase 7 madde 1)
+- [x] **Context `docs/zest-phase-7.md`** — madde 1 checkbox
+- [x] **Context `docs/zest-agent-rules/`** — 00/07/08 okundu; breaking yok (additive query)
+- [x] **Module / theme / widget manifest** — product-grid **0.2.0** queryMode alanları
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.2**)
-- [x] **Breaking API / sözleşme** — media API `mediumUrl` / `altMissing` / `warnings` (additive)
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.3** (product-grid query alanları)
+- [x] **Breaking API / sözleşme** — Content `/api/products` additive `q`/`sirala` (mevcut `kategori` korunur)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 6** — madde 10–12 + aşama kapanışı
+- [x] **Context Phase 7** — madde 1 handoff `internal/phase-7-catalog-search.md`
 
 ## Notlar
 

@@ -122,20 +122,15 @@ public static class ContentApiEndpoints
     {
         api.MapGet("/products", async (
             string? kategori,
+            string? q,
+            string? sirala,
             ICatalogStore catalog,
             CancellationToken cancellationToken) =>
         {
             var products = await catalog
                 .ListAsync(ZestCatalogAliases.Product, publishedOnly: true, cancellationToken)
                 .ConfigureAwait(false);
-            if (!string.IsNullOrWhiteSpace(kategori))
-            {
-                products = products
-                    .Where(p => p.Values.TryGetValue(ZestCatalogFieldKeys.CategorySlug, out var cat)
-                                && string.Equals(cat, kategori, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-            }
-
+            products = CatalogProductQuery.Apply(products, kategori, q, sirala);
             return Results.Json(products.Select(ToCatalogApi));
         });
 

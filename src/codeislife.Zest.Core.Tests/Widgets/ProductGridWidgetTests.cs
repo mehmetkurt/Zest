@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Widget.Callout;
@@ -16,7 +17,7 @@ using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Widgets;
 
-/// <summary>product-grid paketi — katalog canvas kartları.</summary>
+/// <summary>product-grid paketi — katalog canvas kartları + queryMode.</summary>
 public sealed class ProductGridWidgetTests
 {
     [Fact]
@@ -25,9 +26,10 @@ public sealed class ProductGridWidgetTests
         var manifest = ZestWidgetManifestLoader.LoadFromAssembly(typeof(ProductGridWidgetStrategy).Assembly);
         Assert.Equal("product-grid", manifest.Id);
         Assert.Equal("Ürün ızgarası", manifest.Label);
-        Assert.Equal("0.1.0", manifest.Version);
+        Assert.Equal("0.2.0", manifest.Version);
         Assert.Contains(manifest.Fields, f => f.Key == "productsJson");
         Assert.Contains(manifest.Fields, f => f.Key == "viewAllHref");
+        Assert.Contains(manifest.Fields, f => f.Key == "queryMode");
     }
 
     [Fact]
@@ -126,6 +128,38 @@ public sealed class ProductGridWidgetTests
         Assert.NotNull(WidgetMarkupTemplateLoader.TryLoad(typeof(ProductGridWidgetStrategy).Assembly, "product-grid.quote-cta"));
     }
 
+    [Fact]
+    public void Product_grid_query_mode_uses_catalog_store()
+    {
+        var catalog = new StubCatalogStore(
+        [
+            new CatalogEntryDocument
+            {
+                Id = Guid.NewGuid(),
+                ContentTypeAlias = ZestCatalogAliases.Product,
+                Title = "Canlı Ürün",
+                Slug = "canli-urun",
+                IsPublished = true,
+                UpdatedAtUtc = DateTimeOffset.UtcNow,
+                Values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [ZestCatalogFieldKeys.Summary] = "Query mode",
+                    [ZestCatalogFieldKeys.CategorySlug] = "alpha",
+                    [ZestCatalogFieldKeys.ShowPrice] = "false"
+                }
+            }
+        ]);
+
+        var strategy = new ProductGridWidgetStrategy(null, null, catalog);
+        var html = strategy.RenderHtml(
+            """{"heading":"Canlı","queryMode":true,"kategori":"alpha","sirala":"ad","limit":"3"}""");
+
+        Assert.Contains(">Canlı Ürün</span>", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/urunler/canli-urun\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/urunler?kategori=alpha&amp;sirala=ad\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Örnek ürün A", html, StringComparison.Ordinal);
+    }
+
     private static ServiceProvider BuildProvider()
     {
         var services = new ServiceCollection();
@@ -141,5 +175,39 @@ public sealed class ProductGridWidgetTests
             typeof(ProductGridWidgetStrategy).Assembly,
             typeof(SpecListWidgetStrategy).Assembly);
         return services.BuildServiceProvider();
+    }
+
+    private sealed class StubCatalogStore(IReadOnlyList<CatalogEntryDocument> products) : ICatalogStore
+    {
+        public Task<IReadOnlyList<CatalogEntryDocument>> ListAsync(
+            string? contentTypeAlias = null,
+            bool publishedOnly = false,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(products);
+
+        public Task<CatalogEntryDocument?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(products.FirstOrDefault(p => p.Id == id));
+
+        public Task<CatalogEntryDocument?> GetBySlugAsync(
+            string contentTypeAlias,
+            string slug,
+            bool publishedOnly = false,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(products.FirstOrDefault(p =>
+                string.Equals(p.Slug, slug, StringComparison.OrdinalIgnoreCase)));
+
+        public Task<CatalogEntryDocument> CreateAsync(
+            CatalogEntryInput input,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<CatalogEntryDocument?> UpdateAsync(
+            Guid id,
+            CatalogEntryInput input,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
     }
 }

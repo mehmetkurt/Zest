@@ -28,7 +28,8 @@ public static class ZestCatalogTypeSeeds
             ContentTypeField.Create(ZestCatalogFieldKeys.OgImage, "OG görsel", ContentTypeFieldKind.Media, required: false, sortOrder: 12),
             ContentTypeField.Create(ZestCatalogFieldKeys.RelatedProductSlugs, "İlgili ürün slug’ları (JSON)", ContentTypeFieldKind.Json, required: false, sortOrder: 13),
             ContentTypeField.Create(ZestCatalogFieldKeys.PdfUrl, "PDF URL", ContentTypeFieldKind.Text, required: false, sortOrder: 14),
-            ContentTypeField.Create(ZestCatalogFieldKeys.VideoUrl, "Video URL", ContentTypeFieldKind.Text, required: false, sortOrder: 15)
+            ContentTypeField.Create(ZestCatalogFieldKeys.VideoUrl, "Video URL", ContentTypeFieldKind.Text, required: false, sortOrder: 15),
+            ContentTypeField.Create(ZestCatalogFieldKeys.SortOrder, "Sıra", ContentTypeFieldKind.Number, required: false, sortOrder: 16)
         ]);
 
     public static ContentTypeDefinition ProductCategory() => ContentTypeDefinition.Create(
