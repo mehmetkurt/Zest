@@ -15,7 +15,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.AddSingleton<IMigrationLedger, InMemoryMigrationLedger>();
         services.AddSingleton<IUpdatePreflight, PassThroughUpdatePreflight>();
         services.AddSingleton<IBackupService, NoOpBackupService>();
-        services.AddSingleton<IBlobStorage, NullBlobStorage>();
+        services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
         services.AddZestThemes();
         return services;
     }

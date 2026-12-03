@@ -1,3 +1,6 @@
+@{
+    var nav = (ViewData["Nav"] as string) ?? "dashboard";
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -15,7 +18,8 @@
             <a class="zest-brand" href="/admin">Zest</a>
             <p class="zest-brand-sub">code is life</p>
             <nav class="zest-nav">
-                <a class="zest-nav-link is-active" href="/admin">Dashboard</a>
+                <a class="zest-nav-link @(nav == "dashboard" ? "is-active" : null)" href="/admin">Dashboard</a>
+                <a class="zest-nav-link @(nav == "media" ? "is-active" : null)" href="/admin/media">Medya</a>
             </nav>
         </aside>
         <div class="zest-main">

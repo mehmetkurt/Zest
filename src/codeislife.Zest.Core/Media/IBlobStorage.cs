@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Core.Media;
 
 /// <summary>
-/// Medya blob adaptörü iskeleti (Ghost/Squidex ruhu) — MVP no-op implementasyon bekler.
+/// Medya blob adaptörü (Ghost/Squidex ruhu) — transform/pipeline sonraki faz.
 /// </summary>
 public interface IBlobStorage
 {
@@ -10,4 +10,6 @@ public interface IBlobStorage
     Task WriteAsync(string path, Stream content, CancellationToken cancellationToken = default);
 
     Task<Stream?> OpenReadAsync(string path, CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(string path, CancellationToken cancellationToken = default);
 }
