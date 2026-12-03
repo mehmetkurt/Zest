@@ -1,7 +1,9 @@
+using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
+using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Themes;
@@ -72,6 +74,8 @@ public static class ZestInfrastructureServiceCollectionExtensions
         });
         services.AddSingleton<IZestTheme>(sp => sp.GetRequiredService<IZestThemeRegistry>().GetActiveTheme());
         services.AddSingleton<IThemePageRenderer, DefaultThemePageRenderer>();
+        services.AddSingleton<ICanvasHtmlRenderer, BuiltinCanvasHtmlRenderer>();
+        services.AddSingleton<IPublicLivePageRenderer, PublicLivePageRenderer>();
         return services;
     }
 }

@@ -51,6 +51,11 @@ public sealed class ZestDbInitializer(
             Type = "heading",
             ConfigJson = "{\"text\":\"Zest\"}"
         });
+        cell.Widgets.Add(new PageWidget
+        {
+            Type = "text",
+            ConfigJson = "{\"text\":\"Live DynamicPage · tema zone’ları\"}"
+        });
         row.Cells.Add(cell);
         canvas.Rows.Add(row);
         page.SaveDraft("Ana Sayfa", homeSlug, canvas);

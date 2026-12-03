@@ -9,19 +9,23 @@ namespace codeislife.Zest.Infrastructure.Themes;
 /// </summary>
 public sealed class DefaultThemePageRenderer : IThemePageRenderer
 {
-    public string Render(IZestTheme theme, IReadOnlyDictionary<string, string> zoneHtml)
+    public string Render(
+        IZestTheme theme,
+        IReadOnlyDictionary<string, string> zoneHtml,
+        string? documentTitle = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(zoneHtml);
 
         var manifest = theme.Manifest;
+        var title = string.IsNullOrWhiteSpace(documentTitle) ? manifest.Name : documentTitle.Trim();
         var sb = new StringBuilder(2048);
         sb.Append("<!DOCTYPE html>\n");
         sb.Append("<html lang=\"tr\">\n<head>\n");
         sb.Append("  <meta charset=\"utf-8\" />\n");
         sb.Append("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n");
         sb.Append("  <title>")
-            .Append(Encode(manifest.Name))
+            .Append(Encode(title))
             .Append(" — Zest</title>\n");
         sb.Append("  <meta name=\"generator\" content=\"Zest CMS / code is life\" />\n");
 
