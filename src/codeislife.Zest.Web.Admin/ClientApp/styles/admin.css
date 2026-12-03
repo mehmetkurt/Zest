@@ -83,4 +83,8 @@
   .zest-canvas-mount {
     @apply mt-6 min-h-[28rem];
   }
+
+  .zest-canvas-page .zest-meta code {
+    @apply break-all;
+  }
 }

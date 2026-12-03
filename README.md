@@ -52,9 +52,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); in-memory store |
 | Theme (`IZestTheme`, Default theme zones) | Sözleşme + stub |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
-| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; `PreviewHub` stub; `/admin/api/features` |
+| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub draft senkron (`/hubs/preview`); `/admin/pages/{id}/preview`; `/admin/api/features` |
 | Public host | Feature discovery + theme zone stub; activate state |
-| `packages/zest-canvas` | React 19 island v1 — Zustand + `@dnd-kit` temel DnD/edit (0.2.0); marketplace / PreviewHub senkron yok |
+| `packages/zest-canvas` | React 19 island 0.3.0 — DnD/edit + SignalR PreviewHub publisher/consumer; marketplace yok |
 
 ## Ağaç
 
@@ -115,13 +115,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Canvas island v1: React 19 + DnD/edit (`@codeislife/zest-canvas` 0.2.0)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — canvas island v1 (temel DnD); marketplace/PreviewHub OUT
-- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` island v1 notu
+- [x] **README durum tablosu** — PreviewHub draft senkron + canvas 0.3.0
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — PreviewHub Admin↔preview senkron IN; marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` PreviewHub notu
 - [ ] **Module / theme manifest** — Contents/Media/Forms sürüm veya açıklama
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.2.0; mount `#zest-canvas` + `zest-canvas.js`
-- [ ] **Breaking API / sözleşme** — bu PR’da C# API kırılması yok
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.3.0; `#zest-canvas` + `#zest-preview` + SignalR
+- [x] **Breaking API / sözleşme** — `PreviewDraftSnapshot` / `IPreviewSessionStore` eklendi (additive)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

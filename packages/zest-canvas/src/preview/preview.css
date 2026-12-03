@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-zest-navy: #0b1f3a;
+  --color-zest-gold: #c4a35a;
+  --color-zest-gold-soft: #e8d5a3;
+  --color-zest-ink: #0f172a;
+  --color-zest-muted: #64748b;
+  --color-zest-surface: #f7f5f0;
+  --color-zest-panel: #ffffff;
+  --color-zest-line: #e2e0d8;
+}
+
+html,
+body,
+.zp-root {
+  @apply m-0 min-h-full font-sans text-zest-ink antialiased;
+}
+
+body.zest-preview-body {
+  @apply bg-zest-surface;
+}
+
+.zp-shell {
+  @apply flex min-h-screen flex-col;
+}
+
+.zp-bar {
+  @apply flex flex-wrap items-center justify-between gap-3 border-b border-zest-line bg-zest-panel px-5 py-3 text-sm;
+}
+
+.zp-bar strong {
+  @apply mr-3 text-zest-navy;
+}
+
+.zp-bar-meta {
+  @apply flex flex-wrap items-center gap-3;
+}
+
+.zp-main {
+  @apply flex-1 px-5 py-6;
+}
+
+.zp-board {
+  @apply mx-auto flex max-w-5xl flex-col gap-5;
+}
+
+.zp-row {
+  @apply rounded-lg border border-zest-line bg-zest-panel p-4;
+}
+
+.zp-row-grid {
+  @apply grid gap-4;
+}
+
+.zp-cell {
+  @apply min-h-12;
+}
+
+.zp-widget {
+  @apply mb-3 last:mb-0;
+}
+
+.zp-heading {
+  @apply m-0 text-2xl font-semibold tracking-tight text-zest-navy;
+}
+
+.zp-text {
+  @apply m-0 text-base leading-relaxed text-zest-ink;
+}
+
+.zp-image {
+  @apply max-h-80 max-w-full rounded-md object-cover;
+}
+
+.zp-muted {
+  @apply text-sm text-zest-muted;
+}
+
+.zp-badge {
+  @apply rounded-full bg-zest-gold-soft px-2.5 py-0.5 text-xs font-medium text-zest-navy;
+}
+
+.zp-empty,
+.zp-waiting {
+  @apply text-sm text-zest-muted;
+}

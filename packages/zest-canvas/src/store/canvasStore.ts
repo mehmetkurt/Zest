@@ -64,7 +64,7 @@ function demoRows(pageId: string): CanvasRow[] {
               id: createId("wgt"),
               type: "text",
               configJson: JSON.stringify({
-                text: "Temel canvas island — sürükle, seç, düzenle. PreviewHub senkronu sonraki faz.",
+                text: "Temel canvas island — sürükle, seç, düzenle. PreviewHub draft senkronu açık.",
               }),
             },
           ],

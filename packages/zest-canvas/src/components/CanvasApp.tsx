@@ -10,11 +10,18 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useState } from "react";
+import { usePreviewPublisher } from "../hooks/usePreviewPublisher";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
 import { Inspector } from "./Inspector";
 import { RowBlock } from "./RowBlock";
 import { Toolbar } from "./Toolbar";
+
+export interface CanvasAppProps {
+  hubUrl?: string;
+  draftToken?: string;
+  previewUrl?: string;
+}
 
 function locateWidget(widgetId: string) {
   const rows = useCanvasStore.getState().rows;
@@ -29,8 +36,9 @@ function locateWidget(widgetId: string) {
   return null;
 }
 
-export function CanvasApp() {
+export function CanvasApp(props: CanvasAppProps = {}) {
   const rows = useCanvasStore((s) => s.rows);
+  const pageId = useCanvasStore((s) => s.pageId);
   const selection = useCanvasStore((s) => s.selection);
   const select = useCanvasStore((s) => s.select);
   const addRow = useCanvasStore((s) => s.addRow);
@@ -39,6 +47,15 @@ export function CanvasApp() {
   const removeWidget = useCanvasStore((s) => s.removeWidget);
   const reorderWidgets = useCanvasStore((s) => s.reorderWidgets);
   const moveWidget = useCanvasStore((s) => s.moveWidget);
+
+  const hubUrl = props.hubUrl ?? "/hubs/preview";
+  const draftToken = props.draftToken ?? "";
+  const { status: publisherStatus } = usePreviewPublisher({
+    hubUrl,
+    draftToken,
+    pageId,
+    enabled: Boolean(draftToken && pageId),
+  });
 
   const [activeWidget, setActiveWidget] = useState<CanvasWidget | null>(null);
 
@@ -105,7 +122,10 @@ export function CanvasApp() {
 
   return (
     <div className="zc-root" onClick={() => select(null)}>
-      <Toolbar />
+      <Toolbar
+        previewUrl={props.previewUrl}
+        publisherStatus={publisherStatus}
+      />
       <div className="zc-body">
         <DndContext
           sensors={sensors}

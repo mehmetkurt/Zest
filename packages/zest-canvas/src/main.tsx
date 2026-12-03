@@ -8,11 +8,18 @@ const mount = document.getElementById("zest-canvas");
 
 if (mount) {
   const pageId = mount.dataset.pageId ?? "";
+  const draftToken = mount.dataset.draftToken ?? "";
+  const previewUrl = mount.dataset.previewUrl ?? "";
+  const hubUrl = mount.dataset.hubUrl ?? "/hubs/preview";
   bootstrapCanvas(pageId);
   mount.replaceChildren();
   createRoot(mount).render(
     <StrictMode>
-      <CanvasApp />
+      <CanvasApp
+        hubUrl={hubUrl}
+        draftToken={draftToken}
+        previewUrl={previewUrl || undefined}
+      />
     </StrictMode>,
   );
 } else {
