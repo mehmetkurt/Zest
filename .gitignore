@@ -29,3 +29,6 @@ Thumbs.db
 
 ## Transient leftover from ustayapi split (VS lock); delete locally when unlocked
 /Zest/
+
+## Docs live in Project Context (not committed)
+/docs/

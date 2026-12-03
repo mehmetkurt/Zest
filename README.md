@@ -2,7 +2,7 @@
 
 **Zest**, **code is life** tarafından geliştirilen modüler CMS iskeletidir.
 
-Bu depo bağımsız bir solution köküdür (`codeislife.Zest`). Usta Yapı (`ustayapi`) uygulamasından ayrılmıştır; `src/UstaYapi.*` buraya taşınmaz.
+Bu depo bağımsız bir solution köküdür (`codeislife.Zest`). Projeler solution kökünde doğrudan yer alır; dış uygulama kaynaklarına bağlanmaz.
 
 ## Naming
 
@@ -37,41 +37,51 @@ Bu depo bağımsız bir solution köküdür (`codeislife.Zest`). Usta Yapı (`us
 
 ## Ağaç
 
-``
+```text
 .
 ├── Directory.Build.props
 ├── README.md
 ├── codeislife.Zest.slnx
-├── docs/
-├── packages/zest-canvas/
-└── src/
-    ├── codeislife.Zest.Core/
-    ├── codeislife.Zest.Domain/
-    ├── codeislife.Zest.Infrastructure/
-    ├── codeislife.Zest.Web.Admin/
-    ├── codeislife.Zest.Web.Public/
-    └── Modules/
-        ├── codeislife.Zest.Modules.Contents/
-        ├── codeislife.Zest.Modules.Media/
-        └── codeislife.Zest.Modules.Forms/
-``
+├── codeislife.Zest.Core/
+├── codeislife.Zest.Domain/
+├── codeislife.Zest.Infrastructure/
+├── codeislife.Zest.Web.Admin/
+├── codeislife.Zest.Web.Public/
+├── Modules/
+│   ├── codeislife.Zest.Modules.Contents/
+│   ├── codeislife.Zest.Modules.Media/
+│   └── codeislife.Zest.Modules.Forms/
+└── packages/zest-canvas/
+```
 
 ## Derleme
 
-``bash
+```bash
 dotnet build codeislife.Zest.slnx
-``
+```
 
 Hedef framework: `net11.0` (`Directory.Build.props`).
 
 ## Belgeler
 
-- MVP: `docs/zest-mvp.md`
-- Agent rules: `docs/zest-agent-rules/` (her Zest işinde oku)
-- Referans: `docs/zest-cms-reference-analysis.md`
-- Admin FE: `docs/zest-admin-frontend-tech.md`
+Agent / karar belgeleri Project Context’te tutulur (`docs/` bu repoda gitignore’dadır):
+
+- MVP, agent-rules, referans analiz, admin FE — Cursor Project Context
+
+## Her geliştirmede güncellenmesi gerekenler
+
+Anlamlı her PR’da ilgili maddeleri gözden geçir:
+
+- [ ] Durum tablosu (MVP iskelet / katmanlar)
+- [ ] Ağaç / path’ler (`codeislife.Zest.slnx` ile uyumlu)
+- [ ] Context `docs/` (agent-rules, MVP, mimari) senkron
+- [ ] Manifest sözleşmeleri (`zest.module.json` / tema / widget)
+- [ ] TFM / `Directory.Build.props`
+- [ ] Canvas paket notu (`packages/zest-canvas`)
+- [ ] Breaking API / host wiring notu
 
 ## Notlar
 
 - **Prod deploy yok** — yalnızca Mehmet açık onayı.
-- Usta Yapı `src/` bu depoda yoktur.
+- **Merge** yalnızca Mehmet açık onayı.
+- `docs/` gitignore; belgeler Context’te yaşar.
