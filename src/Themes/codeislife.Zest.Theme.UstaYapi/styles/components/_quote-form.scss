@@ -106,7 +106,7 @@
 }
 
 .zest-widget-quote-form__kvkk-link {
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 700;
 }
 
@@ -116,7 +116,7 @@
   padding: 0.7rem 1.2rem;
   border: 0;
   background: var(--zest-accent);
-  color: var(--zest-paper);
+  color: var(--zest-on-accent);
   font-family: var(--zest-font);
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -127,6 +127,7 @@
 
 .zest-widget-quote-form__submit:hover {
   background: var(--zest-accent-deep);
+  color: var(--zest-on-accent);
   transform: translateY(-1px);
 }
 
@@ -143,7 +144,7 @@
 }
 
 .zest-kvkk-body a {
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 700;
 }
 

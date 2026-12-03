@@ -39,7 +39,7 @@ public sealed class CategoryTilesWidgetStrategy : WidgetRenderingStrategyBase
                                     <span class="zest-widget-category-tiles__media zest-widget-category-tiles__media--empty" aria-hidden="true"></span>
                     """
                 : $"""
-                                    <img class="zest-widget-category-tiles__media" src="{Encode(tile.ImageSrc)}" alt="{Encode(tile.ImageAlt)}" loading="lazy" decoding="async" />
+                                    <img class="zest-widget-category-tiles__media" src="{Encode(tile.ImageSrc)}" alt="{Encode(tile.ImageAlt)}" width="800" height="600" loading="lazy" decoding="async" />
                     """;
 
             sb.AppendLine(

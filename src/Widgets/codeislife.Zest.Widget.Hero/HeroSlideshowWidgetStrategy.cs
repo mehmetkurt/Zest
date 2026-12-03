@@ -34,7 +34,7 @@ public sealed class HeroSlideshowWidgetStrategy : WidgetRenderingStrategyBase
                       <div class="zest-widget-hero__media zest-widget-hero__media--empty" aria-hidden="true"></div>
             """
             : $"""
-                      <img class="zest-widget-hero__media" src="{Encode(src)}" alt="{Encode(alt)}" loading="eager" decoding="async" />
+                      <img class="zest-widget-hero__media" src="{Encode(src)}" alt="{Encode(alt)}" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" />
             """;
 
         var eyebrowHtml = string.IsNullOrWhiteSpace(eyebrow)

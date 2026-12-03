@@ -46,8 +46,13 @@
 
 .zest-dt-search input:focus,
 .zest-dt-filter select:focus,
-.zest-dt-page-size select:focus {
+.zest-dt-page-size select:focus,
+.zest-dt-search input:focus-visible,
+.zest-dt-filter select:focus-visible,
+.zest-dt-page-size select:focus-visible {
   border-color: var(--zest-color-gold);
+  outline: 2px solid color-mix(in srgb, var(--zest-color-gold) 55%, transparent);
+  outline-offset: 1px;
 }
 
 .zest-dt-table-wrap {
@@ -96,6 +101,12 @@
   font: inherit;
   color: inherit;
   cursor: pointer;
+  border-radius: var(--zest-radius-sm);
+}
+
+.zest-dt-sort:focus-visible {
+  outline: 2px solid var(--zest-color-gold);
+  outline-offset: 2px;
 }
 
 .zest-dt-sort::after {
@@ -157,6 +168,11 @@
 
 .zest-dt-page-btn:hover:not(:disabled) {
   border-color: var(--zest-color-gold);
+}
+
+.zest-dt-page-btn:focus-visible {
+  outline: 2px solid var(--zest-color-gold);
+  outline-offset: 2px;
 }
 
 .zest-dt-page-btn.is-active {

@@ -39,7 +39,14 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
 
         AppendSeoMeta(sb, seo, title, ogSiteName);
 
-        foreach (var asset in manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Css))
+        var cssAssets = manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Css).ToList();
+        if (cssAssets.Any(a => a.Path.Contains("fonts.googleapis.com", StringComparison.OrdinalIgnoreCase)))
+        {
+            sb.Append("  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n");
+            sb.Append("  <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n");
+        }
+
+        foreach (var asset in cssAssets)
         {
             sb.Append("  <link rel=\"stylesheet\" href=\"")
                 .Append(Encode(asset.Path))
@@ -49,6 +56,7 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
         sb.Append("</head>\n<body class=\"zest-theme\" data-theme-id=\"")
             .Append(Encode(manifest.Id))
             .Append("\">\n");
+        sb.Append("  <a class=\"zest-skip-link\" href=\"#zest-content\">İçeriğe atla</a>\n");
 
         foreach (var zone in manifest.Zones)
         {
