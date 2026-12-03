@@ -1,0 +1,46 @@
+.zest-updates-status {
+  margin-bottom: var(--zest-space-4);
+  display: grid;
+  gap: var(--zest-space-3);
+}
+
+@media (min-width: 640px) {
+  .zest-updates-status {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.zest-updates-status dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--zest-color-muted);
+}
+
+.zest-updates-status dd {
+  margin: var(--zest-space-1) 0 0;
+  font-size: 0.875rem;
+  color: var(--zest-color-ink);
+}
+
+.zest-updates-actions {
+  margin-top: var(--zest-space-3);
+  display: inline-flex;
+  gap: var(--zest-space-2);
+}
+
+.zest-updates-steps {
+  margin-top: var(--zest-space-3);
+  list-style: decimal;
+  padding-left: var(--zest-space-5);
+  font-size: 0.875rem;
+}
+
+.zest-updates-steps li + li {
+  margin-top: var(--zest-space-2);
+}
+
+.zest-updates-steps .is-fail {
+  color: var(--zest-color-danger-text);
+}

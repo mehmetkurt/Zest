@@ -1,0 +1,60 @@
+.zest-btn {
+  display: inline-flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-color-panel);
+  padding: var(--zest-space-2) var(--zest-space-3);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--zest-color-navy);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.zest-btn:hover {
+  border-color: var(--zest-color-gold);
+  background: var(--zest-color-gold-soft-40);
+}
+
+.zest-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.zest-btn-primary {
+  border-color: var(--zest-color-navy);
+  background: var(--zest-color-navy);
+  color: var(--zest-color-white);
+}
+
+.zest-btn-primary:hover {
+  border-color: var(--zest-color-navy-soft);
+  background: var(--zest-color-navy-soft);
+  color: var(--zest-color-gold-soft);
+}
+
+.zest-btn-danger {
+  border-color: transparent;
+  background: transparent;
+  color: var(--zest-color-danger);
+}
+
+.zest-btn-danger:hover {
+  border-color: var(--zest-color-danger-border);
+  background: var(--zest-color-danger-bg);
+}
+
+.zest-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--zest-color-muted);
+}
+
+.zest-btn-ghost:hover {
+  border-color: var(--zest-color-line);
+  background: var(--zest-color-surface);
+  color: var(--zest-color-navy);
+}

@@ -1,6 +1,6 @@
 # Zest Admin ClientApp
 
-Admin shell frontend yolu: **Tailwind v4 + TypeScript ES modules + Vite**.
+Admin shell frontend yolu: **SCSS design catalog + Tailwind v4 utilities + TypeScript ES modules + Vite**.
 
 Full React Admin SPA değildir. Canvas ayrı `packages/zest-canvas` island olarak gelir.
 
@@ -26,7 +26,7 @@ npm run build
 ## Notlar
 
 - Entry: `src/admin-core.ts` (progressive enhancement)
-- Shell modules: `media-picker.ts`, `form-builder.ts` (`data-zest-form-builder`)
-- Stil: `styles/admin.css` (`@import "tailwindcss"` + `@theme` brand token’ları)
+- Shell modules: `datatable.ts` (`data-zest-datatable`), `media-picker.ts`, `form-builder.ts`
+- Stil: `styles/admin.scss` — `catalog/` renk + token kaynağı; `components/` shell/DataTable/CRUD; Tailwind utility köprüsü
 - Canvas: `#zest-canvas` → `~/assets/zest-canvas.js` (React 19 island)
 - Lazy page entries / api-client sonraki faz

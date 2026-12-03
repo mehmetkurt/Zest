@@ -1,0 +1,70 @@
+.zest-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-1);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--zest-color-navy);
+}
+
+.zest-field-wide {
+  grid-column: 1 / -1;
+}
+
+.zest-field-check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--zest-space-2);
+  grid-column: 1 / -1;
+}
+
+.zest-field input[type="text"],
+.zest-field input[type="number"],
+.zest-field input[type="search"],
+.zest-field textarea,
+.zest-field select {
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-color-white);
+  padding: var(--zest-space-2) var(--zest-space-3);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--zest-color-ink);
+  outline: none;
+}
+
+.zest-field input:focus,
+.zest-field textarea:focus,
+.zest-field select:focus {
+  border-color: var(--zest-color-gold);
+}
+
+.zest-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--zest-space-4);
+}
+
+@media (min-width: 768px) {
+  .zest-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.zest-flash {
+  border-radius: var(--zest-radius-md);
+  padding: var(--zest-space-2) var(--zest-space-3);
+  font-size: 0.875rem;
+}
+
+.zest-flash-ok {
+  border: 1px solid var(--zest-color-success-border);
+  background: var(--zest-color-success-bg);
+  color: var(--zest-color-success-text);
+}
+
+.zest-flash-error {
+  border: 1px solid var(--zest-color-danger-border);
+  background: var(--zest-color-danger-bg);
+  color: var(--zest-color-danger-text);
+}

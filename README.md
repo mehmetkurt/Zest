@@ -68,7 +68,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler aynı (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Pane/region** (`/admin/panes`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|panes|media|forms|updates|features` |
+| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Pane/region** (`/admin/panes`); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama, jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|panes|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default|harbor/theme.css`; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image strategy arkasında; örnek `codeislife.Zest.Widget.Callout`; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.7.0** — autosave + revision + palette + drawer + registry (**callout coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
@@ -93,7 +93,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     │   └── Persistence/          # EF DbContext, repos, migrations, ledger
     ├── codeislife.Zest.Web.Admin/
     │   ├── Areas/Admin/          # Razor shell + pages CRUD + canvas edit host
-    │   ├── ClientApp/            # Tailwind v4 + Vite (admin-core)
+    │   ├── ClientApp/            # SCSS katalog + Tailwind utility + Vite (admin-core / DataTable)
     │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
     ├── codeislife.Zest.Web.Public/
     │   └── wwwroot/themes/       # default + harbor theme.css
@@ -206,13 +206,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — prod IdP / Identity iskeleti (`Zest:Auth` CookieStub varsayılan + OIDC/Identity)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — prod IdP/Identity iskeleti IN; canlı IdP credential / Staff≠Audience full product OUT
-- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` + `04-admin-frontend` Auth Mode + ClaimMappings
+- [x] **README durum tablosu** — Admin shell DataTable + SCSS renk kataloğu
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Admin DataTable + SCSS design catalog IN; Theme.UstaYapi OUT (bu PR)
+- [x] **Context `docs/zest-agent-rules/`** — `04-admin-frontend` DataTable + SCSS katalog
 - [x] **Module / theme / widget manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — yok (CookieStub varsayılan; `AddZestAdminAuth(IConfiguration)` tercih)
+- [x] **Breaking API / sözleşme** — yok (shell FE; API yüzeyi aynı)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
 
 ## Notlar
