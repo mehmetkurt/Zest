@@ -126,6 +126,8 @@ public sealed class StubZestAdminUserStoreTests
         Assert.Equal("zest.content-types", ZestPermissions.ContentTypes);
         Assert.Equal("zest.panes", ZestPermissions.Panes);
         Assert.Equal("zest.updates", ZestPermissions.Updates);
+        Assert.Equal("zest.settings", ZestPermissions.Settings);
+        Assert.Equal("zest.users", ZestPermissions.Users);
 
         Assert.Equal("ZestCanEdit", ZestAuthPolicies.CanEdit);
         Assert.Equal("ZestCanPublish", ZestAuthPolicies.CanPublish);
@@ -134,8 +136,58 @@ public sealed class StubZestAdminUserStoreTests
         Assert.Equal("ZestCanManageContentTypes", ZestAuthPolicies.CanManageContentTypes);
         Assert.Equal("ZestCanManagePanes", ZestAuthPolicies.CanManagePanes);
         Assert.Equal("ZestCanRunUpdates", ZestAuthPolicies.CanRunUpdates);
+        Assert.Equal("ZestCanManageSettings", ZestAuthPolicies.CanManageSettings);
+        Assert.Equal("ZestCanManageUsers", ZestAuthPolicies.CanManageUsers);
         Assert.Equal("zest_permission", ZestClaimTypes.Permission);
 
-        Assert.Equal(7, ZestPermissions.All.Count);
+        Assert.Equal(9, ZestPermissions.All.Count);
+    }
+
+    [Fact]
+    public void List_create_update_delete_users_on_stub_store()
+    {
+        var store = new StubZestAdminUserStore();
+        Assert.Equal(4, store.ListUsers().Count);
+
+        var created = store.CreateUser(new ZestAdminUserCreateInput
+        {
+            UserName = "invitee",
+            DisplayName = "Davetli",
+            Password = "invitee",
+            Permissions = [ZestPermissions.Edit, ZestPermissions.Media]
+        });
+        Assert.Equal("invitee", created.UserName);
+        Assert.Equal(5, store.ListUsers().Count);
+
+        Assert.True(store.UpdateUser("invitee", new ZestAdminUserUpdateInput
+        {
+            DisplayName = "Davetli Editör",
+            Permissions = [ZestPermissions.Edit]
+        }));
+        Assert.Equal("Davetli Editör", store.FindByUserName("invitee")!.DisplayName);
+        Assert.Equal([ZestPermissions.Edit], store.FindByUserName("invitee")!.Permissions);
+
+        Assert.True(store.DeleteUser("invitee"));
+        Assert.Null(store.FindByUserName("invitee"));
+    }
+
+    [Fact]
+    public void Cannot_delete_last_users_manager()
+    {
+        var store = new StubZestAdminUserStore();
+        var ex = Assert.Throws<InvalidOperationException>(() => store.DeleteUser("admin"));
+        Assert.Contains("Son kullanıcı yöneticisi", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Principal_admin_can_manage_settings_and_users()
+    {
+        Assert.True(_store.ValidateCredentials("admin", "admin", out var user));
+        var principal = ZestAdminPrincipalFactory.Create(user!);
+
+        Assert.True(principal.CanManageSettings());
+        Assert.True(principal.CanManageUsers());
+        Assert.False(ZestAdminPrincipalFactory.Create(_store.FindByUserName("editor")!).CanManageSettings());
+        Assert.False(ZestAdminPrincipalFactory.Create(_store.FindByUserName("editor")!).CanManageUsers());
     }
 }

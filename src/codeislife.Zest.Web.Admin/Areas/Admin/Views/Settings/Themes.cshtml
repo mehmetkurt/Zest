@@ -1,0 +1,117 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsThemesViewModel
+@{
+    ViewData["Title"] = "Temalar";
+    ViewData["Nav"] = "settings-themes";
+}
+
+<section class="zest-settings zest-forms">
+    <p class="zest-lead">
+        Kayıtlı temalar (<code>IZestTheme</code> registry). Aktif temayı seçin —
+        marketplace / store yok.
+    </p>
+    <p class="zest-meta">
+        Aktif: <code>@Model.ActiveThemeId</code>
+        · <a href="/admin/settings">Ayarlar</a>
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <div class="zest-forms-list-wrap">
+        <h2 class="zest-forms-section-title">Temalar</h2>
+        @if (Model.Themes.Count == 0)
+        {
+            ViewData["EmptyTitle"] = "Kayıtlı tema yok";
+            ViewData["EmptyBody"] = "Host AddZestThemes / AddZestThemesFromAssemblies ile tema kaydı beklenir.";
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="zest-dt" data-zest-datatable data-page-size="10">
+                <div class="zest-dt-toolbar">
+                    <label class="zest-dt-search">
+                        Ara
+                        <input type="search" data-zest-dt-search placeholder="Id, ad…" />
+                    </label>
+                    <label class="zest-dt-filter">
+                        Durum
+                        <select data-zest-dt-filter="status">
+                            <option value="">Tümü</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="pasif">Pasif</option>
+                        </select>
+                    </label>
+                    <label class="zest-dt-page-size">
+                        Sayfa boyutu
+                        <select data-zest-dt-page-size>
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="zest-dt-table-wrap">
+                    <table class="zest-dt-table">
+                        <thead>
+                            <tr>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="id">Id</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="name">Ad</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="version">Sürüm</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="zones" data-type="number">Zone</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="status">Durum</button></th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var theme in Model.Themes)
+                        {
+                            <tr data-zest-dt-row
+                                data-id="@theme.Id"
+                                data-name="@theme.Name"
+                                data-version="@theme.Version"
+                                data-zones="@theme.ZoneCount"
+                                data-status="@(theme.IsActive ? "aktif" : "pasif")">
+                                <td data-zest-dt-col="id"><code>@theme.Id</code></td>
+                                <td data-zest-dt-col="name">
+                                    <strong>@theme.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(theme.Description))
+                                    {
+                                        <br /><span class="zest-meta">@theme.Description</span>
+                                    }
+                                </td>
+                                <td data-zest-dt-col="version">@theme.Version</td>
+                                <td data-zest-dt-col="zones">@theme.ZoneCount</td>
+                                <td data-zest-dt-col="status">@(theme.IsActive ? "Aktif" : "Pasif")</td>
+                                <td>
+                                    @if (theme.IsActive)
+                                    {
+                                        <span class="zest-meta">Aktif tema</span>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" asp-area="Admin" asp-controller="Settings" asp-action="ActivateTheme">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="themeId" value="@theme.Id" />
+                                            <button type="submit" class="zest-btn zest-btn-primary">Aktifleştir</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="zest-dt-footer">
+                    <p class="zest-dt-info" data-zest-dt-info></p>
+                    <nav class="zest-dt-pager" data-zest-dt-pager aria-label="Tema sayfalama"></nav>
+                </div>
+                <p class="zest-dt-empty" data-zest-dt-empty hidden>Eşleşen tema yok.</p>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Ayarlar";
+    ViewData["Nav"] = "settings";
+}
+
+<section class="zest-settings">
+    <p class="zest-lead">
+        Platform ayarları — kayıtlı temalar, widget paketleri ve (ayrı yetki) kullanıcı yönetimi.
+        Theme/widget marketplace yok; registry yüzeyi.
+    </p>
+
+    <ul class="zest-dashboard-links">
+        <li>
+            <a class="zest-dashboard-link" href="/admin/settings/themes">
+                <strong>Temalar</strong>
+                <span>/admin/settings/themes · IZestThemeRegistry</span>
+            </a>
+        </li>
+        <li>
+            <a class="zest-dashboard-link" href="/admin/settings/widgets">
+                <strong>Widget’lar</strong>
+                <span>/admin/settings/widgets · IWidgetStrategyRegistry</span>
+            </a>
+        </li>
+        <li>
+            <a class="zest-dashboard-link" href="/admin/settings/users">
+                <strong>Kullanıcılar</strong>
+                <span>/admin/settings/users · Identity / CookieStub</span>
+            </a>
+        </li>
+    </ul>
+</section>

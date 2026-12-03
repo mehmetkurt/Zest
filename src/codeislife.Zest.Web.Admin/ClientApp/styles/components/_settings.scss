@@ -1,0 +1,38 @@
+.zest-perm-grid {
+  display: grid;
+  gap: var(--zest-space-2);
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  margin-top: var(--zest-space-2);
+}
+
+.zest-perm-item {
+  display: flex;
+  align-items: center;
+  gap: var(--zest-space-2);
+  font-size: 0.8125rem;
+  color: var(--zest-color-ink);
+}
+
+.zest-user-edit {
+  margin: 0;
+}
+
+.zest-user-edit > summary {
+  cursor: pointer;
+  color: var(--zest-color-navy);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.zest-user-edit-form,
+.zest-user-delete-form {
+  margin-top: var(--zest-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-2);
+  max-width: 28rem;
+}
+
+.zest-user-delete-form {
+  margin-top: var(--zest-space-2);
+}

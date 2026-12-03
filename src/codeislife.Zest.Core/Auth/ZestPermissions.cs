@@ -27,6 +27,12 @@ public static class ZestPermissions
     /// <summary>Update/backup pipeline manuel tetik + quarantine.</summary>
     public const string Updates = "zest.updates";
 
+    /// <summary>Ayarlar — tema aktivasyonu + widget enable/disable.</summary>
+    public const string Settings = "zest.settings";
+
+    /// <summary>Admin kullanıcı listesi / davet / yetki (CookieStub store; IdP’de IdP birincil).</summary>
+    public const string Users = "zest.users";
+
     /// <summary>Tüm bilinen capability string'leri (sıralı).</summary>
     public static readonly IReadOnlyList<string> All =
     [
@@ -36,10 +42,12 @@ public static class ZestPermissions
         Forms,
         ContentTypes,
         Panes,
-        Updates
+        Updates,
+        Settings,
+        Users
     ];
 
-    /// <summary>Editör varsayılanı — publish/updates yok.</summary>
+    /// <summary>Editör varsayılanı — publish/updates/settings/users yok.</summary>
     public static readonly IReadOnlyList<string> EditorDefaults =
     [
         Edit,

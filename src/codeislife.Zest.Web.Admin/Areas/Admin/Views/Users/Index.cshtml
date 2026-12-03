@@ -1,0 +1,168 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.UsersAdminViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    ViewData["Nav"] = "settings-users";
+}
+
+<section class="zest-settings zest-forms">
+    <p class="zest-lead">
+        Admin kullanıcıları — CookieStub store üzerinde liste / davet / yetki.
+        OIDC ve AspNetIdentity’de IdP / UserManager birincildir; paralel auth yok.
+    </p>
+    <p class="zest-meta">
+        Mod: <code>@Model.AuthMode</code>
+        · <a href="/admin/settings">Ayarlar</a>
+    </p>
+    <p class="zest-meta">@Model.ModeNotice</p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    @if (Model.CanMutate)
+    {
+        <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Users" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <h2 class="zest-forms-section-title">Davet / yeni kullanıcı</h2>
+            <div class="zest-forms-grid">
+                <label class="zest-field">
+                    <span>Kullanıcı adı</span>
+                    <input type="text" name="userName" required autocomplete="off" />
+                </label>
+                <label class="zest-field">
+                    <span>Görünen ad</span>
+                    <input type="text" name="displayName" required />
+                </label>
+                <label class="zest-field">
+                    <span>Şifre</span>
+                    <input type="password" name="password" required autocomplete="new-password" />
+                </label>
+            </div>
+            <fieldset class="zest-field zest-field-wide">
+                <legend>Yetkiler (capability)</legend>
+                <div class="zest-perm-grid">
+                    @foreach (var permission in Model.AllPermissions)
+                    {
+                        <label class="zest-perm-item">
+                            <input type="checkbox" name="permissions" value="@permission" />
+                            <code>@permission</code>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <button type="submit" class="zest-btn zest-btn-primary">Davet et</button>
+        </form>
+    }
+
+    <div class="zest-forms-list-wrap">
+        <h2 class="zest-forms-section-title">Kullanıcılar</h2>
+        @if (Model.Users.Count == 0)
+        {
+            ViewData["EmptyTitle"] = "Kullanıcı yok";
+            ViewData["EmptyBody"] = "CookieStub seed veya davet beklenir.";
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="zest-dt" data-zest-datatable data-page-size="10">
+                <div class="zest-dt-toolbar">
+                    <label class="zest-dt-search">
+                        Ara
+                        <input type="search" data-zest-dt-search placeholder="Kullanıcı, ad…" />
+                    </label>
+                    <label class="zest-dt-page-size">
+                        Sayfa boyutu
+                        <select data-zest-dt-page-size>
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="zest-dt-table-wrap">
+                    <table class="zest-dt-table">
+                        <thead>
+                            <tr>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="user">Kullanıcı</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="display">Görünen ad</button></th>
+                                <th>Yetkiler</th>
+                                @if (Model.CanMutate)
+                                {
+                                    <th>İşlem</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            var permLabel = string.Join(" · ", user.Permissions.Select(p =>
+                                p.StartsWith("zest.", StringComparison.Ordinal) ? p["zest.".Length..] : p));
+                            <tr data-zest-dt-row
+                                data-user="@user.UserName"
+                                data-display="@user.DisplayName">
+                                <td data-zest-dt-col="user"><code>@user.UserName</code></td>
+                                <td data-zest-dt-col="display">@user.DisplayName</td>
+                                <td>
+                                    <span class="zest-meta" title="@string.Join(", ", user.Permissions)">
+                                        @(string.IsNullOrEmpty(permLabel) ? "—" : permLabel)
+                                    </span>
+                                </td>
+                                @if (Model.CanMutate)
+                                {
+                                    <td>
+                                        <details class="zest-user-edit">
+                                            <summary>Düzenle</summary>
+                                            <form method="post" asp-area="Admin" asp-controller="Users" asp-action="Update" class="zest-user-edit-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="userName" value="@user.UserName" />
+                                                <label class="zest-field">
+                                                    <span>Görünen ad</span>
+                                                    <input type="text" name="displayName" value="@user.DisplayName" required />
+                                                </label>
+                                                <label class="zest-field">
+                                                    <span>Yeni şifre (boş = aynı)</span>
+                                                    <input type="password" name="password" autocomplete="new-password" />
+                                                </label>
+                                                <fieldset class="zest-field">
+                                                    <legend>Yetkiler</legend>
+                                                    <div class="zest-perm-grid">
+                                                        @foreach (var permission in Model.AllPermissions)
+                                                        {
+                                                            var checkedAttr = user.Permissions.Contains(permission, StringComparer.Ordinal);
+                                                            <label class="zest-perm-item">
+                                                                <input type="checkbox" name="permissions" value="@permission"
+                                                                       @(checkedAttr ? "checked" : null) />
+                                                                <code>@permission</code>
+                                                            </label>
+                                                        }
+                                                    </div>
+                                                </fieldset>
+                                                <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+                                            </form>
+                                            <form method="post" asp-area="Admin" asp-controller="Users" asp-action="Delete" class="zest-user-delete-form"
+                                                  onsubmit="return confirm('Silinsin mi: @user.UserName ?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="userName" value="@user.UserName" />
+                                                <button type="submit" class="zest-btn zest-btn-danger">Sil</button>
+                                            </form>
+                                        </details>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="zest-dt-footer">
+                    <p class="zest-dt-info" data-zest-dt-info></p>
+                    <nav class="zest-dt-pager" data-zest-dt-pager aria-label="Kullanıcı sayfalama"></nav>
+                </div>
+                <p class="zest-dt-empty" data-zest-dt-empty hidden>Eşleşen kullanıcı yok.</p>
+            </div>
+        }
+    </div>
+</section>

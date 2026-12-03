@@ -16,7 +16,8 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 public sealed class PanesController(
     IPaneRegionAssignmentStore store,
     IZestThemeRegistry themes,
-    IWidgetStrategyRegistry widgets) : Controller
+    IWidgetStrategyRegistry widgets,
+    IWidgetEnablementStore enablement) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -34,7 +35,9 @@ public sealed class PanesController(
             Zones = theme.Manifest.Zones
                 .Where(z => z.Role != ZestThemeZoneRole.Content)
                 .ToList(),
-            WidgetTypes = widgets.Types,
+            WidgetTypes = widgets.Types
+                .Where(enablement.IsEnabled)
+                .ToArray(),
             Assignments = assignments
         };
         return View(model);
@@ -52,6 +55,12 @@ public sealed class PanesController(
         if (string.IsNullOrWhiteSpace(zoneId) || string.IsNullOrWhiteSpace(widgetType))
         {
             TempData["Error"] = "Zone ve widget tipi gerekli.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!enablement.IsEnabled(widgetType))
+        {
+            TempData["Error"] = $"Widget devre dışı: {widgetType.Trim()}";
             return RedirectToAction(nameof(Index));
         }
 
