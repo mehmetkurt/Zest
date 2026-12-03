@@ -1,0 +1,48 @@
+@model codeislife.Zest.Core.Admin.ZestAdminMenuNode
+@{
+    var nav = (string)(ViewData["Nav"] ?? "dashboard");
+    var depth = ViewData["MenuDepth"] as int? ?? 0;
+    var item = Model.Item;
+    var depthClass = depth > 0 ? $"zest-nav-depth-{Math.Min(depth, 3)}" : null;
+    var active = item.IsActive(nav) ? "is-active" : null;
+    var iconKey = SanitizeIcon(item.Icon);
+}
+@if (item.HasHref)
+{
+    <a class="zest-nav-link @depthClass @active" href="@item.Href">
+        @if (!string.IsNullOrEmpty(iconKey))
+        {
+            <span class="zest-nav-icon zest-nav-icon--@iconKey" aria-hidden="true"></span>
+        }
+        @item.Label
+    </a>
+}
+else
+{
+    <span class="zest-nav-label @depthClass">
+        @if (!string.IsNullOrEmpty(iconKey))
+        {
+            <span class="zest-nav-icon zest-nav-icon--@iconKey" aria-hidden="true"></span>
+        }
+        @item.Label
+    </span>
+}
+@if (Model.Children.Count > 0)
+{
+    <div class="zest-nav-children" role="group">
+        @foreach (var child in Model.Children)
+        {
+            ViewData["MenuDepth"] = depth + 1;
+            <partial name="_AdminMenuNode" model="child" />
+        }
+    </div>
+}
+@functions {
+    private static string SanitizeIcon(string? icon)
+    {
+        if (string.IsNullOrWhiteSpace(icon))
+            return "";
+        var chars = icon.Trim().Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray();
+        return chars.Length == 0 ? "" : new string(chars).ToLowerInvariant();
+    }
+}

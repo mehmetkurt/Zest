@@ -18,7 +18,8 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             Href = "/admin",
             NavKey = "dashboard",
             Section = ZestAdminMenuSections.Main,
-            Order = 10
+            Order = 10,
+            Icon = "dashboard"
         },
         new()
         {
@@ -28,7 +29,8 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             NavKey = "updates",
             Section = ZestAdminMenuSections.Main,
             Order = 90,
-            Permission = ZestPermissions.Updates
+            Permission = ZestPermissions.Updates,
+            Icon = "updates"
         },
         new()
         {
@@ -38,7 +40,8 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             NavKey = "settings",
             Section = ZestAdminMenuSections.Settings,
             Order = 10,
-            Permission = ZestPermissions.Settings
+            Permission = ZestPermissions.Settings,
+            Icon = "settings"
         },
         new()
         {
@@ -48,7 +51,9 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             NavKey = "settings-site",
             Section = ZestAdminMenuSections.Settings,
             Order = 20,
-            Permission = ZestPermissions.Settings
+            Permission = ZestPermissions.Settings,
+            ParentId = "shell.settings",
+            Icon = "site"
         },
         new()
         {
@@ -58,7 +63,9 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             NavKey = "settings-themes",
             Section = ZestAdminMenuSections.Settings,
             Order = 30,
-            Permission = ZestPermissions.Settings
+            Permission = ZestPermissions.Settings,
+            ParentId = "shell.settings",
+            Icon = "themes"
         },
         new()
         {
@@ -68,7 +75,9 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             NavKey = "settings-widgets",
             Section = ZestAdminMenuSections.Settings,
             Order = 40,
-            Permission = ZestPermissions.Settings
+            Permission = ZestPermissions.Settings,
+            ParentId = "shell.settings",
+            Icon = "widgets"
         },
         new()
         {
@@ -78,7 +87,9 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             NavKey = "settings-users",
             Section = ZestAdminMenuSections.Settings,
             Order = 50,
-            Permission = ZestPermissions.Users
+            Permission = ZestPermissions.Users,
+            ParentId = "shell.settings",
+            Icon = "users"
         }
     ];
 }

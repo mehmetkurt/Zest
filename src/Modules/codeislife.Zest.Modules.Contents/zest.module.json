@@ -1,10 +1,10 @@
 {
   "id": "Zest.Contents",
   "name": "Contents",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish); Admin menü contribution (pages/CT/katalog/pane)",
+  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish); Admin menü contribution (pages/CT/katalog/pane) + opsiyonel icon",
   "adminMenu": [
     {
       "id": "contents.pages",
@@ -13,7 +13,8 @@
       "navKey": "pages",
       "section": "main",
       "order": 20,
-      "permission": "zest.edit"
+      "permission": "zest.edit",
+      "icon": "pages"
     },
     {
       "id": "contents.content-types",
@@ -22,7 +23,8 @@
       "navKey": "content-types",
       "section": "main",
       "order": 30,
-      "permission": "zest.content-types"
+      "permission": "zest.content-types",
+      "icon": "types"
     },
     {
       "id": "contents.products",
@@ -31,7 +33,8 @@
       "navKey": "products",
       "section": "main",
       "order": 40,
-      "permission": "zest.content-types"
+      "permission": "zest.content-types",
+      "icon": "products"
     },
     {
       "id": "contents.product-categories",
@@ -40,7 +43,8 @@
       "navKey": "product-categories",
       "section": "main",
       "order": 50,
-      "permission": "zest.content-types"
+      "permission": "zest.content-types",
+      "icon": "categories"
     },
     {
       "id": "contents.projects",
@@ -49,7 +53,8 @@
       "navKey": "projects",
       "section": "main",
       "order": 60,
-      "permission": "zest.content-types"
+      "permission": "zest.content-types",
+      "icon": "projects"
     },
     {
       "id": "contents.articles",
@@ -58,7 +63,8 @@
       "navKey": "articles",
       "section": "main",
       "order": 70,
-      "permission": "zest.content-types"
+      "permission": "zest.content-types",
+      "icon": "articles"
     },
     {
       "id": "contents.panes",
@@ -67,7 +73,8 @@
       "navKey": "panes",
       "section": "main",
       "order": 80,
-      "permission": "zest.panes"
+      "permission": "zest.panes",
+      "icon": "panes"
     }
   ]
 }
