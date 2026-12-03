@@ -11,4 +11,7 @@
     <Project Path="src/Modules/codeislife.Zest.Modules.Media/codeislife.Zest.Modules.Media.csproj" />
     <Project Path="src/Modules/codeislife.Zest.Modules.Forms/codeislife.Zest.Modules.Forms.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj" />
+  </Folder>
 </Solution>

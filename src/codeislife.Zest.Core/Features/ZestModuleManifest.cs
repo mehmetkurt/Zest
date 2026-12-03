@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace codeislife.Zest.Core.Features;
 
 /// <summary>
@@ -5,10 +7,21 @@ namespace codeislife.Zest.Core.Features;
 /// </summary>
 public sealed class ZestModuleManifest
 {
+    [JsonPropertyName("id")]
     public required string Id { get; init; }
+
+    [JsonPropertyName("name")]
     public required string Name { get; init; }
+
+    [JsonPropertyName("version")]
     public required string Version { get; init; }
+
+    [JsonPropertyName("requiresZest")]
     public string RequiresZest { get; init; } = ">=0.1.0";
+
+    [JsonPropertyName("dependencies")]
     public IReadOnlyList<string> Dependencies { get; init; } = [];
+
+    [JsonPropertyName("description")]
     public string? Description { get; init; }
 }

@@ -35,22 +35,24 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
+| `codeislife.Zest.Core.Tests` | Manifest parse / discovery / lifecycle birim testleri |
 
 ### Modules / Theme sözleşmeleri
 
-- Feature: `IZestFeature` + `zest.module.json`
+- Feature: `IZestFeature` + gömülü `zest.module.json` (EmbeddedResource)
 - Theme: `IZestTheme` + `zest.theme.json` (widget için `zest.widget.json`)
-- Yaşam döngüsü: Install → Activate → Update → Deactivate → Uninstall (stub → gerçek)
+- Keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
+- Yaşam döngüsü: Install → Activate → Deactivate (host `IHostedService` + `UseZestFeatures`)
 
 ### Durum (MVP iskelet)
 
 | Parça | Durum |
 |-------|--------|
-| Feature host (`IZestFeature`, `AddZestFeatures`) | Sözleşme + Contents/Media/Forms stub |
+| Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Theme (`IZestTheme`, Default theme zones) | Sözleşme + stub |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
-| Admin host | Razor Area `/admin` layout + boş dashboard; Tailwind v4 + Vite (`ClientApp`); canvas mount stub; `PreviewHub` |
-| Public host | Feature + theme zone stub |
+| Admin host | Razor Area `/admin` layout + boş dashboard; Tailwind v4 + Vite (`ClientApp`); canvas mount stub; `PreviewHub`; `/admin/api/features` |
+| Public host | Feature discovery + theme zone stub; activate state |
 | `packages/zest-canvas` | React island placeholder |
 
 ## Ağaç
@@ -63,6 +65,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 ├── packages/zest-canvas/
 └── src/
     ├── codeislife.Zest.Core/
+    ├── codeislife.Zest.Core.Tests/
     ├── codeislife.Zest.Domain/
     ├── codeislife.Zest.Infrastructure/
     ├── codeislife.Zest.Web.Admin/
@@ -76,12 +79,13 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
         └── codeislife.Zest.Modules.Forms/
 ```
 
-> Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez.
+> Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz.
 
 ## Derleme
 
 ```bash
 dotnet build codeislife.Zest.slnx
+dotnet test src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj
 ```
 
 Admin shell asset’leri (isteğe bağlı yeniden üretim):
@@ -102,14 +106,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Admin host: Razor `/admin` shell + Vite/TW v4 yolu
-- [ ] **Context `docs/zest-mvp.md` IN/OUT** — kapsam kayarsa güncelle
-- [ ] **Context `docs/zest-agent-rules/`** — mimari/sözleşme/FE kararı değiştiyse ilgili madde (`02`–`06`; commit öncesi `07`+`08`)
-- [ ] **Module / theme manifest** — `zest.module.json` / `zest.theme.json` / `zest.widget.json` alanları veya Id/Version
+- [x] **README durum tablosu** — Feature host: discovery/DI + Install/Activate/Deactivate wiring
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Feature host runtime gerçek wiring
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` EmbeddedResource + lifecycle host
+- [x] **Module / theme manifest** — `zest.module.json` EmbeddedResource (host çıktı çakışması yok)
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — paket API veya mount sözleşmesi değiştiyse
-- [ ] **Breaking API / sözleşme** — `IZestFeature`, `IZestTheme`, hub route, Admin≠Content ayrımı vb. dokümante et
-- [x] **Solution hijyeni** — Admin shell mevcut `Web.Admin` içinde; slnx’e yeni proje eklenmedi; `/src/` solution-folder dokunulmadı
+- [x] **Breaking API / sözleşme** — `IZestFeatureRegistry`, `AddZestFeaturesFromAssemblies`, `UseZestFeatures`, zorunlu lifecycle metotları
+- [x] **Solution hijyeni** — `Core.Tests` `/tests/` solution-folder’a eklendi; disk `/src/` taşıması yok
 
 ## Notlar
 
