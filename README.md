@@ -66,11 +66,11 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (yalnızca live + products); marketplace yok |
-| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler aynı (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
+| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler** (`/admin/products`, `/admin/productcategories`); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama + klavye/`aria-sort`/pager label; jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features` |
+| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler** (`/admin/products`, `/admin/productcategories`); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); **Ayarlar** (`/admin/settings` — temalar `IZestThemeRegistry.SetActive` + widget enable/disable `IWidgetEnablementStore` + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama + klavye/`aria-sort`/pager label; jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog** `/urunler` + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (statik + live sayfa + katalog URL) + OG/Twitter/canonical meta + **perf/a11y MVP** (skip-link, `focus-visible`, img lazy+boyut, font preconnect/`display=swap`, FAB padding, kontrast) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`, `/api/products*`) + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA aria; draft yok |
-| Widget paketleri | `IWidgetRenderingStrategy` + registry + **`IWidgetMarkupTemplateResolver`** + **`IZestSettings`** (`zest.settings.json`); builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery`/`Faq` — şablon + `.item`/partial; DefaultItems settings’te; sahte yıldız yok; marketplace yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + registry + **`IWidgetEnablementStore`** (Admin enable/disable) + **`IWidgetMarkupTemplateResolver`** + **`IZestSettings`** (`zest.settings.json`); builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery`/`Faq` — şablon + `.item`/partial; DefaultItems settings’te; sahte yıldız yok; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.0** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
@@ -191,8 +191,10 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Capability string’ler (yüzey bazlı Authorize; tüm modlarda korunur):
   - `zest.edit` — sayfa draft CRUD · `zest.publish` — publish/unpublish
   - `zest.media` · `zest.forms` · `zest.content-types` · `zest.panes` · `zest.updates`
-- Policy’ler: `ZestCanEdit` / `ZestCanPublish` / `ZestCanManageMedia` / `ZestCanManageForms` / `ZestCanManageContentTypes` / `ZestCanManagePanes` / `ZestCanRunUpdates`
-- Stub hesaplar (CookieStub): `editor` (yüzeyler, publish/updates yok), `publisher` (+publish), `admin` (tümü), `media` (yalnız medya — 403 smoke)
+  - `zest.settings` — temalar + widget enable/disable · `zest.users` — kullanıcı list/davet/yetki
+- Policy’ler: `ZestCanEdit` / `ZestCanPublish` / `ZestCanManageMedia` / `ZestCanManageForms` / `ZestCanManageContentTypes` / `ZestCanManagePanes` / `ZestCanRunUpdates` / `ZestCanManageSettings` / `ZestCanManageUsers`
+- Stub hesaplar (CookieStub): `editor` (yüzeyler, publish/updates/settings/users yok), `publisher` (+publish), `admin` (tümü), `media` (yalnız medya — 403 smoke)
+- Kullanıcı yönetimi: `/admin/settings/users` + `/admin/api/users` — CookieStub CRUD; OIDC’de IdP birincil (yazma kapalı); AspNetIdentity’de host UserManager wiring birincil
 - `GET /admin/api/me` — `authMode` + capability bayrakları + site/culture
 - **OpenID Connect bağlama:** `Mode=OpenIdConnect` + `OpenIdConnect:Authority` + `ClientId` (+ opsiyonel `ClientSecret`); login GET → OIDC challenge; `ClaimMappings` ile role/group → `zest_*` permission; IdP zaten `zest_permission` basıyorsa passthrough
 - **ASP.NET Identity iskeleti:** `Mode=AspNetIdentity` options bağlanır; gerçek `AddIdentity` + store host tamamlayınca `AspNetIdentity:HostWiringComplete=true`; aksi halde startup net hata (kör yarı-kimlik yok)
@@ -216,15 +218,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — şablon + partial + **`zest.settings.json`**; UstaYapi **0.2.3** callout+hero override
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — widget-theme-render göçü IN; Admin runbook (M10) + Phase 5 11/11; Razor Public rewrite OUT
-- [x] **Context `docs/zest-agent-rules/`** — `02` / `03` + `docs/widget-theme-render.md`
-- [x] **Module / theme / widget manifest** — `Theme.UstaYapi` **0.2.3**; widget templates + Core `zest.settings.json`
+- [x] **README durum tablosu** — Admin **Ayarlar** (temalar/widget’lar/kullanıcılar) + `zest.settings` / `zest.users`
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Admin settings shell IN; paralel auth OUT
+- [x] **Context `docs/zest-agent-rules/`** — `04-admin-frontend` Ayarlar nav + DataTable
+- [x] **Module / theme / widget manifest** — dokunulmadı (registry UI)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.0**)
-- [x] **Breaking API / sözleşme** — `RenderFallbackHtml` kaldırıldı; defaults → `IZestSettings` (`RenderHtml` imzası aynı)
+- [x] **Breaking API / sözleşme** — `IZestAdminUserStore` List/Create/Update/Delete; `IWidgetEnablementStore`; capability +2
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Admin runbook** — `docs/usta-yapi-admin-content-runbook.md` + gaps M10 IN
+- [x] **Context Admin runbook** — dokunulmadı (operatör içerik akışı)
 
 ## Notlar
 

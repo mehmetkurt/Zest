@@ -28,7 +28,9 @@ public static class ZestAdminAuthExtensions
         (ZestAuthPolicies.CanManageForms, ZestPermissions.Forms),
         (ZestAuthPolicies.CanManageContentTypes, ZestPermissions.ContentTypes),
         (ZestAuthPolicies.CanManagePanes, ZestPermissions.Panes),
-        (ZestAuthPolicies.CanRunUpdates, ZestPermissions.Updates)
+        (ZestAuthPolicies.CanRunUpdates, ZestPermissions.Updates),
+        (ZestAuthPolicies.CanManageSettings, ZestPermissions.Settings),
+        (ZestAuthPolicies.CanManageUsers, ZestPermissions.Users)
     ];
 
     /// <summary>

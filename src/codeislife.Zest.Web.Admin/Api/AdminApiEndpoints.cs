@@ -11,6 +11,7 @@ using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
+using codeislife.Zest.Core.Widgets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Options;
 
@@ -36,6 +37,8 @@ public static class AdminApiEndpoints
         MapCatalog(api);
         MapPanes(api);
         MapUpdates(api);
+        MapSettings(api);
+        MapUsers(api);
 
         return app;
     }
@@ -66,6 +69,8 @@ public static class AdminApiEndpoints
                 canManageContentTypes = user.CanManageContentTypes(),
                 canManagePanes = user.CanManagePanes(),
                 canRunUpdates = user.CanRunUpdates(),
+                canManageSettings = user.CanManageSettings(),
+                canManageUsers = user.CanManageUsers(),
                 site = new
                 {
                     id = site.Id,
@@ -740,6 +745,195 @@ public static class AdminApiEndpoints
             return Results.NoContent();
         });
     }
+
+    private static void MapSettings(RouteGroupBuilder api)
+    {
+        var settings = api.MapGroup("/settings")
+            .RequireAuthorization(ZestAuthPolicies.CanManageSettings);
+
+        settings.MapGet("/themes", (IZestThemeRegistry themes) =>
+        {
+            var activeId = themes.ActiveThemeId;
+            return Results.Json(new
+            {
+                activeThemeId = activeId,
+                themes = themes.Themes
+                    .OrderBy(t => t.Manifest.Id, StringComparer.OrdinalIgnoreCase)
+                    .Select(t => new
+                    {
+                        id = t.Manifest.Id,
+                        name = t.Manifest.Name,
+                        version = t.Manifest.Version,
+                        description = t.Manifest.Description,
+                        zoneCount = t.Manifest.Zones.Count,
+                        isActive = string.Equals(t.Manifest.Id, activeId, StringComparison.OrdinalIgnoreCase)
+                    })
+            });
+        });
+
+        settings.MapPost("/themes/activate", (ActivateThemeRequest? request, IZestThemeRegistry themes) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.ThemeId))
+                return Results.BadRequest(new { error = "themeId gerekli." });
+
+            try
+            {
+                themes.SetActive(request.ThemeId.Trim());
+                return Results.Json(new { activeThemeId = themes.ActiveThemeId });
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        settings.MapGet("/widgets", (IWidgetStrategyRegistry widgets, IWidgetEnablementStore enablement) =>
+            Results.Json(widgets.Strategies
+                .OrderBy(s => s.WidgetType, StringComparer.OrdinalIgnoreCase)
+                .Select(s => new
+                {
+                    type = s.WidgetType,
+                    label = s.Manifest.Label,
+                    version = s.Manifest.Version,
+                    description = s.Manifest.Description,
+                    fieldCount = s.Manifest.Fields.Count,
+                    enabled = enablement.IsEnabled(s.WidgetType)
+                })));
+
+        settings.MapPost("/widgets/enablement", (
+            WidgetEnablementRequest? request,
+            IWidgetStrategyRegistry widgets,
+            IWidgetEnablementStore enablement) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.WidgetType))
+                return Results.BadRequest(new { error = "widgetType gerekli." });
+
+            var type = request.WidgetType.Trim();
+            if (widgets.GetStrategy(type) is null)
+                return Results.NotFound(new { error = $"Widget kayıtlı değil: {type}" });
+
+            enablement.SetEnabled(type, request.Enabled);
+            return Results.Json(new { type, enabled = enablement.IsEnabled(type) });
+        });
+    }
+
+    private static void MapUsers(RouteGroupBuilder api)
+    {
+        var usersApi = api.MapGroup("/users")
+            .RequireAuthorization(ZestAuthPolicies.CanManageUsers);
+
+        usersApi.MapGet("", (IZestAdminUserStore users, IOptions<ZestAuthOptions> authOptions) =>
+        {
+            var mode = authOptions.Value.Mode;
+            return Results.Json(new
+            {
+                authMode = mode.ToString(),
+                canMutate = mode == ZestAuthMode.CookieStub,
+                users = users.ListUsers().Select(ToAdminUserApi)
+            });
+        });
+
+        usersApi.MapPost("", (CreateAdminUserRequest? request, IZestAdminUserStore users, IOptions<ZestAuthOptions> authOptions) =>
+        {
+            if (authOptions.Value.Mode != ZestAuthMode.CookieStub)
+                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP / Identity birincildir." });
+
+            if (request is null || string.IsNullOrWhiteSpace(request.UserName) || string.IsNullOrWhiteSpace(request.Password))
+                return Results.BadRequest(new { error = "userName ve password gerekli." });
+
+            try
+            {
+                var created = users.CreateUser(new ZestAdminUserCreateInput
+                {
+                    UserName = request.UserName,
+                    DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? request.UserName : request.DisplayName,
+                    Password = request.Password,
+                    Permissions = request.Permissions ?? []
+                });
+                return Results.Created($"{ZestApiSurfaces.AdminPrefix}/users/{Uri.EscapeDataString(created.UserName)}", ToAdminUserApi(created));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        usersApi.MapPut("/{userName}", (
+            string userName,
+            UpdateAdminUserRequest? request,
+            IZestAdminUserStore users,
+            IOptions<ZestAuthOptions> authOptions) =>
+        {
+            if (authOptions.Value.Mode != ZestAuthMode.CookieStub)
+                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP / Identity birincildir." });
+
+            if (request is null)
+                return Results.BadRequest(new { error = "body gerekli." });
+
+            try
+            {
+                var ok = users.UpdateUser(userName, new ZestAdminUserUpdateInput
+                {
+                    DisplayName = request.DisplayName,
+                    Password = request.Password,
+                    Permissions = request.Permissions
+                });
+                if (!ok)
+                    return Results.NotFound();
+
+                var updated = users.FindByUserName(userName);
+                return updated is null ? Results.NotFound() : Results.Json(ToAdminUserApi(updated));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        usersApi.MapDelete("/{userName}", (
+            string userName,
+            ClaimsPrincipal principal,
+            IZestAdminUserStore users,
+            IOptions<ZestAuthOptions> authOptions) =>
+        {
+            if (authOptions.Value.Mode != ZestAuthMode.CookieStub)
+                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP / Identity birincildir." });
+
+            if (string.Equals(principal.Identity?.Name, userName, StringComparison.OrdinalIgnoreCase))
+                return Results.BadRequest(new { error = "Oturumdaki kullanıcı silinemez." });
+
+            try
+            {
+                return users.DeleteUser(userName) ? Results.NoContent() : Results.NotFound();
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+    }
+
+    private static object ToAdminUserApi(ZestAdminUser user) => new
+    {
+        userName = user.UserName,
+        displayName = user.DisplayName,
+        permissions = user.Permissions
+    };
+
+    private sealed record ActivateThemeRequest(string? ThemeId);
+
+    private sealed record WidgetEnablementRequest(string? WidgetType, bool Enabled);
+
+    private sealed record CreateAdminUserRequest(
+        string? UserName,
+        string? DisplayName,
+        string? Password,
+        IReadOnlyList<string>? Permissions);
+
+    private sealed record UpdateAdminUserRequest(
+        string? DisplayName,
+        string? Password,
+        IReadOnlyList<string>? Permissions);
 
     private static object ToAdminPageSummary(DynamicPageDocument page) => new
     {

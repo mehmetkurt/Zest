@@ -27,6 +27,8 @@ public static class ZestWidgetInfrastructureExtensions
         services.TryAddSingleton<IWidgetStrategyRegistry>(sp =>
             new ZestWidgetStrategyRegistry(sp.GetServices<IWidgetRenderingStrategy>()));
 
+        services.TryAddSingleton<IWidgetEnablementStore, InMemoryWidgetEnablementStore>();
+
         services.TryAddSingleton<ICanvasHtmlRenderer, BuiltinCanvasHtmlRenderer>();
         return services;
     }

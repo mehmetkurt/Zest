@@ -34,6 +34,12 @@ public static class ZestPrincipalExtensions
     public static bool CanRunUpdates(this ClaimsPrincipal? user) =>
         user.HasZestPermission(ZestPermissions.Updates);
 
+    public static bool CanManageSettings(this ClaimsPrincipal? user) =>
+        user.HasZestPermission(ZestPermissions.Settings);
+
+    public static bool CanManageUsers(this ClaimsPrincipal? user) =>
+        user.HasZestPermission(ZestPermissions.Users);
+
     public static IReadOnlyList<string> GetZestPermissions(this ClaimsPrincipal? user)
     {
         if (user is null)
