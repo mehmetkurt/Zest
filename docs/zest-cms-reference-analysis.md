@@ -3,7 +3,7 @@
 **Tarih:** 2026-12-03 (Europe/Istanbul)  
 **Marka:** **Zest** CMS · şirket **code is life**  
 **Namespace hedefi:** `codeislife.Zest` (yalnızca mimari; kod yazılmadı)  
-**Kapsam:** **16** açık kaynak CMS · salt okunur · mevcut Usta Yapı / Zest koduna dokunulmadı  
+**Kapsam:** **16** açık kaynak CMS · salt okunur · Zest koduna dokunulmadı  
 **İçerik:** Mimari eksenler · update/backup/paket kontrolü · **frontend/canvas designer teknoloji önerisi**  
 **Not:** Eski ayrı canvas belgesi stub’a indirildi → [`zest-cms-frontend-canvas-analysis.md`](./zest-cms-frontend-canvas-analysis.md)  
 **Admin shell teknoloji kararı:** [`zest-admin-frontend-tech.md`](./zest-admin-frontend-tech.md) (Razor shell vs React canvas island)
@@ -12,7 +12,7 @@
 
 ## 1. Kısa hüküm
 
-Zest’in yolu drop-in CMS almak değil: **Usta Yapı canvas page-builder + typed domain + Clean Architecture/CQRS** korunur; referanslardan **paket yüzeyi, yaşam döngüsü, yetki, medya, draft≠live, API ayrımı, güvenli update/backup** ve **modern canvas UI yığını** alınır.
+Zest’in yolu drop-in CMS almak değil: **canvas page-builder + typed domain + Clean Architecture/CQRS** korunur; referanslardan **paket yüzeyi, yaşam döngüsü, yetki, medya, draft≠live, API ayrımı, güvenli update/backup** ve **modern canvas UI yığını** alınır.
 
 | Rol | CMS | Neden |
 |-----|-----|--------|
@@ -64,7 +64,7 @@ Zest’in yolu drop-in CMS almak değil: **Usta Yapı canvas page-builder + type
 | C1-CMS-Foundation | net48 WebForms, TinyMCE placeholder | `internal/c1-cms-zest-analiz.md` |
 | KalikoCMS.Core | ASP.NET 4.5, typed page type | `internal/kaliko-zest-analiz.md` |
 
-Usta canvas haritası: `internal/cms-page-builder-architecture-map.md`
+Canvas haritası (referans): `internal/cms-page-builder-architecture-map.md`
 
 ---
 
@@ -173,7 +173,7 @@ codeislife.Zest/
 | P0 | Draft ≠ live + revision/autosave | WP, Cofoundry, Orchard, Piranha, Umbraco |
 | P0 | Medya = içerik + blob + transform + picker | WP, Ghost, Squidex, Joomla |
 | P0 | edit ≠ publish | Joomla, Piranha, WP |
-| P0 | Canvas Row/Cell/Widget modelini koru | Zest / Usta |
+| P0 | Canvas Row/Cell/Widget modelini koru | Zest |
 | P1 | Modül manifest + yaşam döngüsü + recovery | Orchard, NetCoreCMS, WP, DNN |
 | P1 | ContentType registry (canvas yanında) | WP CPT, Orchard, Squidex, Umbraco |
 | P1 | Global region/pane + assignment | Joomla, DNN, NetCoreCMS |
@@ -260,18 +260,18 @@ codeislife.Zest/
 
 ## 8. Frontend / canvas — bugünkü taban ve composer modelleri
 
-### 8.1 Usta Yapı / Zest çıkış noktası
+### 8.1 Zest çıkış noktası
 
 | Katman | Durum |
 |--------|--------|
 | Model | `DynamicPage` → Row → Cell → Widget (+ nest); Draft/Published/Archived; `PageRevision` |
-| Admin UI | Razor Admin + **vanilla JS** page-builder modülleri |
-| Widget | DI `IWidgetRenderingStrategy` (~10) |
-| Preview | Client viewport; SignalR hub yok |
-| Medya | Upload+WebP; kütüphane picker zayıf |
-| Build | Tailwind v4; JS maintainability borcu |
+| Admin UI | Razor Admin + page-builder island (vanilla → React göç yolu) |
+| Widget | DI `IWidgetRenderingStrategy` |
+| Preview | Client viewport; SignalR hub (MVP stub → canlı) |
+| Medya | Upload + transform yüzeyi; kütüphane picker sonraki faz |
+| Build | Tailwind v4; Vite + TS |
 
-Ürün modeli doğru; UI yığını ölçek/DX için modernleşmeli.
+Ürün modeli (Row/Cell/Widget) korunur; UI yığını ölçek/DX için modernleşmeli.
 
 ### 8.2 Composer modelleri
 
@@ -293,7 +293,7 @@ D) Template + pane/placeholder (DNN / Joomla / C1 / NetCoreCMS)
 
 | Yığın | Kim | Zest |
 |-------|-----|------|
-| Vanilla JS | Usta bugün | Kısa vadeli köprü |
+| Vanilla JS | Kısa vadeli köprü | Erken shell/canvas |
 | **React island** | Awesome, WP, DNN örnek | **Birincil canvas önerisi** |
 | Vue island | Piranha (→ Vue 3) | Güçlü alternatif |
 | Lit / WC | Umbraco, DNN Stencil | Extension/property editor |
@@ -417,9 +417,7 @@ Başarılı CMS sentezi: **ince host + keşfedilebilir paketler + sert sözleşm
 `/cursor/stores/bc-352e866d-1591-4bc7-a1a4-013e95b8641d/docs/zest-cms-frontend-canvas-analysis.md`
 
 **Admin frontend teknoloji:**  
-`/cursor/stores/bc-352e866d-1591-4bc7-a1a4-013e95b8641d/docs/zest-admin-frontend-tech.md`  
-**Usta Admin stack kanıtı:**  
-`/cursor/stores/bc-352e866d-1591-4bc7-a1a4-013e95b8641d/internal/ustayapi-admin-frontend-stack.md`
+[`zest-admin-frontend-tech.md`](./zest-admin-frontend-tech.md)
 
 **Internal / docs kaynakları:**  
 - `internal/orchardcore-cms-architecture-zest.md`  

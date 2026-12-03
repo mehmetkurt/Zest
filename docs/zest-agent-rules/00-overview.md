@@ -2,7 +2,7 @@
 
 **Zorunlu:** Her Zest işinde bu klasördeki kuralları oku.  
 **Marka:** Zest · **code is life** · `codeislife.Zest`  
-**Kök kod:** yalnızca `Zest/` (repo)  
+**Kök kod:** yalnızca bu depo (`mehmetkurt/Zest`)  
 **MVP:** [`../zest-mvp.md`](../zest-mvp.md)
 
 ## Okuma sırası
@@ -22,7 +22,7 @@
 
 | İlke | Özet |
 |------|------|
-| Bağımsız kök | Tüm Zest kodu `Zest/` altında; Usta `src/` dokunulmaz |
+| Bağımsız kök | Tüm Zest kodu bu depoda; dış uygulama `src/` bağlanmaz |
 | İnce host | Admin + Public host; iş Feature paketlerinde |
 | Canvas-first | Row/Cell/Widget birincil; pane/region yan |
 | Shell ≠ Canvas | Razor+TW+Vite shell; React island canvas |
@@ -30,6 +30,7 @@
 | Content ≠ Admin API | Ayrı yüzeyler |
 | Güvenli update | Preflight → Backup → Lock → Migrate → Verify |
 | Onay kapısı | Merge ve prod deploy yalnızca Mehmet açık onayı |
+| Dokümantasyon | Anlamlı değişiklikte README checklist + ilgili docs |
 
 ## PR / deploy
 

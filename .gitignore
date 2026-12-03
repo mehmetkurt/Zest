@@ -26,6 +26,3 @@ npm-debug.log*
 Thumbs.db
 *.swp
 .idea/
-
-## Transient leftover from ustayapi split (VS lock); delete locally when unlocked
-/Zest/

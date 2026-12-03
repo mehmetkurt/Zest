@@ -5,7 +5,6 @@
 **Kapsam:** Admin shell (nav, formlar, datatable, settings, media picker) vs Canvas designer island  
 **Kaynaklar:**  
 - [`docs/zest-cms-reference-analysis.md`](./zest-cms-reference-analysis.md) (16 CMS + canvas §8–§10)  
-- [`internal/ustayapi-admin-frontend-stack.md`](../internal/ustayapi-admin-frontend-stack.md) (Usta Yapı salt okuma)  
 **Kod:** dokunulmadı
 
 ---
@@ -16,30 +15,25 @@ Admin’i **tek SPA’ya çevirmeyin**. İki yüzey ayrı kalsın:
 
 | Yüzey | Öneri | Neden |
 |-------|--------|--------|
-| **Admin shell** (CRUD, settings, listeler, menü, medya picker kabuğu) | **Razor MVC Area + Tailwind v4 + TypeScript ES modules (Vite)** | Usta birikimi güçlü; form/antiforgery/SSR uygun; Piranha/Awesome kabuk kalıbı |
+| **Admin shell** (CRUD, settings, listeler, menü, medya picker kabuğu) | **Razor MVC Area + Tailwind v4 + TypeScript ES modules (Vite)** | Form/antiforgery/SSR uygun; Piranha/Awesome kabuk kalıbı |
 | **Canvas designer** | **React 19 + TS + Vite island** (+ SignalR preview) | DnD/state yoğun; reference-analysis §10 |
 
 Ortak: aynı design tokens (Tailwind/brand), aynı `api-client`/CSRF, Vite paketleme. **Blazor / Vue / Lit** shell için birincil değil; Lit uzun vadede widget editor extension opsiyonu.
 
 ---
 
-## 2. Bugünkü Usta Yapı Admin stack
+## 2. Hedef Admin stack (Zest)
 
-Kaynak: `internal/ustayapi-admin-frontend-stack.md`
-
-| Katman | Gerçek |
+| Katman | Hedef |
 |--------|--------|
 | Sunucu | ASP.NET Core **MVC Razor Area** `Areas/Admin`; `_AdminLayout` (sidebar/header/main) |
-| CSS | Tailwind **v4** — `site-admin.css` → `admin.css` (`@tailwindcss/cli` + MSBuild); Outfit; dark mode; brand navy/gold |
-| JS | **Vanilla ES modules** (`type="module"`); Vite/Webpack **yok** |
-| Core | `api-client.js`, `admin-core.js`, **özel** `admin-datatable.js` (jQuery DT değil; Bryntum/Telerik ruhu) |
-| Sayfa script’leri | `wwwroot/js/admin/*-admin.js`, `media-picker.js`, form-builder |
-| Canvas | `wwwroot/js/page-builder/*` (ayrı; Page Create/Edit Scripts) |
-| Vendor | Font Awesome 7, SweetAlert2; TinyMCE/Quill yok (özel WYSIWYG) |
-| npm | Yalnızca `tailwindcss` + `@tailwindcss/cli` |
-| Yok | Blazor, React, Vue, Angular |
+| CSS | Tailwind **v4**; Outfit; brand token’lar |
+| JS (shell) | **TypeScript ES modules** + Vite |
+| Core | `api-client`, `admin-core`, özel DataTable ruhu (jQuery DT değil) |
+| Canvas | Ayrı React island (`#zest-canvas`); Page Create/Edit Scripts |
+| Yok (birincil) | Blazor, full React Admin SPA, Vue/Angular shell |
 
-**Sonuç:** Kabuk zaten “Razor + progressive enhancement”; canvas ayrı JS adası. Zest kararı bunu bilinçli mimariye sabitlemeli.
+**Sonuç:** Kabuk “Razor + progressive enhancement”; canvas ayrı JS/React adası. Zest kararı bunu bilinçli mimariye sabitlemeli.
 
 ---
 
@@ -60,7 +54,7 @@ Kaynak: `internal/ustayapi-admin-frontend-stack.md`
 |--------|-------|--------|
 | Etkileşim yoğunluğu | Orta (form, tablo, modal) | Çok yüksek (DnD, undo, viewport) |
 | SEO/SSR ihtiyacı | Auth SSR + antiforgery faydalı | SPA island yeterli |
-| Yeniden yazım maliyeti | Düşük (mevcut Razor korunur) | Orta (JS → React göçü) |
+| Yeniden yazım maliyeti | Düşük (Razor kalıbı) | Orta (island React) |
 | Referans CMS | Piranha Razor Manager; Awesome hydrate | WP Gutenberg; Umbraco Block Grid UI; Piranha Vue pageedit |
 
 Shell’i React/Lit full SPA yapmak: tüm Index/Create form’ları, DataTable, ValidationSummary, CSRF ve ViewComponent’leri yeniden yazmak demektir — **ROI düşük**. Canvas’ı vanilla’da bırakmak: ölçek/DX riski — **ROI yüksek göç**.
@@ -71,11 +65,11 @@ Shell’i React/Lit full SPA yapmak: tüm Index/Create form’ları, DataTable, 
 
 | Seçenek | Artı | Eksi | Shell için | Canvas için |
 |---------|------|------|------------|-------------|
-| **Razor + TS modules + Vite** | Mevcut kod; SSR; antiforgery; hızlı CRUD | Tip/build disiplini eklenmeli | **Birincil** | Köprü / değil uzun vade |
+| **Razor + TS modules + Vite** | SSR; antiforgery; hızlı CRUD | Tip/build disiplini eklenmeli | **Birincil** | Köprü / değil uzun vade |
 | **React full admin SPA** | Tek dil UI; component market | Tüm shell yeniden yazım; routing/auth çiftliği | Aşırı | Island olarak evet |
 | **Vue 3 island / SPA** | Hafif; Piranha benzeri | Ekip/ecosystem; shell yeniden yazım (SPA ise) | Hayır (shell) | Alternatif A |
 | **Lit / WC admin** | Umbraco yolu; eklenti registry | Shell yeniden yazım; DT/form ekosistemi ince | Hayır (şimdi) | Widget editor opsiyon |
-| **Blazor Server/WASM** | C# tek dil | SignalR sticky; DnD zayıf; mevcut Razor/JS yatırımı çöpe | Hayır | Hayır (birincil) |
+| **Blazor Server/WASM** | C# tek dil | SignalR sticky; DnD zayıf | Hayır | Hayır (birincil) |
 | **Alpine/htmx** | İnce enhancement | Canvas için yetersiz; datatable karmaşıklığı | Shell’de opsiyonel baharat | Hayır |
 
 CMS referans özeti: başarılı .NET CMS’ler çoğu **Razor (veya ince host) + yoğun editör için ada SPA** (Piranha, Awesome, Umbraco backoffice ayrı paket). Full Angular admin (Squidex) headless ürün; Zest SSR+katalog admin’ine uymaz.
@@ -88,8 +82,8 @@ CMS referans özeti: başarılı .NET CMS’ler çoğu **Razor (veya ince host) 
 
 - **SSR:** Razor view’lar sunucu render (form alanları, menü ACL, antiforgery token meta).
 - **Hydrate değil — progressive enhancement:** `admin-datatable`, picker’lar, SweetAlert, tablar ES module ile bağlanır.
-- **Build:** Vite ile `wwwroot/js/**` → typed bundle(lar); CSS mevcut Tailwind pipeline (Vite plugin veya CLI kalsın).
-- **Code-split:** `admin-core` + lazy `*-admin` entry’leri (layout’taki 15 script etiketini azalt).
+- **Build:** Vite ile typed bundle(lar); CSS Tailwind pipeline (Vite plugin veya CLI).
+- **Code-split:** `admin-core` + lazy `*-admin` entry’leri.
 
 ### 5.2 Canvas island
 
@@ -104,7 +98,7 @@ CMS referans özeti: başarılı .NET CMS’ler çoğu **Razor (veya ince host) 
 packages/
   zest-admin-tokens/     # Tailwind theme / CSS variables
   zest-admin-core/       # api-client, csrf, swal helpers (TS)
-  zest-datatable/        # mevcut AdminDataTable’ın TS portu
+  zest-datatable/        # AdminDataTable TS portu
   zest-canvas/           # React designer
   zest-widget-sdk/       # manifest + editor host
 ```
@@ -113,16 +107,16 @@ NuGet host yalnızca static dist serve eder; CMS Feature paketleri editor asset 
 
 ---
 
-## 6. Usta → Zest migration path (Admin)
+## 6. Zest Admin evrim yolu
 
 Kod yazmadan faz planı:
 
 | Faz | Shell | Canvas |
 |-----|-------|--------|
-| **0** | Olduğu gibi çalışır | Olduğu gibi çalışır |
-| **1** | Vite + TypeScript; `api-client` / `admin-core` / `admin-datatable` port; davranış aynı | page-builder JS’i Vite paketle (henüz React yok) |
-| **2** | Script etiketlerini entrypoint’e indir; media-picker UX güçlendir (kütüphane) | Typed store + testler |
-| **3** | Razor form/partial’lar kalır; isteğe bağlı küçük React/Lit widget (karmaşık picker) | **React canvas island** mount; DnD |
+| **0** | Razor Area stub | Mount stub |
+| **1** | Vite + TypeScript; `api-client` / `admin-core` / datatable | page-builder Vite paketle (henüz React yok) |
+| **2** | Script etiketlerini entrypoint’e indir; media-picker UX | Typed store + testler |
+| **3** | Razor form/partial’lar kalır; isteğe bağlı küçük React/Lit widget | **React canvas island** mount; DnD |
 | **4** | — | SignalR preview; edit≠publish toolbar |
 | **5** | Global pane admin (DNN/Joomla) Razor+TS | Widget manifest + AllowedParents |
 
@@ -147,14 +141,14 @@ Kod yazmadan faz planı:
 | **A** | Canvas’ta Vue 3 (React yerine) | Ekip Vue uzmanı; Piranha alışkanlığı |
 | **B** | Lit-first backoffice (Umbraco tarzı) | Uzun vadede extension marketplace birincil ürün; büyük yeniden yazım bütçesi |
 | **C** | Shell’e htmx/Alpine baharat | Minimal JS seven ekip; canvas yine React/Vue island |
-| **D** | Full React Admin SPA | Yalnızca greenfield ve shell’i bilinçli feda — **önerilmez** (Usta yatırımı) |
+| **D** | Full React Admin SPA | Yalnızca greenfield ve shell’i bilinçli feda — **önerilmez** |
 
 ### 7.3 Gerekçeler (kısa)
 
-- Usta’da shell zaten olgun (DataTable, form pattern, layout); yeniden yazmak maliyet.
+- Shell Razor kalıbı form/antiforgery/SSR için uygun; full SPA yeniden yazım maliyeti yüksek.
 - Canvas tek başına en karmaşık UI; referans CMS’ler burada ada SPA kullanıyor.
 - Tek Vite toolchain hem shell TS hem canvas React’i besler.
-- Tailwind v4 + brand token’lar her iki yüzeyde ortak kalır (“TailAdmin” dili).
+- Tailwind v4 + brand token’lar her iki yüzeyde ortak kalır.
 - reference-analysis ile uyumlu: §10 “Razor kabuk + React island”.
 
 ---
@@ -162,8 +156,4 @@ Kod yazmadan faz planı:
 ## 8. Çapraz linkler
 
 - Ana CMS + canvas birleşik analiz: [`docs/zest-cms-reference-analysis.md`](./zest-cms-reference-analysis.md) (§8–§10)  
-- Canvas stub: [`docs/zest-cms-frontend-canvas-analysis.md`](./zest-cms-frontend-canvas-analysis.md)  
-- Usta stack kanıtı: [`internal/ustayapi-admin-frontend-stack.md`](../internal/ustayapi-admin-frontend-stack.md)  
-
-Mutlak ana belge:  
-`/cursor/stores/bc-352e866d-1591-4bc7-a1a4-013e95b8641d/docs/zest-cms-reference-analysis.md`
+- Repo kök README: [`../README.md`](../README.md)

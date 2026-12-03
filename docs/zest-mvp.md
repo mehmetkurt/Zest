@@ -3,20 +3,20 @@
 **Tarih:** 2026-12-03 (Europe/Istanbul)  
 **Marka:** **Zest** CMS · şirket **code is life** (tamamı küçük)  
 **Namespace / solution:** `codeislife.Zest`  
-**Kök:** repo `Zest/` (mevcut Usta `src/` **dokunulmaz**)  
-**Kaynaklar:** [`zest-cms-reference-analysis.md`](./zest-cms-reference-analysis.md) · [`zest-admin-frontend-tech.md`](./zest-admin-frontend-tech.md) · PR #64 scaffold  
+**Kök:** `mehmetkurt/Zest` (bu depo)  
+**Kaynaklar:** [`zest-cms-reference-analysis.md`](./zest-cms-reference-analysis.md) · [`zest-admin-frontend-tech.md`](./zest-admin-frontend-tech.md)  
 **Agent kuralları:** [`zest-agent-rules/`](./zest-agent-rules/) — her Zest işinde zorunlu
 
 ---
 
 ## 1. Kısa hüküm
 
-İlk MVP, çalışan Usta CMS’in kopyası değil: **modüler host sözleşmeleri + boş Feature paketleri + Admin/Public stub + tema yüzeyi** ile yeşil build. Canvas React island, SignalR preview, draft≠live ve update/backup **sözleşme ve iskelet seviyesinde** yer alır; tam ürün davranışı sonraki fazlarda.
+İlk MVP, hazır bir CMS ürününün kopyası değil: **modüler host sözleşmeleri + boş Feature paketleri + Admin/Public stub + tema yüzeyi** ile yeşil build. Canvas React island, SignalR preview, draft≠live ve update/backup **sözleşme ve iskelet seviyesinde** yer alır; tam ürün davranışı sonraki fazlarda.
 
 | | |
 |--|--|
 | **IN** | Feature/Module host sözleşmesi, Theme sözleşmesi, Contents/Media/Forms Feature stub’ları, Admin Web host stub (Razor/TW/Vite yolu hazır), Public host stub, canvas island mount noktası + preview hub stub, migration/backup disiplin iskeleti |
-| **OUT** | Mevcut `src/UstaYapi.*` taşıma/bağlama, prod deploy, multi-tenant, full React Admin SPA, Blazor canvas, kör self-update, gerçek medya transform, tam page-builder UI |
+| **OUT** | Başka uygulama `src/` taşıma/bağlama, prod deploy, multi-tenant, full React Admin SPA, Blazor canvas, kör self-update, gerçek medya transform, tam page-builder UI |
 
 ---
 
@@ -27,7 +27,7 @@
 | Şirket | `code is life` |
 | Ürün | `Zest` |
 | Root namespace | `codeislife.Zest` |
-| Solution | `Zest/codeislife.Zest.slnx` |
+| Solution | `codeislife.Zest.slnx` |
 | Feature paketleri | `codeislife.Zest.Modules.<Name>` |
 | Widget paketleri (sonra) | `codeislife.Zest.Widget.<Name>` |
 | Manifest | `zest.module.json` / `zest.widget.json` / `zest.theme.json` |
@@ -94,7 +94,7 @@ Composer modeli: **A (serbest canvas)** birincil; global pane **D** yanına (sö
 | `codeislife.Zest.Web.Admin` | Feature registration, admin root, canvas mount stub, PreviewHub map |
 | `codeislife.Zest.Web.Public` | Feature registration, public root, theme zone stub |
 
-Her iki host da Modules.* referanslarını korur; `dotnet build Zest/codeislife.Zest.slnx` yeşil.
+Her iki host da Modules.* referanslarını korur; `dotnet build codeislife.Zest.slnx` yeşil.
 
 ---
 
@@ -153,7 +153,7 @@ Zest/
 
 ### OUT
 
-- Mevcut Usta `src/` herhangi bir değişiklik  
+- Bu depo dışı uygulama kaynaklarına taşıma/bağlama  
 - Prod/staging deploy, otomatik merge  
 - Tam canvas React UI, medya pipeline, form runtime  
 - Multi-site/tenant, i18n runtime, Lit marketplace  
@@ -164,11 +164,10 @@ Zest/
 
 ## 10. Başarı kriterleri
 
-- [x] MVP + agent rules belgeleri Context `docs/` altında  
-- [x] `Zest/` scaffold sözleşmelerle genişletildi  
-- [x] `dotnet build Zest/codeislife.Zest.slnx` başarılı (0 uyarı)  
-- [x] PR açık (#65), Mehmet onayı beklenir; merge/deploy yok  
-- [x] `src/UstaYapi.*` diff’te yok  
+- [x] MVP + agent rules belgeleri `docs/` altında  
+- [x] Scaffold sözleşmelerle genişletildi  
+- [x] `dotnet build codeislife.Zest.slnx` başarılı (0 uyarı)  
+- [x] PR süreci Mehmet onayı ile; merge/deploy yok  
 
 ---
 
@@ -177,4 +176,4 @@ Zest/
 - [`zest-cms-reference-analysis.md`](./zest-cms-reference-analysis.md)  
 - [`zest-admin-frontend-tech.md`](./zest-admin-frontend-tech.md)  
 - [`zest-agent-rules/00-overview.md`](./zest-agent-rules/00-overview.md)  
-- Mutlak: `/cursor/stores/bc-352e866d-1591-4bc7-a1a4-013e95b8641d/docs/zest-mvp.md`
+- Repo kök README: [`../README.md`](../README.md)

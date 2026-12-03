@@ -18,11 +18,11 @@
 5. Canvas: yalnızca `#zest-canvas` (veya eşdeğeri) üzerinde mount.  
 6. **Blazor / Angular / Vue shell yok**; Lit yalnızca ileride property-editor SDK.
 
-## Usta’dan miras (davranış, kod kopyası zorunlu değil)
+## Davranış referansları (yeniden inşa)
 
 - `_AdminLayout`, özel DataTable ruhu, api-client, media-picker  
 - Brand: navy/gold + Outfit (Zest token’larına taşınabilir)  
-- Zest’te **yeniden** `Zest/` altında inşa et; Usta dosyalarını taşıma/silme yok
+- Her şey bu depo altında yeniden inşa edilir; dış uygulamadan dosya taşıma yok
 
 ## Vite
 

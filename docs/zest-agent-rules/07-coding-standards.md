@@ -24,16 +24,20 @@
 
 ## Solution hijyeni
 
-- Yeni proje `Zest/codeislife.Zest.slnx` içine eklenir  
-- Usta solution’a Zest projesi bağlama  
+- Yeni proje `codeislife.Zest.slnx` içine eklenir  
+- Dış solution’a Zest projesi bağlama  
 - `Directory.Build.props` TFM/nullable tek kaynak
+
+## Dokümantasyon (zorunlu)
+
+Anlamlı her geliştirmede README’deki **Her geliştirmede güncellenmesi gerekenler** checklist’ini gözden geçir ve dokunulan maddeleri aynı PR’da güncelle (durum tablosu, MVP IN/OUT, agent-rules, manifest, TFM, canvas sürüm notu, breaking API).
 
 ## Test / build
 
-- Her PR: `dotnet build Zest/codeislife.Zest.slnx` yeşil  
+- Her PR: `dotnet build codeislife.Zest.slnx` yeşil  
 - Anlamlı davranış için unit test (sözleşme registry, manifest parse) tercih
 
 ## Commit
 
 - Mesaj: `feat(zest): …` / `fix(zest): …` / `docs(zest): …`  
-- Diff yalnızca `Zest/` (+ gerekirse repo kök docs); Usta `src/` yok
+- Diff yalnızca bu depo (`mehmetkurt/Zest`); dış uygulama `src/` yok

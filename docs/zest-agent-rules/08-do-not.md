@@ -2,7 +2,7 @@
 
 ## Kırmızı çizgiler
 
-1. **Mevcut Usta `src/` dokunma** — taşıma, silme, refactor, ProjectReference yok.  
+1. **Dış uygulama `src/` bağlama** — taşıma, ProjectReference veya “geçici köprü” yok.  
 2. **Otomatik deploy yok** — staging/prod pipeline tetikleme; Mehmet açık isteği şart.  
 3. **Zest PR’ını merge etme** — Mehmet onayı olmadan.  
 4. **Admin’i full React/Angular/Blazor SPA yapma.**  
@@ -16,12 +16,13 @@
 12. **Erken native multi-site / tek DB çok müşteri tuzağı.**  
 13. **Platformus OODM / Lynicon Fair Source taban alma.**  
 14. **Umbraco veya başka CMS’i drop-in Zest yapma.**  
-15. **Agent rules / MVP belgesini okumadan Zest kodu yazma.**
+15. **Agent rules / MVP belgesini okumadan Zest kodu yazma.**  
+16. **README checklist’i atlama** — anlamlı değişiklikte “güncellenmesi gerekenler” maddelerini güncellemeden PR kapatma.
 
 ## Tercih çakışması
 
-Remediation tercihleri (Usta `src/` P0–P2 merge disiplini) **Zest işlerine uygulanmaz**. Zest için: ayrı `Zest/` kökü, ayrı PR, merge/deploy kapalı ta ki Mehmet açsın.
+Başka ürün remediation tercihleri **Zest işlerine uygulanmaz**. Zest için: bu depo kökü, ayrı PR, merge/deploy kapalı ta ki Mehmet açsın.
 
 ## Şüphede
 
-Dur; `00-overview` + `zest-mvp.md` + ilgili kural dosyasına dön. Usta koduna “geçici köprü” önerme.
+Dur; `00-overview` + `zest-mvp.md` + ilgili kural dosyasına dön. Dış kod tabanına “geçici köprü” önerme.
