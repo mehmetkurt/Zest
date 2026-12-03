@@ -1,5 +1,7 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.ContentTypes;
+using codeislife.Zest.Core.Media;
+using codeislife.Zest.Web.Admin.Media;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,7 +10,7 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 /// <summary>Ürün kategorisi CRUD — DataTable liste + detay (<c>zest.content-types</c>).</summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanManageContentTypes)]
-public sealed class ProductCategoriesController(ICatalogStore catalog) : Controller
+public sealed class ProductCategoriesController(ICatalogStore catalog, IMediaAltInventory altInventory) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -47,6 +49,11 @@ public sealed class ProductCategoriesController(ICatalogStore catalog) : Control
             return RedirectToAction(nameof(Index));
         }
 
+        var wantPublishCreate = publish && User.CanPublish();
+        if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublishCreate, cancellationToken)
+                .ConfigureAwait(false))
+            return RedirectToAction(nameof(Index));
+
         try
         {
             var created = await catalog.CreateAsync(
@@ -55,7 +62,7 @@ public sealed class ProductCategoriesController(ICatalogStore catalog) : Control
                         ContentTypeAlias = ZestCatalogAliases.ProductCategory,
                         Title = title,
                         Slug = slug,
-                        Publish = publish && User.CanPublish(),
+                        Publish = wantPublishCreate,
                         Values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
                         {
                             [ZestCatalogFieldKeys.Summary] = summary,
@@ -117,6 +124,11 @@ public sealed class ProductCategoriesController(ICatalogStore catalog) : Control
             TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
             return RedirectToAction(nameof(Detail), new { id });
         }
+
+        if (!await MediaAltPublishGuard
+                .TryAllowAsync(this, altInventory, wantPublish && User.CanPublish(), cancellationToken)
+                .ConfigureAwait(false))
+            return RedirectToAction(nameof(Detail), new { id });
 
         try
         {

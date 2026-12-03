@@ -1,6 +1,8 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.ContentTypes;
+using codeislife.Zest.Core.Media;
 using codeislife.Zest.Web.Admin.Areas.Admin.Models;
+using codeislife.Zest.Web.Admin.Media;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +18,8 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 [Authorize(Policy = ZestAuthPolicies.CanManageContentTypes)]
 public sealed class CatalogAdminController(
     IContentTypeRegistry registry,
-    ICatalogStore catalog) : Controller
+    ICatalogStore catalog,
+    IMediaAltInventory altInventory) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -60,6 +63,11 @@ public sealed class CatalogAdminController(
             return RedirectToAction(nameof(Index), new { alias = type.Alias });
         }
 
+        var wantPublish = publish && User.CanPublish();
+        if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublish, cancellationToken)
+                .ConfigureAwait(false))
+            return RedirectToAction(nameof(Index), new { alias = type.Alias });
+
         try
         {
             var created = await catalog.CreateAsync(
@@ -68,7 +76,7 @@ public sealed class CatalogAdminController(
                         ContentTypeAlias = type.Alias,
                         Title = title,
                         Slug = slug,
-                        Publish = publish && User.CanPublish(),
+                        Publish = wantPublish,
                         Values = CollectFieldValues(type)
                     },
                     cancellationToken)
@@ -128,6 +136,11 @@ public sealed class CatalogAdminController(
             TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
             return RedirectToAction(nameof(Detail), new { alias = type.Alias, id });
         }
+
+        if (!await MediaAltPublishGuard
+                .TryAllowAsync(this, altInventory, wantPublish && User.CanPublish(), cancellationToken)
+                .ConfigureAwait(false))
+            return RedirectToAction(nameof(Detail), new { alias = type.Alias, id });
 
         try
         {

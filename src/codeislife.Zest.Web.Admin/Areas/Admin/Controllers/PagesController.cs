@@ -1,6 +1,8 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.Media;
+using codeislife.Zest.Web.Admin.Media;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +18,8 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 public sealed class PagesController(
     IPageDraftEditor drafts,
     IPagePublisher publisher,
-    IPreviewDraftTokenService previewTokens) : Controller
+    IPreviewDraftTokenService previewTokens,
+    IMediaAltInventory altInventory) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -85,6 +88,10 @@ public sealed class PagesController(
         string? note,
         CancellationToken cancellationToken = default)
     {
+        if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, publishing: true, cancellationToken)
+                .ConfigureAwait(false))
+            return RedirectToAction(nameof(Edit), new { pageId });
+
         try
         {
             var revision = await publisher.PublishAsync(pageId, note, cancellationToken)

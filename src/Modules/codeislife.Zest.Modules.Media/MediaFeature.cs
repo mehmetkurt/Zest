@@ -17,6 +17,7 @@ public sealed class MediaFeature : ZestFeatureBase
         services.TryAddSingleton<IMediaAssetRepository, InMemoryMediaAssetRepository>();
         services.TryAddSingleton<IMediaTransformPipeline, PassThroughMediaTransformPipeline>();
         services.AddSingleton<IMediaLibrary, MediaLibrary>();
+        services.AddSingleton<IMediaAltInventory, MediaAltInventory>();
         // Disk IBlobStorage + ImageSharp pipeline host Infrastructure’dan gelir.
     }
 }

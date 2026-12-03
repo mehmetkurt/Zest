@@ -65,6 +65,10 @@
                 <h1 class="zest-header-title">@ViewData["Title"]</h1>
             </header>
             <main class="zest-content">
+                @if (TempData["Warning"] is string layoutWarning)
+                {
+                    <p class="zest-flash zest-flash-warn" role="status">@layoutWarning</p>
+                }
                 @RenderBody()
             </main>
         </div>
