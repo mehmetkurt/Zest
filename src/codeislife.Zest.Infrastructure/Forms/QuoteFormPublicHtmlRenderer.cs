@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using codeislife.Zest.Core.Seo;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Domain.Forms;
@@ -15,7 +16,8 @@ namespace codeislife.Zest.Infrastructure.Forms;
 public sealed class QuoteFormPublicHtmlRenderer(
     IThemePageRenderer themePageRenderer,
     IPaneRegionAssignmentStore paneAssignments,
-    IWidgetStrategyRegistry widgets)
+    IWidgetStrategyRegistry widgets,
+    IZestSettings? settings = null)
 {
     public async Task<string> RenderQuotePageAsync(
         IZestTheme theme,
@@ -108,8 +110,9 @@ public sealed class QuoteFormPublicHtmlRenderer(
             theme,
             features: null,
             contentHtml: contentHtml,
-            assignedZoneHtml: assigned);
-        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo);
+            assignedZoneHtml: assigned,
+            settings: settings);
+        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo, settings: settings);
     }
 
     public static string Encode(string value) => WebUtility.HtmlEncode(value);

@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Auth;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Ayarlar — tema listesi/aktivasyon + widget paket enable/disable.
+/// Ayarlar — site kimliği/chrome + tema listesi/aktivasyon + widget enable/disable.
 /// Theme/widget marketplace yok; registry yüzeyi.
 /// </summary>
 [Area("Admin")]
@@ -16,7 +17,9 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 public sealed class SettingsController(
     IZestThemeRegistry themes,
     IWidgetStrategyRegistry widgets,
-    IWidgetEnablementStore enablement) : Controller
+    IWidgetEnablementStore enablement,
+    IZestSettings settings,
+    IZestSiteSettingsStore siteSettingsStore) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -26,6 +29,130 @@ public sealed class SettingsController(
         ViewData["Nav"] = "settings";
         return View();
     }
+
+    [HttpGet("site")]
+    public IActionResult Site()
+    {
+        ViewData["Title"] = "Site kimliği";
+        ViewData["Nav"] = "settings-site";
+        return View(BuildSiteViewModel());
+    }
+
+    [HttpPost("site")]
+    [ValidateAntiForgeryToken]
+    public IActionResult SaveSite(
+        string? brand,
+        string? organizationName,
+        string? organizationDescription,
+        string? telephone,
+        string? email,
+        string? logoUrl,
+        string? streetAddress,
+        string? addressLocality,
+        string? addressRegion,
+        string? postalCode,
+        string? addressCountry,
+        string? sameAs,
+        string[]? navLabel,
+        string[]? navHref,
+        string[]? navEnabled,
+        bool disclosureEnabled = false,
+        string? disclosureText = null,
+        string? disclosureLinkLabel = null,
+        string? disclosureLinkHref = null)
+    {
+        var nav = new List<ZestChromeNavItem>();
+        var labelCount = navLabel?.Length ?? 0;
+        for (var i = 0; i < labelCount; i++)
+        {
+            var label = navLabel![i]?.Trim();
+            var href = i < (navHref?.Length ?? 0) ? navHref![i]?.Trim() : null;
+            if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(href))
+                continue;
+            var enabled = i < (navEnabled?.Length ?? 0)
+                          && string.Equals(navEnabled![i], "true", StringComparison.OrdinalIgnoreCase);
+            nav.Add(new ZestChromeNavItem
+            {
+                Label = label,
+                Href = href,
+                Enabled = enabled
+            });
+        }
+
+        var sameAsList = (sameAs ?? string.Empty)
+            .Split(['\r', '\n', ',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .ToList();
+
+        var overlay = new ZestSiteSettingsOverlay
+        {
+            Brand = string.IsNullOrWhiteSpace(brand) ? null : brand.Trim(),
+            HeaderNav = nav,
+            DisclosureBand = new ZestDisclosureBandSettings
+            {
+                Enabled = disclosureEnabled,
+                Text = string.IsNullOrWhiteSpace(disclosureText)
+                    ? "Bu sitede teklif formları için kişisel veri işlenir."
+                    : disclosureText.Trim(),
+                LinkLabel = string.IsNullOrWhiteSpace(disclosureLinkLabel)
+                    ? "KVKK aydınlatma"
+                    : disclosureLinkLabel.Trim(),
+                LinkHref = string.IsNullOrWhiteSpace(disclosureLinkHref) ? "/kvkk" : disclosureLinkHref.Trim()
+            },
+            Organization = new ZestOrganizationSettings
+            {
+                Name = string.IsNullOrWhiteSpace(organizationName) ? null : organizationName.Trim(),
+                Description = string.IsNullOrWhiteSpace(organizationDescription)
+                    ? null
+                    : organizationDescription.Trim(),
+                Telephone = string.IsNullOrWhiteSpace(telephone) ? null : telephone.Trim(),
+                Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim(),
+                LogoUrl = string.IsNullOrWhiteSpace(logoUrl) ? null : logoUrl.Trim(),
+                Address = new ZestPostalAddressSettings
+                {
+                    StreetAddress = EmptyToNull(streetAddress),
+                    AddressLocality = EmptyToNull(addressLocality),
+                    AddressRegion = EmptyToNull(addressRegion),
+                    PostalCode = EmptyToNull(postalCode),
+                    AddressCountry = EmptyToNull(addressCountry) ?? "TR"
+                },
+                SameAs = sameAsList
+            }
+        };
+
+        siteSettingsStore.SaveOverlay(overlay);
+        TempData["Message"] = "Site kimliği ve chrome kaydedildi.";
+        return RedirectToAction(nameof(Site));
+    }
+
+    private SettingsSiteViewModel BuildSiteViewModel()
+    {
+        var org = settings.GetOrganization();
+        var band = settings.GetDisclosureBand();
+        return new SettingsSiteViewModel
+        {
+            Brand = settings.GetChromeString("brand") ?? "Zest",
+            OrganizationName = org.Name ?? string.Empty,
+            OrganizationDescription = org.Description ?? string.Empty,
+            Telephone = org.Telephone ?? string.Empty,
+            Email = org.Email ?? string.Empty,
+            LogoUrl = org.LogoUrl ?? string.Empty,
+            StreetAddress = org.Address?.StreetAddress ?? string.Empty,
+            AddressLocality = org.Address?.AddressLocality ?? string.Empty,
+            AddressRegion = org.Address?.AddressRegion ?? string.Empty,
+            PostalCode = org.Address?.PostalCode ?? string.Empty,
+            AddressCountry = org.Address?.AddressCountry ?? "TR",
+            SameAs = string.Join('\n', org.SameAs),
+            HeaderNav = settings.GetHeaderNav(includeDisabled: true),
+            DisclosureEnabled = band.Enabled,
+            DisclosureText = band.Text,
+            DisclosureLinkLabel = band.LinkLabel,
+            DisclosureLinkHref = band.LinkHref
+        };
+    }
+
+    private static string? EmptyToNull(string? value)
+        => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     [HttpGet("themes")]
     public IActionResult Themes()
@@ -123,6 +250,28 @@ public sealed class SettingsController(
             : $"Widget devre dışı: {type}";
         return RedirectToAction(nameof(Widgets));
     }
+}
+
+/// <summary>Ayarlar → site kimliği / chrome view modeli.</summary>
+public sealed class SettingsSiteViewModel
+{
+    public required string Brand { get; init; }
+    public required string OrganizationName { get; init; }
+    public required string OrganizationDescription { get; init; }
+    public required string Telephone { get; init; }
+    public required string Email { get; init; }
+    public required string LogoUrl { get; init; }
+    public required string StreetAddress { get; init; }
+    public required string AddressLocality { get; init; }
+    public required string AddressRegion { get; init; }
+    public required string PostalCode { get; init; }
+    public required string AddressCountry { get; init; }
+    public required string SameAs { get; init; }
+    public required IReadOnlyList<ZestChromeNavItem> HeaderNav { get; init; }
+    public required bool DisclosureEnabled { get; init; }
+    public required string DisclosureText { get; init; }
+    public required string DisclosureLinkLabel { get; init; }
+    public required string DisclosureLinkHref { get; init; }
 }
 
 /// <summary>Ayarlar → temalar view modeli.</summary>

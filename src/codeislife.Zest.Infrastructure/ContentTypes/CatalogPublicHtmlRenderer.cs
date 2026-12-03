@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Seo;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Infrastructure.Themes;
@@ -15,7 +16,8 @@ namespace codeislife.Zest.Infrastructure.ContentTypes;
 /// </summary>
 public sealed class CatalogPublicHtmlRenderer(
     IThemePageRenderer themePageRenderer,
-    IPaneRegionAssignmentStore paneAssignments)
+    IPaneRegionAssignmentStore paneAssignments,
+    IZestSettings? settings = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -349,8 +351,9 @@ public sealed class CatalogPublicHtmlRenderer(
             theme,
             features: null,
             contentHtml: contentHtml,
-            assignedZoneHtml: assigned);
-        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo);
+            assignedZoneHtml: assigned,
+            settings: settings);
+        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo, settings: settings);
     }
 
     private static void AppendMediaHooks(StringBuilder sb, string? pdfUrl, string? videoUrl)

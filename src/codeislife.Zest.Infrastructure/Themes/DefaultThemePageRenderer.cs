@@ -11,7 +11,7 @@ namespace codeislife.Zest.Infrastructure.Themes;
 /// Basit HTML layout renderer — zone’ları semantic section olarak basar + SEO head meta +
 /// JSON-LD SSR + breadcrumb chrome + opsiyonel KVKK disclosure band.
 /// </summary>
-public sealed class DefaultThemePageRenderer : IThemePageRenderer
+public sealed class DefaultThemePageRenderer(IZestSettings? injectedSettings = null) : IThemePageRenderer
 {
     private static readonly Lazy<IZestSettings> EmbeddedSettings =
         new(() => ZestSettingsLoader.LoadEmbedded());
@@ -25,7 +25,7 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(zoneHtml);
-        settings ??= EmbeddedSettings.Value;
+        settings ??= injectedSettings ?? EmbeddedSettings.Value;
 
         var manifest = theme.Manifest;
         var title = !string.IsNullOrWhiteSpace(seo?.Title)

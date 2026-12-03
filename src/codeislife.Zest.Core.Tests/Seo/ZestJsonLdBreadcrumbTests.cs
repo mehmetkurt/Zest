@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Seo;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Infrastructure.Seo;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Theme.Harbor;
@@ -18,6 +19,34 @@ public sealed class ZestJsonLdBreadcrumbTests
         Assert.Contains("\"LocalBusiness\"", json, StringComparison.Ordinal);
         Assert.Contains("\"Acme\"", json, StringComparison.Ordinal);
         Assert.Contains("https://site.test/", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Organization_jsonld_emits_optional_local_business_fields()
+    {
+        var org = new ZestOrganizationSettings
+        {
+            Name = "Acme Org",
+            Telephone = "+90 212",
+            Email = "a@example.com",
+            LogoUrl = "/logo.png",
+            Address = new ZestPostalAddressSettings
+            {
+                AddressLocality = "İstanbul",
+                AddressCountry = "TR"
+            },
+            SameAs = ["https://example.com/acme"]
+        };
+
+        var json = ZestJsonLdBuilder.Organization(
+            "Fallback",
+            "https://site.test",
+            organization: org);
+        Assert.Contains("telephone", json, StringComparison.Ordinal);
+        Assert.Contains("email", json, StringComparison.Ordinal);
+        Assert.Contains("PostalAddress", json, StringComparison.Ordinal);
+        Assert.Contains("sameAs", json, StringComparison.Ordinal);
+        Assert.Contains("/logo.png", json, StringComparison.Ordinal);
     }
 
     [Fact]

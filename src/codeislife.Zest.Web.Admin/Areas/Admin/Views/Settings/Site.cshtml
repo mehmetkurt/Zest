@@ -1,0 +1,156 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsSiteViewModel
+@{
+    ViewData["Title"] = "Site kimliği";
+    ViewData["Nav"] = "settings-site";
+}
+
+<section class="zest-settings zest-forms">
+    <p class="zest-lead">
+        Site adı / brand, Organization (JSON-LD), Header IA nav ve KVKK bandı.
+        Gömülü <code>zest.settings.json</code> defaults + kalıcı overlay.
+        · <a href="/admin/settings">Ayarlar</a>
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Settings" asp-action="SaveSite">
+        @Html.AntiForgeryToken()
+
+        <h2 class="zest-forms-section-title">Kimlik</h2>
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>Brand (header)</span>
+                <input type="text" name="brand" value="@Model.Brand" required />
+            </label>
+            <label class="zest-field">
+                <span>Organization adı (JSON-LD)</span>
+                <input type="text" name="organizationName" value="@Model.OrganizationName" placeholder="Marka / işletme adı" />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Organization açıklama</span>
+                <input type="text" name="organizationDescription" value="@Model.OrganizationDescription" />
+            </label>
+            <label class="zest-field">
+                <span>Telefon</span>
+                <input type="text" name="telephone" value="@Model.Telephone" autocomplete="tel" />
+            </label>
+            <label class="zest-field">
+                <span>E-posta</span>
+                <input type="email" name="email" value="@Model.Email" autocomplete="email" />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Logo URL</span>
+                <input type="text" name="logoUrl" value="@Model.LogoUrl" placeholder="/media/…" />
+            </label>
+        </div>
+
+        <h2 class="zest-forms-section-title">Adres (LocalBusiness)</h2>
+        <div class="zest-forms-grid">
+            <label class="zest-field zest-field-wide">
+                <span>Sokak</span>
+                <input type="text" name="streetAddress" value="@Model.StreetAddress" />
+            </label>
+            <label class="zest-field">
+                <span>İlçe / şehir</span>
+                <input type="text" name="addressLocality" value="@Model.AddressLocality" />
+            </label>
+            <label class="zest-field">
+                <span>Bölge / il</span>
+                <input type="text" name="addressRegion" value="@Model.AddressRegion" />
+            </label>
+            <label class="zest-field">
+                <span>Posta kodu</span>
+                <input type="text" name="postalCode" value="@Model.PostalCode" />
+            </label>
+            <label class="zest-field">
+                <span>Ülke</span>
+                <input type="text" name="addressCountry" value="@Model.AddressCountry" placeholder="TR" />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>sameAs (satır veya virgül)</span>
+                <textarea name="sameAs" rows="3" placeholder="https://…">@Model.SameAs</textarea>
+            </label>
+        </div>
+
+        <h2 class="zest-forms-section-title">Header nav</h2>
+        <p class="zest-meta">Etiket + href; kapalı öğeler Public’te basılmaz. Boş satırlar yok sayılır.</p>
+        <div class="zest-forms-list-wrap">
+            <table class="zest-dt-table">
+                <thead>
+                    <tr>
+                        <th>Etiket</th>
+                        <th>Href</th>
+                        <th>Açık</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.HeaderNav)
+                {
+                    <tr>
+                        <td><input type="text" name="navLabel" value="@item.Label" /></td>
+                        <td><input type="text" name="navHref" value="@item.Href" /></td>
+                        <td>
+                            <select name="navEnabled">
+                                @if (item.Enabled)
+                                {
+                                    <option value="true" selected>Açık</option>
+                                    <option value="false">Kapalı</option>
+                                }
+                                else
+                                {
+                                    <option value="true">Açık</option>
+                                    <option value="false" selected>Kapalı</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                }
+                @for (var i = 0; i < 2; i++)
+                {
+                    <tr>
+                        <td><input type="text" name="navLabel" placeholder="Yeni öğe" /></td>
+                        <td><input type="text" name="navHref" placeholder="/…" /></td>
+                        <td>
+                            <select name="navEnabled">
+                                <option value="true" selected>Açık</option>
+                                <option value="false">Kapalı</option>
+                            </select>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="zest-forms-section-title">KVKK / disclosure band</h2>
+        <div class="zest-forms-grid">
+            <label class="zest-field zest-field-check">
+                <input type="checkbox" name="disclosureEnabled" value="true" checked="@Model.DisclosureEnabled" />
+                <span>Bandı göster</span>
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Metin</span>
+                <input type="text" name="disclosureText" value="@Model.DisclosureText" />
+            </label>
+            <label class="zest-field">
+                <span>Link etiketi</span>
+                <input type="text" name="disclosureLinkLabel" value="@Model.DisclosureLinkLabel" />
+            </label>
+            <label class="zest-field">
+                <span>Link href</span>
+                <input type="text" name="disclosureLinkHref" value="@Model.DisclosureLinkHref" />
+            </label>
+        </div>
+
+        <div class="zest-forms-actions">
+            <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+        </div>
+    </form>
+</section>

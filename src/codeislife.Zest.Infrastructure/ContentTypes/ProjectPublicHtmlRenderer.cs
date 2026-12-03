@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Seo;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Themes;
 
@@ -12,7 +13,8 @@ namespace codeislife.Zest.Infrastructure.ContentTypes;
 /// </summary>
 public sealed class ProjectPublicHtmlRenderer(
     IThemePageRenderer themePageRenderer,
-    IPaneRegionAssignmentStore paneAssignments)
+    IPaneRegionAssignmentStore paneAssignments,
+    IZestSettings? settings = null)
 {
     public async Task<string> RenderListAsync(
         IReadOnlyList<CatalogEntryDocument> projects,
@@ -197,8 +199,9 @@ public sealed class ProjectPublicHtmlRenderer(
             theme,
             features: null,
             contentHtml: contentHtml,
-            assignedZoneHtml: assigned);
-        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo);
+            assignedZoneHtml: assigned,
+            settings: settings);
+        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo, settings: settings);
     }
 
     private static void AppendImage(StringBuilder sb, CatalogEntryDocument project, bool compact)

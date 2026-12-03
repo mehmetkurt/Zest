@@ -1,10 +1,12 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "chrome": {
     "brand": "Zest",
     "headerNav": [
       { "label": "Ana sayfa", "href": "/", "enabled": true },
       { "label": "Ürünler", "href": "/urunler", "enabled": true },
+      { "label": "Yazılar", "href": "/yazi", "enabled": true },
+      { "label": "Projeler", "href": "/projeler", "enabled": true },
       { "label": "Kategori 1", "href": "/urunler?kategori=kategori-1", "enabled": false },
       { "label": "Kategori 2", "href": "/urunler?kategori=kategori-2", "enabled": false },
       { "label": "Teklif", "href": "/teklif", "enabled": true }
@@ -14,6 +16,21 @@
       "text": "Bu sitede teklif formları için kişisel veri işlenir.",
       "linkLabel": "KVKK aydınlatma",
       "linkHref": "/kvkk"
+    },
+    "organization": {
+      "name": "Zest",
+      "description": "Platform CMS — site kimliği Admin ayarlarından yönetilir.",
+      "telephone": "",
+      "email": "",
+      "logoUrl": "",
+      "address": {
+        "streetAddress": "",
+        "addressLocality": "",
+        "addressRegion": "",
+        "postalCode": "",
+        "addressCountry": "TR"
+      },
+      "sameAs": []
     }
   },
   "widgets": {

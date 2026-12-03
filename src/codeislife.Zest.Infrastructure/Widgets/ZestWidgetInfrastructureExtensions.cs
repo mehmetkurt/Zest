@@ -2,6 +2,7 @@ using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Contents;
+using codeislife.Zest.Infrastructure.Settings;
 using codeislife.Zest.Infrastructure.Widgets.Builtin;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -17,7 +18,11 @@ public static class ZestWidgetInfrastructureExtensions
     /// </summary>
     public static IServiceCollection AddZestWidgets(this IServiceCollection services)
     {
-        services.TryAddSingleton<IZestSettings>(_ => ZestSettingsLoader.LoadEmbedded());
+        services.TryAddSingleton<IZestSiteSettingsStore, InMemoryZestSiteSettingsStore>();
+        services.TryAddSingleton<IZestSettings>(sp =>
+            new OverlayZestSettings(
+                ZestSettingsLoader.LoadEmbedded(),
+                sp.GetRequiredService<IZestSiteSettingsStore>()));
         services.TryAddSingleton<IWidgetMarkupTemplateResolver, ZestWidgetMarkupTemplateResolver>();
 
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWidgetRenderingStrategy, HeadingWidgetStrategy>());
