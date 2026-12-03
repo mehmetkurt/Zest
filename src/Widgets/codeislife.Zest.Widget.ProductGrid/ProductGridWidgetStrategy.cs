@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Widgets;
 
@@ -6,20 +8,25 @@ namespace codeislife.Zest.Widget.ProductGrid;
 
 /// <summary>
 /// Ürün ızgarası — <c>product-grid</c> Public HTML.
-/// Seçili kartlar (config/settings); <c>show-price</c> saygısı; CTA → <c>/teklif?urun=</c>; sepet yok.
+/// Seçili kartlar (config/settings) veya isteğe bağlı <c>queryMode</c> ile canlı katalog;
+/// <c>show-price</c> saygısı; CTA → <c>/teklif?urun=</c>; sepet yok.
 /// </summary>
 public sealed class ProductGridWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
+    private readonly ICatalogStore? _catalog;
+
     public ProductGridWidgetStrategy()
-        : this(null, null)
+        : this(null, null, null)
     {
     }
 
     public ProductGridWidgetStrategy(
         IWidgetMarkupTemplateResolver? templates,
-        IZestSettings? settings = null)
+        IZestSettings? settings = null,
+        ICatalogStore? catalog = null)
         : base(templates, settings)
     {
+        _catalog = catalog;
     }
 
     protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
@@ -27,8 +34,11 @@ public sealed class ProductGridWidgetStrategy : PackageTemplatedWidgetRenderingS
         var heading = ConfigOrDefault(configJson, "heading", "Ürünler");
         var lead = ConfigOrDefault(configJson, "lead");
         var viewAllLabel = ConfigOrDefault(configJson, "viewAllLabel", "Tümü");
-        var viewAllHref = ConfigOrDefault(configJson, "viewAllHref", "/urunler");
-        var products = ReadProducts(configJson);
+        var query = ReadQueryOptions(configJson);
+        var viewAllHref = query.Enabled
+            ? CatalogProductQuery.BuildListPath(query.CategorySlug, query.Search, query.Sort)
+            : ConfigOrDefault(configJson, "viewAllHref", "/urunler");
+        var products = ReadProducts(configJson, query);
 
         var leadHtml = string.IsNullOrWhiteSpace(lead)
             ? string.Empty
@@ -78,7 +88,7 @@ public sealed class ProductGridWidgetStrategy : PackageTemplatedWidgetRenderingS
 
             itemTokens.Add(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
-                ["index"] = i.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["index"] = i.ToString(CultureInfo.InvariantCulture),
                 ["href"] = Encode(href),
                 ["title"] = Encode(product.Title),
                 ["media"] = media,
@@ -121,8 +131,15 @@ public sealed class ProductGridWidgetStrategy : PackageTemplatedWidgetRenderingS
             });
     }
 
-    private IReadOnlyList<ProductCard> ReadProducts(string? configJson)
+    private IReadOnlyList<ProductCard> ReadProducts(string? configJson, QueryOptions query)
     {
+        if (query.Enabled && _catalog is not null)
+        {
+            var fromCatalog = QueryCatalog(query);
+            if (fromCatalog.Count > 0 || query.Enabled)
+                return fromCatalog;
+        }
+
         var fromConfig = TryParseProducts(configJson);
         if (fromConfig.Count > 0)
             return fromConfig;
@@ -138,6 +155,84 @@ public sealed class ProductGridWidgetStrategy : PackageTemplatedWidgetRenderingS
         }
 
         return list;
+    }
+
+    private IReadOnlyList<ProductCard> QueryCatalog(QueryOptions query)
+    {
+        if (_catalog is null)
+            return [];
+
+        try
+        {
+            var products = _catalog
+                .ListAsync(ZestCatalogAliases.Product, publishedOnly: true)
+                .GetAwaiter()
+                .GetResult();
+            var filtered = CatalogProductQuery.Apply(products, query.CategorySlug, query.Search, query.Sort);
+            if (query.Limit > 0 && filtered.Count > query.Limit)
+                filtered = filtered.Take(query.Limit).ToList();
+
+            return filtered.Select(ToCard).ToList();
+        }
+        catch
+        {
+            // Widget render exception fırlatmaz — boş / fallback.
+            return [];
+        }
+    }
+
+    private static ProductCard ToCard(CatalogEntryDocument entry)
+    {
+        entry.Values.TryGetValue(ZestCatalogFieldKeys.Summary, out var summary);
+        entry.Values.TryGetValue(ZestCatalogFieldKeys.Image, out var image);
+        entry.Values.TryGetValue(ZestCatalogFieldKeys.Price, out var price);
+        entry.Values.TryGetValue(ZestCatalogFieldKeys.ShowPrice, out var showPrice);
+        return new ProductCard(
+            entry.Title,
+            entry.Slug,
+            summary ?? string.Empty,
+            image ?? string.Empty,
+            entry.Title,
+            price ?? string.Empty,
+            IsTruthy(showPrice));
+    }
+
+    private static QueryOptions ReadQueryOptions(string? configJson)
+    {
+        if (string.IsNullOrWhiteSpace(configJson))
+            return QueryOptions.Disabled;
+
+        try
+        {
+            using var doc = JsonDocument.Parse(configJson);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                return QueryOptions.Disabled;
+
+            var root = doc.RootElement;
+            var enabled = IsTruthy(WidgetConfigReader.GetObjectString(root, "queryMode")
+                                   ?? WidgetConfigReader.GetObjectString(root, "query-mode"));
+            if (!enabled)
+                return QueryOptions.Disabled;
+
+            var limitRaw = WidgetConfigReader.GetObjectString(root, "limit") ?? "6";
+            _ = int.TryParse(limitRaw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var limit);
+            if (limit <= 0)
+                limit = 6;
+
+            return new QueryOptions(
+                Enabled: true,
+                CategorySlug: WidgetConfigReader.GetObjectString(root, "kategori")
+                              ?? WidgetConfigReader.GetObjectString(root, "categorySlug"),
+                Search: WidgetConfigReader.GetObjectString(root, "q")
+                        ?? WidgetConfigReader.GetObjectString(root, "search"),
+                Sort: WidgetConfigReader.GetObjectString(root, "sirala")
+                      ?? WidgetConfigReader.GetObjectString(root, "sort"),
+                Limit: limit);
+        }
+        catch (JsonException)
+        {
+            return QueryOptions.Disabled;
+        }
     }
 
     private static List<ProductCard> TryParseProducts(string? configJson)
@@ -227,4 +322,14 @@ public sealed class ProductGridWidgetStrategy : PackageTemplatedWidgetRenderingS
         string ImageAlt,
         string Price,
         bool ShowPrice);
+
+    private sealed record QueryOptions(
+        bool Enabled,
+        string? CategorySlug,
+        string? Search,
+        string? Sort,
+        int Limit)
+    {
+        public static QueryOptions Disabled { get; } = new(false, null, null, null, 0);
+    }
 }

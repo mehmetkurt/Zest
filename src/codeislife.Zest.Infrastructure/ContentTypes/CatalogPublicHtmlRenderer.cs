@@ -28,20 +28,16 @@ public sealed class CatalogPublicHtmlRenderer(
         IZestTheme theme,
         string? categorySlug = null,
         ZestSeoMeta? seo = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? search = null,
+        string? sort = null)
     {
         ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(categories);
         ArgumentNullException.ThrowIfNull(theme);
 
-        var filtered = string.IsNullOrWhiteSpace(categorySlug)
-            ? products
-            : products
-                .Where(p => string.Equals(
-                    Get(p, ZestCatalogFieldKeys.CategorySlug),
-                    categorySlug,
-                    StringComparison.OrdinalIgnoreCase))
-                .ToList();
+        var sortKey = CatalogProductQuery.NormalizeSort(sort);
+        var filtered = CatalogProductQuery.Apply(products, categorySlug, search, sortKey);
 
         var activeCategory = string.IsNullOrWhiteSpace(categorySlug)
             ? null
@@ -63,24 +59,26 @@ public sealed class CatalogPublicHtmlRenderer(
               </header>
             """);
 
+        AppendDiscoveryToolbar(sb, categories, categorySlug, search, sortKey);
+
         if (categories.Count > 0)
         {
             sb.Append("""
               <nav class="zest-catalog-categories" aria-label="Ürün kategorileri">
-                <a class="zest-catalog-cat
             """);
+            sb.Append("    <a class=\"zest-catalog-cat");
             sb.Append(string.IsNullOrWhiteSpace(categorySlug) ? " is-active" : string.Empty);
-            sb.Append("""
-            " href="/urunler">Tümü</a>
-            """);
+            sb.Append("\" href=\"");
+            sb.Append(Encode(CatalogProductQuery.BuildListPath(null, search, sortKey)));
+            sb.Append("\">Tümü</a>\n");
             foreach (var cat in categories.OrderBy(c => ParseSort(c)).ThenBy(c => c.Title, StringComparer.OrdinalIgnoreCase))
             {
                 var active = string.Equals(cat.Slug, categorySlug, StringComparison.OrdinalIgnoreCase);
                 sb.Append("    <a class=\"zest-catalog-cat");
                 if (active)
                     sb.Append(" is-active");
-                sb.Append("\" href=\"/urunler?kategori=");
-                sb.Append(Encode(cat.Slug));
+                sb.Append("\" href=\"");
+                sb.Append(Encode(CatalogProductQuery.BuildListPath(cat.Slug, search, sortKey)));
                 sb.Append("\">");
                 sb.Append(Encode(cat.Title));
                 sb.Append("</a>\n");
@@ -91,9 +89,12 @@ public sealed class CatalogPublicHtmlRenderer(
 
         if (filtered.Count == 0)
         {
-            sb.Append("""
-              <p class="zest-catalog-empty">Bu kategoride henüz ürün yok.</p>
-            """);
+            var empty = !string.IsNullOrWhiteSpace(search) || !string.IsNullOrWhiteSpace(categorySlug)
+                ? "Arama veya filtreye uyan ürün yok."
+                : "Henüz ürün yok.";
+            sb.Append("  <p class=\"zest-catalog-empty\">");
+            sb.Append(Encode(empty));
+            sb.Append("</p>\n");
         }
         else
         {
@@ -126,6 +127,71 @@ public sealed class CatalogPublicHtmlRenderer(
         sb.Append("</main>\n");
         return await WrapThemeAsync(theme, sb.ToString(), documentTitle: title, seo, cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    /// <summary>SSR GET form — arama / kategori / sıralama; JS zorunlu değil.</summary>
+    public static void AppendDiscoveryToolbar(
+        StringBuilder sb,
+        IReadOnlyList<CatalogEntryDocument> categories,
+        string? categorySlug,
+        string? search,
+        string sortKey)
+    {
+        ArgumentNullException.ThrowIfNull(sb);
+        ArgumentNullException.ThrowIfNull(categories);
+
+        var q = search?.Trim() ?? string.Empty;
+        sb.Append("  <form class=\"zest-catalog-toolbar\" method=\"get\" action=\"/urunler\" data-catalog=\"toolbar\" role=\"search\">\n");
+        sb.Append("    <label class=\"zest-catalog-toolbar__field\">\n");
+        sb.Append("      <span class=\"zest-catalog-toolbar__label\">Ara</span>\n");
+        sb.Append("      <input class=\"zest-catalog-toolbar__input\" type=\"search\" name=\"q\" value=\"");
+        sb.Append(Encode(q));
+        sb.Append("\" placeholder=\"Ad, SKU, özet…\" autocomplete=\"off\" />\n");
+        sb.Append("    </label>\n");
+        sb.Append("    <label class=\"zest-catalog-toolbar__field\">\n");
+        sb.Append("      <span class=\"zest-catalog-toolbar__label\">Kategori</span>\n");
+        sb.Append("      <select class=\"zest-catalog-toolbar__select\" name=\"kategori\">\n");
+        sb.Append("        <option value=\"\"");
+        if (string.IsNullOrWhiteSpace(categorySlug))
+            sb.Append(" selected");
+        sb.Append(">Tümü</option>\n");
+        foreach (var cat in categories.OrderBy(c => ParseSort(c)).ThenBy(c => c.Title, StringComparer.OrdinalIgnoreCase))
+        {
+            var selected = string.Equals(cat.Slug, categorySlug, StringComparison.OrdinalIgnoreCase);
+            sb.Append("        <option value=\"");
+            sb.Append(Encode(cat.Slug));
+            sb.Append('"');
+            if (selected)
+                sb.Append(" selected");
+            sb.Append('>');
+            sb.Append(Encode(cat.Title));
+            sb.Append("</option>\n");
+        }
+
+        sb.Append("      </select>\n");
+        sb.Append("    </label>\n");
+        sb.Append("    <label class=\"zest-catalog-toolbar__field\">\n");
+        sb.Append("      <span class=\"zest-catalog-toolbar__label\">Sırala</span>\n");
+        sb.Append("      <select class=\"zest-catalog-toolbar__select\" name=\"sirala\">\n");
+        AppendSortOption(sb, CatalogProductQuery.SortDate, "Tarih", sortKey);
+        AppendSortOption(sb, CatalogProductQuery.SortName, "Ad", sortKey);
+        AppendSortOption(sb, CatalogProductQuery.SortOrder, "Sıra", sortKey);
+        sb.Append("      </select>\n");
+        sb.Append("    </label>\n");
+        sb.Append("    <button class=\"zest-catalog-toolbar__submit\" type=\"submit\">Uygula</button>\n");
+        sb.Append("  </form>\n");
+    }
+
+    private static void AppendSortOption(StringBuilder sb, string value, string label, string active)
+    {
+        sb.Append("        <option value=\"");
+        sb.Append(Encode(value));
+        sb.Append('"');
+        if (string.Equals(value, active, StringComparison.OrdinalIgnoreCase))
+            sb.Append(" selected");
+        sb.Append('>');
+        sb.Append(Encode(label));
+        sb.Append("</option>\n");
     }
 
     public async Task<string> RenderDetailAsync(

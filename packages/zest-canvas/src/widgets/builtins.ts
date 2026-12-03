@@ -215,16 +215,21 @@ const specList: WidgetDefinition = {
   preview: (config) => String(config.heading ?? "Teknik özellikler"),
 };
 
-/** Paket `codeislife.Zest.Widget.ProductGrid` — seçili katalog ürün kartları. */
+/** Paket `codeislife.Zest.Widget.ProductGrid` — seçili kartlar veya queryMode canlı katalog. */
 const productGrid: WidgetDefinition = {
   type: "product-grid",
   label: "Ürün ızgarası",
-  description: "Seçili ürün kartları — show-price, Teklif CTA, Tümü → /urunler; sepet yok",
+  description: "Seçili ürün kartları veya queryMode — show-price, Teklif CTA, Tümü → /urunler; sepet yok",
   defaultConfig: {
     heading: "Ürünler",
     lead: "Seçili ürünler — tüm katalog için Tümü’ne gidin.",
     viewAllLabel: "Tümü",
     viewAllHref: "/urunler",
+    queryMode: false,
+    kategori: "",
+    q: "",
+    sirala: "tarih",
+    limit: "6",
     productsJson: `[
   {"title": "Örnek ürün A", "slug": "ornek-urun-a", "summary": "Kısa özet", "imageSrc": "", "imageAlt": "Örnek ürün A", "price": "", "showPrice": false},
   {"title": "Örnek ürün B", "slug": "ornek-urun-b", "summary": "Kısa özet", "imageSrc": "", "imageAlt": "Örnek ürün B", "price": "", "showPrice": false}
@@ -235,6 +240,11 @@ const productGrid: WidgetDefinition = {
     { key: "lead", label: "Destek metni", kind: "textarea" },
     { key: "viewAllLabel", label: "Tümü etiketi", kind: "text" },
     { key: "viewAllHref", label: "Tümü linki", kind: "text" },
+    { key: "queryMode", label: "Canlı katalog (queryMode true/false)", kind: "text" },
+    { key: "kategori", label: "Kategori slug (query)", kind: "text" },
+    { key: "q", label: "Arama (query)", kind: "text" },
+    { key: "sirala", label: "Sırala (ad|sort-order|tarih)", kind: "text" },
+    { key: "limit", label: "Limit (query)", kind: "text" },
     { key: "productsJson", label: "Ürün listesi (JSON)", kind: "textarea" },
   ],
   preview: (config) => String(config.heading ?? "Ürünler"),

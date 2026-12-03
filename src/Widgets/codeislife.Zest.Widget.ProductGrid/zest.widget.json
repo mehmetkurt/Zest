@@ -1,14 +1,19 @@
 {
   "id": "product-grid",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "label": "Ürün ızgarası",
-  "description": "Seçili katalog ürün kartları — show-price saygısı, Teklif CTA, Tümü → /urunler; sepet yok",
+  "description": "Seçili katalog ürün kartları veya queryMode ile canlı katalog — show-price, Teklif CTA, Tümü → /urunler; sepet yok",
   "requiresZest": ">=0.1.0",
   "defaultConfig": {
     "heading": "Ürünler",
     "lead": "Seçili ürünler — tüm katalog için Tümü’ne gidin.",
     "viewAllLabel": "Tümü",
     "viewAllHref": "/urunler",
+    "queryMode": false,
+    "kategori": "",
+    "q": "",
+    "sirala": "tarih",
+    "limit": "6",
     "productsJson": "[\n  {\"title\": \"Örnek ürün A\", \"slug\": \"ornek-urun-a\", \"summary\": \"Kısa özet\", \"imageSrc\": \"\", \"imageAlt\": \"Örnek ürün A\", \"price\": \"\", \"showPrice\": false},\n  {\"title\": \"Örnek ürün B\", \"slug\": \"ornek-urun-b\", \"summary\": \"Kısa özet\", \"imageSrc\": \"\", \"imageAlt\": \"Örnek ürün B\", \"price\": \"\", \"showPrice\": false}\n]"
   },
   "fields": [
@@ -16,6 +21,11 @@
     { "key": "lead", "label": "Destek metni", "kind": "textarea" },
     { "key": "viewAllLabel", "label": "Tümü etiketi", "kind": "text" },
     { "key": "viewAllHref", "label": "Tümü linki", "kind": "text" },
+    { "key": "queryMode", "label": "Canlı katalog (queryMode true/false)", "kind": "text" },
+    { "key": "kategori", "label": "Kategori slug (query)", "kind": "text" },
+    { "key": "q", "label": "Arama (query)", "kind": "text" },
+    { "key": "sirala", "label": "Sırala (ad|sort-order|tarih)", "kind": "text" },
+    { "key": "limit", "label": "Limit (query)", "kind": "text" },
     { "key": "productsJson", "label": "Ürün listesi (JSON)", "kind": "textarea" }
   ]
 }

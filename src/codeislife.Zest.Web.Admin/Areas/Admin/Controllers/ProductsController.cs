@@ -39,6 +39,7 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         string? videoUrl = null,
         string? seoTitle = null,
         string? seoDescription = null,
+        string? sortOrder = null,
         bool publish = false,
         CancellationToken cancellationToken = default)
     {
@@ -65,7 +66,7 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
                         Publish = publish && User.CanPublish(),
                         Values = BuildValues(
                             summary, body, categorySlug, sku, price, showPrice,
-                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription)
+                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription, sortOrder)
                     },
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -111,6 +112,7 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         string? videoUrl = null,
         string? seoTitle = null,
         string? seoDescription = null,
+        string? sortOrder = null,
         bool? publish = null,
         CancellationToken cancellationToken = default)
     {
@@ -139,7 +141,7 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
                         Publish = User.CanPublish() ? wantPublish : null,
                         Values = BuildValues(
                             summary, body, categorySlug, sku, price, showPrice,
-                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription)
+                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription, sortOrder)
                     },
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -178,7 +180,8 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         string? pdfUrl,
         string? videoUrl,
         string? seoTitle,
-        string? seoDescription) => new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        string? seoDescription,
+        string? sortOrder) => new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
     {
         [ZestCatalogFieldKeys.Summary] = summary,
         [ZestCatalogFieldKeys.Body] = body,
@@ -191,6 +194,7 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         [ZestCatalogFieldKeys.PdfUrl] = pdfUrl,
         [ZestCatalogFieldKeys.VideoUrl] = videoUrl,
         [ZestCatalogFieldKeys.SeoTitle] = seoTitle,
-        [ZestCatalogFieldKeys.SeoDescription] = seoDescription
+        [ZestCatalogFieldKeys.SeoDescription] = seoDescription,
+        [ZestCatalogFieldKeys.SortOrder] = sortOrder
     };
 }

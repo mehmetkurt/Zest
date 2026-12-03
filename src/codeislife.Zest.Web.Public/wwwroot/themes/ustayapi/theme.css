@@ -334,6 +334,61 @@ button:focus-visible,
   color: color-mix(in srgb, var(--zest-ink) 88%, var(--zest-muted));
 }
 
+.zest-catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin: 0 0 var(--zest-space-4);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-sm);
+  background: color-mix(in srgb, var(--zest-panel) 90%, white);
+}
+
+.zest-catalog-toolbar__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 9rem;
+  flex: 1 1 10rem;
+}
+
+.zest-catalog-toolbar__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--zest-ink) 72%, var(--zest-muted));
+}
+
+.zest-catalog-toolbar__input,
+.zest-catalog-toolbar__select {
+  min-height: 2.4rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-sm);
+  background: color-mix(in srgb, var(--zest-panel) 96%, white);
+  color: var(--zest-ink);
+  font: inherit;
+}
+
+.zest-catalog-toolbar__submit {
+  min-height: 2.4rem;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--zest-accent-deep);
+  border-radius: var(--zest-radius-sm);
+  background: var(--zest-accent-deep);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zest-catalog-toolbar__submit:hover {
+  filter: brightness(1.05);
+}
+
 .zest-catalog-categories {
   display: flex;
   flex-wrap: wrap;

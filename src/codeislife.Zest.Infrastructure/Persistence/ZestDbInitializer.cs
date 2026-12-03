@@ -221,7 +221,8 @@ public sealed class ZestDbInitializer(
                         [ZestCatalogFieldKeys.SeoDescription] = "Büyükbaş yemlik örnek ürün.",
                         [ZestCatalogFieldKeys.RelatedProductSlugs] = """["ornek-suluk"]""",
                         [ZestCatalogFieldKeys.PdfUrl] = "",
-                        [ZestCatalogFieldKeys.VideoUrl] = ""
+                        [ZestCatalogFieldKeys.VideoUrl] = "",
+                        [ZestCatalogFieldKeys.SortOrder] = "10"
                     }),
                 cancellationToken)
             .ConfigureAwait(false);
@@ -243,7 +244,8 @@ public sealed class ZestDbInitializer(
                         [ZestCatalogFieldKeys.ShowPrice] = "true",
                         [ZestCatalogFieldKeys.SpecsJson] = """[{"label":"Malzeme","value":"Paslanmaz"},{"label":"Hacim","value":"40 L"}]""",
                         [ZestCatalogFieldKeys.SeoTitle] = "Örnek Suluk | Katalog",
-                        [ZestCatalogFieldKeys.RelatedProductSlugs] = """["ornek-yemlik"]"""
+                        [ZestCatalogFieldKeys.RelatedProductSlugs] = """["ornek-yemlik"]""",
+                        [ZestCatalogFieldKeys.SortOrder] = "20"
                     }),
                 cancellationToken)
             .ConfigureAwait(false);
@@ -277,7 +279,24 @@ public sealed class ZestDbInitializer(
     {
         var existing = await repository.GetByAliasAsync(seed.Alias, cancellationToken).ConfigureAwait(false);
         if (existing is not null)
+        {
+            // Sistem tiplerinde eksik şema alanlarını ekle (ör. product sort-order); özel alanları silme.
+            if (existing.IsSystem && seed.IsSystem)
+            {
+                var missing = seed.Fields
+                    .Where(sf => existing.Fields.All(ef =>
+                        !string.Equals(ef.Key, sf.Key, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+                if (missing.Count > 0)
+                {
+                    var merged = existing.Fields.Concat(missing).ToList();
+                    existing.Update(existing.Name, existing.Description, existing.UsesCanvas, merged);
+                    await repository.UpdateAsync(existing, cancellationToken).ConfigureAwait(false);
+                }
+            }
+
             return;
+        }
 
         try
         {
