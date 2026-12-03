@@ -391,13 +391,18 @@ app.MapGet("/urunler", async (
         : (activeCategory.Values.TryGetValue(ZestCatalogFieldKeys.SeoDescription, out var seoDesc)
             ? seoDesc
             : activeCategory.Values.TryGetValue(ZestCatalogFieldKeys.Summary, out var summary) ? summary : null);
+    var categoryPath = string.IsNullOrWhiteSpace(kategori)
+        ? null
+        : "/urunler?kategori=" + Uri.EscapeDataString(kategori);
     var seo = seoComposer.ForCatalogList(
         theme,
         ZestPublicUrl.GetPublicBaseUrl(request),
         path,
         title,
         description,
-        siteName: siteContext.Current.Name);
+        siteName: siteContext.Current.Name,
+        categoryTitle: activeCategory?.Title,
+        categoryPath: categoryPath);
 
     var html = await catalogHtml
         .RenderListAsync(products, categories, theme, kategori, seo, cancellationToken)
@@ -435,12 +440,28 @@ app.MapGet("/urunler/{slug}", async (
             related.Add(item);
     }
 
+    var categorySlug = product.Values.TryGetValue(ZestCatalogFieldKeys.CategorySlug, out var catSlug)
+        ? catSlug
+        : null;
+    string? categoryTitle = null;
+    string? categoryPath = null;
+    if (!string.IsNullOrWhiteSpace(categorySlug))
+    {
+        var category = await catalog
+            .GetBySlugAsync(ZestCatalogAliases.ProductCategory, categorySlug, publishedOnly: true, cancellationToken)
+            .ConfigureAwait(false);
+        categoryTitle = category?.Title ?? categorySlug;
+        categoryPath = "/urunler?kategori=" + Uri.EscapeDataString(categorySlug);
+    }
+
     var seo = seoComposer.ForCatalogProduct(
         product,
         theme,
         ZestPublicUrl.GetPublicBaseUrl(request),
         "/urunler/" + product.Slug,
-        siteContext.Current.Name);
+        siteContext.Current.Name,
+        categoryTitle,
+        categoryPath);
     var html = await catalogHtml
         .RenderDetailAsync(product, related, theme, seo, cancellationToken)
         .ConfigureAwait(false);

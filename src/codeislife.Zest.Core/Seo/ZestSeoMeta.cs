@@ -1,8 +1,8 @@
 namespace codeislife.Zest.Core.Seo;
 
 /// <summary>
-/// Public HTML head SEO — title/description/canonical + Open Graph / Twitter.
-/// JSON-LD / breadcrumb OUT (sonraki polish).
+/// Public HTML head SEO — title/description/canonical + Open Graph / Twitter +
+/// JSON-LD script gövdeleri + breadcrumb (HTML chrome + <c>BreadcrumbList</c>).
 /// </summary>
 public sealed class ZestSeoMeta
 {
@@ -20,4 +20,14 @@ public sealed class ZestSeoMeta
 
     /// <summary>OG type — varsayılan <c>website</c>; ürün için <c>product</c>.</summary>
     public string OgType { get; init; } = "website";
+
+    /// <summary>
+    /// Breadcrumb zinciri (Home → … → sayfa). Tema chrome HTML + JSON-LD <c>BreadcrumbList</c>.
+    /// </summary>
+    public IReadOnlyList<ZestBreadcrumbItem> Breadcrumbs { get; init; } = [];
+
+    /// <summary>
+    /// Ham JSON-LD nesne metinleri (<c>application/ld+json</c> script gövdesi; SSR, JS-lazy yok).
+    /// </summary>
+    public IReadOnlyList<string> JsonLdDocuments { get; init; } = [];
 }
