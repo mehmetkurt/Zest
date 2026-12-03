@@ -57,7 +57,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
-| **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article` + **`product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` + **`/admin/projects`** (DataTable) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler` liste/detay** (galeri/PDF); Content `/api/products*` + **`/api/projects*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
+| **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page` + **`article` / `product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` + **`/admin/projects`** + **`/admin/articles`** (DataTable) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler`** + **`/yazi` liste/detay**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate + Admin `/admin/media` picker; **alt soft uyarı** (`altMissing` / `warnings`); `thumbUrl`/`mediumUrl`; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Teklif kutusu** `/admin/forms/inbox` (DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK zorunlu checkbox); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif`; submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.3** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override**; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
@@ -65,11 +65,11 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/**ActiveThemes**/MigrationLedger; EnsureCreated yok |
-| **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects**); marketplace yok |
+| **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler/Projeler** (`/admin/products`, `/admin/productcategories`, **`/admin/projects`**); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); **Ayarlar** (`/admin/settings` — temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** (Public’e yansır) + widget enable/disable `IWidgetEnablementStore` + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable**; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
-| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** + **breadcrumb chrome** + Header IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
+| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler/Projeler/Yazılar** (`/admin/products`, `/admin/productcategories`, **`/admin/projects`**, **`/admin/articles`**); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); **Ayarlar** (`/admin/settings` — temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** (Public’e yansır) + widget enable/disable `IWidgetEnablementStore` + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable**; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
+| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`; sahte yıldız yok; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.4** — autosave + revision + palette + drawer + registry (**project-gallery / product-grid queryMode** coexist) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
@@ -167,7 +167,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 ### Veritabanı (SQLite)
 
 - Connection string: `ConnectionStrings:Zest` (varsayılan `Data Source=zest.db`; host’lar `../../zest.shared.db` paylaşır)
-- Startup: EF `Database.Migrate()` + home/`iletisim` + ContentType `page`/`article`/`product`/`product-category`/`project` + örnek katalog + Sidebar pane seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
+- Startup: EF `Database.Migrate()` + home/`iletisim` + ContentType `page`/`article`/`product`/`product-category`/`project` + örnek katalog (ürün/proje/makale) + Sidebar pane seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Yeni migration: `dotnet ef migrations add <Name> --project src/codeislife.Zest.Infrastructure --startup-project src/codeislife.Zest.Infrastructure --output-dir Persistence/Migrations`
 
 ### Medya blob (disk) + prod kurallar
@@ -237,15 +237,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Project CT Admin/Public `/projeler` + project-gallery queryMode (Phase 7 madde 2)
-- [x] **Context `docs/zest-phase-7.md`** — madde 2 checkbox
-- [x] **Context `docs/zest-agent-rules/`** — 00/07/08; additive API
-- [x] **Module / theme / widget manifest** — project-gallery **0.2.0** queryMode; project CT alanları
+- [x] **README durum tablosu** — Article CT Admin/Public `/yazi` + `/api/articles*` (Phase 7 madde 3)
+- [x] **Context `docs/zest-phase-7.md`** — madde 3 checkbox
+- [x] **Context `docs/zest-agent-rules/`** — additive API (article)
+- [ ] **Module / theme / widget manifest** — dokunulmadı (madde 3 widget yok)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.4**
-- [x] **Breaking API / sözleşme** — Content `/api/projects*` additive; SEO `ForProjectList`/`ForProjectDetail`
+- [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.4**)
+- [x] **Breaking API / sözleşme** — Content `/api/articles*` additive; SEO `ForArticleList`/`ForArticleDetail` + JSON-LD Article
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 7** — madde 2 handoff `internal/phase-7-project-ct.md`
+- [x] **Context Phase 7** — madde 3 handoff `internal/phase-7-article-ct.md`
 
 ## Notlar
 

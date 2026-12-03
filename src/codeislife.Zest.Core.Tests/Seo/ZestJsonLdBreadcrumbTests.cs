@@ -108,6 +108,50 @@ public sealed class ZestJsonLdBreadcrumbTests
     }
 
     [Fact]
+    public void Article_jsonld_and_composer_emit_article_schema()
+    {
+        var theme = new HarborZestTheme();
+        var composer = new ZestPublicSeoComposer();
+        var article = new CatalogEntryDocument
+        {
+            Id = Guid.NewGuid(),
+            ContentTypeAlias = ZestCatalogAliases.Article,
+            Title = "Örnek Makale",
+            Slug = "ornek-makale",
+            IsPublished = true,
+            Values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                [ZestCatalogFieldKeys.Summary] = "Özet metin",
+                [ZestCatalogFieldKeys.SeoTitle] = "SEO Makale",
+                [ZestCatalogFieldKeys.Image] = "/img/a.jpg"
+            },
+            CreatedAtUtc = DateTimeOffset.Parse("2026-01-02T10:00:00Z"),
+            UpdatedAtUtc = DateTimeOffset.Parse("2026-01-03T11:00:00Z")
+        };
+
+        var json = ZestJsonLdBuilder.Article(
+            article,
+            "https://site.test",
+            "/yazi/ornek-makale",
+            "Özet metin",
+            "/img/a.jpg");
+        Assert.NotNull(json);
+        Assert.Contains("\"@type\":\"Article\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"headline\":", json, StringComparison.Ordinal);
+        Assert.Contains("/yazi/ornek-makale", json, StringComparison.Ordinal);
+        Assert.Contains("datePublished", json, StringComparison.Ordinal);
+        Assert.Contains("dateModified", json, StringComparison.Ordinal);
+
+        var seo = composer.ForArticleDetail(article, theme, "https://site.test", "Harbor");
+        Assert.Equal("article", seo.OgType);
+        Assert.Equal("SEO Makale", seo.Title);
+        Assert.Equal(3, seo.JsonLdDocuments.Count);
+        Assert.Contains(seo.JsonLdDocuments, d => d.Contains("\"Article\"", StringComparison.Ordinal));
+        Assert.Contains(seo.JsonLdDocuments, d => d.Contains("BreadcrumbList", StringComparison.Ordinal));
+        Assert.Equal("Yazılar", seo.Breadcrumbs[1].Name);
+    }
+
+    [Fact]
     public void Theme_renderer_emits_jsonld_scripts_and_breadcrumb_nav()
     {
         var theme = new HarborZestTheme();

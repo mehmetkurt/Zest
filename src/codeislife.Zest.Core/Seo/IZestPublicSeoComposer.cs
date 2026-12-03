@@ -60,5 +60,18 @@ public interface IZestPublicSeoComposer
         string publicBaseUrl,
         string? siteName = null);
 
+    /// <summary>Makale listesi — breadcrumb: Ana Sayfa → Yazılar.</summary>
+    ZestSeoMeta ForArticleList(
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null);
+
+    /// <summary>Makale detay — breadcrumb: Ana Sayfa → Yazılar → başlık; JSON-LD Article.</summary>
+    ZestSeoMeta ForArticleDetail(
+        CatalogEntryDocument article,
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null);
+
     string BuildRobotsTxt(string publicBaseUrl);
 }

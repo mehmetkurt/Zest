@@ -228,6 +228,65 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             product: null);
     }
 
+    public ZestSeoMeta ForArticleList(
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        var name = siteName ?? theme.Manifest.Name;
+        var crumbs = ZestJsonLdBuilder.BuildTrail(
+            publicBaseUrl,
+            ("Ana Sayfa", "/"),
+            ("Yazılar", "/yazi"));
+        return Build(
+            title: "Yazılar",
+            description: FirstNonEmpty("Makaleler ve içerik notları.", theme.Manifest.Description),
+            publicBaseUrl: publicBaseUrl,
+            path: "/yazi",
+            imageUrl: null,
+            siteName: name,
+            ogType: "website",
+            breadcrumbs: crumbs,
+            product: null);
+    }
+
+    public ZestSeoMeta ForArticleDetail(
+        CatalogEntryDocument article,
+        IZestTheme theme,
+        string publicBaseUrl,
+        string? siteName = null)
+    {
+        ArgumentNullException.ThrowIfNull(article);
+        ArgumentNullException.ThrowIfNull(theme);
+
+        var path = "/yazi/" + article.Slug;
+        var title = FirstNonEmpty(Get(article, ZestCatalogFieldKeys.SeoTitle), article.Title) ?? article.Title;
+        var description = FirstNonEmpty(
+            Get(article, ZestCatalogFieldKeys.SeoDescription),
+            Get(article, ZestCatalogFieldKeys.Summary),
+            theme.Manifest.Description);
+        var image = Get(article, ZestCatalogFieldKeys.Image);
+        var name = siteName ?? theme.Manifest.Name;
+        var crumbs = ZestJsonLdBuilder.BuildTrail(
+            publicBaseUrl,
+            ("Ana Sayfa", "/"),
+            ("Yazılar", "/yazi"),
+            (article.Title, path));
+
+        return Build(
+            title: title,
+            description: description,
+            publicBaseUrl: publicBaseUrl,
+            path: path,
+            imageUrl: image,
+            siteName: name,
+            ogType: "article",
+            breadcrumbs: crumbs,
+            product: null,
+            article: article);
+    }
+
     public string BuildRobotsTxt(string publicBaseUrl)
     {
         var sitemap = ZestPublicUrl.Combine(publicBaseUrl, "/sitemap.xml");
@@ -254,7 +313,8 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
         string? siteName,
         string ogType,
         IReadOnlyList<ZestBreadcrumbItem> breadcrumbs,
-        CatalogEntryDocument? product)
+        CatalogEntryDocument? product,
+        CatalogEntryDocument? article = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         var canonical = ZestPublicUrl.Combine(publicBaseUrl, NormalizePath(path));
@@ -278,6 +338,18 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
                 absoluteImage);
             if (!string.IsNullOrWhiteSpace(productLd))
                 jsonLd.Add(productLd);
+        }
+
+        if (article is not null)
+        {
+            var articleLd = ZestJsonLdBuilder.Article(
+                article,
+                publicBaseUrl,
+                path,
+                description,
+                absoluteImage);
+            if (!string.IsNullOrWhiteSpace(articleLd))
+                jsonLd.Add(articleLd);
         }
 
         var crumbLd = ZestJsonLdBuilder.BreadcrumbList(breadcrumbs);

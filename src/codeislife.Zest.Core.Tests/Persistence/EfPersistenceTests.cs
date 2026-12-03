@@ -208,9 +208,9 @@ public sealed class EfPersistenceTests
         Assert.True(pageType!.UsesCanvas);
         Assert.True(pageType.IsSystem);
 
-        var article = await contentTypes.GetByAliasAsync("article");
+        var article = await contentTypes.GetByAliasAsync(ZestCatalogAliases.Article);
         Assert.NotNull(article);
-        Assert.Equal(3, article!.Fields.Count);
+        Assert.Equal(6, article!.Fields.Count);
 
         var sidebar = await panes.ListByZoneAsync("Sidebar");
         Assert.Single(sidebar);

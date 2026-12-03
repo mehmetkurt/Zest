@@ -45,6 +45,7 @@ public static class ZestPersistenceServiceCollectionExtensions
         services.AddSingleton<ICatalogStore, CatalogStore>();
         services.AddSingleton<CatalogPublicHtmlRenderer>();
         services.AddSingleton<ProjectPublicHtmlRenderer>();
+        services.AddSingleton<ArticlePublicHtmlRenderer>();
         services.AddSingleton<QuoteFormPublicHtmlRenderer>();
         services.AddSingleton<IPaneAssignmentRepository, EfPaneAssignmentRepository>();
         services.AddSingleton<IActiveThemeStore, EfActiveThemeStore>();

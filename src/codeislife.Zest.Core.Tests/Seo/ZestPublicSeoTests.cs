@@ -173,6 +173,7 @@ public sealed class ZestPublicSeoTests
         Assert.Contains("<loc>https://site.test/</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/urunler</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/projeler</loc>", xml, StringComparison.Ordinal);
+        Assert.Contains("<loc>https://site.test/yazi</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/teklif</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/kvkk</loc>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://site.test/iletisim</loc>", xml, StringComparison.Ordinal);
@@ -189,8 +190,21 @@ public sealed class ZestPublicSeoTests
                 [ZestCatalogFieldKeys.Summary] = "Proje özet"
             }
         });
+        await catalog.CreateAsync(new CatalogEntryInput
+        {
+            ContentTypeAlias = ZestCatalogAliases.Article,
+            Title = "SEO Makale",
+            Slug = "seo-makale",
+            Publish = true,
+            Values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+            {
+                [ZestCatalogFieldKeys.Summary] = "Makale özet",
+                [ZestCatalogFieldKeys.Body] = "Gövde"
+            }
+        });
         xml = await sitemap.BuildXmlAsync("https://site.test");
         Assert.Contains("<loc>https://site.test/projeler/seo-proje</loc>", xml, StringComparison.Ordinal);
+        Assert.Contains("<loc>https://site.test/yazi/seo-makale</loc>", xml, StringComparison.Ordinal);
     }
 
     [Fact]
