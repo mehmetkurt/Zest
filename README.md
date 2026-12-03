@@ -53,13 +53,13 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); Admin `/admin/api/pages` + Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + Admin `/admin/media` picker; metadata **EF SQLite**; transform/pipeline yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı**; advanced builder UI yok |
-| Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public HTML render; marketplace yok |
+| Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
 | Admin host | Razor Area `/admin` layout + dashboard; login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/me|pages|media|forms|updates|features` |
-| Public host | Aktif tema zone render (`/`) + `/_zest/theme` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css` |
+| Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
 | `packages/zest-canvas` | React 19 island **0.4.0** — widget registry + undo/redo + Admin media picker + DnD + PreviewHub; marketplace yok |
 
 ## Ağaç
@@ -136,13 +136,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Canvas v2 (0.4.0 registry + undo/redo + media picker)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Canvas v2 IN
-- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` v0.4.0
+- [x] **README durum tablosu** — Public live DynamicPage + tema zone HTML
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Public page render IN
+- [x] **Context `docs/zest-agent-rules/`** — `03-themes` live Content zone
 - [ ] **Module / theme manifest** — bu PR’da dokunulmadı
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.4.0; registry + undo/redo + `/admin/api/media` picker
-- [ ] **Breaking API / sözleşme** — bu PR’da yok
+- [ ] **`packages/zest-canvas` sürüm / giriş notu** — bu PR’da dokunulmadı
+- [x] **Breaking API / sözleşme** — `IThemePageRenderer.Render` + `documentTitle`; `ICanvasHtmlRenderer` / `IPublicLivePageRenderer`
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

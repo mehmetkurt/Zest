@@ -8,5 +8,9 @@ public interface IThemePageRenderer
     /// <summary>
     /// Aktif temanın zone sırasına göre HTML belge üretir; asset’leri head’e bağlar.
     /// </summary>
-    string Render(IZestTheme theme, IReadOnlyDictionary<string, string> zoneHtml);
+    /// <param name="documentTitle">İsteğe bağlı sayfa başlığı (<c>&lt;title&gt;</c>); yoksa tema adı.</param>
+    string Render(
+        IZestTheme theme,
+        IReadOnlyDictionary<string, string> zoneHtml,
+        string? documentTitle = null);
 }

@@ -54,16 +54,58 @@ body.zest-theme {
   padding: 2rem 0;
 }
 
-.zest-site-content h1 {
+.zest-site-content h1,
+.zest-widget-heading {
   margin: 0 0 0.75rem;
   font-family: var(--zest-font);
   font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
 
-.zest-site-content p {
+.zest-site-content p,
+.zest-widget-text {
   margin: 0 0 1rem;
   line-height: 1.55;
   max-width: 42rem;
+}
+
+.zest-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.zest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.zest-cell {
+  flex: 0 1 calc(100% * var(--zest-span, 12) / 12);
+  min-width: min(100%, 12rem);
+}
+
+.zest-widget {
+  margin: 0 0 0.75rem;
+}
+
+.zest-widget-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.zest-widget-image-empty,
+.zest-widget-unknown {
+  color: var(--zest-muted);
+  font-size: 0.9rem;
+}
+
+.zest-nested {
+  margin-top: 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--zest-line);
 }
 
 .zest-feature-list {

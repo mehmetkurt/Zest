@@ -1,8 +1,10 @@
+using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Modules.Contents;
+using codeislife.Zest.Modules.Contents.Persistence;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Web.Public.Api;
@@ -20,15 +22,7 @@ app.UseZestFeatures();
 app.UseZestThemes();
 app.UseStaticFiles();
 
-app.MapGet("/", (
-    IZestTheme theme,
-    IThemePageRenderer renderer,
-    IZestFeatureRegistry features) =>
-{
-    var zones = DefaultThemeZoneContent.Build(theme, features);
-    return Results.Content(renderer.Render(theme, zones), "text/html; charset=utf-8");
-});
-
+// Teşhis — aktif tema manifest
 app.MapGet("/_zest/theme", (IZestThemeRegistry registry) =>
 {
     var theme = registry.GetActiveTheme();
@@ -53,7 +47,49 @@ app.MapGet("/_zest/theme", (IZestThemeRegistry registry) =>
     });
 });
 
-// Content API ≠ Admin API — yalnızca yayınlanmış içerik
+// Content API ≠ Admin API — yalnızca yayınlanmış içerik (JSON)
 app.MapZestContentApi();
 
+// Live DynamicPage + tema zone HTML — draft yok
+app.MapGet("/", async (
+    IPagePublisher publisher,
+    IPublicLivePageRenderer pageRenderer,
+    IZestTheme theme,
+    IZestFeatureRegistry features,
+    IThemePageRenderer themeRenderer,
+    CancellationToken cancellationToken) =>
+{
+    var live = await publisher.GetLiveBySlugAsync(ContentsSeed.HomeSlug, cancellationToken)
+        .ConfigureAwait(false);
+    if (live is not null)
+        return Results.Content(pageRenderer.Render(live, theme), "text/html; charset=utf-8");
+
+    // Seed yoksa tema stub (smoke / boş DB)
+    var zones = DefaultThemeZoneContent.Build(theme, features);
+    return Results.Content(themeRenderer.Render(theme, zones), "text/html; charset=utf-8");
+});
+
+app.MapGet("/{slug}", async (
+    string slug,
+    IPagePublisher publisher,
+    IPublicLivePageRenderer pageRenderer,
+    IZestTheme theme,
+    CancellationToken cancellationToken) =>
+{
+    if (IsReservedPublicPath(slug))
+        return Results.NotFound();
+
+    var live = await publisher.GetLiveBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+    if (live is null)
+        return Results.NotFound();
+
+    return Results.Content(pageRenderer.Render(live, theme), "text/html; charset=utf-8");
+});
+
 app.Run();
+
+static bool IsReservedPublicPath(string slug) =>
+    slug.StartsWith('_') ||
+    string.Equals(slug, "api", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "themes", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase);

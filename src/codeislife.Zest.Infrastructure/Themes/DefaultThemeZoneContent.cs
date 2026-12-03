@@ -6,13 +6,15 @@ using codeislife.Zest.Core.Themes;
 namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
-/// Varsayılan zone içerik stub’ları — Feature/widget çıktısı sonraki faz.
+/// Varsayılan zone chrome (Header/Footer) + Content stub veya live gövde.
+/// Live DynamicPage Content zone için <paramref name="contentHtml"/> verilir.
 /// </summary>
 public static class DefaultThemeZoneContent
 {
     public static IReadOnlyDictionary<string, string> Build(
         IZestTheme theme,
-        IZestFeatureRegistry? features = null)
+        IZestFeatureRegistry? features = null,
+        string? contentHtml = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
 
@@ -22,7 +24,9 @@ public static class DefaultThemeZoneContent
             map[zone.Id] = zone.Role switch
             {
                 ZestThemeZoneRole.Header => RenderHeader(theme),
-                ZestThemeZoneRole.Content => RenderContent(theme, features),
+                ZestThemeZoneRole.Content => string.IsNullOrWhiteSpace(contentHtml)
+                    ? RenderContentStub(theme, features)
+                    : contentHtml,
                 ZestThemeZoneRole.Footer => RenderFooter(),
                 _ => RenderPane(zone)
             };
@@ -39,13 +43,13 @@ public static class DefaultThemeZoneContent
             </header>
         """;
 
-    private static string RenderContent(IZestTheme theme, IZestFeatureRegistry? features)
+    private static string RenderContentStub(IZestTheme theme, IZestFeatureRegistry? features)
     {
         var sb = new StringBuilder();
         sb.Append("""
             <main class="zest-site-content" id="zest-content">
               <h1>Zest Public</h1>
-              <p>Canvas gövde birincil — Content zone stub. Widget marketplace yok.</p>
+              <p>Canvas gövde birincil — Content zone stub (live sayfa yok). Widget marketplace yok.</p>
             """);
 
         if (features is not null)
