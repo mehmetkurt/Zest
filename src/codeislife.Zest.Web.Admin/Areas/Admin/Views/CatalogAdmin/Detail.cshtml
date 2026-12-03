@@ -1,0 +1,65 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Models.CatalogAdminDetailModel
+@{
+    var type = Model.ContentType;
+    var entry = Model.Entry;
+    ViewData["Title"] = entry.Title;
+    ViewData["Nav"] = "content-types";
+    var canPublish = ViewData["CanPublish"] as bool? == true;
+}
+
+<section class="zest-forms zest-catalog-admin">
+    <p class="zest-lead">
+        <a href="/admin/catalog/@type.Alias">← @type.Name</a>
+        · tip <code>@type.Alias</code>
+        · schema-driven detay (media picker / JSON builders / gövde lite)
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <form class="zest-forms-create" method="post" action="/admin/catalog/@type.Alias/detail/@entry.Id">
+        @Html.AntiForgeryToken()
+        <h2 class="zest-forms-section-title">@type.Name detay</h2>
+        <p class="zest-meta">Alanlar ContentType şemasından üretilir. Full CPT / marketplace yok.</p>
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>Başlık</span>
+                <input type="text" name="title" required value="@entry.Title" />
+            </label>
+            <label class="zest-field">
+                <span>Slug</span>
+                <input type="text" name="slug" value="@entry.Slug" />
+            </label>
+            @if (canPublish)
+            {
+                <label class="zest-field zest-field-check">
+                    <input type="checkbox" name="publish" value="true" checked="@entry.IsPublished" />
+                    <span>Yayında</span>
+                </label>
+            }
+            else
+            {
+                <p class="zest-meta zest-field-wide">
+                    Durum: @(entry.IsPublished ? "yayında" : "taslak") — yayın değiştirme yetkisi yok.
+                </p>
+            }
+            @{
+                ViewData["FieldValues"] = entry.Values;
+            }
+            <partial name="_CatalogSchemaFields" model="type.Fields" />
+        </div>
+        <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+    </form>
+
+    <form class="zest-forms-danger" method="post" action="/admin/catalog/@type.Alias/delete/@entry.Id"
+          onsubmit="return confirm('Bu kaydı silmek istiyor musunuz?');">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="zest-btn zest-btn-danger">Sil</button>
+    </form>
+</section>

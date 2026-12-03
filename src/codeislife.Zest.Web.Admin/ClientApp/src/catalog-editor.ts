@@ -370,13 +370,29 @@ export function initCatalogEditors(): void {
   if (!root) return;
 
   root
-    .querySelectorAll<HTMLInputElement>('input[name="image"], input[name="ogImage"]')
+    .querySelectorAll<HTMLInputElement>(
+      'input[name="image"], input[name="ogImage"], input[name="og-image"], input[data-zest-field-kind="Media"]',
+    )
     .forEach((input) => enhanceMediaField(input));
 
-  root.querySelectorAll<HTMLTextAreaElement>('textarea[name="specsJson"]').forEach(initSpecsBuilder);
-  root.querySelectorAll<HTMLTextAreaElement>('textarea[name="galleryJson"]').forEach(initGalleryBuilder);
   root
-    .querySelectorAll<HTMLTextAreaElement>('textarea[name="relatedProductSlugs"]')
+    .querySelectorAll<HTMLTextAreaElement>(
+      'textarea[name="specsJson"], textarea[name="specs-json"]',
+    )
+    .forEach(initSpecsBuilder);
+  root
+    .querySelectorAll<HTMLTextAreaElement>(
+      'textarea[name="galleryJson"], textarea[name="gallery-json"]',
+    )
+    .forEach(initGalleryBuilder);
+  root
+    .querySelectorAll<HTMLTextAreaElement>(
+      'textarea[name="relatedProductSlugs"], textarea[name="related-product-slugs"]',
+    )
     .forEach(initSlugListBuilder);
-  root.querySelectorAll<HTMLTextAreaElement>('textarea[name="body"]').forEach(initBodyLite);
+  root
+    .querySelectorAll<HTMLTextAreaElement>(
+      'textarea[name="body"], textarea[data-zest-field-kind="RichText"]',
+    )
+    .forEach(initBodyLite);
 }

@@ -1,0 +1,87 @@
+@model IReadOnlyList<codeislife.Zest.Core.ContentTypes.ContentTypeFieldDocument>
+@using codeislife.Zest.Core.ContentTypes
+@{
+    var values = ViewData["FieldValues"] as IReadOnlyDictionary<string, string>
+        ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    string Val(string key) => values.TryGetValue(key, out var v) ? v : string.Empty;
+    bool IsTruthy(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && (value.Equals("true", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("1", StringComparison.Ordinal)
+            || value.Equals("yes", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("on", StringComparison.OrdinalIgnoreCase));
+}
+
+@foreach (var field in Model)
+{
+    var kind = field.FieldKind.ToString();
+    var current = Val(field.Key);
+    switch (field.FieldKind)
+    {
+        case ContentTypeFieldKind.Boolean:
+            <label class="zest-field zest-field-check">
+                <input type="checkbox"
+                       name="@field.Key"
+                       value="true"
+                       data-zest-field-kind="@kind"
+                       checked="@IsTruthy(current)" />
+                <span>@field.Label</span>
+            </label>
+            break;
+
+        case ContentTypeFieldKind.RichText:
+            <label class="zest-field zest-field-wide">
+                <span>@field.Label</span>
+                <textarea name="@field.Key"
+                          rows="4"
+                          data-zest-field-kind="@kind"
+                          required="@field.Required">@current</textarea>
+            </label>
+            break;
+
+        case ContentTypeFieldKind.Json:
+            <label class="zest-field zest-field-wide">
+                <span>@field.Label</span>
+                <textarea name="@field.Key"
+                          rows="3"
+                          data-zest-field-kind="@kind"
+                          required="@field.Required">@current</textarea>
+            </label>
+            break;
+
+        case ContentTypeFieldKind.Media:
+            <label class="zest-field zest-field-wide">
+                <span>@field.Label</span>
+                <input type="text"
+                       name="@field.Key"
+                       value="@current"
+                       data-zest-field-kind="@kind"
+                       placeholder="/media/…"
+                       required="@field.Required" />
+            </label>
+            break;
+
+        case ContentTypeFieldKind.Number:
+            <label class="zest-field">
+                <span>@field.Label</span>
+                <input type="text"
+                       name="@field.Key"
+                       value="@current"
+                       data-zest-field-kind="@kind"
+                       inputmode="decimal"
+                       required="@field.Required" />
+            </label>
+            break;
+
+        default:
+            <label class="zest-field zest-field-wide">
+                <span>@field.Label</span>
+                <input type="text"
+                       name="@field.Key"
+                       value="@current"
+                       data-zest-field-kind="@kind"
+                       required="@field.Required" />
+            </label>
+            break;
+    }
+}

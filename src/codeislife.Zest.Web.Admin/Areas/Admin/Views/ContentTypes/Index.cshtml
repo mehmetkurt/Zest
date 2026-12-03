@@ -6,7 +6,8 @@
 
 <section class="zest-forms zest-content-types">
     <p class="zest-lead">
-        ContentType registry iskeleti (EF + JSON katalog). Canvas Row/Cell/Widget birincil kalır —
+        ContentType registry iskeleti (EF + JSON katalog). Katalog tipleri için
+        schema-driven CRUD: <code>/admin/catalog/{alias}</code>. Canvas Row/Cell/Widget birincil kalır —
         full CPT / Umbraco document type / marketplace yok.
     </p>
 
@@ -85,6 +86,7 @@
                                 <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="mode">Mod</button></th>
                                 <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="kind">Tür</button></th>
                                 <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="fields" data-type="number">Alan</button></th>
+                                <th>CRUD</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -104,6 +106,16 @@
                                 <td data-zest-dt-col="mode" data-value="@mode">@mode</td>
                                 <td data-zest-dt-col="kind" data-value="@kind">@kind</td>
                                 <td data-zest-dt-col="fields" data-value="@type.Fields.Count">@type.Fields.Count</td>
+                                <td>
+                                    @if (!type.UsesCanvas)
+                                    {
+                                        <a class="zest-btn zest-btn-ghost" href="/admin/catalog/@type.Alias">Katalog</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="zest-dt-muted">canvas</span>
+                                    }
+                                </td>
                             </tr>
                         }
                         </tbody>

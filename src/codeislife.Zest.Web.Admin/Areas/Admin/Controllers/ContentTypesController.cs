@@ -47,6 +47,13 @@ public sealed class ContentTypesController(IContentTypeRegistry registry) : Cont
                     cancellationToken)
                 .ConfigureAwait(false);
 
+            if (!created.UsesCanvas)
+            {
+                TempData["Message"] =
+                    $"İçerik tipi kaydedildi: {created.Alias} — CRUD: /admin/catalog/{created.Alias}";
+                return Redirect($"/admin/catalog/{created.Alias}");
+            }
+
             TempData["Message"] = $"İçerik tipi kaydedildi: {created.Alias}";
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
