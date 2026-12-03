@@ -31,7 +31,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|-----|
 | `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, in-memory blob, theme, site/culture context |
+| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme, site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
@@ -51,7 +51,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages`; Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
-| Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + **ImageSharp** thumb/medium transform + Admin `/admin/media` picker; metadata **EF SQLite** |
+| Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp** thumb/medium transform + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan ekle/çıkar/kaydet) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
@@ -122,6 +122,13 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Startup: EF `Database.Migrate()` + home/`iletisim` seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Yeni migration: `dotnet ef migrations add <Name> --project src/codeislife.Zest.Infrastructure --output-dir Persistence/Migrations`
 
+### Medya blob (disk)
+
+- Host varsayılanı: `DiskBlobStorage` (`AddZestDiskBlobStorage` / `AddZestInfrastructure`)
+- Yapılandırma: `Zest:BlobStorage:RootPath` (varsayılan `zest-blobs`; host’lar `../../zest-blobs` paylaşır)
+- ImageSharp thumb/medium varyantları aynı kök altında (`media/{id}/…`); S3 / bulut adaptörü yok
+- Stub/test: `InMemoryBlobStorage` (`AddZestInfrastructureStubs`)
+
 ### Admin auth (stub)
 
 - Cookie scheme `ZestAdminCookie` · login `/admin/account/login`
@@ -145,13 +152,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Contents Admin CRUD (`/admin/pages` liste+oluştur+edit)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Contents Admin CRUD shell IN; marketplace/SPA OUT
-- [x] **Context `docs/zest-agent-rules/`** — `04-admin-frontend` Pages shell
-- [x] **Module / theme manifest** — dokunulmadı (Forms 0.3.0)
+- [x] **README durum tablosu** — kalıcı disk blob (`DiskBlobStorage` + `Zest:BlobStorage:RootPath`)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Media disk blob IN; S3 OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` Media disk blob
+- [x] **Module / theme manifest** — Media **0.4.0** (disk blob + ImageSharp)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı
-- [x] **Breaking API / sözleşme** — yok (mevcut `/admin/api/pages` + Razor shell)
+- [x] **Breaking API / sözleşme** — yok (`IBlobStorage` aynı; host implementasyonu disk)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

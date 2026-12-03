@@ -34,3 +34,6 @@ docs/
 *.db
 *.db-shm
 *.db-wal
+
+## Local disk blob store
+zest-blobs/
