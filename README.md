@@ -30,12 +30,12 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Proje | Rol |
 |-------|-----|
 | `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media sözleşmeleri |
-| `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | Stub implementasyonlar (ledger, blob, theme) |
-| `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs) |
+| `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, Row/Cell/Widget, `PageRevision`) |
+| `codeislife.Zest.Infrastructure` | Stub implementasyonlar (ledger, in-memory blob, theme) |
+| `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
-| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents draft≠live birim testleri |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media birim testleri |
 
 ### Modules / Theme sözleşmeleri
 
@@ -51,9 +51,10 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); in-memory store |
+| Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + Admin `/admin/media` picker; transform/pipeline yok |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public HTML render; marketplace yok |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
-| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub draft senkron (`/hubs/preview`); `/admin/pages/{id}/preview`; `/admin/api/features` |
+| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub draft senkron (`/hubs/preview`); `/admin/pages/{id}/preview`; `/admin/media` + `/admin/api/media`; `/admin/api/features` |
 | Public host | Aktif tema zone render (`/`) + `/_zest/theme` + `/themes/default/theme.css` |
 | `packages/zest-canvas` | React 19 island 0.3.0 — DnD/edit + SignalR PreviewHub publisher/consumer; marketplace yok |
 
@@ -117,13 +118,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Theme yüzeyi: Default zones + Public render
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Theme zones + Public render IN; theme marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `03-themes` Public render notu
-- [x] **Module / theme manifest** — `zest.theme.json` (Default 0.1.0) EmbeddedResource + assets
+- [x] **README durum tablosu** — Media kütüphanesi: blob + Admin picker
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Media library + picker IN; transform/pipeline OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` Media kütüphane notu
+- [x] **Module / theme manifest** — `Zest.Media` 0.2.0 EmbeddedResource (`zest.module.json`)
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.3.0; `#zest-canvas` + `#zest-preview` + SignalR
-- [x] **Breaking API / sözleşme** — `ZestThemeManifest` zones/assets + `IZestThemeRegistry` / `IThemePageRenderer` (additive)
+- [x] **Breaking API / sözleşme** — `IMediaLibrary` + `MediaAsset` + `IBlobStorage.DeleteAsync` (additive)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

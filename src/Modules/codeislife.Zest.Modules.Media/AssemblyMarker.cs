@@ -1,6 +1,6 @@
 namespace codeislife.Zest.Modules.Media;
 
 /// <summary>
-/// Media modülü placeholder (medya kütüphanesi / asset yönetimi).
+/// Media modülü — kütüphane / asset yönetimi + blob adapter.
 /// </summary>
 public static class AssemblyMarker;

@@ -87,4 +87,117 @@
   .zest-canvas-page .zest-meta code {
     @apply break-all;
   }
+
+  .zest-btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-zest-line bg-zest-panel px-3 py-2 text-sm font-medium text-zest-navy transition hover:border-zest-gold hover:bg-zest-gold-soft/40;
+  }
+
+  .zest-btn-primary {
+    @apply border-zest-navy bg-zest-navy text-white hover:border-zest-navy-soft hover:bg-zest-navy-soft hover:text-zest-gold-soft;
+  }
+
+  .zest-btn-danger {
+    @apply border-transparent bg-transparent text-red-700 hover:border-red-200 hover:bg-red-50;
+  }
+
+  .zest-media {
+    @apply flex flex-col gap-8;
+  }
+
+  .zest-media-toolbar {
+    @apply flex flex-col gap-4;
+  }
+
+  .zest-media-upload {
+    @apply flex flex-wrap items-end gap-3 rounded-lg border border-zest-line bg-zest-panel p-4;
+  }
+
+  .zest-media-upload-label {
+    @apply flex flex-col gap-1 text-sm font-medium text-zest-navy;
+  }
+
+  .zest-media-upload-label input[type="file"] {
+    @apply max-w-xs text-sm font-normal text-zest-muted;
+  }
+
+  .zest-media-alt,
+  .zest-media-picker-input {
+    @apply min-w-[12rem] flex-1 rounded-md border border-zest-line bg-white px-3 py-2 text-sm text-zest-ink outline-none focus:border-zest-gold;
+  }
+
+  .zest-media-picker-demo {
+    @apply flex flex-col gap-2 rounded-lg border border-dashed border-zest-line bg-zest-panel/70 p-4;
+  }
+
+  .zest-media-picker-label {
+    @apply text-sm font-medium text-zest-navy;
+  }
+
+  .zest-media-picker-row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .zest-media-grid {
+    @apply m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+  }
+
+  .zest-media-empty {
+    @apply col-span-full rounded-lg border border-dashed border-zest-line bg-zest-panel px-4 py-8 text-center text-sm text-zest-muted;
+  }
+
+  .zest-media-card {
+    @apply flex flex-col gap-3 rounded-lg border border-zest-line bg-zest-panel p-3 shadow-none;
+  }
+
+  .zest-media-card.is-selectable {
+    @apply cursor-pointer transition hover:border-zest-gold focus:border-zest-gold focus:outline-none;
+  }
+
+  .zest-media-thumb {
+    @apply flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md bg-zest-surface;
+  }
+
+  .zest-media-thumb img {
+    @apply h-full w-full object-cover;
+  }
+
+  .zest-media-file-icon {
+    @apply text-xs font-semibold tracking-wider text-zest-muted;
+  }
+
+  .zest-media-meta {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  .zest-media-name {
+    @apply truncate text-sm font-medium text-zest-navy;
+  }
+
+  .zest-media-size {
+    @apply text-xs text-zest-muted;
+  }
+
+  .zest-media-dialog {
+    @apply w-[min(56rem,92vw)] max-h-[85vh] overflow-hidden rounded-xl border border-zest-line bg-zest-panel p-0 shadow-xl;
+  }
+
+  .zest-media-dialog::backdrop {
+    @apply bg-zest-navy/50;
+  }
+
+  .zest-media-dialog-chrome {
+    @apply m-0 flex max-h-[85vh] flex-col;
+  }
+
+  .zest-media-dialog-header {
+    @apply flex items-center justify-between gap-3 border-b border-zest-line px-5 py-4;
+  }
+
+  .zest-media-dialog-header h2 {
+    @apply m-0 text-lg font-semibold text-zest-navy;
+  }
+
+  .zest-media-dialog-body {
+    @apply overflow-y-auto px-5 py-5;
+  }
 }
