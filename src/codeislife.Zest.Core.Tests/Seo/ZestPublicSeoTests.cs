@@ -44,6 +44,9 @@ public sealed class ZestPublicSeoTests
         Assert.Contains("name=\"twitter:card\" content=\"summary_large_image\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"twitter:image\" content=\"https://example.test/hero.jpg\"", html, StringComparison.Ordinal);
         Assert.Contains("data-theme-id=\"Zest.Theme.UstaYapi\"", html, StringComparison.Ordinal);
+        // JSON-LD/breadcrumb boş bırakıldığında chrome eklenmez (geriye uyum)
+        Assert.DoesNotContain("application/ld+json", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("zest-breadcrumb", html, StringComparison.Ordinal);
     }
 
     [Fact]

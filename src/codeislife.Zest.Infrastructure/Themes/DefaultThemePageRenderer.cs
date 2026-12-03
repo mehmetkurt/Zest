@@ -2,11 +2,13 @@ using System.Net;
 using System.Text;
 using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Themes;
+using codeislife.Zest.Infrastructure.Seo;
 
 namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
-/// Basit HTML layout renderer — zone’ları semantic section olarak basar + SEO head meta.
+/// Basit HTML layout renderer — zone’ları semantic section olarak basar + SEO head meta +
+/// JSON-LD SSR + breadcrumb chrome.
 /// </summary>
 public sealed class DefaultThemePageRenderer : IThemePageRenderer
 {
@@ -38,6 +40,7 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
         sb.Append("  <meta name=\"generator\" content=\"Zest CMS / code is life\" />\n");
 
         AppendSeoMeta(sb, seo, title, ogSiteName);
+        AppendJsonLd(sb, seo);
 
         var cssAssets = manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Css).ToList();
         if (cssAssets.Any(a => a.Path.Contains("fonts.googleapis.com", StringComparison.OrdinalIgnoreCase)))
@@ -57,6 +60,17 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
             .Append(Encode(manifest.Id))
             .Append("\">\n");
         sb.Append("  <a class=\"zest-skip-link\" href=\"#zest-content\">İçeriğe atla</a>\n");
+
+        if (seo?.Breadcrumbs is { Count: > 0 })
+        {
+            var crumbHtml = ZestJsonLdBuilder.RenderBreadcrumbHtml(seo.Breadcrumbs);
+            foreach (var line in crumbHtml.Split('\n'))
+            {
+                if (string.IsNullOrEmpty(line))
+                    continue;
+                sb.Append("  ").Append(line).Append('\n');
+            }
+        }
 
         foreach (var zone in manifest.Zones)
         {
@@ -162,6 +176,21 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
             sb.Append("  <meta name=\"twitter:image\" content=\"")
                 .Append(Encode(seo.ImageUrl))
                 .Append("\" />\n");
+        }
+    }
+
+    private static void AppendJsonLd(StringBuilder sb, ZestSeoMeta? seo)
+    {
+        if (seo?.JsonLdDocuments is not { Count: > 0 })
+            return;
+
+        foreach (var doc in seo.JsonLdDocuments)
+        {
+            if (string.IsNullOrWhiteSpace(doc))
+                continue;
+            sb.Append("  <script type=\"application/ld+json\">");
+            sb.Append(doc.Trim());
+            sb.Append("</script>\n");
         }
     }
 

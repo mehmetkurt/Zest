@@ -5,7 +5,8 @@ using codeislife.Zest.Core.Themes;
 namespace codeislife.Zest.Core.Seo;
 
 /// <summary>
-/// Public sayfa SEO meta — içerik + tema alanlarından title/description/image + canonical.
+/// Public sayfa SEO meta — içerik + tema alanlarından title/description/image + canonical +
+/// JSON-LD / breadcrumb.
 /// </summary>
 public interface IZestPublicSeoComposer
 {
@@ -23,14 +24,18 @@ public interface IZestPublicSeoComposer
         string title,
         string? description = null,
         string? imageUrl = null,
-        string? siteName = null);
+        string? siteName = null,
+        string? categoryTitle = null,
+        string? categoryPath = null);
 
     ZestSeoMeta ForCatalogProduct(
         CatalogEntryDocument product,
         IZestTheme theme,
         string publicBaseUrl,
         string path,
-        string? siteName = null);
+        string? siteName = null,
+        string? categoryTitle = null,
+        string? categoryPath = null);
 
     ZestSeoMeta ForSimple(
         IZestTheme theme,

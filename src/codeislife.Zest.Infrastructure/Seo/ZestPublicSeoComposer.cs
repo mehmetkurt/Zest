@@ -7,7 +7,8 @@ using codeislife.Zest.Core.Themes;
 namespace codeislife.Zest.Infrastructure.Seo;
 
 /// <summary>
-/// Public SEO meta — sayfa/katalog/tema alanlarından title/description/image + robots.txt.
+/// Public SEO meta — sayfa/katalog/tema alanlarından title/description/image +
+/// Organization/LocalBusiness + Product (+ Offer) + BreadcrumbList JSON-LD.
 /// </summary>
 public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
 {
@@ -24,6 +25,13 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
         var fromCanvas = ExtractFromCanvas(page.LiveRows);
         var description = FirstNonEmpty(fromCanvas.Description, theme.Manifest.Description);
         var image = FirstNonEmpty(fromCanvas.ImageUrl, null);
+        var name = siteName ?? theme.Manifest.Name;
+        var crumbs = IsHomePath(path)
+            ? ZestJsonLdBuilder.BuildTrail(publicBaseUrl, (name, "/"))
+            : ZestJsonLdBuilder.BuildTrail(
+                publicBaseUrl,
+                ("Ana Sayfa", "/"),
+                (page.Title, path));
 
         return Build(
             title: page.Title,
@@ -31,8 +39,10 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             publicBaseUrl: publicBaseUrl,
             path: path,
             imageUrl: image,
-            siteName: siteName ?? theme.Manifest.Name,
-            ogType: "website");
+            siteName: name,
+            ogType: "website",
+            breadcrumbs: crumbs,
+            product: null);
     }
 
     public ZestSeoMeta ForCatalogList(
@@ -42,17 +52,39 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
         string title,
         string? description = null,
         string? imageUrl = null,
-        string? siteName = null)
+        string? siteName = null,
+        string? categoryTitle = null,
+        string? categoryPath = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
+        var name = siteName ?? theme.Manifest.Name;
+        IReadOnlyList<ZestBreadcrumbItem> crumbs;
+        if (!string.IsNullOrWhiteSpace(categoryTitle))
+        {
+            crumbs = ZestJsonLdBuilder.BuildTrail(
+                publicBaseUrl,
+                ("Ana Sayfa", "/"),
+                ("Ürünler", "/urunler"),
+                (categoryTitle, string.IsNullOrWhiteSpace(categoryPath) ? path : categoryPath));
+        }
+        else
+        {
+            crumbs = ZestJsonLdBuilder.BuildTrail(
+                publicBaseUrl,
+                ("Ana Sayfa", "/"),
+                ("Ürünler", "/urunler"));
+        }
+
         return Build(
             title: title,
             description: FirstNonEmpty(description, theme.Manifest.Description),
             publicBaseUrl: publicBaseUrl,
             path: path,
             imageUrl: imageUrl,
-            siteName: siteName ?? theme.Manifest.Name,
-            ogType: "website");
+            siteName: name,
+            ogType: "website",
+            breadcrumbs: crumbs,
+            product: null);
     }
 
     public ZestSeoMeta ForCatalogProduct(
@@ -60,7 +92,9 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
         IZestTheme theme,
         string publicBaseUrl,
         string path,
-        string? siteName = null)
+        string? siteName = null,
+        string? categoryTitle = null,
+        string? categoryPath = null)
     {
         ArgumentNullException.ThrowIfNull(product);
         ArgumentNullException.ThrowIfNull(theme);
@@ -74,6 +108,24 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
         var image = FirstNonEmpty(
             Get(product, ZestCatalogFieldKeys.OgImage),
             Get(product, ZestCatalogFieldKeys.Image));
+        var name = siteName ?? theme.Manifest.Name;
+
+        var segments = new List<(string Name, string? Path)>
+        {
+            ("Ana Sayfa", "/"),
+            ("Ürünler", "/urunler")
+        };
+        if (!string.IsNullOrWhiteSpace(categoryTitle))
+        {
+            segments.Add((
+                categoryTitle,
+                string.IsNullOrWhiteSpace(categoryPath)
+                    ? "/urunler?kategori=" + Uri.EscapeDataString(categoryTitle)
+                    : categoryPath));
+        }
+
+        segments.Add((product.Title, path));
+        var crumbs = ZestJsonLdBuilder.BuildTrail(publicBaseUrl, segments.ToArray());
 
         return Build(
             title: title,
@@ -81,8 +133,10 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             publicBaseUrl: publicBaseUrl,
             path: path,
             imageUrl: image,
-            siteName: siteName ?? theme.Manifest.Name,
-            ogType: "product");
+            siteName: name,
+            ogType: "product",
+            breadcrumbs: crumbs,
+            product: product);
     }
 
     public ZestSeoMeta ForSimple(
@@ -96,14 +150,24 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
         string ogType = "website")
     {
         ArgumentNullException.ThrowIfNull(theme);
+        var name = siteName ?? theme.Manifest.Name;
+        var crumbs = IsHomePath(path)
+            ? ZestJsonLdBuilder.BuildTrail(publicBaseUrl, (name, "/"))
+            : ZestJsonLdBuilder.BuildTrail(
+                publicBaseUrl,
+                ("Ana Sayfa", "/"),
+                (title, path));
+
         return Build(
             title: title,
             description: FirstNonEmpty(description, theme.Manifest.Description),
             publicBaseUrl: publicBaseUrl,
             path: path,
             imageUrl: imageUrl,
-            siteName: siteName ?? theme.Manifest.Name,
-            ogType: string.IsNullOrWhiteSpace(ogType) ? "website" : ogType.Trim());
+            siteName: name,
+            ogType: string.IsNullOrWhiteSpace(ogType) ? "website" : ogType.Trim(),
+            breadcrumbs: crumbs,
+            product: null);
     }
 
     public string BuildRobotsTxt(string publicBaseUrl)
@@ -130,13 +194,37 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
         string path,
         string? imageUrl,
         string? siteName,
-        string ogType)
+        string ogType,
+        IReadOnlyList<ZestBreadcrumbItem> breadcrumbs,
+        CatalogEntryDocument? product)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         var canonical = ZestPublicUrl.Combine(publicBaseUrl, NormalizePath(path));
         var absoluteImage = string.IsNullOrWhiteSpace(imageUrl)
             ? null
             : ZestPublicUrl.ToAbsolute(publicBaseUrl, imageUrl);
+        var orgName = string.IsNullOrWhiteSpace(siteName) ? "Zest" : siteName.Trim();
+
+        var jsonLd = new List<string>
+        {
+            ZestJsonLdBuilder.Organization(orgName, publicBaseUrl, description)
+        };
+
+        if (product is not null)
+        {
+            var productLd = ZestJsonLdBuilder.Product(
+                product,
+                publicBaseUrl,
+                path,
+                description,
+                absoluteImage);
+            if (!string.IsNullOrWhiteSpace(productLd))
+                jsonLd.Add(productLd);
+        }
+
+        var crumbLd = ZestJsonLdBuilder.BreadcrumbList(breadcrumbs);
+        if (!string.IsNullOrWhiteSpace(crumbLd))
+            jsonLd.Add(crumbLd);
 
         return new ZestSeoMeta
         {
@@ -144,10 +232,15 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             Description = Truncate(description, 320),
             CanonicalUrl = canonical,
             ImageUrl = string.IsNullOrWhiteSpace(absoluteImage) ? null : absoluteImage,
-            SiteName = string.IsNullOrWhiteSpace(siteName) ? null : siteName.Trim(),
-            OgType = ogType
+            SiteName = orgName,
+            OgType = ogType,
+            Breadcrumbs = breadcrumbs,
+            JsonLdDocuments = jsonLd
         };
     }
+
+    private static bool IsHomePath(string path)
+        => string.IsNullOrWhiteSpace(path) || path == "/";
 
     private static (string? Description, string? ImageUrl) ExtractFromCanvas(IReadOnlyList<CanvasRow>? rows)
     {

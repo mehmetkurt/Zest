@@ -157,20 +157,6 @@ public sealed class CatalogPublicHtmlRenderer(
         sb.Append(Encode(product.Slug));
         sb.Append("""
             ">
-              <nav class="zest-catalog-breadcrumb" aria-label="Breadcrumb">
-                <a href="/urunler">Ürünler</a>
-            """);
-        if (!string.IsNullOrWhiteSpace(categorySlug))
-        {
-            sb.Append(" · <a href=\"/urunler?kategori=");
-            sb.Append(Encode(categorySlug));
-            sb.Append("\">");
-            sb.Append(Encode(categorySlug));
-            sb.Append("</a>");
-        }
-
-        sb.Append("""
-              </nav>
               <header class="zest-catalog-detail-header">
                 <h1>
             """);
