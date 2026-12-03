@@ -68,6 +68,63 @@ public sealed class ZestAspNetIdentityHostTests
             Assert.NotNull(user);
             Assert.Equal("wiretest", user!.UserName);
             Assert.Contains(ZestPermissions.Edit, user.Permissions);
+            Assert.True(user.IsEnabled);
+
+            Assert.True(store.SetUserEnabled("wiretest", false));
+            Assert.False(store.FindByUserName("wiretest")!.IsEnabled);
+            Assert.False(store.ValidateCredentials("wiretest", "WireTest1!", out _));
+            Assert.True(store.SetUserEnabled("wiretest", true));
+            Assert.True(store.ValidateCredentials("wiretest", "WireTest1!", out _));
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(dbPath))
+                    File.Delete(dbPath);
+            }
+            catch
+            {
+                // ignore
+            }
+        }
+    }
+
+    [Fact]
+    public void Password_and_lockout_options_apply_to_identity_builder()
+    {
+        var dbPath = Path.Combine(Path.GetTempPath(), $"zest-id-opts-{Guid.NewGuid():N}.db");
+        try
+        {
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:ZestIdentity"] = $"Data Source={dbPath}"
+                })
+                .Build();
+
+            var identityOptions = new ZestAspNetIdentityOptions
+            {
+                HostWiringComplete = true,
+                ConnectionStringName = "ZestIdentity",
+                PasswordRequiredLength = 10,
+                LockoutMaxFailedAccessAttempts = 3,
+                LockoutDefaultMinutes = 30
+            };
+
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddSingleton<IConfiguration>(config);
+            services.AddZestAspNetIdentityStore(config, identityOptions);
+            services.AddAuthentication().AddCookie();
+            services.AddHttpContextAccessor();
+
+            using var provider = services.BuildServiceProvider();
+            var opts = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<IdentityOptions>>().Value;
+            Assert.Equal(10, opts.Password.RequiredLength);
+            Assert.Equal(3, opts.Lockout.MaxFailedAccessAttempts);
+            Assert.Equal(TimeSpan.FromMinutes(30), opts.Lockout.DefaultLockoutTimeSpan);
+            Assert.Same(identityOptions, provider.GetRequiredService<ZestAspNetIdentityOptions>());
         }
         finally
         {

@@ -7,9 +7,14 @@ using Microsoft.Extensions.Logging;
 
 namespace codeislife.Zest.Infrastructure.Auth.Identity;
 
-/// <summary>Identity DB EnsureCreated + seed admin/editor (Mode=AspNetIdentity).</summary>
+/// <summary>
+/// Identity DB bootstrap (EnsureCreated veya Migrate) + seed admin/editor.
+/// Seed şifre hijyeni: varsayılan Admin123!/Editor123! non-Dev’de uyarı.
+/// </summary>
 public sealed class ZestIdentityDbInitializer(
     IServiceScopeFactory scopeFactory,
+    ZestAspNetIdentityOptions identityOptions,
+    IHostEnvironment environment,
     ILogger<ZestIdentityDbInitializer> logger) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -18,14 +23,36 @@ public sealed class ZestIdentityDbInitializer(
         var db = scope.ServiceProvider.GetRequiredService<ZestIdentityDbContext>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ZestIdentityUser>>();
 
-        logger.LogInformation("Applying Identity EnsureCreated for ZestIdentityDbContext…");
-        await db.Database.EnsureCreatedAsync(cancellationToken).ConfigureAwait(false);
+        if (identityOptions.UseMigrations)
+        {
+            logger.LogInformation("Applying Identity Database.Migrate for ZestIdentityDbContext…");
+            await db.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            logger.LogInformation("Applying Identity EnsureCreated for ZestIdentityDbContext…");
+            await db.Database.EnsureCreatedAsync(cancellationToken).ConfigureAwait(false);
+            if (!environment.IsDevelopment())
+            {
+                logger.LogWarning(
+                    "Zest:Auth:AspNetIdentity:UseMigrations=false — EnsureCreated şema evrimi için uygun değil. " +
+                    "Prod’da migration ekleyip UseMigrations=true yapın.");
+            }
+        }
+
+        if (!environment.IsDevelopment() && identityOptions.UsesDefaultSeedPasswords())
+        {
+            logger.LogWarning(
+                "Identity seed şifreleri hâlâ geliştirme varsayılanı (Admin123! / Editor123!). " +
+                "Zest:Auth:AspNetIdentity:SeedAdminPassword / SeedEditorPassword ayarlayın; " +
+                "ilk girişten sonra değiştirin.");
+        }
 
         await EnsureSeedUserAsync(
                 users,
                 userName: "admin",
                 displayName: "Yönetici",
-                password: "Admin123!",
+                password: identityOptions.ResolveSeedAdminPassword(),
                 permissions: ZestPermissions.AdminDefaults,
                 cancellationToken)
             .ConfigureAwait(false);
@@ -34,7 +61,7 @@ public sealed class ZestIdentityDbInitializer(
                 users,
                 userName: "editor",
                 displayName: "Editör",
-                password: "Editor123!",
+                password: identityOptions.ResolveSeedEditorPassword(),
                 permissions: ZestPermissions.EditorDefaults,
                 cancellationToken)
             .ConfigureAwait(false);

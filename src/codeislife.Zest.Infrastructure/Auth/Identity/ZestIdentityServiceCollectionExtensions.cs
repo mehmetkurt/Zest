@@ -39,15 +39,20 @@ public static class ZestIdentityServiceCollectionExtensions
                        ?? DefaultIdentitySqliteConnection);
 
         services.AddDbContext<ZestIdentityDbContext>(options => options.UseSqlite(cs));
+        services.AddSingleton(identityOptions);
 
         var builder = services.AddIdentity<ZestIdentityUser, IdentityRole>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = identityOptions.RequireConfirmedAccount;
-                options.Password.RequiredLength = 6;
-                options.Password.RequireDigit = false;
-                options.Password.RequireLowercase = false;
-                options.Password.RequireUppercase = false;
-                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequiredLength = Math.Max(6, identityOptions.PasswordRequiredLength);
+                options.Password.RequireDigit = identityOptions.PasswordRequireDigit;
+                options.Password.RequireLowercase = identityOptions.PasswordRequireLowercase;
+                options.Password.RequireUppercase = identityOptions.PasswordRequireUppercase;
+                options.Password.RequireNonAlphanumeric = identityOptions.PasswordRequireNonAlphanumeric;
+                options.Lockout.AllowedForNewUsers = identityOptions.LockoutAllowedForNewUsers;
+                options.Lockout.MaxFailedAccessAttempts = Math.Max(1, identityOptions.LockoutMaxFailedAccessAttempts);
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(
+                    Math.Max(1, identityOptions.LockoutDefaultMinutes));
                 options.User.RequireUniqueEmail = false;
                 configureIdentity?.Invoke(options);
             })

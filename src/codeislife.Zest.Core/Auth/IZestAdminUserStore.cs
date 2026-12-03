@@ -23,6 +23,12 @@ public interface IZestAdminUserStore
 
     /// <summary>Kullanıcı sil. Yoksa false. Son yönetici silinemez.</summary>
     bool DeleteUser(string userName);
+
+    /// <summary>
+    /// Hesabı aç/kapat (CookieStub bayrak; Identity → lockout end).
+    /// Yoksa false. Oturumdaki kullanıcı kendini kapatamaz (controller).
+    /// </summary>
+    bool SetUserEnabled(string userName, bool enabled);
 }
 
 /// <summary>CookieStub kullanıcı oluşturma / davet girdisi.</summary>

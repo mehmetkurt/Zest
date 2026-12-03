@@ -32,6 +32,9 @@ public sealed class ZestIdentityAdminUserStore(
         if (entity is null)
             return false;
 
+        if (IsLockedOut(entity))
+            return false;
+
         var result = passwordHasher.VerifyHashedPassword(entity, entity.PasswordHash ?? string.Empty, password);
         if (result == PasswordVerificationResult.Failed)
             return false;
@@ -121,6 +124,46 @@ public sealed class ZestIdentityAdminUserStore(
         return result.Succeeded;
     }
 
+    public bool SetUserEnabled(string userName, bool enabled)
+    {
+        if (string.IsNullOrWhiteSpace(userName))
+            return false;
+
+        var entity = users.Users.FirstOrDefault(u => u.UserName == userName.Trim());
+        if (entity is null)
+            return false;
+
+        if (!enabled)
+        {
+            var managers = users.Users.AsEnumerable()
+                .Count(u => !IsLockedOut(u) && HasUsersCapability(u));
+            if (HasUsersCapability(entity) && managers <= 1)
+            {
+                throw new InvalidOperationException(
+                    "Son etkin kullanıcı yöneticisi kapatılamaz.");
+            }
+
+            users.SetLockoutEnabledAsync(entity, true).GetAwaiter().GetResult();
+            var lockResult = users.SetLockoutEndDateAsync(entity, DateTimeOffset.UtcNow.AddYears(100))
+                .GetAwaiter().GetResult();
+            return lockResult.Succeeded;
+        }
+
+        users.SetLockoutEndDateAsync(entity, null).GetAwaiter().GetResult();
+        return true;
+    }
+
+    private bool HasUsersCapability(ZestIdentityUser entity)
+    {
+        var claims = users.GetClaimsAsync(entity).GetAwaiter().GetResult();
+        return claims.Any(c =>
+            c.Type == ZestClaimTypes.Permission
+            && string.Equals(c.Value, ZestPermissions.Users, StringComparison.Ordinal));
+    }
+
+    private static bool IsLockedOut(ZestIdentityUser entity) =>
+        entity.LockoutEnd.HasValue && entity.LockoutEnd.Value > DateTimeOffset.UtcNow;
+
     private void SetPermissionClaims(ZestIdentityUser entity, IReadOnlyList<string> permissions)
     {
         var existing = users.GetClaimsAsync(entity).GetAwaiter().GetResult()
@@ -156,7 +199,8 @@ public sealed class ZestIdentityAdminUserStore(
             entity.UserName ?? entity.Id,
             string.IsNullOrWhiteSpace(entity.DisplayName) ? entity.UserName ?? entity.Id : entity.DisplayName,
             password ?? string.Empty,
-            permissions);
+            permissions,
+            IsEnabled: !IsLockedOut(entity));
     }
 
     private static string Require(string value, string name)

@@ -1231,13 +1231,44 @@ public static class AdminApiEndpoints
                 return Results.BadRequest(new { error = ex.Message });
             }
         });
+
+        usersApi.MapPost("/{userName}/enabled", (
+            string userName,
+            SetUserEnabledRequest? request,
+            ClaimsPrincipal principal,
+            IZestAdminUserStore users,
+            IOptions<ZestAuthOptions> authOptions) =>
+        {
+            if (authOptions.Value.Mode is not (ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity))
+                return Results.Conflict(new { error = "Bu auth modunda kullanıcı yazma kapalı — IdP birincildir." });
+
+            if (request is null)
+                return Results.BadRequest(new { error = "body gerekli (enabled)." });
+
+            if (string.Equals(principal.Identity?.Name, userName, StringComparison.OrdinalIgnoreCase) && !request.Enabled)
+                return Results.BadRequest(new { error = "Oturumdaki kullanıcı kapatılamaz." });
+
+            try
+            {
+                if (!users.SetUserEnabled(userName, request.Enabled))
+                    return Results.NotFound();
+
+                var updated = users.FindByUserName(userName);
+                return updated is null ? Results.NotFound() : Results.Json(ToAdminUserApi(updated));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
     }
 
     private static object ToAdminUserApi(ZestAdminUser user) => new
     {
         userName = user.UserName,
         displayName = user.DisplayName,
-        permissions = user.Permissions
+        permissions = user.Permissions,
+        isEnabled = user.IsEnabled
     };
 
     private sealed record AuthClaimProbeRequest(string? ClaimType, string? ClaimValue);
@@ -1314,6 +1345,8 @@ public static class AdminApiEndpoints
         string? DisplayName,
         string? Password,
         IReadOnlyList<string>? Permissions);
+
+    private sealed record SetUserEnabledRequest(bool Enabled);
 
     private static object ToAdminPageSummary(DynamicPageDocument page) => new
     {
