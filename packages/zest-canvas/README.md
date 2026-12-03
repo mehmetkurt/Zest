@@ -29,12 +29,17 @@ Admin Razor host:
 
 React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 
+## v0.4.0 (Canvas v2)
+
+- **Widget registry** — builtin `heading` / `text` / `image`; `widgets/zest.widget.schema.json`
+- **Undo / redo** — geçmiş yığını + toolbar + Ctrl/Cmd+Z / Shift+Z (yazım birleştirmeli)
+- **Media picker** — Inspector → Admin `/admin/api/media` (aynı kütüphane)
+- **Yok:** widget marketplace, persist API, imzalı kısa ömürlü token
+
 ## v0.3.0 (PreviewHub sync)
 
 - SignalR `/hubs/preview` — `JoinPreviewAsync` / `PushDraftAsync` / `DraftUpdated`
 - Editor draft push (debounce) → preview viewport
-- `/admin/pages/{id}/preview` salt-okunur draft render
-- **Yok:** widget marketplace, persist API, imzalı kısa ömürlü token
 
 ## v0.2.0 (island v1)
 

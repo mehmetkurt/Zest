@@ -1,5 +1,4 @@
-import type { CanvasRow } from "../types/canvas";
-import type { WidgetType } from "../types/canvas";
+import type { CanvasRow, WidgetType } from "../types/canvas";
 import { CellBoard } from "./CellBoard";
 
 interface RowBlockProps {
