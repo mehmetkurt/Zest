@@ -54,7 +54,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
-| Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp** thumb/medium transform + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
+| Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan ekle/çıkar/kaydet) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
@@ -132,7 +132,8 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 - Host varsayılanı: `DiskBlobStorage` (`AddZestDiskBlobStorage` / `AddZestInfrastructure`)
 - Yapılandırma: `Zest:BlobStorage:RootPath` (varsayılan `zest-blobs`; host’lar `../../zest-blobs` paylaşır)
-- ImageSharp thumb/medium varyantları aynı kök altında (`media/{id}/…`); S3 / bulut adaptörü yok
+- ImageSharp **WebP** thumb/medium varyantları aynı kök altında (`media/{id}/v/{thumb|medium}.webp`); S3 / bulut adaptörü yok
+- On-demand regenerate: eksik varyantta `OpenContent` üretir; force için `POST /admin/api/media/{id}/regenerate?force=true`
 - Stub/test: `InMemoryBlobStorage` (`AddZestInfrastructureStubs`)
 
 ### Admin auth (stub)
@@ -158,14 +159,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Widget paketleri + `IWidgetRenderingStrategy` + Callout örneği
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — widget paketleri / strategy IN; marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `02-modules` / `03-themes` / `05-canvas` widget strategy
-- [x] **Module / theme / widget manifest** — örnek `zest.widget.json` (Callout); schema `requiresZest`
+- [x] **README durum tablosu** — Media WebP thumb/medium + on-demand regenerate
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Media WebP + regenerate IN; S3/marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` / `04-admin-frontend` WebP + regenerate
+- [x] **Module / theme / widget manifest** — Media `zest.module.json` **0.5.0**
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.7.0** (callout registry coexist)
-- [x] **Breaking API / sözleşme** — Public canvas render strategy registry üzerinden; builtin HTML davranışı korunur
-- [x] **Solution hijyeni** — `/src/` solution-folder yok; `/Widgets/` solution-folder + örnek paket eklendi
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
+- [x] **Breaking API / sözleşme** — varyant teslimatı JPEG → WebP; `RegenerateVariantsAsync` + `POST …/regenerate`
+- [x] **Solution hijyeni** — `/src/` solution-folder yok; dokunulmadı
 
 ## Notlar
 

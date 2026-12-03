@@ -21,10 +21,21 @@ public interface IMediaLibrary
 
     /// <summary>
     /// Orijinal veya adlandırılmış varyant içeriğini açar.
-    /// <paramref name="variant"/> null/original → kaynak blob; thumb/medium → üretilmiş JPEG.
+    /// <paramref name="variant"/> null/original → kaynak blob; thumb/medium → üretilmiş WebP.
+    /// Eksik varyantta desteklenen görseller için on-demand regenerate dener.
     /// </summary>
     Task<Stream?> OpenContentAsync(
         Guid id,
         string? variant = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Thumb/medium WebP varyantlarını yeniden üretir.
+    /// <paramref name="force"/> false → yalnızca eksik olanlar; true → mevcutları silip hepsini yenile.
+    /// Varlık yoksa null.
+    /// </summary>
+    Task<MediaAssetDocument?> RegenerateVariantsAsync(
+        Guid id,
+        bool force = false,
         CancellationToken cancellationToken = default);
 }

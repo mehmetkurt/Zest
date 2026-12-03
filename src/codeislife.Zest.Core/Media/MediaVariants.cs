@@ -1,11 +1,23 @@
 namespace codeislife.Zest.Core.Media;
 
-/// <summary>Standart görsel varyant adları (thumb / medium / original).</summary>
+/// <summary>Standart görsel varyant adları (thumb / medium / original) + teslimat formatı.</summary>
 public static class MediaVariants
 {
     public const string Original = "original";
     public const string Thumb = "thumb";
     public const string Medium = "medium";
+
+    /// <summary>Varyant teslimat içerik tipi (ImageSharp WebP).</summary>
+    public const string DeliveryContentType = "image/webp";
+
+    /// <summary>Varyant blob uzantısı.</summary>
+    public const string DeliveryExtension = ".webp";
+
+    /// <summary>Eski JPEG varyant uzantısı (temizlik / okuma geriye uyumluluk).</summary>
+    public const string LegacyJpegExtension = ".jpg";
+
+    /// <summary>Eski JPEG içerik tipi.</summary>
+    public const string LegacyJpegContentType = "image/jpeg";
 
     /// <summary>Yükleme sonrası üretilen varsayılan resize profilleri.</summary>
     public static IReadOnlyList<MediaVariantSpec> DefaultImageSpecs { get; } =

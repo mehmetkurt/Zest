@@ -7,7 +7,7 @@
 <section class="zest-media" data-zest-media-library>
     <div class="zest-media-toolbar">
         <p class="zest-lead">
-            Medya kütüphanesi — blob storage + ImageSharp thumb/medium transform + picker.
+            Medya kütüphanesi — disk blob + ImageSharp WebP thumb/medium + on-demand regenerate + picker.
         </p>
         <form class="zest-media-upload" data-zest-media-upload enctype="multipart/form-data">
             <label class="zest-media-upload-label">
@@ -66,6 +66,15 @@
                         <strong class="zest-media-name">@asset.FileName</strong>
                         <span class="zest-media-size">@FormatSize(asset.SizeBytes)</span>
                     </div>
+                    @if (asset.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <button type="button"
+                                class="zest-btn zest-media-regenerate"
+                                data-zest-media-regenerate="@asset.Id"
+                                title="WebP varyantlarını yenile">
+                            Yenile
+                        </button>
+                    }
                     <button type="button"
                             class="zest-btn zest-btn-danger zest-media-delete"
                             data-zest-media-delete="@asset.Id">

@@ -1,14 +1,18 @@
 using codeislife.Zest.Core.Media;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 
 namespace codeislife.Zest.Infrastructure.Media;
 
-/// <summary>ImageSharp tabanlı resize pipeline — thumb/medium JPEG varyantları.</summary>
+/// <summary>ImageSharp tabanlı resize pipeline — thumb/medium WebP varyantları.</summary>
 public sealed class ImageSharpMediaTransformPipeline : IMediaTransformPipeline
 {
-    private static readonly JpegEncoder Jpeg = new() { Quality = 82 };
+    private static readonly WebpEncoder Webp = new()
+    {
+        Quality = 80,
+        FileFormat = WebpFileFormatType.Lossy
+    };
 
     public bool Supports(string contentType) =>
         !string.IsNullOrWhiteSpace(contentType)
@@ -44,14 +48,14 @@ public sealed class ImageSharpMediaTransformPipeline : IMediaTransformPipeline
             }));
 
             var buffer = new MemoryStream();
-            await clone.SaveAsync(buffer, Jpeg, cancellationToken).ConfigureAwait(false);
+            await clone.SaveAsync(buffer, Webp, cancellationToken).ConfigureAwait(false);
             buffer.Position = 0;
 
             results.Add(new MediaTransformResult
             {
                 Variant = name,
-                ContentType = "image/jpeg",
-                FileExtension = ".jpg",
+                ContentType = MediaVariants.DeliveryContentType,
+                FileExtension = MediaVariants.DeliveryExtension,
                 SizeBytes = buffer.Length,
                 Content = buffer
             });

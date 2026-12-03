@@ -77,6 +77,15 @@ function renderCard(asset: MediaAssetDto, { selectable = false } = {}): HTMLLIEl
     li.tabIndex = 0;
     li.classList.add("is-selectable");
   } else {
+    if (isImage(asset.contentType)) {
+      const regen = document.createElement("button");
+      regen.type = "button";
+      regen.className = "zest-btn zest-media-regenerate";
+      regen.dataset.zestMediaRegenerate = asset.id;
+      regen.title = "WebP varyantlarını yenile";
+      regen.textContent = "Yenile";
+      li.appendChild(regen);
+    }
     const del = document.createElement("button");
     del.type = "button";
     del.className = "zest-btn zest-btn-danger zest-media-delete";
@@ -127,6 +136,16 @@ async function deleteAsset(id: string): Promise<void> {
   const response = await fetch(`${apiBase}/${id}`, { method: "DELETE" });
   if (!response.ok && response.status !== 404) {
     throw new Error(`Silme başarısız (${response.status})`);
+  }
+  const assets = await fetchAssets();
+  refreshGrid(assets);
+}
+
+async function regenerateAsset(id: string, force = true): Promise<void> {
+  const qs = force ? "?force=true" : "";
+  const response = await fetch(`${apiBase}/${id}/regenerate${qs}`, { method: "POST" });
+  if (!response.ok) {
+    throw new Error(`Varyant yenileme başarısız (${response.status})`);
   }
   const assets = await fetchAssets();
   refreshGrid(assets);
@@ -213,6 +232,17 @@ export function initMediaLibrary(): void {
   root.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+
+    const regenBtn = target.closest<HTMLElement>("[data-zest-media-regenerate]");
+    if (regenBtn) {
+      const id = regenBtn.getAttribute("data-zest-media-regenerate");
+      if (!id) return;
+      void regenerateAsset(id, true).catch((error: unknown) => {
+        console.error(error);
+        window.alert(error instanceof Error ? error.message : "Yenileme başarısız");
+      });
+      return;
+    }
 
     const deleteBtn = target.closest<HTMLElement>("[data-zest-media-delete]");
     if (deleteBtn) {
