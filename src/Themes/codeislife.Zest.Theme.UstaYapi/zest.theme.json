@@ -1,0 +1,16 @@
+{
+  "id": "Zest.Theme.UstaYapi",
+  "name": "UstaYapi",
+  "version": "0.1.0",
+  "requiresZest": ">=0.1.0",
+  "description": "Müşteri teması — Header / Content / Footer + FloatingContact (tel+WA); Theme.Forge/base değil; marketplace yok",
+  "zones": [
+    { "id": "Header", "displayName": "Header", "role": "header" },
+    { "id": "Content", "displayName": "Content", "role": "content" },
+    { "id": "Footer", "displayName": "Footer", "role": "footer" },
+    { "id": "FloatingContact", "displayName": "Floating Contact", "role": "pane" }
+  ],
+  "assets": [
+    { "path": "/themes/ustayapi/theme.css", "kind": "css" }
+  ]
+}

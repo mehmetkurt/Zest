@@ -1,0 +1,161 @@
+/* Zest.Theme.UstaYapi — thin skin stub (tokens polish next); marketplace yok */
+:root {
+  --zest-ink: #1a1f26;
+  --zest-paper: #e8eaed;
+  --zest-accent: #c8102e;
+  --zest-shell: #12151a;
+  --zest-metal: #8b939c;
+  --zest-line: #c5cad0;
+  --zest-muted: #5a6169;
+  --zest-font: "Barlow Condensed", "Teko", "Segoe UI Condensed", "Arial Narrow", sans-serif;
+  --zest-sans: "IBM Plex Sans", "Source Sans 3", "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body.zest-theme {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--zest-ink);
+  background:
+    radial-gradient(900px 400px at 8% -8%, color-mix(in srgb, var(--zest-metal) 28%, transparent) 0%, transparent 55%),
+    linear-gradient(180deg, #dfe3e8 0%, var(--zest-paper) 42%, #d5d9de 100%);
+  font-family: var(--zest-sans);
+}
+
+.zest-zone {
+  width: min(1080px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.zest-zone--header {
+  padding: 1.5rem 0 1rem;
+  border-bottom: 1px solid var(--zest-line);
+}
+
+.zest-brand {
+  margin: 0;
+  font-family: var(--zest-font);
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--zest-shell);
+}
+
+.zest-tagline {
+  margin: 0.35rem 0 0;
+  color: var(--zest-muted);
+  font-size: 0.95rem;
+}
+
+.zest-zone--content {
+  flex: 1;
+  padding: 2rem 0;
+}
+
+.zest-site-content h1,
+.zest-widget-heading {
+  margin: 0 0 0.75rem;
+  font-family: var(--zest-font);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.zest-site-content p,
+.zest-widget-text {
+  margin: 0 0 1rem;
+  line-height: 1.55;
+  max-width: 42rem;
+}
+
+.zest-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.zest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.zest-cell {
+  flex: 0 1 calc(100% * var(--zest-span, 12) / 12);
+  min-width: min(100%, 12rem);
+}
+
+.zest-widget {
+  margin: 0 0 0.75rem;
+}
+
+.zest-zone--footer {
+  padding: 1.25rem 0 2rem;
+  border-top: 1px solid var(--zest-line);
+  font-size: 0.9rem;
+  background: color-mix(in srgb, var(--zest-shell) 92%, black);
+  color: #c8ced4;
+  width: 100%;
+  max-width: none;
+}
+
+.zest-zone--footer .zest-site-footer,
+.zest-zone--footer > * {
+  width: min(1080px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.zest-theme-meta {
+  font-size: 0.85rem;
+  color: var(--zest-muted);
+}
+
+.zest-zone--pane {
+  padding: 0;
+}
+
+/* FloatingContact — tel + WhatsApp slot stub */
+.zest-zone[data-zone-id="FloatingContact"] {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: auto;
+  margin: 0;
+  z-index: 40;
+}
+
+.zest-floating-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.zest-floating-contact__slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  background: var(--zest-shell);
+  color: #f5f6f7;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--zest-shell) 35%, transparent);
+}
+
+.zest-floating-contact__slot--wa {
+  background: var(--zest-accent);
+}
+
+.zest-pane[data-pane-id="FloatingContact"] {
+  border: 0;
+  padding: 0;
+}

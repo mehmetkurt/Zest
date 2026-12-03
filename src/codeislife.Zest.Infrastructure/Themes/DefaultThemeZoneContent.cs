@@ -93,10 +93,24 @@ public static class DefaultThemeZoneContent
             </footer>
         """;
 
-    private static string RenderPane(ZestThemeZone zone) =>
-        $"""
+    private static string RenderPane(ZestThemeZone zone)
+    {
+        if (string.Equals(zone.Id, "FloatingContact", StringComparison.OrdinalIgnoreCase))
+            return RenderFloatingContactStub();
+
+        return $"""
             <div class="zest-pane" data-pane-id="{Encode(zone.Id)}">
               <p>{Encode(zone.DisplayName ?? zone.Id)} pane stub</p>
+            </div>
+        """;
+    }
+
+    /// <summary>FloatingContact chrome stub — tel + WhatsApp slot (pane assignment override edilebilir).</summary>
+    private static string RenderFloatingContactStub() =>
+        """
+            <div class="zest-pane zest-floating-contact" data-pane-id="FloatingContact" data-floating-contact="true">
+              <a class="zest-floating-contact__slot zest-floating-contact__slot--tel" href="tel:" aria-label="Telefon">Tel</a>
+              <a class="zest-floating-contact__slot zest-floating-contact__slot--wa" href="https://wa.me/" aria-label="WhatsApp" rel="noopener noreferrer">WA</a>
             </div>
         """;
 
