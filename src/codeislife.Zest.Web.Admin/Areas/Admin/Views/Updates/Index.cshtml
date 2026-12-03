@@ -1,0 +1,114 @@
+@model codeislife.Zest.Core.Updates.UpdatePipelineStatus
+@{
+    ViewData["Title"] = "Güncelleme / Yedek";
+    ViewData["Nav"] = "updates";
+}
+
+<section class="zest-forms zest-updates">
+    <p class="zest-lead">
+        Preflight → Backup (DB+blob+content) → Lock → Migrate → Verify.
+        Kör auto-update yok — yalnızca manuel tetik.
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <div class="zest-forms-create">
+        <h2 class="zest-forms-section-title">Durum</h2>
+        <dl class="zest-updates-status">
+            <div>
+                <dt>Kilit</dt>
+                <dd>@(Model.IsLocked ? $"Meşgul ({Model.LockOwner})" : "Boş")</dd>
+            </div>
+            <div>
+                <dt>Quarantine</dt>
+                <dd>@(Model.IsQuarantined ? Model.QuarantineReason : "Yok")</dd>
+            </div>
+            <div>
+                <dt>Ledger</dt>
+                <dd>@Model.AppliedMigrations.Count kayıt</dd>
+            </div>
+        </dl>
+
+        <form method="post" asp-area="Admin" asp-controller="Updates" asp-action="Run" class="zest-updates-actions">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="zest-btn zest-btn-primary" @(Model.IsQuarantined || Model.IsLocked ? "disabled" : null)>
+                Pipeline’ı çalıştır
+            </button>
+        </form>
+
+        @if (Model.IsQuarantined)
+        {
+            <form method="post" asp-area="Admin" asp-controller="Updates" asp-action="ClearQuarantine" class="zest-updates-actions">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="zest-btn">Quarantine temizle</button>
+            </form>
+        }
+    </div>
+
+    <div class="zest-forms-list-wrap">
+        <h2 class="zest-forms-section-title">Uygulanmış migration’lar</h2>
+        @if (Model.AppliedMigrations.Count == 0)
+        {
+            <p class="zest-forms-empty">Henüz ledger kaydı yok.</p>
+        }
+        else
+        {
+            <div class="zest-forms-table-wrap">
+                <table class="zest-forms-table">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Version</th>
+                            <th>Applied (UTC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var entry in Model.AppliedMigrations)
+                    {
+                        <tr>
+                            <td><code>@entry.Id</code></td>
+                            <td>@entry.Version</td>
+                            <td>@entry.AppliedAtUtc.ToString("u")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    @if (Model.LastRun is { } last)
+    {
+        <div class="zest-forms-list-wrap">
+            <h2 class="zest-forms-section-title">Son çalıştırma</h2>
+            <p class="zest-meta">
+                @(last.Succeeded ? "Başarılı" : "Başarısız")
+                · FailedAt=@last.FailedAt
+                @if (!string.IsNullOrWhiteSpace(last.BackupLocation))
+                {
+                    <text>· Backup=@last.BackupLocation</text>
+                }
+                @if (last.Quarantined)
+                {
+                    <text>· Quarantined</text>
+                }
+            </p>
+            <ol class="zest-updates-steps">
+                @foreach (var step in last.Steps)
+                {
+                    <li class="@(step.Succeeded ? "is-ok" : "is-fail")">
+                        <strong>@step.Stage</strong> — @step.Message
+                        <span class="zest-meta">@step.AtUtc.ToString("u")</span>
+                    </li>
+                }
+            </ol>
+        </div>
+    }
+</section>

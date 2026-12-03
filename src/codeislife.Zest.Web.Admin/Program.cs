@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
@@ -211,6 +212,27 @@ app.MapPost("/admin/api/forms/{slug}/submit", async (
     return Results.Created($"/admin/api/forms/{result.Submission!.FormId}/submissions", ToSubmissionApi(result.Submission));
 });
 
+// Update pipeline — yalnızca manuel tetik; startup auto-update yok
+app.MapGet("/admin/api/updates/status", async (IUpdatePipeline pipeline, CancellationToken cancellationToken) =>
+{
+    var status = await pipeline.GetStatusAsync(cancellationToken).ConfigureAwait(false);
+    return Results.Json(ToUpdateStatusApi(status));
+});
+
+app.MapPost("/admin/api/updates/run", async (IUpdatePipeline pipeline, CancellationToken cancellationToken) =>
+{
+    var result = await pipeline.RunAsync(new UpdatePipelineRequest(), cancellationToken).ConfigureAwait(false);
+    return result.Succeeded
+        ? Results.Json(ToUpdateResultApi(result))
+        : Results.Json(ToUpdateResultApi(result), statusCode: StatusCodes.Status409Conflict);
+});
+
+app.MapPost("/admin/api/updates/quarantine/clear", async (IUpdateQuarantine quarantine, CancellationToken cancellationToken) =>
+{
+    await quarantine.ClearAsync(cancellationToken).ConfigureAwait(false);
+    return Results.NoContent();
+});
+
 app.MapAreaControllerRoute(
     name: "admin",
     areaName: "Admin",
@@ -284,6 +306,38 @@ static List<FormFieldRequest> DefaultContactFields() =>
     new FormFieldRequest("email", "E-posta", "Email", true, null, null, 2),
     new FormFieldRequest("message", "Mesaj", "TextArea", true, null, null, 3)
 ];
+
+static object ToUpdateStatusApi(UpdatePipelineStatus status) => new
+{
+    isLocked = status.IsLocked,
+    lockOwner = status.LockOwner,
+    isQuarantined = status.IsQuarantined,
+    quarantineReason = status.QuarantineReason,
+    appliedMigrations = status.AppliedMigrations.Select(e => new
+    {
+        id = e.Id,
+        version = e.Version,
+        appliedAtUtc = e.AppliedAtUtc
+    }),
+    lastRun = status.LastRun is null ? null : ToUpdateResultApi(status.LastRun)
+};
+
+static object ToUpdateResultApi(UpdatePipelineResult result) => new
+{
+    succeeded = result.Succeeded,
+    failedAt = result.FailedAt.ToString(),
+    backupLocation = result.BackupLocation,
+    appliedMigrationIds = result.AppliedMigrationIds,
+    quarantined = result.Quarantined,
+    error = result.Error,
+    steps = result.Steps.Select(s => new
+    {
+        stage = s.Stage.ToString(),
+        succeeded = s.Succeeded,
+        message = s.Message,
+        atUtc = s.AtUtc
+    })
+};
 
 internal sealed record CreateFormRequest(
     string Name,
