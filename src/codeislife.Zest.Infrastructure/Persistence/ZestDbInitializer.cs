@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
@@ -9,11 +10,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Infrastructure.Persistence;
 
 /// <summary>
-/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes/Catalog/PaneAssignments seed.
+/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes/Catalog/PaneAssignments/ActiveTheme seed.
 /// Kör update-pipeline / schema auto-update yok.
 /// </summary>
 public sealed class ZestDbInitializer(
@@ -34,12 +36,14 @@ public sealed class ZestDbInitializer(
         var contentTypes = scope.ServiceProvider.GetRequiredService<IContentTypeRepository>();
         var catalog = scope.ServiceProvider.GetRequiredService<ICatalogEntryRepository>();
         var panes = scope.ServiceProvider.GetRequiredService<IPaneAssignmentRepository>();
+        var activeThemes = scope.ServiceProvider.GetRequiredService<IActiveThemeStore>();
         await SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedQuoteFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
         await SeedCatalogAsync(catalog, cancellationToken).ConfigureAwait(false);
         await SeedPaneAssignmentsAsync(panes, cancellationToken).ConfigureAwait(false);
+        SeedActiveTheme(activeThemes, scope.ServiceProvider);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
@@ -307,5 +311,36 @@ public sealed class ZestDbInitializer(
         {
             // Yarış
         }
+    }
+
+    /// <summary>
+    /// Migrate sonrası store boşsa config/Default yazar — UseZestThemes migrate’den önce soft-fail etmiş olabilir.
+    /// Mevcut Admin SetActive değerini ezmez.
+    /// </summary>
+    public static void SeedActiveTheme(IActiveThemeStore store, IServiceProvider services)
+    {
+        if (!string.IsNullOrWhiteSpace(store.GetActiveThemeId()))
+            return;
+
+        var registry = services.GetService<IZestThemeRegistry>();
+        if (registry is not null)
+        {
+            try
+            {
+                store.SetActiveThemeId(registry.ActiveThemeId);
+                return;
+            }
+            catch (InvalidOperationException)
+            {
+                // Aktif henüz seçilmedi
+            }
+        }
+
+        var options = services.GetService<IOptions<ZestThemeOptions>>()?.Value;
+        var preferred = options?.ActiveThemeId;
+        if (!string.IsNullOrWhiteSpace(preferred))
+            store.SetActiveThemeId(preferred.Trim());
+        else
+            store.SetActiveThemeId("Zest.Theme.Default");
     }
 }

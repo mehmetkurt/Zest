@@ -30,7 +30,7 @@ namespace codeislife.Zest.Infrastructure.Hosting;
 public static class ZestInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Update pipeline + tema + pane assignment + disk blob + disk backup + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/Ledger).
+    /// Update pipeline + tema + pane assignment + aktif tema store + disk blob + disk backup + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/ActiveThemes/Ledger).
     /// </summary>
     public static IServiceCollection AddZestInfrastructure(
         this IServiceCollection services,
@@ -166,6 +166,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
 
         services.TryAddSingleton<IThemeActivationValidator, PassThroughThemeActivationValidator>();
         services.TryAddSingleton<IThemePageRenderer, DefaultThemePageRenderer>();
+        services.TryAddSingleton<IActiveThemeStore, InMemoryActiveThemeStore>();
         services.TryAddSingleton<IPaneAssignmentRepository, InMemoryPaneAssignmentRepository>();
         services.TryAddSingleton<IPaneRegionAssignmentStore, PaneRegionAssignmentStore>();
         services.AddZestWidgets();
@@ -179,7 +180,9 @@ public static class ZestInfrastructureServiceCollectionExtensions
 
         services.TryAddSingleton<IZestThemeRegistry>(sp =>
         {
-            var registry = new ZestThemeRegistry(sp.GetRequiredService<IThemeActivationValidator>());
+            var registry = new ZestThemeRegistry(
+                sp.GetRequiredService<IThemeActivationValidator>(),
+                sp.GetRequiredService<IActiveThemeStore>());
             foreach (var registration in sp.GetServices<IZestThemeRegistration>())
             {
                 var theme = registration.Theme;
@@ -190,14 +193,24 @@ public static class ZestInfrastructureServiceCollectionExtensions
             if (registry.Themes.Count == 0)
                 throw new InvalidOperationException("Hiç tema kayıtlı değil.");
 
-            var options = sp.GetRequiredService<IOptions<ZestThemeOptions>>().Value;
-            var preferred = options.ActiveThemeId;
-            if (!string.IsNullOrWhiteSpace(preferred) && registry.GetTheme(preferred) is not null)
-                registry.SetActive(preferred);
+            // Store'da (Admin→Public paylaşılan) değer varsa onu koru; yoksa config/Default.
+            var store = sp.GetRequiredService<IActiveThemeStore>();
+            var stored = store.GetActiveThemeId();
+            if (!string.IsNullOrWhiteSpace(stored) && registry.GetTheme(stored) is not null)
+            {
+                registry.SetActive(stored);
+            }
             else
             {
-                var defaultTheme = registry.GetTheme("Zest.Theme.Default") ?? registry.Themes[0];
-                registry.SetActive(defaultTheme.Manifest.Id);
+                var options = sp.GetRequiredService<IOptions<ZestThemeOptions>>().Value;
+                var preferred = options.ActiveThemeId;
+                if (!string.IsNullOrWhiteSpace(preferred) && registry.GetTheme(preferred) is not null)
+                    registry.SetActive(preferred);
+                else
+                {
+                    var defaultTheme = registry.GetTheme("Zest.Theme.Default") ?? registry.Themes[0];
+                    registry.SetActive(defaultTheme.Manifest.Id);
+                }
             }
 
             return registry;

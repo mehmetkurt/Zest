@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.ContentTypes;
+using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
@@ -20,7 +21,7 @@ public static class ZestPersistenceServiceCollectionExtensions
     public const string DefaultSqliteConnection = "Data Source=zest.db";
 
     /// <summary>
-    /// EF Core + SQLite kalıcılık: Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments + MigrationLedger.
+    /// EF Core + SQLite kalıcılık: Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/ActiveThemes + MigrationLedger.
     /// Feature in-memory kayıtlarının üzerine yazar (host’ta Features’tan önce çağır).
     /// </summary>
     public static IServiceCollection AddZestPersistence(
@@ -45,6 +46,7 @@ public static class ZestPersistenceServiceCollectionExtensions
         services.AddSingleton<CatalogPublicHtmlRenderer>();
         services.AddSingleton<QuoteFormPublicHtmlRenderer>();
         services.AddSingleton<IPaneAssignmentRepository, EfPaneAssignmentRepository>();
+        services.AddSingleton<IActiveThemeStore, EfActiveThemeStore>();
         services.AddSingleton<IMigrationLedger, EfMigrationLedger>();
         services.AddHostedService<ZestDbInitializer>();
 
