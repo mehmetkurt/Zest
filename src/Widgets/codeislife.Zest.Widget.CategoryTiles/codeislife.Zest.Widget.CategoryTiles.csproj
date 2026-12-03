@@ -8,5 +8,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="zest.widget.json" />
+    <EmbeddedResource Include="templates/widgets/category-tiles.html" LogicalName="zest.widget.templates.category-tiles.html" />
   </ItemGroup>
 </Project>

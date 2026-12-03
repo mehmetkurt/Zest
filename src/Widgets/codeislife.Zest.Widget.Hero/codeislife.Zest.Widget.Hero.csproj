@@ -8,5 +8,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="zest.widget.json" />
+    <EmbeddedResource Include="templates/widgets/hero-slideshow.html" LogicalName="zest.widget.templates.hero-slideshow.html" />
   </ItemGroup>
 </Project>

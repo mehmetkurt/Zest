@@ -1,9 +1,9 @@
 {
   "id": "Zest.Theme.UstaYapi",
   "name": "UstaYapi",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "requiresZest": ">=0.1.0",
-  "description": "Müşteri teması — Galvaniz atölye Public skin (charcoal/steel + accent #C8102E); Header/Content/Footer + FloatingContact; skip-link/a11y + font display=swap; callout widget markup override (templates/widgets); Theme.Forge/base değil; marketplace yok",
+  "description": "Müşteri teması — Galvaniz atölye Public skin (charcoal/steel + accent #C8102E); Header/Content/Footer + FloatingContact; skip-link/a11y + font display=swap; callout + hero-slideshow widget markup override (templates/widgets); Theme.Forge/base değil; marketplace yok",
   "zones": [
     { "id": "Header", "displayName": "Header", "role": "header" },
     { "id": "Content", "displayName": "Content", "role": "content" },

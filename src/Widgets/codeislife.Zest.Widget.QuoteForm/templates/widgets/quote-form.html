@@ -1,0 +1,11 @@
+        <section class="zest-widget-quote-form" data-quote-form="true" data-form-slug="{{formSlug}}" data-product-slug="{{productSlug}}" data-success-message="{{successMessage}}" aria-label="Teklif formu">
+          <header class="zest-widget-quote-form__header">
+            <h1 class="zest-widget-quote-form__heading">{{heading}}</h1>
+            <p class="zest-widget-quote-form__lead">{{lead}}</p>
+          </header>
+{{flashHtml}}
+          <form class="zest-widget-quote-form__form" method="post" action="{{submitAction}}" novalidate>
+{{itemsHtml}}
+          </form>
+{{prefillScript}}
+        </section>

@@ -7,8 +7,9 @@ namespace codeislife.Zest.Widget.Faq;
 /// <summary>
 /// SSS — <c>faq</c> Public HTML (sevkiyat / özel ölçü / montaj).
 /// Native <c>details</c>/<c>summary</c> accordion; JS-lazy gövde yok; sahte yıldız yok.
+/// Liste tekrarları encode-safe <c>itemsHtml</c> fragment (#each yok).
 /// </summary>
-public sealed class FaqWidgetStrategy : WidgetRenderingStrategyBase
+public sealed class FaqWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
     private static readonly FaqItem[] DefaultItems =
     [
@@ -26,32 +27,59 @@ public sealed class FaqWidgetStrategy : WidgetRenderingStrategyBase
             "Teklif Al formunu doldurun veya telefon / WhatsApp ile ulaşın. Ürün sayfasından da doğrudan talep açabilirsiniz.")
     ];
 
-    public override string RenderHtml(string? configJson)
+    public FaqWidgetStrategy()
+        : this(null)
+    {
+    }
+
+    public FaqWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
+        : base(templates)
+    {
+    }
+
+    protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
         var heading = ReadString(configJson, "heading") ?? "Sıkça sorulan sorular";
         var lead = ReadString(configJson, "lead") ??
                    "Sevkiyat, özel ölçü üretim ve yerinde montaj hakkında.";
         var items = ReadItems(configJson);
 
-        var sb = new StringBuilder();
-        sb.AppendLine(
-            """
-                    <section class="zest-widget-faq" data-faq="true" aria-label="Sıkça sorulan sorular">
-            """);
-        sb.Append("                      <header class=\"zest-widget-faq__header\">\n");
-        sb.Append("                        <h2 class=\"zest-widget-faq__heading\">")
-            .Append(Encode(heading))
-            .AppendLine("</h2>");
-        if (!string.IsNullOrWhiteSpace(lead))
+        var leadHtml = string.IsNullOrWhiteSpace(lead)
+            ? string.Empty
+            : $"                        <p class=\"zest-widget-faq__lead\">{Encode(lead)}</p>";
+
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            sb.Append("                        <p class=\"zest-widget-faq__lead\">")
-                .Append(Encode(lead))
-                .AppendLine("</p>");
-        }
+            ["heading"] = Encode(heading),
+            ["leadHtml"] = leadHtml,
+            ["itemsHtml"] = BuildItemsHtml(items)
+        };
+    }
 
-        sb.AppendLine("                      </header>");
-        sb.AppendLine("""                      <div class="zest-widget-faq__list">""");
+    protected override string RenderFallbackHtml(
+        IReadOnlyDictionary<string, string> tokens,
+        string? configJson)
+    {
+        var heading = tokens.GetValueOrDefault("heading") ?? string.Empty;
+        var leadHtml = tokens.GetValueOrDefault("leadHtml") ?? string.Empty;
+        var itemsHtml = tokens.GetValueOrDefault("itemsHtml") ?? string.Empty;
+        return
+            $"""
+                    <section class="zest-widget-faq" data-faq="true" aria-label="Sıkça sorulan sorular">
+                      <header class="zest-widget-faq__header">
+                        <h2 class="zest-widget-faq__heading">{heading}</h2>
+            {leadHtml}
+                      </header>
+                      <div class="zest-widget-faq__list">
+            {itemsHtml}          </div>
+                    </section>
 
+            """;
+    }
+
+    private static string BuildItemsHtml(IReadOnlyList<FaqItem> items)
+    {
+        var sb = new StringBuilder();
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
@@ -67,12 +95,7 @@ public sealed class FaqWidgetStrategy : WidgetRenderingStrategyBase
                 """);
         }
 
-        sb.AppendLine(
-            """
-                      </div>
-                    </section>
-            """);
-        return sb.ToString();
+        return sb.ToString().TrimEnd('\r', '\n');
     }
 
     private static IReadOnlyList<FaqItem> ReadItems(string? configJson)
@@ -165,14 +188,6 @@ public sealed class FaqWidgetStrategy : WidgetRenderingStrategyBase
             return null;
         }
     }
-
-    private static string Encode(string value) =>
-        value
-            .Replace("&", "&amp;", StringComparison.Ordinal)
-            .Replace("<", "&lt;", StringComparison.Ordinal)
-            .Replace(">", "&gt;", StringComparison.Ordinal)
-            .Replace("\"", "&quot;", StringComparison.Ordinal)
-            .Replace("'", "&#39;", StringComparison.Ordinal);
 
     private readonly record struct FaqItem(string Question, string Answer);
 }

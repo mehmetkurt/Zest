@@ -7,8 +7,9 @@ namespace codeislife.Zest.Widget.QuoteForm;
 /// <summary>
 /// Teklif formu — <c>quote-form</c> Public HTML; ürün prefıll + telefon + KVKK checkbox (link hook).
 /// Cart/marketplace yok; gönderim Forms runtime (<c>teklif</c> slug) üzerinden.
+/// Form alanları encode-safe <c>itemsHtml</c> / flash fragment (#each yok).
 /// </summary>
-public sealed class QuoteFormWidgetStrategy : WidgetRenderingStrategyBase
+public sealed class QuoteFormWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
     private const string DefaultFormSlug = "teklif";
     private const string DefaultHeading = "Teklif Al";
@@ -19,7 +20,37 @@ public sealed class QuoteFormWidgetStrategy : WidgetRenderingStrategyBase
     private const string DefaultKvkkLabel = "KVKK aydınlatma metnini okudum ve kabul ediyorum.";
     private const string DefaultSuccess = "Talebiniz alındı. En kısa sürede dönüş yapacağız.";
 
-    public override string RenderHtml(string? configJson)
+    private const string PrefillScript =
+        """
+                      <script>
+                      (function () {
+                        var root = document.currentScript && document.currentScript.closest
+                          ? document.currentScript.closest('[data-quote-form="true"]')
+                          : document.querySelector('[data-quote-form="true"]');
+                        if (!root) return;
+                        var form = root.querySelector('form');
+                        if (!form) return;
+                        var params = new URLSearchParams(window.location.search);
+                        var urun = params.get('urun') || params.get('product') || root.getAttribute('data-product-slug') || '';
+                        var product = form.querySelector('[name="product"]');
+                        if (product && urun && !String(product.value || '').trim()) {
+                          product.value = urun;
+                        }
+                      })();
+                      </script>
+        """;
+
+    public QuoteFormWidgetStrategy()
+        : this(null)
+    {
+    }
+
+    public QuoteFormWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
+        : base(templates)
+    {
+    }
+
+    protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
         var formSlug = ReadString(configJson, "formSlug");
         if (string.IsNullOrWhiteSpace(formSlug))
@@ -66,52 +97,80 @@ public sealed class QuoteFormWidgetStrategy : WidgetRenderingStrategyBase
 
         var errorMessage = ReadString(configJson, "errorMessage") ?? string.Empty;
 
-        var sb = new StringBuilder();
-        sb.Append("""
-                    <section class="zest-widget-quote-form" data-quote-form="true" data-form-slug="
-            """);
-        sb.Append(Encode(formSlug));
-        sb.Append("\" data-product-slug=\"");
-        sb.Append(Encode(productSlug));
-        sb.Append("\" data-success-message=\"");
-        sb.Append(Encode(successMessage));
-        sb.Append("""
-            " aria-label="Teklif formu">
-                      <header class="zest-widget-quote-form__header">
-                        <h1 class="zest-widget-quote-form__heading">
-            """);
-        sb.Append(Encode(heading));
-        sb.Append("""
-            </h1>
-                        <p class="zest-widget-quote-form__lead">
-            """);
-        sb.Append(Encode(lead));
-        sb.Append("""
-            </p>
-                      </header>
-            """);
-
+        var flashHtml = new StringBuilder();
         if (showSuccess)
         {
-            sb.Append("""
+            flashHtml.Append("""
                       <p class="zest-widget-quote-form__flash zest-widget-quote-form__flash--ok" role="status">
             """);
-            sb.Append(Encode(successMessage));
-            sb.Append("</p>\n");
+            flashHtml.Append(Encode(successMessage));
+            flashHtml.Append("</p>");
         }
 
         if (!string.IsNullOrWhiteSpace(errorMessage))
         {
-            sb.Append("""
+            if (flashHtml.Length > 0)
+                flashHtml.Append('\n');
+            flashHtml.Append("""
                       <p class="zest-widget-quote-form__flash zest-widget-quote-form__flash--error" role="alert">
             """);
-            sb.Append(Encode(errorMessage));
-            sb.Append("</p>\n");
+            flashHtml.Append(Encode(errorMessage));
+            flashHtml.Append("</p>");
         }
 
-        sb.Append("                      <form class=\"zest-widget-quote-form__form\" method=\"post\" action=\"");
-        sb.Append(Encode(submitAction));
-        sb.Append("\" novalidate>\n");
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["formSlug"] = Encode(formSlug),
+            ["productSlug"] = Encode(productSlug),
+            ["successMessage"] = Encode(successMessage),
+            ["heading"] = Encode(heading),
+            ["lead"] = Encode(lead),
+            ["flashHtml"] = flashHtml.ToString(),
+            ["submitAction"] = Encode(submitAction),
+            ["itemsHtml"] = BuildFieldsHtml(formSlug, productValue, kvkkLabel, kvkkHref, submitLabel),
+            ["prefillScript"] = PrefillScript.TrimEnd('\r', '\n')
+        };
+    }
+
+    protected override string RenderFallbackHtml(
+        IReadOnlyDictionary<string, string> tokens,
+        string? configJson)
+    {
+        var formSlug = tokens.GetValueOrDefault("formSlug") ?? string.Empty;
+        var productSlug = tokens.GetValueOrDefault("productSlug") ?? string.Empty;
+        var successMessage = tokens.GetValueOrDefault("successMessage") ?? string.Empty;
+        var heading = tokens.GetValueOrDefault("heading") ?? string.Empty;
+        var lead = tokens.GetValueOrDefault("lead") ?? string.Empty;
+        var flashHtml = tokens.GetValueOrDefault("flashHtml") ?? string.Empty;
+        var submitAction = tokens.GetValueOrDefault("submitAction") ?? string.Empty;
+        var itemsHtml = tokens.GetValueOrDefault("itemsHtml") ?? string.Empty;
+        var prefillScript = tokens.GetValueOrDefault("prefillScript") ?? string.Empty;
+
+        var flashBlock = string.IsNullOrEmpty(flashHtml) ? string.Empty : flashHtml + "\n";
+
+        return
+            $"""
+                    <section class="zest-widget-quote-form" data-quote-form="true" data-form-slug="{formSlug}" data-product-slug="{productSlug}" data-success-message="{successMessage}" aria-label="Teklif formu">
+                      <header class="zest-widget-quote-form__header">
+                        <h1 class="zest-widget-quote-form__heading">{heading}</h1>
+                        <p class="zest-widget-quote-form__lead">{lead}</p>
+                      </header>
+            {flashBlock}          <form class="zest-widget-quote-form__form" method="post" action="{submitAction}" novalidate>
+            {itemsHtml}          </form>
+            {prefillScript}
+                    </section>
+
+            """;
+    }
+
+    private static string BuildFieldsHtml(
+        string formSlug,
+        string productValue,
+        string kvkkLabel,
+        string kvkkHref,
+        string submitLabel)
+    {
+        var sb = new StringBuilder();
         sb.Append("                        <input type=\"hidden\" name=\"formSlug\" value=\"");
         sb.Append(Encode(formSlug));
         sb.Append("\" />\n");
@@ -142,32 +201,9 @@ public sealed class QuoteFormWidgetStrategy : WidgetRenderingStrategyBase
 
         sb.Append("                        <button type=\"submit\" class=\"zest-widget-quote-form__submit\">");
         sb.Append(Encode(submitLabel));
-        sb.Append("</button>\n");
-        sb.Append("                      </form>\n");
+        sb.Append("</button>");
 
-        // Prefill from ?urun= without emptying SSR fields (M12).
-        sb.Append("""
-                      <script>
-                      (function () {
-                        var root = document.currentScript && document.currentScript.closest
-                          ? document.currentScript.closest('[data-quote-form="true"]')
-                          : document.querySelector('[data-quote-form="true"]');
-                        if (!root) return;
-                        var form = root.querySelector('form');
-                        if (!form) return;
-                        var params = new URLSearchParams(window.location.search);
-                        var urun = params.get('urun') || params.get('product') || root.getAttribute('data-product-slug') || '';
-                        var product = form.querySelector('[name="product"]');
-                        if (product && urun && !String(product.value || '').trim()) {
-                          product.value = urun;
-                        }
-                      })();
-                      </script>
-                    </section>
-
-            """);
-
-        return sb.ToString();
+        return sb.ToString().TrimEnd('\r', '\n');
     }
 
     private static void AppendField(
@@ -271,12 +307,4 @@ public sealed class QuoteFormWidgetStrategy : WidgetRenderingStrategyBase
             return null;
         }
     }
-
-    private static string Encode(string value) =>
-        value
-            .Replace("&", "&amp;", StringComparison.Ordinal)
-            .Replace("<", "&lt;", StringComparison.Ordinal)
-            .Replace(">", "&gt;", StringComparison.Ordinal)
-            .Replace("\"", "&quot;", StringComparison.Ordinal)
-            .Replace("'", "&#39;", StringComparison.Ordinal);
 }

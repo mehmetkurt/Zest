@@ -2,10 +2,20 @@ using codeislife.Zest.Core.Widgets;
 
 namespace codeislife.Zest.Infrastructure.Widgets.Builtin;
 
-/// <summary>Builtin <c>heading</c> — Public HTML.</summary>
-public sealed class HeadingWidgetStrategy : IWidgetRenderingStrategy
+/// <summary>Builtin <c>heading</c> — Public HTML (şablon + tema override).</summary>
+public sealed class HeadingWidgetStrategy : TemplatedWidgetRenderingStrategyBase
 {
-    public ZestWidgetManifest Manifest { get; } = new()
+    public HeadingWidgetStrategy()
+        : this(null)
+    {
+    }
+
+    public HeadingWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
+        : base(templates)
+    {
+    }
+
+    public override ZestWidgetManifest Manifest { get; } = new()
     {
         Id = "heading",
         Version = "0.1.0",
@@ -18,11 +28,20 @@ public sealed class HeadingWidgetStrategy : IWidgetRenderingStrategy
         ]
     };
 
-    public string WidgetType => Manifest.Id;
-
-    public string RenderHtml(string? configJson)
+    protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
         var text = WidgetConfigJson.ReadString(configJson, "text") ?? string.Empty;
-        return $"        <h1 class=\"zest-widget-heading\">{WidgetConfigJson.Encode(text)}</h1>\n";
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["text"] = Encode(text)
+        };
+    }
+
+    protected override string RenderFallbackHtml(
+        IReadOnlyDictionary<string, string> tokens,
+        string? configJson)
+    {
+        var text = tokens.GetValueOrDefault("text") ?? string.Empty;
+        return $"        <h1 class=\"zest-widget-heading\">{text}</h1>\n";
     }
 }

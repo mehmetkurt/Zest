@@ -7,8 +7,9 @@ namespace codeislife.Zest.Widget.TrustCounters;
 /// <summary>
 /// Güven sayaçları — <c>trust-counters</c> Public HTML.
 /// Gerçek içerik yuvaları (değer + etiket); sahte yıldız / rating yok.
+/// Liste tekrarları encode-safe <c>itemsHtml</c> fragment (#each yok).
 /// </summary>
-public sealed class TrustCountersWidgetStrategy : WidgetRenderingStrategyBase
+public sealed class TrustCountersWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
     private static readonly Counter[] DefaultCounters =
     [
@@ -17,32 +18,59 @@ public sealed class TrustCountersWidgetStrategy : WidgetRenderingStrategyBase
         new("Montaj", "Yerinde kurulum", "")
     ];
 
-    public override string RenderHtml(string? configJson)
+    public TrustCountersWidgetStrategy()
+        : this(null)
+    {
+    }
+
+    public TrustCountersWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
+        : base(templates)
+    {
+    }
+
+    protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
         var heading = ReadString(configJson, "heading") ?? "Neden biz?";
         var lead = ReadString(configJson, "lead") ??
                    "Ölçüye göre imalat, yerinde montaj ve Türkiye geneli sevkiyat.";
         var counters = ReadCounters(configJson);
 
-        var sb = new StringBuilder();
-        sb.AppendLine(
-            """
-                    <section class="zest-widget-trust-counters" data-trust-counters="true" aria-label="Güven göstergeleri">
-            """);
-        sb.Append("                      <header class=\"zest-widget-trust-counters__header\">\n");
-        sb.Append("                        <h2 class=\"zest-widget-trust-counters__heading\">")
-            .Append(Encode(heading))
-            .AppendLine("</h2>");
-        if (!string.IsNullOrWhiteSpace(lead))
+        var leadHtml = string.IsNullOrWhiteSpace(lead)
+            ? string.Empty
+            : $"                        <p class=\"zest-widget-trust-counters__lead\">{Encode(lead)}</p>";
+
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            sb.Append("                        <p class=\"zest-widget-trust-counters__lead\">")
-                .Append(Encode(lead))
-                .AppendLine("</p>");
-        }
+            ["heading"] = Encode(heading),
+            ["leadHtml"] = leadHtml,
+            ["itemsHtml"] = BuildItemsHtml(counters)
+        };
+    }
 
-        sb.AppendLine("                      </header>");
-        sb.AppendLine("""                      <ul class="zest-widget-trust-counters__grid">""");
+    protected override string RenderFallbackHtml(
+        IReadOnlyDictionary<string, string> tokens,
+        string? configJson)
+    {
+        var heading = tokens.GetValueOrDefault("heading") ?? string.Empty;
+        var leadHtml = tokens.GetValueOrDefault("leadHtml") ?? string.Empty;
+        var itemsHtml = tokens.GetValueOrDefault("itemsHtml") ?? string.Empty;
+        return
+            $"""
+                    <section class="zest-widget-trust-counters" data-trust-counters="true" aria-label="Güven göstergeleri">
+                      <header class="zest-widget-trust-counters__header">
+                        <h2 class="zest-widget-trust-counters__heading">{heading}</h2>
+            {leadHtml}
+                      </header>
+                      <ul class="zest-widget-trust-counters__grid">
+            {itemsHtml}          </ul>
+                    </section>
 
+            """;
+    }
+
+    private static string BuildItemsHtml(IReadOnlyList<Counter> counters)
+    {
+        var sb = new StringBuilder();
         for (var i = 0; i < counters.Count; i++)
         {
             var c = counters[i];
@@ -62,12 +90,7 @@ public sealed class TrustCountersWidgetStrategy : WidgetRenderingStrategyBase
             sb.AppendLine("                                  </li>");
         }
 
-        sb.AppendLine(
-            """
-                      </ul>
-                    </section>
-            """);
-        return sb.ToString();
+        return sb.ToString().TrimEnd('\r', '\n');
     }
 
     private static IReadOnlyList<Counter> ReadCounters(string? configJson)
@@ -161,14 +184,6 @@ public sealed class TrustCountersWidgetStrategy : WidgetRenderingStrategyBase
             return null;
         }
     }
-
-    private static string Encode(string value) =>
-        value
-            .Replace("&", "&amp;", StringComparison.Ordinal)
-            .Replace("<", "&lt;", StringComparison.Ordinal)
-            .Replace(">", "&gt;", StringComparison.Ordinal)
-            .Replace("\"", "&quot;", StringComparison.Ordinal)
-            .Replace("'", "&#39;", StringComparison.Ordinal);
 
     private readonly record struct Counter(string Value, string Label, string Hint);
 }

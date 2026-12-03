@@ -7,8 +7,9 @@ namespace codeislife.Zest.Widget.ProjectGallery;
 /// <summary>
 /// Proje galerisi — <c>project-gallery</c> Public HTML.
 /// Gerçek kurulum foto yuvaları; sahte yıldız / rating yok.
+/// Liste tekrarları encode-safe <c>itemsHtml</c> fragment (#each yok).
 /// </summary>
-public sealed class ProjectGalleryWidgetStrategy : WidgetRenderingStrategyBase
+public sealed class ProjectGalleryWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
     private static readonly GalleryItem[] DefaultItems =
     [
@@ -17,32 +18,59 @@ public sealed class ProjectGalleryWidgetStrategy : WidgetRenderingStrategyBase
         new("Ahır ekipman seti", "Türkiye geneli sevkiyat", "", "Ahır ekipman seti", "")
     ];
 
-    public override string RenderHtml(string? configJson)
+    public ProjectGalleryWidgetStrategy()
+        : this(null)
+    {
+    }
+
+    public ProjectGalleryWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
+        : base(templates)
+    {
+    }
+
+    protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
         var heading = ReadString(configJson, "heading") ?? "Projelerimiz";
         var lead = ReadString(configJson, "lead") ??
                    "Müşteri ahırında yerinde montaj ve kurulum örnekleri.";
         var items = ReadItems(configJson);
 
-        var sb = new StringBuilder();
-        sb.AppendLine(
-            """
-                    <section class="zest-widget-project-gallery" data-project-gallery="true" aria-label="Proje galerisi">
-            """);
-        sb.Append("                      <header class=\"zest-widget-project-gallery__header\">\n");
-        sb.Append("                        <h2 class=\"zest-widget-project-gallery__heading\">")
-            .Append(Encode(heading))
-            .AppendLine("</h2>");
-        if (!string.IsNullOrWhiteSpace(lead))
+        var leadHtml = string.IsNullOrWhiteSpace(lead)
+            ? string.Empty
+            : $"                        <p class=\"zest-widget-project-gallery__lead\">{Encode(lead)}</p>";
+
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            sb.Append("                        <p class=\"zest-widget-project-gallery__lead\">")
-                .Append(Encode(lead))
-                .AppendLine("</p>");
-        }
+            ["heading"] = Encode(heading),
+            ["leadHtml"] = leadHtml,
+            ["itemsHtml"] = BuildItemsHtml(items)
+        };
+    }
 
-        sb.AppendLine("                      </header>");
-        sb.AppendLine("""                      <ul class="zest-widget-project-gallery__grid">""");
+    protected override string RenderFallbackHtml(
+        IReadOnlyDictionary<string, string> tokens,
+        string? configJson)
+    {
+        var heading = tokens.GetValueOrDefault("heading") ?? string.Empty;
+        var leadHtml = tokens.GetValueOrDefault("leadHtml") ?? string.Empty;
+        var itemsHtml = tokens.GetValueOrDefault("itemsHtml") ?? string.Empty;
+        return
+            $"""
+                    <section class="zest-widget-project-gallery" data-project-gallery="true" aria-label="Proje galerisi">
+                      <header class="zest-widget-project-gallery__header">
+                        <h2 class="zest-widget-project-gallery__heading">{heading}</h2>
+            {leadHtml}
+                      </header>
+                      <ul class="zest-widget-project-gallery__grid">
+            {itemsHtml}          </ul>
+                    </section>
 
+            """;
+    }
+
+    private static string BuildItemsHtml(IReadOnlyList<GalleryItem> items)
+    {
+        var sb = new StringBuilder();
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
@@ -96,12 +124,7 @@ public sealed class ProjectGalleryWidgetStrategy : WidgetRenderingStrategyBase
             sb.AppendLine("                                  </li>");
         }
 
-        sb.AppendLine(
-            """
-                      </ul>
-                    </section>
-            """);
-        return sb.ToString();
+        return sb.ToString().TrimEnd('\r', '\n');
     }
 
     private static IReadOnlyList<GalleryItem> ReadItems(string? configJson)
@@ -196,14 +219,6 @@ public sealed class ProjectGalleryWidgetStrategy : WidgetRenderingStrategyBase
             return null;
         }
     }
-
-    private static string Encode(string value) =>
-        value
-            .Replace("&", "&amp;", StringComparison.Ordinal)
-            .Replace("<", "&lt;", StringComparison.Ordinal)
-            .Replace(">", "&gt;", StringComparison.Ordinal)
-            .Replace("\"", "&quot;", StringComparison.Ordinal)
-            .Replace("'", "&#39;", StringComparison.Ordinal);
 
     private readonly record struct GalleryItem(
         string Title,

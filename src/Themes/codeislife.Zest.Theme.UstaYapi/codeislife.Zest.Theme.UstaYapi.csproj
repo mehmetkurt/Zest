@@ -9,5 +9,6 @@
   <ItemGroup>
     <EmbeddedResource Include="zest.theme.json" />
     <EmbeddedResource Include="templates/widgets/callout.html" LogicalName="zest.widget.templates.callout.html" />
+    <EmbeddedResource Include="templates/widgets/hero-slideshow.html" LogicalName="zest.widget.templates.hero-slideshow.html" />
   </ItemGroup>
 </Project>
