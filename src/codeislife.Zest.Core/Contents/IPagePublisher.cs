@@ -4,6 +4,7 @@ namespace codeislife.Zest.Core.Contents;
 
 /// <summary>
 /// Yayın yüzeyi — draft’ı live’a yükseltir; Save ile karıştırılmaz.
+/// Publish/Unpublish Admin API; live okuma Content API.
 /// </summary>
 public interface IPagePublisher
 {
@@ -18,4 +19,7 @@ public interface IPagePublisher
 
     /// <summary>Yalnızca yayınlanmış (live) gövde; draft değil.</summary>
     Task<DynamicPageDocument?> GetLiveAsync(Guid pageId, CancellationToken cancellationToken = default);
+
+    /// <summary>Content API — slug ile yalnızca yayınlanmış gövde; draft satırları yok.</summary>
+    Task<DynamicPageDocument?> GetLiveBySlugAsync(string slug, CancellationToken cancellationToken = default);
 }

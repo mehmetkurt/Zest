@@ -1,0 +1,507 @@
+using codeislife.Zest.Core.Api;
+using codeislife.Zest.Core.Canvas;
+using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Updates;
+
+namespace codeislife.Zest.Web.Admin.Api;
+
+/// <summary>
+/// Admin API Minimal endpoints — <see cref="ZestApiSurfaces.AdminPrefix"/>.
+/// Draft / publish / yönetim; Content API ile karıştırılmaz.
+/// </summary>
+public static class AdminApiEndpoints
+{
+    public static IEndpointRouteBuilder MapZestAdminApi(this IEndpointRouteBuilder app)
+    {
+        var api = app.MapGroup(ZestApiSurfaces.AdminPrefix);
+
+        MapFeatures(api);
+        MapPages(api);
+        MapMedia(api);
+        MapForms(api);
+        MapUpdates(api);
+
+        return app;
+    }
+
+    private static void MapFeatures(RouteGroupBuilder api)
+    {
+        api.MapGet("/features", (IZestFeatureRegistry registry) =>
+            Results.Json(registry.Features.Select(f => new
+            {
+                id = f.Manifest.Id,
+                name = f.Manifest.Name,
+                version = f.Manifest.Version,
+                state = registry.GetState(f.Manifest.Id).ToString()
+            })));
+    }
+
+    private static void MapPages(RouteGroupBuilder api)
+    {
+        api.MapGet("/pages", async (IPageDraftEditor drafts, CancellationToken cancellationToken) =>
+        {
+            var pages = await drafts.ListDraftsAsync(cancellationToken).ConfigureAwait(false);
+            return Results.Json(pages.Select(ToAdminPageSummary));
+        });
+
+        api.MapGet("/pages/{id:guid}", async (Guid id, IPageDraftEditor drafts, CancellationToken cancellationToken) =>
+        {
+            var page = await drafts.GetDraftAsync(id, cancellationToken).ConfigureAwait(false);
+            return page is null ? Results.NotFound() : Results.Json(ToAdminPage(page));
+        });
+
+        api.MapPost("/pages", async (CreatePageRequest? request, IPageDraftEditor drafts, CancellationToken cancellationToken) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.Title))
+                return Results.BadRequest(new { error = "title gerekli." });
+
+            try
+            {
+                var created = await drafts.CreateAsync(request.Title, request.Slug, cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Created($"{ZestApiSurfaces.AdminPrefix}/pages/{created.Id}", ToAdminPage(created));
+            }
+            catch (ArgumentException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        api.MapPut("/pages/{id:guid}/draft", async (
+            Guid id,
+            SaveDraftRequest? request,
+            IPageDraftEditor drafts,
+            CancellationToken cancellationToken) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Slug))
+                return Results.BadRequest(new { error = "title ve slug gerekli." });
+
+            try
+            {
+                var saved = await drafts.SaveDraftAsync(
+                        id,
+                        request.Title,
+                        request.Slug,
+                        request.Rows ?? [],
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Json(ToAdminPage(saved));
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.NotFound();
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        api.MapPost("/pages/{id:guid}/publish", async (
+            Guid id,
+            PublishPageRequest? request,
+            IPagePublisher publisher,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                var revision = await publisher.PublishAsync(id, request?.Note, cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Json(new
+                {
+                    id = revision.Id,
+                    pageId = revision.PageId,
+                    number = revision.Number,
+                    title = revision.Title,
+                    slug = revision.Slug,
+                    note = revision.Note,
+                    createdAtUtc = revision.CreatedAtUtc
+                });
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.NotFound();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        api.MapPost("/pages/{id:guid}/unpublish", async (
+            Guid id,
+            IPagePublisher publisher,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                await publisher.UnpublishAsync(id, cancellationToken).ConfigureAwait(false);
+                return Results.NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.NotFound();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+    }
+
+    private static void MapMedia(RouteGroupBuilder api)
+    {
+        api.MapGet("/media", async (IMediaLibrary library, CancellationToken cancellationToken) =>
+        {
+            var assets = await library.ListAsync(cancellationToken).ConfigureAwait(false);
+            return Results.Json(assets.Select(ToMediaApi));
+        });
+
+        api.MapGet("/media/{id:guid}", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>
+        {
+            var asset = await library.GetAsync(id, cancellationToken).ConfigureAwait(false);
+            return asset is null ? Results.NotFound() : Results.Json(ToMediaApi(asset));
+        });
+
+        api.MapGet("/media/{id:guid}/content", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>
+        {
+            var asset = await library.GetAsync(id, cancellationToken).ConfigureAwait(false);
+            if (asset is null)
+                return Results.NotFound();
+
+            var stream = await library.OpenContentAsync(id, cancellationToken).ConfigureAwait(false);
+            if (stream is null)
+                return Results.NotFound();
+
+            return Results.File(stream, asset.ContentType, fileDownloadName: asset.FileName, enableRangeProcessing: true);
+        });
+
+        api.MapPost("/media", async (HttpRequest request, IMediaLibrary library, CancellationToken cancellationToken) =>
+        {
+            if (!request.HasFormContentType)
+                return Results.BadRequest(new { error = "multipart/form-data bekleniyor." });
+
+            var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+            var file = form.Files.GetFile("file") ?? form.Files.FirstOrDefault();
+            if (file is null || file.Length == 0)
+                return Results.BadRequest(new { error = "Dosya gerekli." });
+
+            var altText = form["altText"].FirstOrDefault();
+            var title = form["title"].FirstOrDefault();
+
+            await using var stream = file.OpenReadStream();
+            var asset = await library.UploadAsync(
+                    file.FileName,
+                    string.IsNullOrWhiteSpace(file.ContentType) ? "application/octet-stream" : file.ContentType,
+                    stream,
+                    title,
+                    altText,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            return Results.Created($"{ZestApiSurfaces.AdminPrefix}/media/{asset.Id}", ToMediaApi(asset));
+        });
+
+        api.MapDelete("/media/{id:guid}", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>
+        {
+            var deleted = await library.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+            return deleted ? Results.NoContent() : Results.NotFound();
+        });
+    }
+
+    private static void MapForms(RouteGroupBuilder api)
+    {
+        api.MapGet("/forms", async (IFormRuntime forms, CancellationToken cancellationToken) =>
+        {
+            var definitions = await forms.ListDefinitionsAsync(cancellationToken).ConfigureAwait(false);
+            return Results.Json(definitions.Select(ToFormApi));
+        });
+
+        api.MapGet("/forms/{id:guid}", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
+        {
+            var definition = await forms.GetDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
+            return definition is null ? Results.NotFound() : Results.Json(ToFormApi(definition));
+        });
+
+        api.MapPost("/forms", async (CreateFormRequest? request, IFormRuntime forms, CancellationToken cancellationToken) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.Name))
+                return Results.BadRequest(new { error = "name gerekli." });
+
+            var fields = (request.Fields is { Count: > 0 } ? request.Fields : DefaultContactFields())
+                .Select(ToFieldInput)
+                .ToList();
+
+            try
+            {
+                var created = await forms.CreateDefinitionAsync(
+                        request.Name,
+                        request.Slug,
+                        request.Description,
+                        fields,
+                        request.Publish,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Created($"{ZestApiSurfaces.AdminPrefix}/forms/{created.Id}", ToFormApi(created));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        api.MapPut("/forms/{id:guid}", async (Guid id, UpdateFormRequest? request, IFormRuntime forms, CancellationToken cancellationToken) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.Name))
+                return Results.BadRequest(new { error = "name gerekli." });
+            if (request.Fields is null || request.Fields.Count == 0)
+                return Results.BadRequest(new { error = "fields gerekli." });
+
+            try
+            {
+                var updated = await forms.UpdateDefinitionAsync(
+                        id,
+                        request.Name,
+                        request.Slug,
+                        request.Description,
+                        request.Fields.Select(ToFieldInput).ToList(),
+                        request.Publish,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return updated is null ? Results.NotFound() : Results.Json(ToFormApi(updated));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        api.MapDelete("/forms/{id:guid}", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
+        {
+            var deleted = await forms.DeleteDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
+            return deleted ? Results.NoContent() : Results.NotFound();
+        });
+
+        api.MapGet("/forms/{id:guid}/submissions", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
+        {
+            var definition = await forms.GetDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
+            if (definition is null)
+                return Results.NotFound();
+
+            var submissions = await forms.ListSubmissionsAsync(id, cancellationToken).ConfigureAwait(false);
+            return Results.Json(submissions.Select(ToSubmissionApi));
+        });
+
+        // Admin smoke — Content submit Public Content API’de
+        api.MapPost("/forms/{slug}/submit", async (
+            string slug,
+            HttpRequest request,
+            IFormRuntime forms,
+            CancellationToken cancellationToken) =>
+        {
+            IReadOnlyDictionary<string, string?> values;
+            if (request.HasFormContentType)
+            {
+                var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+                values = form.ToDictionary(
+                    kv => kv.Key,
+                    kv => (string?)kv.Value.ToString(),
+                    StringComparer.OrdinalIgnoreCase);
+            }
+            else
+            {
+                var body = await request.ReadFromJsonAsync<Dictionary<string, string?>>(cancellationToken: cancellationToken)
+                    .ConfigureAwait(false);
+                if (body is null)
+                    return Results.BadRequest(new { error = "JSON veya form-urlencoded body bekleniyor." });
+                values = body;
+            }
+
+            var result = await forms.SubmitAsync(slug, values, cancellationToken).ConfigureAwait(false);
+            if (!result.Succeeded)
+                return Results.ValidationProblem(result.Errors.ToDictionary(kv => kv.Key, kv => new[] { kv.Value }));
+
+            return Results.Created(
+                $"{ZestApiSurfaces.AdminPrefix}/forms/{result.Submission!.FormId}/submissions",
+                ToSubmissionApi(result.Submission));
+        });
+    }
+
+    private static void MapUpdates(RouteGroupBuilder api)
+    {
+        api.MapGet("/updates/status", async (IUpdatePipeline pipeline, CancellationToken cancellationToken) =>
+        {
+            var status = await pipeline.GetStatusAsync(cancellationToken).ConfigureAwait(false);
+            return Results.Json(ToUpdateStatusApi(status));
+        });
+
+        api.MapPost("/updates/run", async (IUpdatePipeline pipeline, CancellationToken cancellationToken) =>
+        {
+            var result = await pipeline.RunAsync(new UpdatePipelineRequest(), cancellationToken).ConfigureAwait(false);
+            return result.Succeeded
+                ? Results.Json(ToUpdateResultApi(result))
+                : Results.Json(ToUpdateResultApi(result), statusCode: StatusCodes.Status409Conflict);
+        });
+
+        api.MapPost("/updates/quarantine/clear", async (IUpdateQuarantine quarantine, CancellationToken cancellationToken) =>
+        {
+            await quarantine.ClearAsync(cancellationToken).ConfigureAwait(false);
+            return Results.NoContent();
+        });
+    }
+
+    private static object ToAdminPageSummary(DynamicPageDocument page) => new
+    {
+        id = page.Id,
+        title = page.Title,
+        slug = page.Slug,
+        status = page.Status.ToString(),
+        hasUnpublishedChanges = page.HasUnpublishedChanges,
+        latestRevisionNumber = page.LatestRevisionNumber,
+        updatedAtUtc = page.UpdatedAtUtc,
+        publishedAtUtc = page.PublishedAtUtc
+    };
+
+    private static object ToAdminPage(DynamicPageDocument page) => new
+    {
+        id = page.Id,
+        title = page.Title,
+        slug = page.Slug,
+        status = page.Status.ToString(),
+        hasUnpublishedChanges = page.HasUnpublishedChanges,
+        draftRows = page.DraftRows,
+        liveRows = page.LiveRows,
+        latestRevisionNumber = page.LatestRevisionNumber,
+        createdAtUtc = page.CreatedAtUtc,
+        updatedAtUtc = page.UpdatedAtUtc,
+        publishedAtUtc = page.PublishedAtUtc
+    };
+
+    private static object ToMediaApi(MediaAssetDocument asset) => new
+    {
+        id = asset.Id,
+        fileName = asset.FileName,
+        contentType = asset.ContentType,
+        sizeBytes = asset.SizeBytes,
+        blobPath = asset.BlobPath,
+        title = asset.Title,
+        altText = asset.AltText,
+        contentUrl = asset.ContentUrl,
+        createdAtUtc = asset.CreatedAtUtc,
+        updatedAtUtc = asset.UpdatedAtUtc
+    };
+
+    private static object ToFormApi(FormDefinitionDocument form) => new
+    {
+        id = form.Id,
+        name = form.Name,
+        slug = form.Slug,
+        description = form.Description,
+        isPublished = form.IsPublished,
+        fields = form.Fields.Select(f => new
+        {
+            key = f.Key,
+            label = f.Label,
+            fieldType = f.FieldType.ToString(),
+            required = f.Required,
+            placeholder = f.Placeholder,
+            options = f.Options,
+            sortOrder = f.SortOrder
+        }),
+        createdAtUtc = form.CreatedAtUtc,
+        updatedAtUtc = form.UpdatedAtUtc
+    };
+
+    private static object ToSubmissionApi(FormSubmissionDocument submission) => new
+    {
+        id = submission.Id,
+        formId = submission.FormId,
+        formSlug = submission.FormSlug,
+        values = submission.Values,
+        submittedAtUtc = submission.SubmittedAtUtc
+    };
+
+    private static FormFieldInput ToFieldInput(FormFieldRequest field) => new()
+    {
+        Key = field.Key,
+        Label = field.Label,
+        FieldType = Enum.TryParse<FormFieldType>(field.FieldType, ignoreCase: true, out var type)
+            ? type
+            : FormFieldType.Text,
+        Required = field.Required,
+        Placeholder = field.Placeholder,
+        Options = field.Options,
+        SortOrder = field.SortOrder
+    };
+
+    private static List<FormFieldRequest> DefaultContactFields() =>
+    [
+        new FormFieldRequest("name", "Ad Soyad", "Text", true, null, null, 1),
+        new FormFieldRequest("email", "E-posta", "Email", true, null, null, 2),
+        new FormFieldRequest("message", "Mesaj", "TextArea", true, null, null, 3)
+    ];
+
+    private static object ToUpdateStatusApi(UpdatePipelineStatus status) => new
+    {
+        isLocked = status.IsLocked,
+        lockOwner = status.LockOwner,
+        isQuarantined = status.IsQuarantined,
+        quarantineReason = status.QuarantineReason,
+        appliedMigrations = status.AppliedMigrations.Select(e => new
+        {
+            id = e.Id,
+            version = e.Version,
+            appliedAtUtc = e.AppliedAtUtc
+        }),
+        lastRun = status.LastRun is null ? null : ToUpdateResultApi(status.LastRun)
+    };
+
+    private static object ToUpdateResultApi(UpdatePipelineResult result) => new
+    {
+        succeeded = result.Succeeded,
+        failedAt = result.FailedAt.ToString(),
+        backupLocation = result.BackupLocation,
+        appliedMigrationIds = result.AppliedMigrationIds,
+        quarantined = result.Quarantined,
+        error = result.Error,
+        steps = result.Steps.Select(s => new
+        {
+            stage = s.Stage.ToString(),
+            succeeded = s.Succeeded,
+            message = s.Message,
+            atUtc = s.AtUtc
+        })
+    };
+
+    private sealed record CreatePageRequest(string Title, string? Slug = null);
+
+    private sealed record SaveDraftRequest(string Title, string Slug, IReadOnlyList<CanvasRow>? Rows = null);
+
+    private sealed record PublishPageRequest(string? Note = null);
+
+    private sealed record CreateFormRequest(
+        string Name,
+        string? Slug,
+        string? Description,
+        bool Publish = true,
+        IReadOnlyList<FormFieldRequest>? Fields = null);
+
+    private sealed record UpdateFormRequest(
+        string Name,
+        string? Slug,
+        string? Description,
+        bool? Publish,
+        IReadOnlyList<FormFieldRequest> Fields);
+
+    private sealed record FormFieldRequest(
+        string Key,
+        string Label,
+        string? FieldType = "Text",
+        bool Required = false,
+        string? Placeholder = null,
+        IReadOnlyList<string>? Options = null,
+        int SortOrder = 0);
+}
