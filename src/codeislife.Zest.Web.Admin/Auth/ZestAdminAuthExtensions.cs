@@ -2,17 +2,23 @@ using System.Security.Claims;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Infrastructure.Auth;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace codeislife.Zest.Web.Admin.Auth;
 
 /// <summary>
-/// Cookie tabanlı Admin kimlik stub'ı + yüzey capability policy'leri.
-/// Prod IdP / ASP.NET Identity zorunlu değil (MVP); Staff≠Audience OUT.
+/// Admin kimlik iskeleti: varsayılan cookie stub; yapılandırılabilir OpenID Connect / ASP.NET Identity.
+/// <c>zest.*</c> capability policy'leri tüm modlarda korunur. Canlı IdP credential CookieStub için gerekmez.
+/// Staff≠Audience full product OUT.
 /// </summary>
 public static class ZestAdminAuthExtensions
 {
     public const string CookieScheme = "ZestAdminCookie";
+    public const string OpenIdConnectScheme = OpenIdConnectDefaults.AuthenticationScheme;
 
     private static readonly (string Policy, string Permission)[] CapabilityPolicies =
     [
@@ -25,61 +31,176 @@ public static class ZestAdminAuthExtensions
         (ZestAuthPolicies.CanRunUpdates, ZestPermissions.Updates)
     ];
 
+    /// <summary>
+    /// <c>Zest:Auth</c> okuyarak cookie stub (varsayılan), OIDC veya Identity iskeletini kaydeder.
+    /// </summary>
+    public static IServiceCollection AddZestAdminAuth(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.Configure<ZestAuthOptions>(configuration.GetSection(ZestAuthOptions.SectionName));
+        services.AddSingleton<IZestPermissionClaimMapper, ConfigurableZestPermissionClaimMapper>();
+        services.AddSingleton<IClaimsTransformation, ZestPermissionClaimsTransformation>();
+
+        var authOptions = configuration.GetSection(ZestAuthOptions.SectionName).Get<ZestAuthOptions>()
+            ?? new ZestAuthOptions();
+        authOptions.Validate();
+
+        return authOptions.Mode switch
+        {
+            ZestAuthMode.CookieStub => AddCookieStubAuth(services),
+            ZestAuthMode.OpenIdConnect => AddOpenIdConnectAuth(services, authOptions),
+            ZestAuthMode.AspNetIdentity => AddAspNetIdentitySkeletonAuth(services, authOptions),
+            _ => throw new InvalidOperationException($"Desteklenmeyen Zest:Auth:Mode: {authOptions.Mode}")
+        };
+    }
+
+    /// <summary>Geriye dönük: yapılandırma yoksa cookie stub + varsayılan options.</summary>
     public static IServiceCollection AddZestAdminAuth(this IServiceCollection services)
+    {
+        services.Configure<ZestAuthOptions>(_ => { });
+        services.AddSingleton<IZestPermissionClaimMapper, ConfigurableZestPermissionClaimMapper>();
+        services.AddSingleton<IClaimsTransformation, ZestPermissionClaimsTransformation>();
+        return AddCookieStubAuth(services);
+    }
+
+    private static IServiceCollection AddCookieStubAuth(IServiceCollection services)
     {
         services.AddSingleton<IZestAdminUserStore, StubZestAdminUserStore>();
 
         services.AddAuthentication(CookieScheme)
-            .AddCookie(CookieScheme, options =>
-            {
-                options.Cookie.Name = "zest.admin";
-                options.LoginPath = "/admin/account/login";
-                options.AccessDeniedPath = "/admin/account/denied";
-                options.LogoutPath = "/admin/account/logout";
-                options.SlidingExpiration = true;
-                options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            .AddCookie(CookieScheme, ConfigureAdminCookie);
 
-                // Admin API: 401/403 JSON-friendly; Razor shell: login/denied redirect.
-                options.Events.OnRedirectToLogin = context =>
-                {
-                    if (IsAdminApi(context.Request.Path))
-                    {
-                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                        return Task.CompletedTask;
-                    }
-
-                    context.Response.Redirect(context.RedirectUri);
-                    return Task.CompletedTask;
-                };
-                options.Events.OnRedirectToAccessDenied = context =>
-                {
-                    if (IsAdminApi(context.Request.Path))
-                    {
-                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                        return Task.CompletedTask;
-                    }
-
-                    context.Response.Redirect(context.RedirectUri);
-                    return Task.CompletedTask;
-                };
-            });
-
-        services.AddAuthorization(options =>
-        {
-            foreach (var (policyName, permission) in CapabilityPolicies)
-                options.AddPolicy(policyName, CreateCapabilityPolicy(permission));
-        });
-
+        AddCapabilityAuthorization(services, CookieScheme);
         return services;
     }
 
-    private static Action<AuthorizationPolicyBuilder> CreateCapabilityPolicy(string permission) =>
-        policy => policy.RequireAuthenticatedUser()
-            .AddAuthenticationSchemes(CookieScheme)
-            .RequireClaim(ZestClaimTypes.Permission, permission);
+    private static IServiceCollection AddOpenIdConnectAuth(
+        IServiceCollection services,
+        ZestAuthOptions authOptions)
+    {
+        // Stub store OIDC modunda login formu için kullanılmaz; test/teşhis için kayıtlı kalabilir.
+        services.AddSingleton<IZestAdminUserStore, StubZestAdminUserStore>();
+
+        var oidc = authOptions.OpenIdConnect;
+
+        services.AddAuthentication(options =>
+            {
+                options.DefaultScheme = CookieScheme;
+                options.DefaultChallengeScheme = OpenIdConnectScheme;
+                options.DefaultSignOutScheme = OpenIdConnectScheme;
+            })
+            .AddCookie(CookieScheme, ConfigureAdminCookie)
+            .AddOpenIdConnect(OpenIdConnectScheme, options =>
+            {
+                options.Authority = oidc.Authority.TrimEnd('/');
+                options.ClientId = oidc.ClientId;
+                if (!string.IsNullOrWhiteSpace(oidc.ClientSecret))
+                    options.ClientSecret = oidc.ClientSecret;
+
+                options.CallbackPath = oidc.CallbackPath;
+                options.SignedOutCallbackPath = oidc.SignedOutCallbackPath;
+                options.ResponseType = OpenIdConnectResponseType.Code;
+                options.SaveTokens = oidc.SaveTokens;
+                options.GetClaimsFromUserInfoEndpoint = oidc.GetClaimsFromUserInfoEndpoint;
+                options.MapInboundClaims = false;
+                options.TokenValidationParameters.NameClaimType = oidc.NameClaimType;
+                options.TokenValidationParameters.RoleClaimType = oidc.RoleClaimType;
+                options.SignInScheme = CookieScheme;
+
+                options.Scope.Clear();
+                foreach (var scope in oidc.Scopes.Where(s => !string.IsNullOrWhiteSpace(s)))
+                    options.Scope.Add(scope);
+
+                options.Events = new OpenIdConnectEvents
+                {
+                    OnTokenValidated = context =>
+                    {
+                        if (context.Principal is null)
+                            return Task.CompletedTask;
+
+                        var mapper = context.HttpContext.RequestServices
+                            .GetRequiredService<IZestPermissionClaimMapper>();
+                        context.Principal = mapper.EnrichWithPermissions(context.Principal);
+                        return Task.CompletedTask;
+                    }
+                };
+            });
+
+        AddCapabilityAuthorization(services, CookieScheme);
+        return services;
+    }
+
+    private static IServiceCollection AddAspNetIdentitySkeletonAuth(
+        IServiceCollection services,
+        ZestAuthOptions authOptions)
+    {
+        // HostWiringComplete Validate() ile zorunlu; burada cookie tabanlı Identity Application
+        // scheme iskeleti + capability policy. Gerçek AddIdentity + store host kaydı beklenir.
+        _ = authOptions;
+
+        services.AddSingleton<IZestAdminUserStore, StubZestAdminUserStore>();
+
+        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, ConfigureAdminCookie);
+
+        AddCapabilityAuthorization(services, CookieAuthenticationDefaults.AuthenticationScheme);
+        return services;
+    }
+
+    private static void ConfigureAdminCookie(CookieAuthenticationOptions options)
+    {
+        options.Cookie.Name = "zest.admin";
+        options.LoginPath = "/admin/account/login";
+        options.AccessDeniedPath = "/admin/account/denied";
+        options.LogoutPath = "/admin/account/logout";
+        options.SlidingExpiration = true;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+
+        // Admin API: 401/403 JSON-friendly; Razor shell: login/denied redirect.
+        options.Events.OnRedirectToLogin = context =>
+        {
+            if (IsAdminApi(context.Request.Path))
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            if (IsAdminApi(context.Request.Path))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+    }
+
+    private static void AddCapabilityAuthorization(IServiceCollection services, string authenticationScheme)
+    {
+        services.AddAuthorization(options =>
+        {
+            foreach (var (policyName, permission) in CapabilityPolicies)
+            {
+                options.AddPolicy(policyName, policy =>
+                    policy.RequireAuthenticatedUser()
+                        .AddAuthenticationSchemes(authenticationScheme)
+                        .RequireClaim(ZestClaimTypes.Permission, permission));
+            }
+        });
+    }
 
     private static bool IsAdminApi(PathString path) =>
         path.StartsWithSegments("/admin/api", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Stub kullanıcıdan cookie principal üretir.</summary>
     public static ClaimsPrincipal CreatePrincipal(ZestAdminUser user) =>
         ZestAdminPrincipalFactory.Create(user, CookieScheme);
@@ -98,6 +219,31 @@ public static class ZestAdminAuthExtensions
             .ConfigureAwait(false);
     }
 
-    public static Task SignOutAsync(HttpContext httpContext) =>
-        httpContext.SignOutAsync(CookieScheme);
+    public static async Task SignOutAsync(HttpContext httpContext)
+    {
+        var mode = httpContext.RequestServices.GetService<IOptions<ZestAuthOptions>>()?.Value.Mode
+            ?? ZestAuthMode.CookieStub;
+
+        if (mode == ZestAuthMode.OpenIdConnect)
+        {
+            await httpContext.SignOutAsync(CookieScheme).ConfigureAwait(false);
+            await httpContext.SignOutAsync(OpenIdConnectScheme).ConfigureAwait(false);
+            return;
+        }
+
+        if (mode == ZestAuthMode.AspNetIdentity)
+        {
+            await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        await httpContext.SignOutAsync(CookieScheme).ConfigureAwait(false);
+    }
+
+    /// <summary>OIDC challenge (Mode=OpenIdConnect).</summary>
+    public static Task ChallengeOpenIdConnectAsync(HttpContext httpContext, string redirectUri) =>
+        httpContext.ChallengeAsync(
+            OpenIdConnectScheme,
+            new AuthenticationProperties { RedirectUri = redirectUri });
 }

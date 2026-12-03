@@ -66,7 +66,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/PaneAssignments/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
-| **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); capability string’ler: `zest.edit` ≠ `zest.publish` + `zest.media` / `zest.forms` / `zest.content-types` / `zest.panes` / `zest.updates`; seed `editor` / `publisher` / `admin` / `media`; prod IdP yok; Staff≠Audience OUT |
+| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler aynı (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Pane/region** (`/admin/panes`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|panes|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default|harbor/theme.css`; draft yok |
@@ -176,15 +176,19 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Restore: SQLite `BackupDatabase` + blob dizin geri yükleme; pipeline failure yolunda otomatik
 - Stub/test: `InMemoryBackupService` (`AddZestInfrastructureStubs`)
 
-### Admin auth (stub)
+### Admin auth / prod IdP iskeleti
 
-- Cookie scheme `ZestAdminCookie` · login `/admin/account/login`
-- Capability string’ler (yüzey bazlı Authorize):
+- Yapılandırma: `Zest:Auth` (`Mode`, `OpenIdConnect`, `AspNetIdentity`, `ClaimMappings`)
+- **Varsayılan `Mode=CookieStub`** — cookie scheme `ZestAdminCookie` · login `/admin/account/login` form; canlı IdP credential **gerekmez**
+- Capability string’ler (yüzey bazlı Authorize; tüm modlarda korunur):
   - `zest.edit` — sayfa draft CRUD · `zest.publish` — publish/unpublish
   - `zest.media` · `zest.forms` · `zest.content-types` · `zest.panes` · `zest.updates`
 - Policy’ler: `ZestCanEdit` / `ZestCanPublish` / `ZestCanManageMedia` / `ZestCanManageForms` / `ZestCanManageContentTypes` / `ZestCanManagePanes` / `ZestCanRunUpdates`
-- Stub hesaplar: `editor` (yüzeyler, publish/updates yok), `publisher` (+publish), `admin` (tümü), `media` (yalnız medya — 403 smoke)
-- `GET /admin/api/me` — oturum + capability bayrakları + site/culture; prod IdP / Identity zorunlu değil; Staff≠Audience OUT
+- Stub hesaplar (CookieStub): `editor` (yüzeyler, publish/updates yok), `publisher` (+publish), `admin` (tümü), `media` (yalnız medya — 403 smoke)
+- `GET /admin/api/me` — `authMode` + capability bayrakları + site/culture
+- **OpenID Connect bağlama:** `Mode=OpenIdConnect` + `OpenIdConnect:Authority` + `ClientId` (+ opsiyonel `ClientSecret`); login GET → OIDC challenge; `ClaimMappings` ile role/group → `zest_*` permission; IdP zaten `zest_permission` basıyorsa passthrough
+- **ASP.NET Identity iskeleti:** `Mode=AspNetIdentity` options bağlanır; gerçek `AddIdentity` + store host tamamlayınca `AspNetIdentity:HostWiringComplete=true`; aksi halde startup net hata (kör yarı-kimlik yok)
+- **OUT:** canlı IdP zorunluluğu (CookieStub), Staff≠Audience full product, deploy/staging
 
 ### Site + culture context (iskelet)
 
@@ -202,13 +206,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — capability string genişletme (media/forms/ct/panes/updates)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — capability expansion IN; prod IdP / Staff≠Audience OUT
-- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` + `04-admin-frontend` capability politikaları
+- [x] **README durum tablosu** — prod IdP / Identity iskeleti (`Zest:Auth` CookieStub varsayılan + OIDC/Identity)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — prod IdP/Identity iskeleti IN; canlı IdP credential / Staff≠Audience full product OUT
+- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` + `04-admin-frontend` Auth Mode + ClaimMappings
 - [x] **Module / theme / widget manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — Admin yüzeyleri artık domain capability ister (`zest.edit` tek başına medya/form açmaz)
+- [x] **Breaking API / sözleşme** — yok (CookieStub varsayılan; `AddZestAdminAuth(IConfiguration)` tercih)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
 
 ## Notlar
