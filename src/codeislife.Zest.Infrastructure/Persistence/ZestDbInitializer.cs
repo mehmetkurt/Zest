@@ -36,6 +36,7 @@ public sealed class ZestDbInitializer(
         var panes = scope.ServiceProvider.GetRequiredService<IPaneAssignmentRepository>();
         await SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
+        await SeedQuoteFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
         await SeedCatalogAsync(catalog, cancellationToken).ConfigureAwait(false);
         await SeedPaneAssignmentsAsync(panes, cancellationToken).ConfigureAwait(false);
@@ -85,25 +86,35 @@ public sealed class ZestDbInitializer(
         IFormDefinitionRepository repository,
         CancellationToken cancellationToken)
     {
-        var existing = await repository.GetBySlugAsync("iletisim", cancellationToken).ConfigureAwait(false);
+        var existing = await repository.GetBySlugAsync(ZestFormSeeds.ContactSlug, cancellationToken)
+            .ConfigureAwait(false);
         if (existing is not null)
             return;
 
-        var seed = FormDefinition.Create(
-            name: "İletişim",
-            slug: "iletisim",
-            description: "Varsayılan iletişim formu (seed).",
-            fields:
-            [
-                FormField.Create("name", "Ad Soyad", FormFieldType.Text, required: true, sortOrder: 1),
-                FormField.Create("email", "E-posta", FormFieldType.Email, required: true, sortOrder: 2),
-                FormField.Create("message", "Mesaj", FormFieldType.TextArea, required: true, sortOrder: 3)
-            ],
-            publish: true);
+        try
+        {
+            await repository.AddAsync(ZestFormSeeds.CreateContactForm(), cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Yarış / unique slug
+        }
+    }
+
+    internal static async Task SeedQuoteFormAsync(
+        IFormDefinitionRepository repository,
+        CancellationToken cancellationToken)
+    {
+        var existing = await repository.GetBySlugAsync(ZestFormSeeds.QuoteSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (existing is not null)
+            return;
 
         try
         {
-            await repository.AddAsync(seed, cancellationToken).ConfigureAwait(false);
+            await repository.AddAsync(ZestFormSeeds.CreateQuoteForm(), cancellationToken)
+                .ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {

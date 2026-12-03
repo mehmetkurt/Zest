@@ -206,6 +206,11 @@
   font-size: 0.88rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  text-decoration: none;
+}
+
+a.zest-catalog-quote-cta:hover {
+  color: var(--zest-accent-deep);
 }
 
 .zest-catalog-specs {

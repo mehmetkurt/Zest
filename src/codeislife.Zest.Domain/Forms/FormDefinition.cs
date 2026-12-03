@@ -148,7 +148,16 @@ public sealed class FormDefinition
             values.TryGetValue(field.Key, out var raw);
             var value = raw?.Trim() ?? string.Empty;
 
-            if (field.Required && string.IsNullOrWhiteSpace(value))
+            // Zorunlu checkbox = açık onay (KVKK); boş/"false" kabul edilmez.
+            if (field.Required && field.FieldType == FormFieldType.Checkbox)
+            {
+                if (!IsTruthy(value))
+                {
+                    errors[field.Key] = $"{field.Label} onaylanmalıdır.";
+                    continue;
+                }
+            }
+            else if (field.Required && string.IsNullOrWhiteSpace(value))
             {
                 errors[field.Key] = $"{field.Label} zorunludur.";
                 continue;

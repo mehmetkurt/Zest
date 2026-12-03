@@ -1,12 +1,13 @@
 using System.Text.Json;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Domain.Forms;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Forms shell — builder UI (alan/adım/koşul) + gönderimler (<c>zest.forms</c>; publish ayrı).</summary>
+/// <summary>Forms shell — builder UI (alan/adım/koşul) + teklif inbox + gönderimler (<c>zest.forms</c>; publish ayrı).</summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanManageForms)]
 public sealed class FormsController(IFormRuntime forms) : Controller
@@ -91,6 +92,25 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         ViewData["StepsText"] = SerializeSteps(definition.Steps);
         var submissions = await forms.ListSubmissionsAsync(id, cancellationToken).ConfigureAwait(false);
         return View(new FormDetailModel(definition, submissions));
+    }
+
+    /// <summary>Teklif kutusu — <c>teklif</c> form gönderimleri (DataTable).</summary>
+    [HttpGet]
+    public async Task<IActionResult> Inbox(CancellationToken cancellationToken)
+    {
+        ViewData["Title"] = "Teklif kutusu";
+        ViewData["Nav"] = "forms-inbox";
+        var definition = await forms.GetDefinitionBySlugAsync(ZestFormSeeds.QuoteSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (definition is null)
+        {
+            ViewData["MissingQuoteForm"] = true;
+            return View(new FormInboxModel(null, []));
+        }
+
+        var submissions = await forms.ListSubmissionsAsync(definition.Id, cancellationToken)
+            .ConfigureAwait(false);
+        return View(new FormInboxModel(definition, submissions));
     }
 
     [HttpPost]
@@ -295,4 +315,8 @@ public sealed class FormsController(IFormRuntime forms) : Controller
 
 public sealed record FormDetailModel(
     FormDefinitionDocument Definition,
+    IReadOnlyList<FormSubmissionDocument> Submissions);
+
+public sealed record FormInboxModel(
+    FormDefinitionDocument? Definition,
     IReadOnlyList<FormSubmissionDocument> Submissions);

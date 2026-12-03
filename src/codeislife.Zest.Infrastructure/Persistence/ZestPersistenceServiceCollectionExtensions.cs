@@ -6,6 +6,7 @@ using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.ContentTypes;
+using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -42,6 +43,7 @@ public static class ZestPersistenceServiceCollectionExtensions
         services.AddSingleton<ICatalogEntryRepository, EfCatalogEntryRepository>();
         services.AddSingleton<ICatalogStore, CatalogStore>();
         services.AddSingleton<CatalogPublicHtmlRenderer>();
+        services.AddSingleton<QuoteFormPublicHtmlRenderer>();
         services.AddSingleton<IPaneAssignmentRepository, EfPaneAssignmentRepository>();
         services.AddSingleton<IMigrationLedger, EfMigrationLedger>();
         services.AddHostedService<ZestDbInitializer>();

@@ -94,6 +94,7 @@ public static class DefaultThemeZoneContent
         """
             <footer class="zest-site-footer">
               <p>code is life · Zest CMS</p>
+              <p class="zest-site-footer__legal"><a href="/kvkk">KVKK Aydınlatma</a> · <a href="/teklif">Teklif Al</a></p>
             </footer>
         """;
 

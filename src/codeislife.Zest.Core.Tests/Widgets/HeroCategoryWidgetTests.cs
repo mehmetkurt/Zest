@@ -5,6 +5,7 @@ using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Widget.Callout;
 using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Hero;
+using codeislife.Zest.Widget.QuoteForm;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -39,7 +40,7 @@ public sealed class HeroCategoryWidgetTests
         Assert.NotNull(registry.GetStrategy("category-tiles"));
         Assert.Contains("hero-slideshow", registry.Types);
         Assert.Contains("category-tiles", registry.Types);
-        Assert.Equal(6, registry.Strategies.Count);
+        Assert.Equal(7, registry.Strategies.Count);
     }
 
     [Fact]
@@ -48,17 +49,17 @@ public sealed class HeroCategoryWidgetTests
         var strategy = new HeroSlideshowWidgetStrategy();
 
         var withCta = strategy.RenderHtml(
-            """{"eyebrow":"Marka","headline":"Başlık","support":"Destek","ctaPrimaryLabel":"Teklif Al","ctaPrimaryHref":"/iletisim"}""");
+            """{"eyebrow":"Marka","headline":"Başlık","support":"Destek","ctaPrimaryLabel":"Teklif Al","ctaPrimaryHref":"/teklif"}""");
         Assert.Contains("zest-widget-hero", withCta, StringComparison.Ordinal);
         Assert.Contains("data-hero=\"full-bleed\"", withCta, StringComparison.Ordinal);
         Assert.Contains("zest-widget-hero__cta--primary", withCta, StringComparison.Ordinal);
-        Assert.Contains("href=\"/iletisim\"", withCta, StringComparison.Ordinal);
+        Assert.Contains("href=\"/teklif\"", withCta, StringComparison.Ordinal);
         Assert.Contains(">Teklif Al</a>", withCta, StringComparison.Ordinal);
 
         var missingCta = strategy.RenderHtml("""{"headline":"Yalnız başlık"}""");
         Assert.Contains("zest-widget-hero__cta--primary", missingCta, StringComparison.Ordinal);
         Assert.Contains(">Teklif Al</a>", missingCta, StringComparison.Ordinal);
-        Assert.Contains("href=\"/iletisim\"", missingCta, StringComparison.Ordinal);
+        Assert.Contains("href=\"/teklif\"", missingCta, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -120,7 +121,7 @@ public sealed class HeroCategoryWidgetTests
                             new CanvasWidget
                             {
                                 Type = "hero-slideshow",
-                                ConfigJson = "{\"headline\":\"Hero\",\"ctaPrimaryLabel\":\"Teklif Al\",\"ctaPrimaryHref\":\"/iletisim\"}"
+                                ConfigJson = "{\"headline\":\"Hero\",\"ctaPrimaryLabel\":\"Teklif Al\",\"ctaPrimaryHref\":\"/teklif\"}"
                             },
                             new CanvasWidget
                             {
@@ -170,7 +171,8 @@ public sealed class HeroCategoryWidgetTests
         services.AddZestWidgetStrategiesFromAssemblies(
             typeof(CalloutWidgetStrategy).Assembly,
             typeof(HeroSlideshowWidgetStrategy).Assembly,
-            typeof(CategoryTilesWidgetStrategy).Assembly);
+            typeof(CategoryTilesWidgetStrategy).Assembly,
+            typeof(QuoteFormWidgetStrategy).Assembly);
         return services.BuildServiceProvider();
     }
 }

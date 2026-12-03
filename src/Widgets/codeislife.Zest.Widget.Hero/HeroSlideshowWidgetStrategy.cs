@@ -9,7 +9,7 @@ namespace codeislife.Zest.Widget.Hero;
 public sealed class HeroSlideshowWidgetStrategy : WidgetRenderingStrategyBase
 {
     private const string DefaultCtaLabel = "Teklif Al";
-    private const string DefaultCtaHref = "/iletisim";
+    private const string DefaultCtaHref = "/teklif";
 
     public override string RenderHtml(string? configJson)
     {

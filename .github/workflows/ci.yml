@@ -80,13 +80,14 @@ jobs:
             src/Widgets/codeislife.Zest.Widget.Callout/codeislife.Zest.Widget.Callout.csproj
             src/Widgets/codeislife.Zest.Widget.Hero/codeislife.Zest.Widget.Hero.csproj
             src/Widgets/codeislife.Zest.Widget.CategoryTiles/codeislife.Zest.Widget.CategoryTiles.csproj
+            src/Widgets/codeislife.Zest.Widget.QuoteForm/codeislife.Zest.Widget.QuoteForm.csproj
           )
           for proj in "${projects[@]}"; do
             dotnet pack "$proj" -c Release --no-restore -o artifacts/nuget -p:ContinuousIntegrationBuild=true
           done
 
       - name: List packages
-        run: ls -la artifacts/nuget && test "$(ls -1 artifacts/nuget/*.nupkg | wc -l)" -eq 11
+        run: ls -la artifacts/nuget && test "$(ls -1 artifacts/nuget/*.nupkg | wc -l)" -eq 12
 
       - name: Upload nupkg artifacts
         uses: actions/upload-artifact@v4

@@ -68,7 +68,7 @@ const heroSlideshow: WidgetDefinition = {
     alt: "Ahır kurulumu",
     mediaId: "",
     ctaPrimaryLabel: "Teklif Al",
-    ctaPrimaryHref: "/iletisim",
+    ctaPrimaryHref: "/teklif",
     ctaSecondaryLabel: "Ürünleri İncele",
     ctaSecondaryHref: "/urunler",
   },
@@ -113,12 +113,48 @@ const categoryTiles: WidgetDefinition = {
   },
 };
 
+/** Paket `codeislife.Zest.Widget.QuoteForm` — Teklif Al (ürün prefıll + KVKK). */
+const quoteForm: WidgetDefinition = {
+  type: "quote-form",
+  label: "Teklif formu",
+  description: "Teklif Al — ürün prefıll, telefon, KVKK onay; sepet yok",
+  defaultConfig: {
+    formSlug: "teklif",
+    heading: "Teklif Al",
+    lead: "Ürün ve iletişim bilgilerinizi bırakın; ekibimiz dönüş yapsın.",
+    submitLabel: "Teklif Gönder",
+    submitAction: "/teklif",
+    kvkkHref: "/kvkk",
+    kvkkLabel: "KVKK aydınlatma metnini okudum ve kabul ediyorum.",
+    productSlug: "",
+    productTitle: "",
+    successMessage: "Talebiniz alındı. En kısa sürede dönüş yapacağız.",
+  },
+  fields: [
+    { key: "formSlug", label: "Form slug", kind: "text" },
+    { key: "heading", label: "Başlık", kind: "text" },
+    { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "submitLabel", label: "Gönder düğmesi", kind: "text" },
+    { key: "submitAction", label: "Form action", kind: "text" },
+    { key: "kvkkHref", label: "KVKK linki", kind: "text" },
+    { key: "kvkkLabel", label: "KVKK etiketi", kind: "text" },
+    { key: "productSlug", label: "Ürün slug (prefıll)", kind: "text" },
+    { key: "productTitle", label: "Ürün adı (prefıll)", kind: "text" },
+    { key: "successMessage", label: "Başarı mesajı", kind: "textarea" },
+  ],
+  preview: (config) => {
+    const heading = String(config.heading ?? "Teklif Al");
+    const product = String(config.productTitle || config.productSlug || "");
+    return product ? `${heading} · ${product}` : heading;
+  },
+};
+
 let registered = false;
 
 /** Builtin + paket tipi kayıtları (idempotent); marketplace yok. */
 export function registerBuiltinWidgets(): void {
   if (registered) return;
-  for (const def of [heading, text, image, callout, heroSlideshow, categoryTiles]) {
+  for (const def of [heading, text, image, callout, heroSlideshow, categoryTiles, quoteForm]) {
     widgetRegistry.register(def);
   }
   registered = true;

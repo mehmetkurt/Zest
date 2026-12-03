@@ -84,39 +84,66 @@
     </div>
 
     <h2 class="zest-forms-section-title">Gönderimler (@Model.Submissions.Count)</h2>
+    @if (string.Equals(form.Slug, "teklif", StringComparison.OrdinalIgnoreCase))
+    {
+        <p class="zest-meta"><a href="/admin/forms/inbox">Teklif kutusu (DataTable) →</a></p>
+    }
     @if (Model.Submissions.Count == 0)
     {
         <p class="zest-forms-empty">Henüz gönderim yok.</p>
     }
     else
     {
-        <div class="zest-forms-table-wrap">
-            <table class="zest-forms-table">
-                <thead>
-                    <tr>
-                        <th>Zaman (UTC)</th>
-                        <th>Id</th>
-                        <th>Değerler</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var submission in Model.Submissions)
-                    {
+        <div class="zest-dt" data-zest-datatable data-page-size="10">
+            <div class="zest-dt-toolbar">
+                <label class="zest-dt-search">
+                    Ara
+                    <input type="search" data-zest-dt-search placeholder="Değer, id…" />
+                </label>
+                <label class="zest-dt-page-size">
+                    Sayfa boyutu
+                    <select data-zest-dt-page-size>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </label>
+            </div>
+            <div class="zest-dt-table-wrap">
+                <table class="zest-dt-table">
+                    <thead>
                         <tr>
-                            <td>@submission.SubmittedAtUtc.ToString("u")</td>
-                            <td><code>@submission.Id</code></td>
-                            <td>
-                                <ul class="zest-forms-values">
-                                    @foreach (var pair in submission.Values)
-                                    {
-                                        <li><code>@pair.Key</code>: @pair.Value</li>
-                                    }
-                                </ul>
-                            </td>
+                            <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="when">Zaman (UTC)</button></th>
+                            <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="id">Id</button></th>
+                            <th>Değerler</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var submission in Model.Submissions.OrderByDescending(s => s.SubmittedAtUtc))
+                        {
+                            var when = submission.SubmittedAtUtc.ToString("u");
+                            var valuesBlob = string.Join(" ", submission.Values.Select(kv => $"{kv.Key}:{kv.Value}"));
+                            <tr data-zest-dt-row>
+                                <td data-zest-dt-col="when" data-value="@when">@when</td>
+                                <td data-zest-dt-col="id" data-value="@submission.Id"><code>@submission.Id</code></td>
+                                <td data-value="@valuesBlob">
+                                    <ul class="zest-forms-values">
+                                        @foreach (var pair in submission.Values)
+                                        {
+                                            <li><code>@pair.Key</code>: @pair.Value</li>
+                                        }
+                                    </ul>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="zest-empty zest-dt-empty" data-zest-dt-empty hidden>Eşleşen gönderim yok.</p>
+            <div class="zest-dt-footer">
+                <p class="zest-dt-info" data-zest-dt-info></p>
+                <div class="zest-dt-pager" data-zest-dt-pager></div>
+            </div>
         </div>
     }
 </section>

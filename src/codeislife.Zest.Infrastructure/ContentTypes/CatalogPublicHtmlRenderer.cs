@@ -10,7 +10,7 @@ namespace codeislife.Zest.Infrastructure.ContentTypes;
 
 /// <summary>
 /// Public katalog HTML — liste/detay Content zone; fiyat gizlenebilir; related/PDF/video kancaları.
-/// Quote form / cart OUT.
+/// Teklif CTA → <c>/teklif?urun=</c>; cart OUT.
 /// </summary>
 public sealed class CatalogPublicHtmlRenderer(
     IThemePageRenderer themePageRenderer,
@@ -248,10 +248,10 @@ public sealed class CatalogPublicHtmlRenderer(
             sb.Append("    </ul>\n  </section>\n");
         }
 
-        sb.Append("""
-              <p class="zest-catalog-quote-note">Teklif formu sonraki aşamada — şimdilik <a href="/iletisim">iletişim</a>.</p>
-            </main>
-            """);
+        sb.Append("              <p class=\"zest-catalog-quote-note\"><a class=\"zest-catalog-quote-cta\" href=\"/teklif?urun=");
+        sb.Append(Encode(product.Slug));
+        sb.Append("\">Teklif Al</a> — ürün bilgisi forma taşınır. FloatingContact (tel+WA) ayrı kalır.</p>\n");
+        sb.Append("            </main>\n");
 
         return await WrapThemeAsync(theme, sb.ToString(), documentTitle, cancellationToken)
             .ConfigureAwait(false);
@@ -313,7 +313,9 @@ public sealed class CatalogPublicHtmlRenderer(
         }
 
         sb.Append(compact ? "        " : "    ");
-        sb.Append("<p class=\"zest-catalog-quote-cta\">Teklif Al</p>\n");
+        sb.Append("<a class=\"zest-catalog-quote-cta\" href=\"/teklif?urun=");
+        sb.Append(Encode(product.Slug));
+        sb.Append("\">Teklif Al</a>\n");
     }
 
     private static IReadOnlyList<SpecItem> ParseSpecs(string? json)
