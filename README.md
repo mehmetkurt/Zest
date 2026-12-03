@@ -36,7 +36,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
 | `Theme.Default` / `Theme.Harbor` / `Theme.UstaYapi` | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + müşteri UstaYapi) |
-| `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `Faq` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
+| `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `ProductGrid` / `Faq` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
 | `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
 
 ### Modules / Theme / Widget sözleşmeleri
@@ -70,8 +70,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler** (`/admin/products`, `/admin/productcategories`); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); **Ayarlar** (`/admin/settings` — temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** (Public’e yansır) + widget enable/disable `IWidgetEnablementStore` + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama + klavye/`aria-sort`/pager label; jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog** `/urunler` + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (statik + live sayfa + katalog URL) + OG/Twitter/canonical meta + **perf/a11y MVP** (skip-link, `focus-visible`, img lazy+boyut, font preconnect/`display=swap`, FAB padding, kontrast) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`, `/api/products*`) + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA aria; draft yok |
-| Widget paketleri | `IWidgetRenderingStrategy` + registry + **`IWidgetEnablementStore`** (Admin enable/disable) + **`IWidgetMarkupTemplateResolver`** + **`IZestSettings`** (`zest.settings.json`); builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery`/`Faq` — şablon + `.item`/partial; DefaultItems settings’te; sahte yıldız yok; marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.9.0** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + registry + **`IWidgetEnablementStore`** (Admin enable/disable) + **`IWidgetMarkupTemplateResolver`** + **`IZestSettings`** (`zest.settings.json`); builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery`/`ProductGrid`/`Faq` — şablon + `.item`/partial; DefaultItems settings’te; sahte yıldız yok; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.9.1** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / product-grid / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -113,6 +113,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
         ├── codeislife.Zest.Widget.QuoteForm/      # quote-form (ürün prefıll + KVKK)
         ├── codeislife.Zest.Widget.TrustCounters/  # trust-counters (gerçek yuvalar)
         ├── codeislife.Zest.Widget.ProjectGallery/ # project-gallery
+        ├── codeislife.Zest.Widget.ProductGrid/    # product-grid (katalog canvas kartları)
         └── codeislife.Zest.Widget.Faq/            # faq (sevkiyat/özel ölçü)
 ```
 
@@ -218,15 +219,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — `IActiveThemeStore` / EF `ActiveThemes` (Admin→Public restart-free)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — aktif tema kalıcılığı IN; cookie tema OUT
-- [x] **Context `docs/zest-agent-rules/`** — `03-themes` ActiveThemeStore
-- [x] **Module / theme / widget manifest** — dokunulmadı
+- [x] **README durum tablosu** — `Widget.ProductGrid` (`product-grid`) + canvas **0.9.1**; nupkg **16** (`IActiveThemeStore` #51)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Phase 6 product-grid IN (katalog canvas)
+- [x] **Context `docs/zest-agent-rules/`** — `02` ProductGrid satırı
+- [x] **Module / theme / widget manifest** — `zest.widget.json` product-grid **0.1.0** + Core `zest.settings.json` defaults
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.0**)
-- [x] **Breaking API / sözleşme** — `IActiveThemeStore`; EF `ActiveThemes` migration
-- [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Admin runbook** — dokunulmadı (operatör içerik akışı)
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.1** (+ product-grid registry)
+- [x] **Breaking API / sözleşme** — yok (yeni paket; `RenderHtml` imzası aynı)
+- [x] **Solution hijyeni** — `/src/` solution-folder yok; ProductGrid `/Widgets/` altında
+- [x] **Context Phase 6** — `docs/zest-phase-6.md` (platform-genel) + `project-context`
 
 ## Notlar
 

@@ -102,6 +102,32 @@
         }
       ]
     },
+    "product-grid": {
+      "heading": "Ürünler",
+      "lead": "Seçili ürünler — tüm katalog için Tümü’ne gidin.",
+      "viewAllLabel": "Tümü",
+      "viewAllHref": "/urunler",
+      "products": [
+        {
+          "title": "Örnek ürün A",
+          "slug": "ornek-urun-a",
+          "summary": "Kısa özet",
+          "imageSrc": "",
+          "imageAlt": "Örnek ürün A",
+          "price": "",
+          "showPrice": false
+        },
+        {
+          "title": "Örnek ürün B",
+          "slug": "ornek-urun-b",
+          "summary": "Kısa özet",
+          "imageSrc": "",
+          "imageAlt": "Örnek ürün B",
+          "price": "",
+          "showPrice": false
+        }
+      ]
+    },
     "quote-form": {
       "formSlug": "teklif",
       "heading": "Teklif Al",

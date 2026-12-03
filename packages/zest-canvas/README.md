@@ -29,6 +29,12 @@ Admin Razor host:
 
 React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 
+## v0.9.1 (Product grid)
+
+- **Registry** — `product-grid` (`Widget.ProductGrid` — seçili katalog kartları; show-price; Teklif CTA; Tümü → `/urunler`)
+- **Korunan:** callout / hero / category-tiles / quote-form / trust-counters / project-gallery / faq coexist, autosave, revision, palette, drawer, undo/redo, media picker, PreviewHub
+- **Yok:** widget marketplace · cart · arama/filtre
+
 ## v0.9.0 (Trust + project gallery + FAQ)
 
 - **Registry** — `trust-counters` + `project-gallery` + `faq` (sahte yıldız yok; sevkiyat/özel ölçü SSS)

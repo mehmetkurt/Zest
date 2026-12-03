@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest product-grid widget — selected catalog product cards; show-price aware; quote CTA (no cart).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="zest.widget.json" />
+    <EmbeddedResource Include="templates/widgets/product-grid.html" LogicalName="zest.widget.templates.product-grid.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.item.html" LogicalName="zest.widget.templates.product-grid.item.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.media.html" LogicalName="zest.widget.templates.product-grid.media.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.media-empty.html" LogicalName="zest.widget.templates.product-grid.media-empty.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.lead.html" LogicalName="zest.widget.templates.product-grid.lead.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.summary.html" LogicalName="zest.widget.templates.product-grid.summary.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.price.html" LogicalName="zest.widget.templates.product-grid.price.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.quote-cta.html" LogicalName="zest.widget.templates.product-grid.quote-cta.html" />
+    <EmbeddedResource Include="templates/widgets/product-grid.view-all.html" LogicalName="zest.widget.templates.product-grid.view-all.html" />
+  </ItemGroup>
+</Project>

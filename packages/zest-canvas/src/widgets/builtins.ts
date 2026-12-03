@@ -193,6 +193,31 @@ const projectGallery: WidgetDefinition = {
   preview: (config) => String(config.heading ?? "Proje galerisi"),
 };
 
+/** Paket `codeislife.Zest.Widget.ProductGrid` — seçili katalog ürün kartları. */
+const productGrid: WidgetDefinition = {
+  type: "product-grid",
+  label: "Ürün ızgarası",
+  description: "Seçili ürün kartları — show-price, Teklif CTA, Tümü → /urunler; sepet yok",
+  defaultConfig: {
+    heading: "Ürünler",
+    lead: "Seçili ürünler — tüm katalog için Tümü’ne gidin.",
+    viewAllLabel: "Tümü",
+    viewAllHref: "/urunler",
+    productsJson: `[
+  {"title": "Örnek ürün A", "slug": "ornek-urun-a", "summary": "Kısa özet", "imageSrc": "", "imageAlt": "Örnek ürün A", "price": "", "showPrice": false},
+  {"title": "Örnek ürün B", "slug": "ornek-urun-b", "summary": "Kısa özet", "imageSrc": "", "imageAlt": "Örnek ürün B", "price": "", "showPrice": false}
+]`,
+  },
+  fields: [
+    { key: "heading", label: "Başlık", kind: "text" },
+    { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "viewAllLabel", label: "Tümü etiketi", kind: "text" },
+    { key: "viewAllHref", label: "Tümü linki", kind: "text" },
+    { key: "productsJson", label: "Ürün listesi (JSON)", kind: "textarea" },
+  ],
+  preview: (config) => String(config.heading ?? "Ürünler"),
+};
+
 /** Paket `codeislife.Zest.Widget.Faq` — sevkiyat / özel ölçü SSS. */
 const faq: WidgetDefinition = {
   type: "faq",
@@ -231,6 +256,7 @@ export function registerBuiltinWidgets(): void {
     quoteForm,
     trustCounters,
     projectGallery,
+    productGrid,
     faq,
   ]) {
     widgetRegistry.register(def);
