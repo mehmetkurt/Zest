@@ -44,7 +44,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 - Feature: `IZestFeature` + gömülü `zest.module.json` (EmbeddedResource)
 - Theme: `IZestTheme` + gömülü `zest.theme.json` (zones/assets); paketler `Themes/`
 - Recipe: `IZestRecipe` / `IZestRecipeExecutor` + `*.zest.json` (baseline içerik/tema; marketplace yok)
-- Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`; **markup şablon** `templates/widgets/{id}.html` (+ `.item` / partial) + tema override; **global** `zest.settings.json` (`IZestSettings` + EF overlay) widget defaults + **`chrome.brand` / `headerNav` / `disclosureBand` / `organization`**
+- Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`; **markup şablon** `templates/widgets/{id}.html` (+ `.item` / partial) + tema override; **global** `zest.settings.json` (`IZestSettings` + EF overlay) widget defaults + **`chrome.brand` / `headerNav` / `disclosureBand` / `organization` / `floatingContact`**
 - Feature keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
 - Tema keşif: `AddZestThemes` / `AddZestTheme<T>` / `AddZestThemesFromAssemblies` / `UseZestThemes` + `IZestThemeRegistry.SetActive` (aktif Default; Harbor örnek; `Theme.UstaYapi` müşteri; marketplace yok)
 - Recipe: `AddZestRecipes` + `Zest:Recipes:RootPath` / `ApplyOnStartup` (boş = kör auto-apply yok)
@@ -237,15 +237,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Site kimliği Admin `/admin/settings/site` + EF overlay (Phase 7 madde 4)
-- [x] **Context `docs/zest-phase-7.md`** — madde 4 checkbox
-- [x] **Context `docs/zest-agent-rules/`** — settings overlay
-- [ ] **Module / theme / widget manifest** — dokunulmadı
+- [x] **README durum tablosu** — `chrome.floatingContact` + Admin site UI (Phase 7 madde 5)
+- [x] **Context `docs/zest-phase-7.md`** — madde 5 checkbox
+- [x] **Context `docs/zest-agent-rules/`** — floatingContact chrome
+- [ ] **Module / theme / widget manifest** — dokunulmadı (Theme.Forge OUT)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.4**)
-- [x] **Breaking API / sözleşme** — `/admin/api/settings/site` additive; `zest.settings.json` **0.2.0** + `organization`
+- [x] **Breaking API / sözleşme** — `floatingContact` additive; `zest.settings.json` **0.2.1**
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 7** — madde 4 handoff `internal/phase-7-site-identity.md`
+- [x] **Context Phase 7** — madde 5 handoff `internal/phase-7-floating-contact.md`
 
 ## Notlar
 

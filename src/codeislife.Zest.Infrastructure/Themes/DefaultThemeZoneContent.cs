@@ -45,11 +45,42 @@ public static class DefaultThemeZoneContent
                     ? RenderContentStub(theme, features)
                     : contentHtml,
                 ZestThemeZoneRole.Footer => RenderFooter(),
-                _ => RenderPane(zone)
+                _ => RenderPane(zone, settings)
             };
         }
 
         return map;
+    }
+
+    /// <summary>
+    /// FloatingContact HTML — settings chrome; tema zone veya page-level chrome için.
+    /// </summary>
+    public static string RenderFloatingContact(IZestSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var fab = settings.GetFloatingContact();
+        if (!fab.Enabled)
+            return string.Empty;
+
+        var org = settings.GetOrganization();
+        var sb = new StringBuilder();
+        sb.Append("<div class=\"zest-pane zest-floating-contact\" data-pane-id=\"FloatingContact\" data-floating-contact=\"true\" role=\"navigation\" aria-label=\"");
+        sb.Append(Encode(fab.AriaLabel));
+        sb.Append("\">\n");
+
+        var any = false;
+        if (AppendSlot(sb, "tel", fab.Tel, ResolveTelHref(fab.Tel, org.Telephone)))
+            any = true;
+        if (AppendSlot(sb, "wa", fab.WhatsApp, ResolveWhatsAppHref(fab.WhatsApp, org.Telephone)))
+            any = true;
+        if (AppendSlot(sb, "mailto", fab.Mailto, ResolveMailtoHref(fab.Mailto, org.Email)))
+            any = true;
+
+        if (!any)
+            return string.Empty;
+
+        sb.Append("</div>\n");
+        return sb.ToString();
     }
 
     private static string RenderHeader(IZestTheme theme, IZestSettings settings)
@@ -141,10 +172,10 @@ public static class DefaultThemeZoneContent
             </footer>
         """;
 
-    private static string RenderPane(ZestThemeZone zone)
+    private static string RenderPane(ZestThemeZone zone, IZestSettings settings)
     {
         if (string.Equals(zone.Id, "FloatingContact", StringComparison.OrdinalIgnoreCase))
-            return RenderFloatingContactStub();
+            return RenderFloatingContact(settings);
 
         return $"""
             <div class="zest-pane" data-pane-id="{Encode(zone.Id)}">
@@ -153,14 +184,79 @@ public static class DefaultThemeZoneContent
         """;
     }
 
-    /// <summary>FloatingContact chrome — tel + WhatsApp FAB (pane assignment override edilebilir).</summary>
-    private static string RenderFloatingContactStub() =>
-        """
-            <div class="zest-pane zest-floating-contact" data-pane-id="FloatingContact" data-floating-contact="true" role="navigation" aria-label="Hızlı iletişim">
-              <a class="zest-floating-contact__slot zest-floating-contact__slot--tel" href="tel:" aria-label="Telefon ile ara" title="Telefon ile ara">Ara</a>
-              <a class="zest-floating-contact__slot zest-floating-contact__slot--wa" href="https://wa.me/" aria-label="WhatsApp ile yaz" title="WhatsApp ile yaz" rel="noopener noreferrer" target="_blank">WhatsApp</a>
-            </div>
-        """;
+    private static bool AppendSlot(
+        StringBuilder sb,
+        string kind,
+        ZestFloatingContactSlot slot,
+        string href)
+    {
+        if (!slot.Enabled || string.IsNullOrWhiteSpace(href))
+            return false;
+
+        var aria = string.IsNullOrWhiteSpace(slot.AriaLabel) ? slot.Label : slot.AriaLabel;
+        var label = string.IsNullOrWhiteSpace(slot.Label) ? aria : slot.Label;
+        var external = href.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+        sb.Append("  <a class=\"zest-floating-contact__slot zest-floating-contact__slot--");
+        sb.Append(Encode(kind));
+        sb.Append("\" href=\"");
+        sb.Append(Encode(href));
+        sb.Append("\" aria-label=\"");
+        sb.Append(Encode(aria));
+        sb.Append("\" title=\"");
+        sb.Append(Encode(aria));
+        sb.Append('"');
+        if (external)
+            sb.Append(" rel=\"noopener noreferrer\" target=\"_blank\"");
+        sb.Append('>');
+        sb.Append(Encode(label));
+        sb.Append("</a>\n");
+        return true;
+    }
+
+    private static string ResolveTelHref(ZestFloatingContactSlot slot, string? orgTelephone)
+    {
+        var href = slot.Href?.Trim() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(href) && !string.Equals(href, "tel:", StringComparison.OrdinalIgnoreCase))
+            return href;
+
+        var digits = DigitsOnly(orgTelephone);
+        return string.IsNullOrWhiteSpace(digits) ? href : "tel:" + digits;
+    }
+
+    private static string ResolveWhatsAppHref(ZestFloatingContactSlot slot, string? orgTelephone)
+    {
+        var href = slot.Href?.Trim() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(href)
+            && !string.Equals(href, "https://wa.me/", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(href, "https://wa.me", StringComparison.OrdinalIgnoreCase))
+            return href;
+
+        var digits = DigitsOnly(orgTelephone);
+        return string.IsNullOrWhiteSpace(digits) ? href : "https://wa.me/" + digits;
+    }
+
+    private static string ResolveMailtoHref(ZestFloatingContactSlot slot, string? orgEmail)
+    {
+        var href = slot.Href?.Trim() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(href) && !string.Equals(href, "mailto:", StringComparison.OrdinalIgnoreCase))
+            return href;
+
+        return string.IsNullOrWhiteSpace(orgEmail) ? href : "mailto:" + orgEmail.Trim();
+    }
+
+    private static string DigitsOnly(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+        var sb = new StringBuilder(value.Length);
+        foreach (var ch in value)
+        {
+            if (char.IsDigit(ch))
+                sb.Append(ch);
+        }
+
+        return sb.ToString();
+    }
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
 }

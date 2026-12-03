@@ -155,6 +155,73 @@ public sealed class ZestSettingsDocument : IZestSettings
         };
     }
 
+    public ZestFloatingContactSettings GetFloatingContact()
+    {
+        if (_chrome is null || _chrome.Value.ValueKind != JsonValueKind.Object
+            || !_chrome.Value.TryGetProperty("floatingContact", out var fab)
+            || fab.ValueKind != JsonValueKind.Object)
+        {
+            // Geriye uyum: eski belgelerde blok yoksa tel+WA açık stub.
+            return new ZestFloatingContactSettings
+            {
+                Enabled = true,
+                AriaLabel = "Hızlı iletişim",
+                Tel = new ZestFloatingContactSlot
+                {
+                    Enabled = true,
+                    Href = "tel:",
+                    Label = "Ara",
+                    AriaLabel = "Telefon ile ara"
+                },
+                WhatsApp = new ZestFloatingContactSlot
+                {
+                    Enabled = true,
+                    Href = "https://wa.me/",
+                    Label = "WhatsApp",
+                    AriaLabel = "WhatsApp ile yaz"
+                },
+                Mailto = new ZestFloatingContactSlot { Enabled = false }
+            };
+        }
+
+        return new ZestFloatingContactSettings
+        {
+            Enabled = IsTruthy(GetObjectString(fab, "enabled"), defaultWhenMissing: true, fab, "enabled"),
+            AriaLabel = GetObjectString(fab, "ariaLabel")?.Trim() ?? "Hızlı iletişim",
+            Tel = ReadSlot(fab, "tel", defaultEnabled: true, defaultHref: "tel:", defaultLabel: "Ara", defaultAria: "Telefon ile ara"),
+            WhatsApp = ReadSlot(fab, "whatsApp", defaultEnabled: true, defaultHref: "https://wa.me/", defaultLabel: "WhatsApp", defaultAria: "WhatsApp ile yaz"),
+            Mailto = ReadSlot(fab, "mailto", defaultEnabled: false, defaultHref: "mailto:", defaultLabel: "E-posta", defaultAria: "E-posta gönder")
+        };
+    }
+
+    private static ZestFloatingContactSlot ReadSlot(
+        JsonElement parent,
+        string name,
+        bool defaultEnabled,
+        string defaultHref,
+        string defaultLabel,
+        string defaultAria)
+    {
+        if (!parent.TryGetProperty(name, out var slot) || slot.ValueKind != JsonValueKind.Object)
+        {
+            return new ZestFloatingContactSlot
+            {
+                Enabled = defaultEnabled,
+                Href = defaultHref,
+                Label = defaultLabel,
+                AriaLabel = defaultAria
+            };
+        }
+
+        return new ZestFloatingContactSlot
+        {
+            Enabled = IsTruthy(GetObjectString(slot, "enabled"), defaultWhenMissing: defaultEnabled, slot, "enabled"),
+            Href = GetObjectString(slot, "href")?.Trim() ?? defaultHref,
+            Label = GetObjectString(slot, "label")?.Trim() ?? defaultLabel,
+            AriaLabel = GetObjectString(slot, "ariaLabel")?.Trim() ?? defaultAria
+        };
+    }
+
     private static string? ReadString(JsonElement prop) =>
         prop.ValueKind switch
         {

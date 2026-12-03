@@ -16,7 +16,7 @@ public sealed class ZestSettingsTests
     public void Loader_reads_embedded_settings()
     {
         var settings = ZestSettingsLoader.LoadEmbedded();
-        Assert.Equal("0.2.0", settings.Version);
+        Assert.Equal("0.2.1", settings.Version);
         Assert.NotNull(settings.GetWidgetDefaults("category-tiles"));
         Assert.Equal("Kategoriler", settings.GetWidgetString("category-tiles", "heading"));
         Assert.Equal(2, settings.GetWidgetArray("category-tiles", "tiles").Count);
@@ -32,6 +32,10 @@ public sealed class ZestSettingsTests
         Assert.True(settings.GetDisclosureBand().Enabled);
         Assert.Equal("Zest", settings.GetOrganization().Name);
         Assert.Equal("TR", settings.GetOrganization().Address?.AddressCountry);
+        Assert.True(settings.GetFloatingContact().Enabled);
+        Assert.True(settings.GetFloatingContact().Tel.Enabled);
+        Assert.True(settings.GetFloatingContact().WhatsApp.Enabled);
+        Assert.False(settings.GetFloatingContact().Mailto.Enabled);
     }
 
     [Fact]
@@ -67,6 +71,18 @@ public sealed class ZestSettingsTests
         Assert.Equal("Acme Org", settings.GetOrganization().Name);
         Assert.Equal("+90 555", settings.GetOrganization().Telephone);
         Assert.NotNull(settings.GetWidgetDefaults("category-tiles"));
+    }
+
+    [Fact]
+    public void Overlay_floating_contact_disables_chrome()
+    {
+        var store = new InMemoryZestSiteSettingsStore();
+        store.SaveOverlay(new ZestSiteSettingsOverlay
+        {
+            FloatingContact = new ZestFloatingContactSettings { Enabled = false }
+        });
+        var settings = new OverlayZestSettings(ZestSettingsLoader.LoadEmbedded(), store);
+        Assert.False(settings.GetFloatingContact().Enabled);
     }
 
     [Fact]
