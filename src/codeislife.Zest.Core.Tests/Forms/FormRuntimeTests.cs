@@ -16,7 +16,7 @@ public sealed class FormRuntimeTests
 
         var list = await runtime.ListDefinitionsAsync();
         Assert.Contains(list, f => f.Slug == "iletisim" && f.IsPublished);
-        Assert.Equal("0.2.0", provider.GetRequiredService<FormsFeature>().Manifest.Version);
+        Assert.Equal("0.3.0", provider.GetRequiredService<FormsFeature>().Manifest.Version);
     }
 
     [Fact]
@@ -102,6 +102,47 @@ public sealed class FormRuntimeTests
 
         var ok = await runtime.SubmitAsync("taslak", new Dictionary<string, string?> { ["note"] = "x" });
         Assert.True(ok.Succeeded);
+    }
+
+    [Fact]
+    public async Task Update_replaces_fields_for_builder_save()
+    {
+        await using var provider = BuildProvider();
+        var runtime = provider.GetRequiredService<IFormRuntime>();
+
+        var created = await runtime.CreateDefinitionAsync(
+            "Anket",
+            "anket",
+            "ilk",
+            [
+                new FormFieldInput { Key = "q1", Label = "Soru 1", FieldType = FormFieldType.Text, Required = true, SortOrder = 1 }
+            ],
+            publish: false);
+
+        var updated = await runtime.UpdateDefinitionAsync(
+            created.Id,
+            "Anket v2",
+            "anket",
+            "builder kaydı",
+            [
+                new FormFieldInput { Key = "q1", Label = "Soru 1", FieldType = FormFieldType.Text, Required = true, SortOrder = 1 },
+                new FormFieldInput
+                {
+                    Key = "topic",
+                    Label = "Konu",
+                    FieldType = FormFieldType.Select,
+                    Required = true,
+                    Options = ["A", "B"],
+                    SortOrder = 2
+                }
+            ],
+            publish: true);
+
+        Assert.NotNull(updated);
+        Assert.Equal("Anket v2", updated!.Name);
+        Assert.Equal(2, updated.Fields.Count);
+        Assert.True(updated.IsPublished);
+        Assert.Contains(updated.Fields, f => f.Key == "topic" && f.FieldType == FormFieldType.Select);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 namespace codeislife.Zest.Core.Forms;
 
-/// <summary>Temel form alan tipleri (advanced builder sonraki faz).</summary>
+/// <summary>Temel form alan tipleri (Admin builder UI).</summary>
 public enum FormFieldType
 {
     Text = 0,

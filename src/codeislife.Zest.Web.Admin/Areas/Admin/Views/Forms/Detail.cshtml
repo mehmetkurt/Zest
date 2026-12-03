@@ -3,6 +3,9 @@
     var form = Model.Definition;
     ViewData["Title"] = form.Name;
     ViewData["Nav"] = "forms";
+    var canPublish = ViewData["CanPublish"] as bool? == true;
+    var builderJson = ViewData["FormBuilderJson"] as string ?? "{}";
+    var fieldsText = ViewData["FieldsText"] as string ?? string.Empty;
 }
 
 <section class="zest-forms-detail">
@@ -13,27 +16,67 @@
         · Public submit: <code>POST /api/forms/@form.Slug/submit</code>
     </p>
 
-    @if (!string.IsNullOrWhiteSpace(form.Description))
+    @if (TempData["Message"] is string message)
     {
-        <p class="zest-lead">@form.Description</p>
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
     }
 
-    <h2 class="zest-forms-section-title">Alanlar</h2>
-    <ul class="zest-forms-fields">
-        @foreach (var field in form.Fields)
-        {
-            <li>
-                <strong>@field.Label</strong>
-                <span class="zest-forms-card-meta">
-                    <code>@field.Key</code> · @field.FieldType @(field.Required ? "· zorunlu" : "")
-                    @if (field.Options.Count > 0)
-                    {
-                        <text>· @string.Join(", ", field.Options)</text>
-                    }
-                </span>
-            </li>
-        }
-    </ul>
+    <div class="zest-forms-builder"
+         data-zest-form-builder
+         data-form-id="@form.Id"
+         data-can-publish="@(canPublish ? "true" : "false")"
+         data-api-base="/admin/api/forms">
+        <script type="application/json" data-zest-form-initial>@Html.Raw(builderJson)</script>
+
+        <div data-zest-form-builder-app class="zest-forms-builder-app" hidden></div>
+
+        <form class="zest-forms-builder-ssr"
+              data-zest-form-builder-ssr
+              method="post"
+              asp-area="Admin"
+              asp-controller="Forms"
+              asp-action="Update"
+              asp-route-id="@form.Id">
+            @Html.AntiForgeryToken()
+            <h2 class="zest-forms-section-title">Form düzenle</h2>
+            <div class="zest-forms-grid">
+                <label class="zest-field">
+                    <span>Ad</span>
+                    <input type="text" name="name" required value="@form.Name" />
+                </label>
+                <label class="zest-field">
+                    <span>Slug</span>
+                    <input type="text" name="slug" value="@form.Slug" />
+                </label>
+                <label class="zest-field zest-field-wide">
+                    <span>Açıklama</span>
+                    <input type="text" name="description" value="@form.Description" />
+                </label>
+                <label class="zest-field zest-field-wide">
+                    <span>Alanlar (satır: key;label;type;required;opt1|opt2)</span>
+                    <textarea name="fieldsText" rows="8" required>@fieldsText</textarea>
+                </label>
+                @if (canPublish)
+                {
+                    <label class="zest-field zest-field-check">
+                        <input type="checkbox" name="publish" value="true" @(form.IsPublished ? "checked" : null) />
+                        <span>Yayınla (Public submit açık)</span>
+                    </label>
+                }
+                else
+                {
+                    <p class="zest-meta zest-field-wide">
+                        Yayın durumu: @(form.IsPublished ? "yayında" : "taslak") — değiştirme yetkisi yok (edit ≠ publish).
+                    </p>
+                }
+            </div>
+            <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+        </form>
+    </div>
 
     <h2 class="zest-forms-section-title">Gönderimler (@Model.Submissions.Count)</h2>
     @if (Model.Submissions.Count == 0)

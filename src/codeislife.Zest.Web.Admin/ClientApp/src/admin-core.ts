@@ -1,4 +1,5 @@
 import "../styles/admin.css";
+import { initFormBuilder } from "./form-builder";
 import { initMediaLibrary } from "./media-picker";
 
 /**
@@ -11,5 +12,6 @@ if (root) {
 }
 
 initMediaLibrary();
+initFormBuilder();
 
 export {};

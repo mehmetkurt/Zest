@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Core.Forms;
 
 /// <summary>
-/// Forms runtime — tanım CRUD + gönderim kabul/listeleme (advanced builder UI yok).
+/// Forms runtime — tanım CRUD + gönderim kabul/listeleme; Admin builder UI ayrı yüzey.
 /// </summary>
 public interface IFormRuntime
 {

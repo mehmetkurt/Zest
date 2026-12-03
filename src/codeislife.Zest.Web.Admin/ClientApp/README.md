@@ -26,6 +26,7 @@ npm run build
 ## Notlar
 
 - Entry: `src/admin-core.ts` (progressive enhancement)
+- Shell modules: `media-picker.ts`, `form-builder.ts` (`data-zest-form-builder`)
 - Stil: `styles/admin.css` (`@import "tailwindcss"` + `@theme` brand token’ları)
 - Canvas: `#zest-canvas` → `~/assets/zest-canvas.js` (React 19 island)
 - Lazy page entries / api-client sonraki faz

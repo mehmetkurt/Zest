@@ -269,6 +269,54 @@
     @apply m-0 flex list-none flex-col gap-2 p-0 text-sm;
   }
 
+  .zest-forms-builder {
+    @apply flex flex-col gap-4 rounded-lg border border-zest-line bg-zest-panel p-5;
+  }
+
+  .zest-forms-builder-app {
+    @apply flex flex-col gap-4;
+  }
+
+  .zest-forms-builder-fields-head {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .zest-forms-builder-fields-head .zest-forms-section-title {
+    @apply mb-0;
+  }
+
+  .zest-forms-builder-list {
+    @apply flex flex-col gap-3;
+  }
+
+  .zest-forms-builder-row {
+    @apply flex flex-col gap-3 rounded-md border border-zest-line bg-zest-surface/60 p-4;
+  }
+
+  .zest-forms-builder-row-grid {
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .zest-forms-builder-row-actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .zest-forms-builder-required {
+    @apply justify-end self-end;
+  }
+
+  .zest-forms-builder-footer {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .zest-forms-builder-status {
+    @apply m-0 text-sm text-zest-muted;
+  }
+
+  .zest-field select {
+    @apply rounded-md border border-zest-line bg-white px-3 py-2 text-sm font-normal text-zest-ink outline-none focus:border-zest-gold;
+  }
+
   .zest-forms-table-wrap {
     @apply overflow-x-auto rounded-lg border border-zest-line bg-zest-panel;
   }
