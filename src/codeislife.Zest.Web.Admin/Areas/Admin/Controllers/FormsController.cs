@@ -1,10 +1,13 @@
+using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Forms;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>Forms shell — tanım listesi + gönderimler (advanced builder yok).</summary>
 [Area("Admin")]
+[Authorize(Policy = ZestAuthPolicies.CanEdit)]
 public sealed class FormsController(IFormRuntime forms) : Controller
 {
     [HttpGet]
@@ -12,6 +15,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
     {
         ViewData["Title"] = "Formlar";
         ViewData["Nav"] = "forms";
+        ViewData["CanPublish"] = User.CanPublish();
         var definitions = await forms.ListDefinitionsAsync(cancellationToken).ConfigureAwait(false);
         return View(definitions);
     }
@@ -23,7 +27,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         string? slug,
         string? description,
         string? fieldsText,
-        bool publish = true,
+        bool publish = false,
         CancellationToken cancellationToken = default)
     {
         ViewData["Title"] = "Formlar";
@@ -35,6 +39,12 @@ public sealed class FormsController(IFormRuntime forms) : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        if (publish && !User.CanPublish())
+        {
+            TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
+            return RedirectToAction(nameof(Index));
+        }
+
         try
         {
             var fields = ParseFields(fieldsText);
@@ -43,7 +53,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
                     slug,
                     description,
                     fields,
-                    publish,
+                    publish && User.CanPublish(),
                     cancellationToken)
                 .ConfigureAwait(false);
 

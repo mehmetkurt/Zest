@@ -1,5 +1,8 @@
+@using codeislife.Zest.Core.Auth
 @{
     var nav = (ViewData["Nav"] as string) ?? "dashboard";
+    var displayName = User.GetZestDisplayName() ?? User.Identity?.Name ?? "—";
+    var canPublish = User.CanPublish();
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -23,6 +26,16 @@
                 <a class="zest-nav-link @(nav == "forms" ? "is-active" : null)" href="/admin/forms">Formlar</a>
                 <a class="zest-nav-link @(nav == "updates" ? "is-active" : null)" href="/admin/updates">Güncelleme</a>
             </nav>
+            <div class="zest-sidebar-user">
+                <p class="zest-sidebar-user-name">@displayName</p>
+                <p class="zest-sidebar-user-caps">
+                    @(canPublish ? "edit + publish" : "edit")
+                </p>
+                <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="zest-sidebar-logout">Çıkış</button>
+                </form>
+            </div>
         </aside>
         <div class="zest-main">
             <header class="zest-header">

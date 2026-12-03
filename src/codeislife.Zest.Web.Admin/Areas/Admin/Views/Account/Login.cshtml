@@ -1,0 +1,61 @@
+@{
+    Layout = null;
+    var returnUrl = (ViewData["ReturnUrl"] as string) ?? "/admin";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giriş — Zest Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
+</head>
+<body class="zest-admin zest-login-page">
+    <main class="zest-login">
+        <div class="zest-login-card">
+            <p class="zest-login-brand">Zest</p>
+            <p class="zest-login-sub">code is life · Admin giriş</p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="zest-flash zest-flash-error" role="alert">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p>@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Login" class="zest-login-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <label class="zest-field">
+                    <span>Kullanıcı adı</span>
+                    <input type="text" name="userName" autocomplete="username" required autofocus />
+                </label>
+                <label class="zest-field">
+                    <span>Parola</span>
+                    <input type="password" name="password" autocomplete="current-password" required />
+                </label>
+                <label class="zest-field zest-field-check">
+                    <input type="checkbox" name="rememberMe" value="true" checked />
+                    <span>Beni hatırla</span>
+                </label>
+                <button type="submit" class="zest-btn zest-btn-primary zest-login-submit">Giriş yap</button>
+            </form>
+
+            <aside class="zest-login-hint" aria-label="Stub hesaplar">
+                <p class="zest-login-hint-title">Stub hesaplar (MVP)</p>
+                <ul>
+                    <li><code>editor</code> / <code>editor</code> — yalnızca <strong>edit</strong></li>
+                    <li><code>publisher</code> / <code>publisher</code> — edit + <strong>publish</strong></li>
+                    <li><code>admin</code> / <code>admin</code> — edit + publish</li>
+                </ul>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>

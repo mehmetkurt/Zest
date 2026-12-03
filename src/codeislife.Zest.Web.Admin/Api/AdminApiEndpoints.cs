@@ -1,23 +1,28 @@
+using System.Security.Claims;
 using codeislife.Zest.Core.Api;
+using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Updates;
+using Microsoft.AspNetCore.Builder;
 
 namespace codeislife.Zest.Web.Admin.Api;
 
 /// <summary>
 /// Admin API Minimal endpoints — <see cref="ZestApiSurfaces.AdminPrefix"/>.
-/// Draft / publish / yönetim; Content API ile karıştırılmaz.
+/// Kimlikli yönetim; draft (edit) ≠ publish yetkisi; Content API ile karıştırılmaz.
 /// </summary>
 public static class AdminApiEndpoints
 {
     public static IEndpointRouteBuilder MapZestAdminApi(this IEndpointRouteBuilder app)
     {
-        var api = app.MapGroup(ZestApiSurfaces.AdminPrefix);
+        var api = app.MapGroup(ZestApiSurfaces.AdminPrefix)
+            .RequireAuthorization();
 
+        MapMe(api);
         MapFeatures(api);
         MapPages(api);
         MapMedia(api);
@@ -25,6 +30,27 @@ public static class AdminApiEndpoints
         MapUpdates(api);
 
         return app;
+    }
+
+    private static void MapMe(RouteGroupBuilder api)
+    {
+        api.MapGet("/me", (ClaimsPrincipal user) =>
+        {
+            var permissions = user.FindAll(ZestClaimTypes.Permission)
+                .Select(c => c.Value)
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(v => v, StringComparer.Ordinal)
+                .ToArray();
+
+            return Results.Json(new
+            {
+                userName = user.Identity?.Name,
+                displayName = user.GetZestDisplayName(),
+                permissions,
+                canEdit = user.CanEdit(),
+                canPublish = user.CanPublish()
+            });
+        });
     }
 
     private static void MapFeatures(RouteGroupBuilder api)
@@ -68,7 +94,7 @@ public static class AdminApiEndpoints
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
         api.MapPut("/pages/{id:guid}/draft", async (
             Guid id,
@@ -98,7 +124,7 @@ public static class AdminApiEndpoints
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
         api.MapPost("/pages/{id:guid}/publish", async (
             Guid id,
@@ -129,7 +155,7 @@ public static class AdminApiEndpoints
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanPublish);
 
         api.MapPost("/pages/{id:guid}/unpublish", async (
             Guid id,
@@ -149,7 +175,7 @@ public static class AdminApiEndpoints
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanPublish);
     }
 
     private static void MapMedia(RouteGroupBuilder api)
@@ -203,13 +229,13 @@ public static class AdminApiEndpoints
                 .ConfigureAwait(false);
 
             return Results.Created($"{ZestApiSurfaces.AdminPrefix}/media/{asset.Id}", ToMediaApi(asset));
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
         api.MapDelete("/media/{id:guid}", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>
         {
             var deleted = await library.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
             return deleted ? Results.NoContent() : Results.NotFound();
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
     }
 
     private static void MapForms(RouteGroupBuilder api)
@@ -226,10 +252,17 @@ public static class AdminApiEndpoints
             return definition is null ? Results.NotFound() : Results.Json(ToFormApi(definition));
         });
 
-        api.MapPost("/forms", async (CreateFormRequest? request, IFormRuntime forms, CancellationToken cancellationToken) =>
+        api.MapPost("/forms", async (
+            CreateFormRequest? request,
+            IFormRuntime forms,
+            ClaimsPrincipal user,
+            CancellationToken cancellationToken) =>
         {
             if (request is null || string.IsNullOrWhiteSpace(request.Name))
                 return Results.BadRequest(new { error = "name gerekli." });
+
+            if (request.Publish && !user.CanPublish())
+                return Results.Forbid();
 
             var fields = (request.Fields is { Count: > 0 } ? request.Fields : DefaultContactFields())
                 .Select(ToFieldInput)
@@ -251,14 +284,22 @@ public static class AdminApiEndpoints
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
-        api.MapPut("/forms/{id:guid}", async (Guid id, UpdateFormRequest? request, IFormRuntime forms, CancellationToken cancellationToken) =>
+        api.MapPut("/forms/{id:guid}", async (
+            Guid id,
+            UpdateFormRequest? request,
+            IFormRuntime forms,
+            ClaimsPrincipal user,
+            CancellationToken cancellationToken) =>
         {
             if (request is null || string.IsNullOrWhiteSpace(request.Name))
                 return Results.BadRequest(new { error = "name gerekli." });
             if (request.Fields is null || request.Fields.Count == 0)
                 return Results.BadRequest(new { error = "fields gerekli." });
+
+            if (request.Publish == true && !user.CanPublish())
+                return Results.Forbid();
 
             try
             {
@@ -277,13 +318,13 @@ public static class AdminApiEndpoints
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
         api.MapDelete("/forms/{id:guid}", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
         {
             var deleted = await forms.DeleteDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
             return deleted ? Results.NoContent() : Results.NotFound();
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
         api.MapGet("/forms/{id:guid}/submissions", async (Guid id, IFormRuntime forms, CancellationToken cancellationToken) =>
         {
@@ -344,13 +385,13 @@ public static class AdminApiEndpoints
             return result.Succeeded
                 ? Results.Json(ToUpdateResultApi(result))
                 : Results.Json(ToUpdateResultApi(result), statusCode: StatusCodes.Status409Conflict);
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
         api.MapPost("/updates/quarantine/clear", async (IUpdateQuarantine quarantine, CancellationToken cancellationToken) =>
         {
             await quarantine.ClearAsync(cancellationToken).ConfigureAwait(false);
             return Results.NoContent();
-        });
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
     }
 
     private static object ToAdminPageSummary(DynamicPageDocument page) => new
