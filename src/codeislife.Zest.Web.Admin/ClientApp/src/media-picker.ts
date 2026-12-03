@@ -177,10 +177,44 @@ async function regenerateAsset(id: string, force = true): Promise<void> {
   refreshGrid(assets);
 }
 
+function ensurePickerDialog(): { dialog: HTMLDialogElement; body: HTMLElement } | null {
+  let dialog = document.querySelector<HTMLDialogElement>("[data-zest-media-dialog]");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.className = "zest-media-dialog";
+    dialog.dataset.zestMediaDialog = "";
+    dialog.innerHTML = `
+      <form method="dialog" class="zest-media-dialog-chrome">
+        <header class="zest-media-dialog-header">
+          <h2>Medya seç</h2>
+          <button type="submit" class="zest-btn" value="cancel" aria-label="Kapat">Kapat</button>
+        </header>
+        <div class="zest-media-dialog-body" data-zest-media-dialog-body>
+          <p class="zest-meta">Yükleniyor…</p>
+        </div>
+      </form>`;
+    document.body.appendChild(dialog);
+  }
+
+  const body = dialog.querySelector<HTMLElement>("[data-zest-media-dialog-body]");
+  return body ? { dialog, body } : null;
+}
+
+function resolvePickerValue(trigger: HTMLElement, asset: MediaAssetDto): string {
+  const mode = (trigger.getAttribute("data-zest-media-picker-value") || "id").toLowerCase();
+  if (mode === "url" || mode === "contenturl")
+    return asset.contentUrl || asset.mediumUrl || asset.thumbUrl || asset.id;
+  if (mode === "medium")
+    return asset.mediumUrl || asset.contentUrl || asset.id;
+  if (mode === "thumb")
+    return asset.thumbUrl || asset.contentUrl || asset.id;
+  return asset.id;
+}
+
 async function openPicker(trigger: HTMLElement): Promise<void> {
-  const dialog = document.querySelector<HTMLDialogElement>("[data-zest-media-dialog]");
-  const body = document.querySelector<HTMLElement>("[data-zest-media-dialog-body]");
-  if (!dialog || !body) return;
+  const host = ensurePickerDialog();
+  if (!host) return;
+  const { dialog, body } = host;
 
   const targetId = trigger.getAttribute("data-zest-media-picker-for");
   const target = targetId
@@ -210,15 +244,16 @@ async function openPicker(trigger: HTMLElement): Promise<void> {
     for (const asset of assets) {
       const card = renderCard(asset, { selectable: true });
       const pick = () => {
-        if (target instanceof HTMLInputElement) {
-          target.value = asset.id;
+        const value = resolvePickerValue(trigger, asset);
+        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+          target.value = value;
         } else if (target) {
-          target.textContent = asset.id;
+          target.textContent = value;
         }
         target?.dispatchEvent(
           new CustomEvent("zest:media-selected", {
             bubbles: true,
-            detail: asset,
+            detail: { asset, value },
           }),
         );
         dialog.close("ok");
@@ -240,6 +275,19 @@ async function openPicker(trigger: HTMLElement): Promise<void> {
     err.textContent = error instanceof Error ? error.message : "Picker açılamadı.";
     body.appendChild(err);
   }
+}
+
+/** Katalog / ayarlar — shell genelinde media picker (dialog layout’ta). */
+export function initMediaPicker(): void {
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const pickerBtn = target.closest<HTMLElement>("[data-zest-media-picker]");
+    if (!pickerBtn) return;
+    // Kütüphane root’undaki tıklamalar library handler’a bırakılır (çift open yok).
+    if (pickerBtn.closest("[data-zest-media-library]")) return;
+    void openPicker(pickerBtn);
+  });
 }
 
 export function initMediaLibrary(): void {
