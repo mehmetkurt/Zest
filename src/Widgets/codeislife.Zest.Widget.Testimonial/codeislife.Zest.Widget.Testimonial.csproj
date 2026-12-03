@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest Testimonial widget — quote / name / role social proof (no fake stars).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="zest.widget.json" />
+    <EmbeddedResource Include="templates/widgets/testimonial.html" LogicalName="zest.widget.templates.testimonial.html" />
+    <EmbeddedResource Include="templates/widgets/testimonial.item.html" LogicalName="zest.widget.templates.testimonial.item.html" />
+    <EmbeddedResource Include="templates/widgets/testimonial.lead.html" LogicalName="zest.widget.templates.testimonial.lead.html" />
+  </ItemGroup>
+</Project>

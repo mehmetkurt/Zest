@@ -36,7 +36,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
 | `Theme.Default` / `Theme.Harbor` / `Theme.UstaYapi` | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + müşteri UstaYapi) |
-| `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `ProductGrid` / `SpecList` / `Faq` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
+| `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `ProductGrid` / `SpecList` / `Faq` / `Testimonial` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
 | `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
 
 ### Modules / Theme / Widget sözleşmeleri
@@ -60,7 +60,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page` + **`article` / `product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` + **`/admin/projects`** + **`/admin/articles`** (DataTable) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler`** + **`/yazi` liste/detay**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate + Admin `/admin/media` picker; **alt soft uyarı** (`altMissing` / `warnings`); `thumbUrl`/`mediumUrl`; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Gönderim kutusu** `/admin/forms/inbox?form=` (teklif/partner/iletisim filtre, DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK) + **`partner`** (işbirliği şablonu, markasız); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif` + **`POST /partner`**; quote-form widget coexist; submit yalnızca görünür alanları doğrular; **outbound notify** `Zest:Forms:Notify` (webhook/SMTP, best-effort); **EF SQLite kalıcı** |
-| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.3** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override**; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
+| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.4** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override** + trust/project/faq/**testimonial** skin; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
 | **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.2.0** (Harbor + home/katalog/urun-ornek/iletisim/kvkk; **product-grid** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
@@ -70,8 +70,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler/Projeler/Yazılar** (`/admin/products`, `/admin/productcategories`, **`/admin/projects`**, **`/admin/articles`**); **Pane/region** (`/admin/panes`); **Formlar + Gönderim kutusu** (`/admin/forms`, `/admin/forms/inbox?form=`); **Ayarlar** (`/admin/settings` — **site kimliği** `/admin/settings/site` brand/Organization/chrome + temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** + **`IZestSiteSettingsStore`/EF** overlay + widget enable/disable + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable**; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
-| Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`; sahte yıldız yok; marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.9.4** — autosave + revision + palette + drawer + registry (**project-gallery / product-grid queryMode** coexist) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.9.5** — autosave + revision + palette + drawer + registry (**project-gallery / product-grid queryMode** + **testimonial** coexist) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -115,7 +115,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
         ├── codeislife.Zest.Widget.ProjectGallery/ # project-gallery
         ├── codeislife.Zest.Widget.ProductGrid/    # product-grid 0.2.0 (kartlar + queryMode)
         ├── codeislife.Zest.Widget.SpecList/       # spec-list (ürün detay özellik listesi)
-        └── codeislife.Zest.Widget.Faq/            # faq (sevkiyat/özel ölçü)
+        ├── codeislife.Zest.Widget.Faq/            # faq (sevkiyat/özel ölçü)
+        └── codeislife.Zest.Widget.Testimonial/    # testimonial (quote/name/role; yıldız yok)
 ```
 
 > Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz (`/Modules/`, `/Themes/`, `/Widgets/`, `/tests/` solution-folder OK).
@@ -237,15 +238,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — partner seed + `/partner` + inbox filtre (Phase 7 madde 7)
-- [x] **Context `docs/zest-phase-7.md`** — madde 7 checkbox
-- [x] **Context `docs/zest-agent-rules/`** — forms partner seed
-- [x] **Module / theme / widget manifest** — Forms **0.7.0**
+- [x] **README durum tablosu** — Testimonial widget (Phase 7 madde 8)
+- [x] **Context `docs/zest-phase-7.md`** — madde 8 checkbox
+- [x] **Context `docs/zest-agent-rules/`** — testimonial widget
+- [x] **Module / theme / widget manifest** — Testimonial **0.1.0** · Theme.UstaYapi **0.2.4** · settings **0.2.2**
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.4**)
-- [x] **Breaking API / sözleşme** — partner seed + inbox `?form=` additive; quote-form coexist
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.5** (+ testimonial palette)
+- [x] **Breaking API / sözleşme** — testimonial additive; sahte yıldız yok
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 7** — madde 7 handoff `internal/phase-7-secondary-form.md`
+- [x] **Context Phase 7** — madde 8 handoff `internal/phase-7-testimonial.md`
 
 ## Notlar
 

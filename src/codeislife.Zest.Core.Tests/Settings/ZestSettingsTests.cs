@@ -16,11 +16,13 @@ public sealed class ZestSettingsTests
     public void Loader_reads_embedded_settings()
     {
         var settings = ZestSettingsLoader.LoadEmbedded();
-        Assert.Equal("0.2.1", settings.Version);
+        Assert.Equal("0.2.2", settings.Version);
         Assert.NotNull(settings.GetWidgetDefaults("category-tiles"));
         Assert.Equal("Kategoriler", settings.GetWidgetString("category-tiles", "heading"));
         Assert.Equal(2, settings.GetWidgetArray("category-tiles", "tiles").Count);
         Assert.Equal(4, settings.GetWidgetArray("faq", "items").Count);
+        Assert.Equal(3, settings.GetWidgetArray("testimonial", "items").Count);
+        Assert.Equal("Müşteri görüşleri", settings.GetWidgetString("testimonial", "heading"));
         Assert.Equal("Teklif Al", settings.GetWidgetString("quote-form", "heading"));
         Assert.True(settings.GetWidgetArray("quote-form", "fields").Count >= 5);
         Assert.Equal("Ürünler", settings.GetWidgetString("product-grid", "heading"));

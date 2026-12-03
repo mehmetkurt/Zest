@@ -8,6 +8,7 @@ using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
 using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.SpecList;
+using codeislife.Zest.Widget.Testimonial;
 using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.TrustCounters;
@@ -45,7 +46,7 @@ public sealed class HeroCategoryWidgetTests
         Assert.NotNull(registry.GetStrategy("category-tiles"));
         Assert.Contains("hero-slideshow", registry.Types);
         Assert.Contains("category-tiles", registry.Types);
-        Assert.Equal(12, registry.Strategies.Count);
+        Assert.Equal(13, registry.Strategies.Count);
     }
 
     [Fact]
@@ -195,6 +196,7 @@ public sealed class HeroCategoryWidgetTests
             typeof(TrustCountersWidgetStrategy).Assembly,
             typeof(ProjectGalleryWidgetStrategy).Assembly,
             typeof(FaqWidgetStrategy).Assembly,
+            typeof(TestimonialWidgetStrategy).Assembly,
             typeof(ProductGridWidgetStrategy).Assembly,
             typeof(SpecListWidgetStrategy).Assembly);
         return services.BuildServiceProvider();

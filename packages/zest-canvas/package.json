@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "private": true,
   "type": "module",
-  "description": "Zest canvas designer island — autosave draft, revision restore, palette, settings drawer, registry (+ callout/hero/category-tiles/quote-form/trust-counters/project-gallery queryMode/product-grid queryMode/spec-list/faq coexist), undo/redo, Admin media picker + PreviewHub",
+  "description": "Zest canvas designer island — autosave draft, revision restore, palette, settings drawer, registry (+ callout/hero/category-tiles/quote-form/trust-counters/project-gallery queryMode/product-grid queryMode/spec-list/faq/testimonial coexist), undo/redo, Admin media picker + PreviewHub",
   "license": "UNLICENSED",
   "scripts": {
     "dev": "vite",

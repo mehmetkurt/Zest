@@ -10,6 +10,7 @@ using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.SpecList;
+using codeislife.Zest.Widget.Testimonial;
 using codeislife.Zest.Widget.TrustCounters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -37,7 +38,7 @@ public sealed class SpecListWidgetTests
 
         Assert.NotNull(registry.GetStrategy("spec-list"));
         Assert.Contains("spec-list", registry.Types);
-        Assert.Equal(12, registry.Strategies.Count);
+        Assert.Equal(13, registry.Strategies.Count);
     }
 
     [Fact]
@@ -108,6 +109,7 @@ public sealed class SpecListWidgetTests
             typeof(TrustCountersWidgetStrategy).Assembly,
             typeof(ProjectGalleryWidgetStrategy).Assembly,
             typeof(FaqWidgetStrategy).Assembly,
+            typeof(TestimonialWidgetStrategy).Assembly,
             typeof(ProductGridWidgetStrategy).Assembly,
             typeof(SpecListWidgetStrategy).Assembly);
         return services.BuildServiceProvider();

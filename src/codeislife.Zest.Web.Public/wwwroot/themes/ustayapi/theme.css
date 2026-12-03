@@ -1418,6 +1418,100 @@ a.zest-widget-project-gallery__card:hover {
   color: color-mix(in srgb, var(--zest-ink) 92%, var(--zest-muted));
 }
 
+/* Testimonial — quote / name / role (sahte yıldız yok) */
+.zest-widget-testimonial {
+  margin: 0 0 var(--zest-space-6);
+}
+
+.zest-widget-testimonial__header {
+  margin-bottom: var(--zest-space-4);
+}
+
+.zest-widget-testimonial__heading {
+  margin: 0 0 var(--zest-space-2);
+  font-family: var(--zest-font);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--zest-steel);
+}
+
+.zest-widget-testimonial__heading::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.5rem;
+  background: var(--zest-accent);
+  border-radius: 1px;
+}
+
+.zest-widget-testimonial__lead {
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--zest-ink) 88%, var(--zest-muted));
+}
+
+.zest-widget-testimonial__list {
+  display: grid;
+  gap: var(--zest-space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .zest-widget-testimonial__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.zest-widget-testimonial__item {
+  margin: 0;
+  padding: var(--zest-space-4);
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-sm);
+  background: var(--zest-white);
+  animation: usta-testimonial-reveal 420ms ease both;
+  animation-delay: calc(var(--zest-testimonial-i, 0) * 55ms);
+}
+
+.zest-widget-testimonial__quote {
+  margin: 0 0 var(--zest-space-3);
+}
+
+.zest-widget-testimonial__quote p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--zest-ink) 92%, var(--zest-muted));
+}
+
+.zest-widget-testimonial__quote p::before {
+  content: "“";
+  color: var(--zest-accent);
+  font-weight: 700;
+  margin-right: 0.15rem;
+}
+
+.zest-widget-testimonial__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+.zest-widget-testimonial__name {
+  font-family: var(--zest-font);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--zest-steel);
+}
+
+.zest-widget-testimonial__role {
+  color: var(--zest-muted);
+}
+
 @keyframes usta-fab-in {
   from {
     opacity: 0;
@@ -1496,6 +1590,16 @@ a.zest-widget-project-gallery__card:hover {
     transform: translateY(0);
   }
 }
+@keyframes usta-testimonial-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 .zest-floating-contact__slot {
   animation: usta-fab-in 420ms ease both;
 }
@@ -1515,7 +1619,8 @@ a.zest-widget-project-gallery__card:hover {
   .zest-widget-trust-counters__item,
   .zest-widget-project-gallery__item,
   .zest-widget-project-gallery__card,
-  .zest-widget-faq__item {
+  .zest-widget-faq__item,
+  .zest-widget-testimonial__item {
     transition: none !important;
     animation: none !important;
     transform: none !important;

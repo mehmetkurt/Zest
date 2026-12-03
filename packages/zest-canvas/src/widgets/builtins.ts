@@ -277,6 +277,28 @@ const faq: WidgetDefinition = {
   preview: (config) => String(config.heading ?? "SSS"),
 };
 
+/** Paket `codeislife.Zest.Widget.Testimonial` — alıntı / ad / rol; sahte yıldız yok. */
+const testimonial: WidgetDefinition = {
+  type: "testimonial",
+  label: "Referans alıntı",
+  description: "Sözlü sosyal kanıt — quote/name/role; sahte yıldız yok",
+  defaultConfig: {
+    heading: "Müşteri görüşleri",
+    lead: "Kısa alıntılar — sayısal sayaçlardan ayrı sözlü kanıt.",
+    itemsJson: `[
+  {"quote": "Ölçüye göre üretim ve yerinde montaj süreci net ilerledi.", "name": "Ahmet K.", "role": "İşletme sahibi"},
+  {"quote": "Teslim ve kurulum planı teklif aşamasında netleşti.", "name": "Selin Y.", "role": "Proje sorumlusu"},
+  {"quote": "Teknik ekip ihtiyaçlarımızı doğru anladı.", "name": "Murat D.", "role": "Çiftlik yöneticisi"}
+]`,
+  },
+  fields: [
+    { key: "heading", label: "Başlık", kind: "text" },
+    { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "itemsJson", label: "Alıntı listesi (JSON)", kind: "textarea" },
+  ],
+  preview: (config) => String(config.heading ?? "Referans alıntı"),
+};
+
 let registered = false;
 
 /** Builtin + paket tipi kayıtları (idempotent); marketplace yok. */
@@ -295,6 +317,7 @@ export function registerBuiltinWidgets(): void {
     productGrid,
     specList,
     faq,
+    testimonial,
   ]) {
     widgetRegistry.register(def);
   }

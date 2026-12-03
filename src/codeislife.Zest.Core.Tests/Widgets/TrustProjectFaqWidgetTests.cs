@@ -9,6 +9,7 @@ using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
 using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.SpecList;
+using codeislife.Zest.Widget.Testimonial;
 using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.TrustCounters;
@@ -54,7 +55,7 @@ public sealed class TrustProjectFaqWidgetTests
         Assert.Contains("trust-counters", registry.Types);
         Assert.Contains("project-gallery", registry.Types);
         Assert.Contains("faq", registry.Types);
-        Assert.Equal(12, registry.Strategies.Count);
+        Assert.Equal(13, registry.Strategies.Count);
     }
 
     [Fact]
@@ -224,9 +225,11 @@ public sealed class TrustProjectFaqWidgetTests
         Assert.Contains(".zest-widget-trust-counters", css, StringComparison.Ordinal);
         Assert.Contains(".zest-widget-project-gallery", css, StringComparison.Ordinal);
         Assert.Contains(".zest-widget-faq", css, StringComparison.Ordinal);
+        Assert.Contains(".zest-widget-testimonial", css, StringComparison.Ordinal);
         Assert.Contains("usta-trust-reveal", css, StringComparison.Ordinal);
         Assert.Contains("usta-gallery-reveal", css, StringComparison.Ordinal);
         Assert.Contains("usta-faq-reveal", css, StringComparison.Ordinal);
+        Assert.Contains("usta-testimonial-reveal", css, StringComparison.Ordinal);
         Assert.Contains("--zest-accent: #c8102e", css, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -242,6 +245,7 @@ public sealed class TrustProjectFaqWidgetTests
             typeof(TrustCountersWidgetStrategy).Assembly,
             typeof(ProjectGalleryWidgetStrategy).Assembly,
             typeof(FaqWidgetStrategy).Assembly,
+            typeof(TestimonialWidgetStrategy).Assembly,
             typeof(ProductGridWidgetStrategy).Assembly,
             typeof(SpecListWidgetStrategy).Assembly);
         return services.BuildServiceProvider();
