@@ -17,6 +17,7 @@ using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Recipes;
 using codeislife.Zest.Infrastructure.Seo;
+using codeislife.Zest.Infrastructure.Settings;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Infrastructure.Updates;
@@ -65,6 +66,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
 
     /// <summary>
     /// Form submit outbound notify — <c>Zest:Forms:Notify</c> webhook/SMTP; best-effort.
+    /// Admin overlay: <see cref="IZestFormsNotifySettingsStore"/> (EF veya in-memory).
     /// </summary>
     public static IServiceCollection AddZestFormsNotify(
         this IServiceCollection services,
@@ -75,6 +77,8 @@ public static class ZestInfrastructureServiceCollectionExtensions
         else
             services.Configure<ZestFormsNotifyOptions>(_ => { });
 
+        services.TryAddSingleton<IZestFormsNotifySettingsStore, InMemoryZestFormsNotifySettingsStore>();
+        services.TryAddSingleton<IZestFormsNotifySettings, ZestFormsNotifySettings>();
         services.AddHttpClient(FormSubmissionNotifier.HttpClientName);
         services.AddSingleton<IFormSubmissionNotifier, FormSubmissionNotifier>();
         return services;

@@ -59,7 +59,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page` + **`article` / `product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` + **`/admin/projects`** + **`/admin/articles`** (DataTable) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler`** + **`/yazi` liste/detay**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate + Admin `/admin/media` picker; **alt soft uyarı** + opsiyonel **`Zest:Media:RequireAlt`** hard gate; `thumbUrl`/`mediumUrl`; metadata **EF SQLite**; S3 yok |
-| Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Gönderim kutusu** `/admin/forms/inbox?form=` (teklif/partner/iletisim filtre, DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK) + **`partner`** (işbirliği şablonu, markasız); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif` + **`POST /partner`**; quote-form widget coexist; submit yalnızca görünür alanları doğrular; **outbound notify** `Zest:Forms:Notify` (webhook/SMTP, best-effort); **EF SQLite kalıcı** |
+| Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Gönderim kutusu** `/admin/forms/inbox?form=` (teklif/partner/iletisim filtre, DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK) + **`partner`** (işbirliği şablonu, markasız); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif` + **`POST /partner`**; quote-form widget coexist; submit yalnızca görünür alanları doğrular; **outbound notify** Admin `/admin/settings/forms-notify` overlay + `Zest:Forms:Notify` (webhook/SMTP, best-effort); **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.4** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override** + trust/project/faq/**testimonial** skin; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
 | **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.3.0** (Harbor + home/katalog/urun-ornek/**referanslar**/**icerik**/iletisim/kvkk; **product-grid queryMode** / **project-gallery** / **testimonial** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
@@ -238,15 +238,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Admin menü polish (Phase 8 madde 2: Dashboard registry + parentId/icon)
-- [x] **Context `docs/zest-phase-8.md`** + `zest-admin-menu-contribution.md` (parentId/icon)
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** + `04-admin-frontend.md` — nested menü
-- [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 + `adminMenu` icon/parentId
+- [x] **README durum tablosu** — Forms Notify Admin UI (Phase 8 madde 3)
+- [x] **Context `docs/zest-phase-8.md`** + runbook Notify Admin
+- [x] **Context `docs/zest-agent-rules/02-modules.md`** + `04-admin-frontend.md` — forms-notify
+- [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (madde 2); madde 3 host/settings
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.6**)
-- [x] **Breaking API / sözleşme** — additive (`parentId`/`icon`/`GetTreeFor`); Dashboard hard-code kaldırıldı
+- [x] **Breaking API / sözleşme** — additive (`IZestFormsNotifySettings` + EF overlay); notifier effective settings
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 8** — handoff `internal/phase-8-admin-menu-polish.md`
+- [x] **Context Phase 8** — handoff `internal/phase-8-forms-notify-admin.md`
 
 ## Notlar
 

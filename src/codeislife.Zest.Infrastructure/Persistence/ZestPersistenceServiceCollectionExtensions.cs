@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.ContentTypes;
+using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
@@ -52,6 +53,7 @@ public static class ZestPersistenceServiceCollectionExtensions
         services.AddSingleton<IPaneAssignmentRepository, EfPaneAssignmentRepository>();
         services.AddSingleton<IActiveThemeStore, EfActiveThemeStore>();
         services.AddSingleton<IZestSiteSettingsStore, EfZestSiteSettingsStore>();
+        services.AddSingleton<IZestFormsNotifySettingsStore, EfZestFormsNotifySettingsStore>();
         services.AddSingleton<IMigrationLedger, EfMigrationLedger>();
         services.AddHostedService<ZestDbInitializer>();
 

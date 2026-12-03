@@ -962,6 +962,72 @@ public static class AdminApiEndpoints
             store.SaveOverlay(overlay);
             return Results.Json(new { ok = true });
         });
+
+        settings.MapGet("/forms-notify", (
+            IZestFormsNotifySettings notifySettings,
+            IZestFormsNotifySettingsStore notifyStore) =>
+        {
+            var opts = notifySettings.GetEffective();
+            return Results.Json(new
+            {
+                source = notifyStore.GetOverlay() is null ? "appsettings" : "overlay",
+                enabled = opts.Enabled,
+                webhookUrl = opts.WebhookUrl,
+                webhookTimeoutSeconds = opts.WebhookTimeoutSeconds,
+                email = new
+                {
+                    enabled = opts.Email.Enabled,
+                    from = opts.Email.From,
+                    to = opts.Email.To,
+                    smtpHost = opts.Email.SmtpHost,
+                    smtpPort = opts.Email.SmtpPort,
+                    useSsl = opts.Email.UseSsl,
+                    smtpUser = opts.Email.SmtpUser,
+                    hasSmtpPassword = !string.IsNullOrEmpty(opts.Email.SmtpPassword)
+                }
+            });
+        });
+
+        settings.MapPut("/forms-notify", (
+            FormsNotifyPutRequest? request,
+            IZestFormsNotifySettings notifySettings,
+            IZestFormsNotifySettingsStore notifyStore) =>
+        {
+            if (request is null)
+                return Results.BadRequest(new { error = "body gerekli." });
+
+            var current = notifySettings.GetEffective();
+            var password = string.IsNullOrWhiteSpace(request.SmtpPassword)
+                ? current.Email.SmtpPassword
+                : request.SmtpPassword.Trim();
+
+            var to = (request.EmailTo ?? [])
+                .SelectMany(t => t.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            var overlay = new ZestFormsNotifyOptions
+            {
+                Enabled = request.Enabled,
+                WebhookUrl = EmptyToNull(request.WebhookUrl),
+                WebhookTimeoutSeconds = Math.Clamp(request.WebhookTimeoutSeconds <= 0 ? 5 : request.WebhookTimeoutSeconds, 1, 60),
+                Email = new ZestFormsNotifyEmailOptions
+                {
+                    Enabled = request.EmailEnabled,
+                    From = EmptyToNull(request.EmailFrom),
+                    To = to,
+                    SmtpHost = EmptyToNull(request.SmtpHost),
+                    SmtpPort = request.SmtpPort is > 0 and < 65536 ? request.SmtpPort : 25,
+                    UseSsl = request.UseSsl,
+                    SmtpUser = EmptyToNull(request.SmtpUser),
+                    SmtpPassword = password
+                }
+            };
+
+            notifyStore.SaveOverlay(overlay);
+            return Results.Json(new { ok = true, source = "overlay" });
+        });
     }
 
     private static ZestFloatingContactSlot ToFloatingSlot(
@@ -1095,6 +1161,19 @@ public static class AdminApiEndpoints
     private sealed record ActivateThemeRequest(string? ThemeId);
 
     private sealed record WidgetEnablementRequest(string? WidgetType, bool Enabled);
+
+    private sealed record FormsNotifyPutRequest(
+        bool Enabled,
+        string? WebhookUrl,
+        int WebhookTimeoutSeconds,
+        bool EmailEnabled,
+        string? EmailFrom,
+        IReadOnlyList<string>? EmailTo,
+        string? SmtpHost,
+        int SmtpPort,
+        bool UseSsl,
+        string? SmtpUser,
+        string? SmtpPassword);
 
     private sealed record SiteSettingsPutRequest(
         string? Brand,

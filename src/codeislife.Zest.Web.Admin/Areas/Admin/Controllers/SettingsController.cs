@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Auth;
+using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Ayarlar — site kimliği/chrome + tema listesi/aktivasyon + widget enable/disable.
+/// Ayarlar — site kimliği/chrome + Forms Notify + tema listesi/aktivasyon + widget enable/disable.
 /// Theme/widget marketplace yok; registry yüzeyi.
 /// </summary>
 [Area("Admin")]
@@ -19,7 +20,9 @@ public sealed class SettingsController(
     IWidgetStrategyRegistry widgets,
     IWidgetEnablementStore enablement,
     IZestSettings settings,
-    IZestSiteSettingsStore siteSettingsStore) : Controller
+    IZestSiteSettingsStore siteSettingsStore,
+    IZestFormsNotifySettings formsNotifySettings,
+    IZestFormsNotifySettingsStore formsNotifyStore) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -217,6 +220,84 @@ public sealed class SettingsController(
     private static string? EmptyToNull(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
+    [HttpGet("forms-notify")]
+    public IActionResult FormsNotify()
+    {
+        ViewData["Title"] = "Forms Notify";
+        ViewData["Nav"] = "settings-forms-notify";
+        return View(BuildFormsNotifyViewModel());
+    }
+
+    [HttpPost("forms-notify")]
+    [ValidateAntiForgeryToken]
+    public IActionResult SaveFormsNotify(
+        bool enabled = false,
+        string? webhookUrl = null,
+        int webhookTimeoutSeconds = 5,
+        bool emailEnabled = false,
+        string? emailFrom = null,
+        string? emailTo = null,
+        string? smtpHost = null,
+        int smtpPort = 25,
+        bool useSsl = false,
+        string? smtpUser = null,
+        string? smtpPassword = null)
+    {
+        var current = formsNotifySettings.GetEffective();
+        var password = string.IsNullOrWhiteSpace(smtpPassword)
+            ? current.Email.SmtpPassword
+            : smtpPassword.Trim();
+
+        var to = (emailTo ?? string.Empty)
+            .Split([',', ';', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var overlay = new ZestFormsNotifyOptions
+        {
+            Enabled = enabled,
+            WebhookUrl = string.IsNullOrWhiteSpace(webhookUrl) ? null : webhookUrl.Trim(),
+            WebhookTimeoutSeconds = Math.Clamp(webhookTimeoutSeconds, 1, 60),
+            Email = new ZestFormsNotifyEmailOptions
+            {
+                Enabled = emailEnabled,
+                From = string.IsNullOrWhiteSpace(emailFrom) ? null : emailFrom.Trim(),
+                To = to,
+                SmtpHost = string.IsNullOrWhiteSpace(smtpHost) ? null : smtpHost.Trim(),
+                SmtpPort = smtpPort is > 0 and < 65536 ? smtpPort : 25,
+                UseSsl = useSsl,
+                SmtpUser = string.IsNullOrWhiteSpace(smtpUser) ? null : smtpUser.Trim(),
+                SmtpPassword = password
+            }
+        };
+
+        formsNotifyStore.SaveOverlay(overlay);
+        TempData["Message"] = "Forms Notify ayarları kaydedildi (overlay). Inbox birincil kalır; notify best-effort.";
+        return RedirectToAction(nameof(FormsNotify));
+    }
+
+    private SettingsFormsNotifyViewModel BuildFormsNotifyViewModel()
+    {
+        var opts = formsNotifySettings.GetEffective();
+        var hasOverlay = formsNotifyStore.GetOverlay() is not null;
+        return new SettingsFormsNotifyViewModel
+        {
+            Enabled = opts.Enabled,
+            WebhookUrl = opts.WebhookUrl ?? string.Empty,
+            WebhookTimeoutSeconds = opts.WebhookTimeoutSeconds,
+            EmailEnabled = opts.Email.Enabled,
+            EmailFrom = opts.Email.From ?? string.Empty,
+            EmailTo = string.Join(", ", opts.Email.To ?? []),
+            SmtpHost = opts.Email.SmtpHost ?? string.Empty,
+            SmtpPort = opts.Email.SmtpPort,
+            UseSsl = opts.Email.UseSsl,
+            SmtpUser = opts.Email.SmtpUser ?? string.Empty,
+            HasSmtpPassword = !string.IsNullOrEmpty(opts.Email.SmtpPassword),
+            Source = hasOverlay ? "overlay" : "appsettings"
+        };
+    }
+
     [HttpGet("themes")]
     public IActionResult Themes()
     {
@@ -349,6 +430,24 @@ public sealed class SettingsSiteViewModel
     public required string FloatingMailtoHref { get; init; }
     public required string FloatingMailtoLabel { get; init; }
     public required string FloatingMailtoAria { get; init; }
+}
+
+/// <summary>Ayarlar → Forms Notify view modeli.</summary>
+public sealed class SettingsFormsNotifyViewModel
+{
+    public required bool Enabled { get; init; }
+    public required string WebhookUrl { get; init; }
+    public required int WebhookTimeoutSeconds { get; init; }
+    public required bool EmailEnabled { get; init; }
+    public required string EmailFrom { get; init; }
+    public required string EmailTo { get; init; }
+    public required string SmtpHost { get; init; }
+    public required int SmtpPort { get; init; }
+    public required bool UseSsl { get; init; }
+    public required string SmtpUser { get; init; }
+    public required bool HasSmtpPassword { get; init; }
+    /// <summary><c>overlay</c> veya <c>appsettings</c>.</summary>
+    public required string Source { get; init; }
 }
 
 /// <summary>Ayarlar → temalar view modeli.</summary>

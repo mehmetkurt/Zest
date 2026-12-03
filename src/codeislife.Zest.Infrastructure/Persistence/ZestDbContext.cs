@@ -15,6 +15,7 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
     public DbSet<PaneAssignmentRecord> PaneAssignments => Set<PaneAssignmentRecord>();
     public DbSet<ActiveThemeRecord> ActiveThemes => Set<ActiveThemeRecord>();
     public DbSet<SiteSettingsRecord> SiteSettings => Set<SiteSettingsRecord>();
+    public DbSet<FormsNotifySettingsRecord> FormsNotifySettings => Set<FormsNotifySettingsRecord>();
     public DbSet<MigrationLedgerRecord> MigrationLedger => Set<MigrationLedgerRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -119,6 +120,15 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
         modelBuilder.Entity<SiteSettingsRecord>(entity =>
         {
             entity.ToTable("SiteSettings");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.DocumentJson).IsRequired();
+            entity.Property(x => x.UpdatedAtUtc);
+        });
+
+        modelBuilder.Entity<FormsNotifySettingsRecord>(entity =>
+        {
+            entity.ToTable("FormsNotifySettings");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedNever();
             entity.Property(x => x.DocumentJson).IsRequired();
