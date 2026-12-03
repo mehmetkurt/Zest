@@ -110,6 +110,51 @@ public sealed class ZestSettingsDocument : IZestSettings
         };
     }
 
+    public ZestOrganizationSettings GetOrganization()
+    {
+        if (_chrome is null || _chrome.Value.ValueKind != JsonValueKind.Object
+            || !_chrome.Value.TryGetProperty("organization", out var org)
+            || org.ValueKind != JsonValueKind.Object)
+        {
+            return new ZestOrganizationSettings();
+        }
+
+        ZestPostalAddressSettings? address = null;
+        if (org.TryGetProperty("address", out var addr) && addr.ValueKind == JsonValueKind.Object)
+        {
+            address = new ZestPostalAddressSettings
+            {
+                StreetAddress = GetObjectString(addr, "streetAddress")?.Trim(),
+                AddressLocality = GetObjectString(addr, "addressLocality")?.Trim(),
+                AddressRegion = GetObjectString(addr, "addressRegion")?.Trim(),
+                PostalCode = GetObjectString(addr, "postalCode")?.Trim(),
+                AddressCountry = GetObjectString(addr, "addressCountry")?.Trim()
+            };
+        }
+
+        var sameAs = new List<string>();
+        if (org.TryGetProperty("sameAs", out var same) && same.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in same.EnumerateArray())
+            {
+                var url = ReadString(item)?.Trim();
+                if (!string.IsNullOrWhiteSpace(url))
+                    sameAs.Add(url);
+            }
+        }
+
+        return new ZestOrganizationSettings
+        {
+            Name = GetObjectString(org, "name")?.Trim(),
+            Description = GetObjectString(org, "description")?.Trim(),
+            Telephone = GetObjectString(org, "telephone")?.Trim(),
+            Email = GetObjectString(org, "email")?.Trim(),
+            LogoUrl = GetObjectString(org, "logoUrl")?.Trim(),
+            Address = address,
+            SameAs = sameAs
+        };
+    }
+
     private static string? ReadString(JsonElement prop) =>
         prop.ValueKind switch
         {

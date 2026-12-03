@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Seo;
+using codeislife.Zest.Core.Settings;
 
 namespace codeislife.Zest.Infrastructure.Seo;
 
@@ -21,20 +22,93 @@ public static class ZestJsonLdBuilder
     public static string Organization(
         string siteName,
         string publicBaseUrl,
-        string? description = null)
+        string? description = null,
+        ZestOrganizationSettings? organization = null)
     {
         var url = NormalizeBase(publicBaseUrl);
+        var name = FirstNonEmpty(organization?.Name, siteName) ?? "Zest";
         var node = new JsonObject
         {
             ["@context"] = "https://schema.org",
             ["@type"] = new JsonArray("Organization", "LocalBusiness"),
-            ["name"] = siteName,
+            ["name"] = name,
             ["url"] = url
         };
-        if (!string.IsNullOrWhiteSpace(description))
-            node["description"] = description.Trim();
+
+        var desc = FirstNonEmpty(organization?.Description, description);
+        if (!string.IsNullOrWhiteSpace(desc))
+            node["description"] = desc.Trim();
+
+        if (!string.IsNullOrWhiteSpace(organization?.Telephone))
+            node["telephone"] = organization!.Telephone!.Trim();
+        if (!string.IsNullOrWhiteSpace(organization?.Email))
+            node["email"] = organization!.Email!.Trim();
+        if (!string.IsNullOrWhiteSpace(organization?.LogoUrl))
+            node["logo"] = ZestPublicUrl.ToAbsolute(publicBaseUrl, organization!.LogoUrl);
+
+        if (organization?.Address is { } address)
+        {
+            var addr = new JsonObject { ["@type"] = "PostalAddress" };
+            var hasAddr = false;
+            if (!string.IsNullOrWhiteSpace(address.StreetAddress))
+            {
+                addr["streetAddress"] = address.StreetAddress.Trim();
+                hasAddr = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(address.AddressLocality))
+            {
+                addr["addressLocality"] = address.AddressLocality.Trim();
+                hasAddr = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(address.AddressRegion))
+            {
+                addr["addressRegion"] = address.AddressRegion.Trim();
+                hasAddr = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(address.PostalCode))
+            {
+                addr["postalCode"] = address.PostalCode.Trim();
+                hasAddr = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(address.AddressCountry))
+            {
+                addr["addressCountry"] = address.AddressCountry.Trim();
+                hasAddr = true;
+            }
+
+            if (hasAddr)
+                node["address"] = addr;
+        }
+
+        if (organization?.SameAs is { Count: > 0 } sameAs)
+        {
+            var arr = new JsonArray();
+            foreach (var link in sameAs)
+            {
+                if (!string.IsNullOrWhiteSpace(link))
+                    arr.Add(link.Trim());
+            }
+
+            if (arr.Count > 0)
+                node["sameAs"] = arr;
+        }
 
         return node.ToJsonString(SerializeOptions);
+    }
+
+    private static string? FirstNonEmpty(params string?[] values)
+    {
+        foreach (var value in values)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                return value.Trim();
+        }
+
+        return null;
     }
 
     public static string? Product(

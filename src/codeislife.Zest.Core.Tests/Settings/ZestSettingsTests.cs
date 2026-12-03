@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Settings;
+using codeislife.Zest.Infrastructure.Settings;
 using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.ProductGrid;
@@ -15,7 +16,7 @@ public sealed class ZestSettingsTests
     public void Loader_reads_embedded_settings()
     {
         var settings = ZestSettingsLoader.LoadEmbedded();
-        Assert.Equal("0.1.0", settings.Version);
+        Assert.Equal("0.2.0", settings.Version);
         Assert.NotNull(settings.GetWidgetDefaults("category-tiles"));
         Assert.Equal("Kategoriler", settings.GetWidgetString("category-tiles", "heading"));
         Assert.Equal(2, settings.GetWidgetArray("category-tiles", "tiles").Count);
@@ -29,6 +30,43 @@ public sealed class ZestSettingsTests
         Assert.Equal("Zest", settings.GetChromeString("brand"));
         Assert.True(settings.GetHeaderNav().Count >= 3);
         Assert.True(settings.GetDisclosureBand().Enabled);
+        Assert.Equal("Zest", settings.GetOrganization().Name);
+        Assert.Equal("TR", settings.GetOrganization().Address?.AddressCountry);
+    }
+
+    [Fact]
+    public void Overlay_settings_prefer_store_chrome_and_organization()
+    {
+        var store = new InMemoryZestSiteSettingsStore();
+        store.SaveOverlay(new ZestSiteSettingsOverlay
+        {
+            Brand = "Acme",
+            HeaderNav =
+            [
+                new ZestChromeNavItem { Label = "Home", Href = "/", Enabled = true },
+                new ZestChromeNavItem { Label = "Hidden", Href = "/x", Enabled = false }
+            ],
+            DisclosureBand = new ZestDisclosureBandSettings
+            {
+                Enabled = false,
+                Text = "off"
+            },
+            Organization = new ZestOrganizationSettings
+            {
+                Name = "Acme Org",
+                Telephone = "+90 555",
+                SameAs = ["https://example.com"]
+            }
+        });
+
+        var settings = new OverlayZestSettings(ZestSettingsLoader.LoadEmbedded(), store);
+        Assert.Equal("Acme", settings.GetChromeString("brand"));
+        Assert.Single(settings.GetHeaderNav());
+        Assert.Equal(2, settings.GetHeaderNav(includeDisabled: true).Count);
+        Assert.False(settings.GetDisclosureBand().Enabled);
+        Assert.Equal("Acme Org", settings.GetOrganization().Name);
+        Assert.Equal("+90 555", settings.GetOrganization().Telephone);
+        Assert.NotNull(settings.GetWidgetDefaults("category-tiles"));
     }
 
     [Fact]

@@ -8,6 +8,7 @@ using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
@@ -821,7 +822,108 @@ public static class AdminApiEndpoints
             enablement.SetEnabled(type, request.Enabled);
             return Results.Json(new { type, enabled = enablement.IsEnabled(type) });
         });
+
+        settings.MapGet("/site", (IZestSettings zestSettings) =>
+        {
+            var org = zestSettings.GetOrganization();
+            var band = zestSettings.GetDisclosureBand();
+            return Results.Json(new
+            {
+                brand = zestSettings.GetChromeString("brand"),
+                organization = new
+                {
+                    name = org.Name,
+                    description = org.Description,
+                    telephone = org.Telephone,
+                    email = org.Email,
+                    logoUrl = org.LogoUrl,
+                    address = org.Address is null
+                        ? null
+                        : new
+                        {
+                            streetAddress = org.Address.StreetAddress,
+                            addressLocality = org.Address.AddressLocality,
+                            addressRegion = org.Address.AddressRegion,
+                            postalCode = org.Address.PostalCode,
+                            addressCountry = org.Address.AddressCountry
+                        },
+                    sameAs = org.SameAs
+                },
+                headerNav = zestSettings.GetHeaderNav(includeDisabled: true)
+                    .Select(n => new { label = n.Label, href = n.Href, enabled = n.Enabled }),
+                disclosureBand = new
+                {
+                    enabled = band.Enabled,
+                    text = band.Text,
+                    linkLabel = band.LinkLabel,
+                    linkHref = band.LinkHref
+                }
+            });
+        });
+
+        settings.MapPut("/site", (SiteSettingsPutRequest? request, IZestSiteSettingsStore store) =>
+        {
+            if (request is null)
+                return Results.BadRequest(new { error = "body gerekli." });
+
+            var nav = (request.HeaderNav ?? [])
+                .Where(n => !string.IsNullOrWhiteSpace(n.Label) && !string.IsNullOrWhiteSpace(n.Href))
+                .Select(n => new ZestChromeNavItem
+                {
+                    Label = n.Label!.Trim(),
+                    Href = n.Href!.Trim(),
+                    Enabled = n.Enabled
+                })
+                .ToList();
+
+            var overlay = new ZestSiteSettingsOverlay
+            {
+                Brand = string.IsNullOrWhiteSpace(request.Brand) ? null : request.Brand.Trim(),
+                HeaderNav = nav,
+                DisclosureBand = request.DisclosureBand is null
+                    ? null
+                    : new ZestDisclosureBandSettings
+                    {
+                        Enabled = request.DisclosureBand.Enabled,
+                        Text = request.DisclosureBand.Text?.Trim()
+                               ?? "Bu sitede teklif formları için kişisel veri işlenir.",
+                        LinkLabel = request.DisclosureBand.LinkLabel?.Trim() ?? "KVKK aydınlatma",
+                        LinkHref = request.DisclosureBand.LinkHref?.Trim() ?? "/kvkk"
+                    },
+                Organization = request.Organization is null
+                    ? null
+                    : new ZestOrganizationSettings
+                    {
+                        Name = EmptyToNull(request.Organization.Name),
+                        Description = EmptyToNull(request.Organization.Description),
+                        Telephone = EmptyToNull(request.Organization.Telephone),
+                        Email = EmptyToNull(request.Organization.Email),
+                        LogoUrl = EmptyToNull(request.Organization.LogoUrl),
+                        Address = request.Organization.Address is null
+                            ? null
+                            : new ZestPostalAddressSettings
+                            {
+                                StreetAddress = EmptyToNull(request.Organization.Address.StreetAddress),
+                                AddressLocality = EmptyToNull(request.Organization.Address.AddressLocality),
+                                AddressRegion = EmptyToNull(request.Organization.Address.AddressRegion),
+                                PostalCode = EmptyToNull(request.Organization.Address.PostalCode),
+                                AddressCountry = EmptyToNull(request.Organization.Address.AddressCountry) ?? "TR"
+                            },
+                        SameAs = request.Organization.SameAs?
+                                     .Where(s => !string.IsNullOrWhiteSpace(s))
+                                     .Select(s => s.Trim())
+                                     .ToList()
+                                 ?? []
+                    }
+            };
+
+            store.SaveOverlay(overlay);
+            return Results.Json(new { ok = true });
+        });
     }
+
+    private static string? EmptyToNull(string? value)
+        => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static void MapUsers(RouteGroupBuilder api)
     {
@@ -929,6 +1031,36 @@ public static class AdminApiEndpoints
     private sealed record ActivateThemeRequest(string? ThemeId);
 
     private sealed record WidgetEnablementRequest(string? WidgetType, bool Enabled);
+
+    private sealed record SiteSettingsPutRequest(
+        string? Brand,
+        SiteOrganizationRequest? Organization,
+        IReadOnlyList<SiteNavItemRequest>? HeaderNav,
+        SiteDisclosureRequest? DisclosureBand);
+
+    private sealed record SiteOrganizationRequest(
+        string? Name,
+        string? Description,
+        string? Telephone,
+        string? Email,
+        string? LogoUrl,
+        SiteAddressRequest? Address,
+        IReadOnlyList<string>? SameAs);
+
+    private sealed record SiteAddressRequest(
+        string? StreetAddress,
+        string? AddressLocality,
+        string? AddressRegion,
+        string? PostalCode,
+        string? AddressCountry);
+
+    private sealed record SiteNavItemRequest(string? Label, string? Href, bool Enabled);
+
+    private sealed record SiteDisclosureRequest(
+        bool Enabled,
+        string? Text,
+        string? LinkLabel,
+        string? LinkHref);
 
     private sealed record CreateAdminUserRequest(
         string? UserName,

@@ -2,6 +2,7 @@ using System.Text.Json;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Seo;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 
 namespace codeislife.Zest.Infrastructure.Seo;
@@ -9,9 +10,12 @@ namespace codeislife.Zest.Infrastructure.Seo;
 /// <summary>
 /// Public SEO meta — sayfa/katalog/tema alanlarından title/description/image +
 /// Organization/LocalBusiness + Product (+ Offer) + BreadcrumbList JSON-LD.
+/// Site adı: organization.name → chrome.brand → çağrı siteName.
 /// </summary>
-public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
+public sealed class ZestPublicSeoComposer(IZestSettings? settings = null) : IZestPublicSeoComposer
 {
+    private readonly IZestSettings? _settings = settings;
+
     public ZestSeoMeta ForLivePage(
         DynamicPageDocument page,
         IZestTheme theme,
@@ -304,7 +308,7 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             """;
     }
 
-    private static ZestSeoMeta Build(
+    private ZestSeoMeta Build(
         string title,
         string? description,
         string publicBaseUrl,
@@ -323,9 +327,14 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             : ZestPublicUrl.ToAbsolute(publicBaseUrl, imageUrl);
         var orgName = string.IsNullOrWhiteSpace(siteName) ? "Zest" : siteName.Trim();
 
+        var organization = _settings?.GetOrganization();
+        var resolvedName = FirstNonEmpty(organization?.Name, _settings?.GetChromeString("brand"), orgName)
+                          ?? "Zest";
+        var orgDescription = FirstNonEmpty(organization?.Description, description);
+
         var jsonLd = new List<string>
         {
-            ZestJsonLdBuilder.Organization(orgName, publicBaseUrl, description)
+            ZestJsonLdBuilder.Organization(resolvedName, publicBaseUrl, orgDescription, organization)
         };
 
         if (product is not null)
@@ -362,7 +371,7 @@ public sealed class ZestPublicSeoComposer : IZestPublicSeoComposer
             Description = Truncate(description, 320),
             CanonicalUrl = canonical,
             ImageUrl = string.IsNullOrWhiteSpace(absoluteImage) ? null : absoluteImage,
-            SiteName = orgName,
+            SiteName = resolvedName,
             OgType = ogType,
             Breadcrumbs = breadcrumbs,
             JsonLdDocuments = jsonLd

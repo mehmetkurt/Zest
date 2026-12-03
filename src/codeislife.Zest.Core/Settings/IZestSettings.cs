@@ -28,4 +28,7 @@ public interface IZestSettings
 
     /// <summary>KVKK / çerez-aydınlatma bandı ayarları.</summary>
     ZestDisclosureBandSettings GetDisclosureBand();
+
+    /// <summary>Organization / LocalBusiness — JSON-LD ve site kimliği kaynağı.</summary>
+    ZestOrganizationSettings GetOrganization();
 }
