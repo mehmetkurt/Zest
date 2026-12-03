@@ -9,6 +9,7 @@ using codeislife.Zest.Widget.Callout;
 using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
+using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.TrustCounters;
@@ -40,7 +41,7 @@ public sealed class QuoteFormWidgetTests
 
         Assert.NotNull(registry.GetStrategy("quote-form"));
         Assert.Contains("quote-form", registry.Types);
-        Assert.Equal(10, registry.Strategies.Count);
+        Assert.Equal(11, registry.Strategies.Count);
     }
 
     [Fact]
@@ -173,7 +174,8 @@ public sealed class QuoteFormWidgetTests
             typeof(QuoteFormWidgetStrategy).Assembly,
             typeof(TrustCountersWidgetStrategy).Assembly,
             typeof(ProjectGalleryWidgetStrategy).Assembly,
-            typeof(FaqWidgetStrategy).Assembly);
+            typeof(FaqWidgetStrategy).Assembly,
+            typeof(ProductGridWidgetStrategy).Assembly);
         return services.BuildServiceProvider();
     }
 

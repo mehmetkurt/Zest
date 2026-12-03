@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Faq;
+using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.QuoteForm;
 using Xunit;
 
@@ -20,6 +21,17 @@ public sealed class ZestSettingsTests
         Assert.Equal(4, settings.GetWidgetArray("faq", "items").Count);
         Assert.Equal("Teklif Al", settings.GetWidgetString("quote-form", "heading"));
         Assert.True(settings.GetWidgetArray("quote-form", "fields").Count >= 5);
+        Assert.Equal("Ürünler", settings.GetWidgetString("product-grid", "heading"));
+        Assert.Equal(2, settings.GetWidgetArray("product-grid", "products").Count);
+    }
+
+    [Fact]
+    public void Product_grid_defaults_come_from_settings()
+    {
+        var html = new ProductGridWidgetStrategy().RenderHtml(null);
+        Assert.Contains(">Örnek ürün A</span>", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/urunler\"", html, StringComparison.Ordinal);
+        Assert.Contains("zest-widget-product-grid__quote-cta", html, StringComparison.Ordinal);
     }
 
     [Fact]
