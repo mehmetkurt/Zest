@@ -4,6 +4,7 @@ using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Recipes;
+using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
@@ -11,6 +12,7 @@ using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Seo;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Modules.Contents;
@@ -189,12 +191,33 @@ app.MapGet("/_zest/context", (
 // Content API ≠ Admin API — yalnızca yayınlanmış içerik (JSON)
 app.MapZestContentApi();
 
+// SEO — robots.txt + sitemap.xml (marketplace yok)
+app.MapGet("/robots.txt", (HttpRequest request, IZestPublicSeoComposer seo) =>
+{
+    var body = seo.BuildRobotsTxt(ZestPublicUrl.GetPublicBaseUrl(request));
+    return Results.Text(body, "text/plain; charset=utf-8");
+});
+
+app.MapGet("/sitemap.xml", async (
+    HttpRequest request,
+    IZestSitemapBuilder sitemap,
+    CancellationToken cancellationToken) =>
+{
+    var xml = await sitemap
+        .BuildXmlAsync(ZestPublicUrl.GetPublicBaseUrl(request), cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(xml, "application/xml; charset=utf-8");
+});
+
 // Teklif formu + KVKK aydınlatma kancası (quote-form widget; cart OUT)
 app.MapGet("/teklif", async (
+    HttpRequest request,
     string? urun,
     ICatalogStore catalog,
     QuoteFormPublicHtmlRenderer quoteHtml,
     IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
     CancellationToken cancellationToken) =>
 {
     string? productTitle = null;
@@ -206,8 +229,22 @@ app.MapGet("/teklif", async (
         productTitle = product?.Title;
     }
 
+    var path = string.IsNullOrWhiteSpace(urun) ? "/teklif" : "/teklif?urun=" + Uri.EscapeDataString(urun);
+    var seo = seoComposer.ForSimple(
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        path,
+        "Teklif Al",
+        description: "Ürün teklif formu — sepet yok.",
+        siteName: siteContext.Current.Name);
     var html = await quoteHtml
-        .RenderQuotePageAsync(theme, urun, productTitle, showSuccess: false, cancellationToken: cancellationToken)
+        .RenderQuotePageAsync(
+            theme,
+            urun,
+            productTitle,
+            showSuccess: false,
+            seo: seo,
+            cancellationToken: cancellationToken)
         .ConfigureAwait(false);
     return Results.Content(html, "text/html; charset=utf-8");
 });
@@ -218,6 +255,8 @@ app.MapPost("/teklif", async (
     ICatalogStore catalog,
     QuoteFormPublicHtmlRenderer quoteHtml,
     IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
     CancellationToken cancellationToken) =>
 {
     var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
@@ -230,6 +269,8 @@ app.MapPost("/teklif", async (
         ? slugValues.ToString()!
         : ZestFormSeeds.QuoteSlug;
 
+    var baseUrl = ZestPublicUrl.GetPublicBaseUrl(request);
+    var siteName = siteContext.Current.Name;
     var result = await forms.SubmitAsync(slug, values, cancellationToken).ConfigureAwait(false);
     if (!result.Succeeded)
     {
@@ -245,6 +286,13 @@ app.MapPost("/teklif", async (
         }
 
         var error = string.Join(" ", result.Errors.Values);
+        var failSeo = seoComposer.ForSimple(
+            theme,
+            baseUrl,
+            "/teklif",
+            "Teklif Al",
+            description: "Ürün teklif formu — sepet yok.",
+            siteName: siteName);
         var failHtml = await quoteHtml
             .RenderQuotePageAsync(
                 theme,
@@ -252,42 +300,71 @@ app.MapPost("/teklif", async (
                 productTitle,
                 showSuccess: false,
                 errorMessage: string.IsNullOrWhiteSpace(error) ? "Gönderim doğrulanamadı." : error,
+                seo: failSeo,
                 cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         return Results.Content(failHtml, "text/html; charset=utf-8");
     }
 
+    var okSeo = seoComposer.ForSimple(
+        theme,
+        baseUrl,
+        "/teklif",
+        "Teklif Al",
+        description: "Teklif talebiniz alındı.",
+        siteName: siteName);
     var okHtml = await quoteHtml
-        .RenderQuotePageAsync(theme, showSuccess: true, cancellationToken: cancellationToken)
+        .RenderQuotePageAsync(theme, showSuccess: true, seo: okSeo, cancellationToken: cancellationToken)
         .ConfigureAwait(false);
     return Results.Content(okHtml, "text/html; charset=utf-8");
 });
 
 app.MapGet("/kvkk", async (
+    HttpRequest request,
     IPagePublisher publisher,
     IPublicLivePageRenderer pageRenderer,
     QuoteFormPublicHtmlRenderer quoteHtml,
     IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
     CancellationToken cancellationToken) =>
 {
+    var baseUrl = ZestPublicUrl.GetPublicBaseUrl(request);
+    var siteName = siteContext.Current.Name;
+
     // Recipe canvas stub varsa onu kullan; yoksa sabit aydınlatma kancası (M13).
     var live = await publisher.GetLiveBySlugAsync("kvkk", cancellationToken).ConfigureAwait(false);
     if (live is not null)
     {
-        var pageHtml = await pageRenderer.RenderAsync(live, theme, cancellationToken).ConfigureAwait(false);
+        var pageSeo = seoComposer.ForLivePage(live, theme, baseUrl, "/kvkk", siteName);
+        var pageHtml = await pageRenderer
+            .RenderAsync(live, theme, pageSeo, cancellationToken)
+            .ConfigureAwait(false);
         return Results.Content(pageHtml, "text/html; charset=utf-8");
     }
 
-    var html = await quoteHtml.RenderKvkkPageAsync(theme, cancellationToken).ConfigureAwait(false);
+    var seo = seoComposer.ForSimple(
+        theme,
+        baseUrl,
+        "/kvkk",
+        "KVKK Aydınlatma",
+        description: "Kişisel verilerinizin teklif sürecinde işlenmesine ilişkin aydınlatma.",
+        siteName: siteName);
+    var html = await quoteHtml
+        .RenderKvkkPageAsync(theme, seo, cancellationToken)
+        .ConfigureAwait(false);
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
 // Katalog — product list/detail (Theme.UstaYapi Content zone; cart OUT)
 app.MapGet("/urunler", async (
+    HttpRequest request,
     string? kategori,
     ICatalogStore catalog,
     CatalogPublicHtmlRenderer catalogHtml,
     IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
     CancellationToken cancellationToken) =>
 {
     var products = await catalog
@@ -296,17 +373,42 @@ app.MapGet("/urunler", async (
     var categories = await catalog
         .ListAsync(ZestCatalogAliases.ProductCategory, publishedOnly: true, cancellationToken)
         .ConfigureAwait(false);
+
+    var activeCategory = string.IsNullOrWhiteSpace(kategori)
+        ? null
+        : categories.FirstOrDefault(c =>
+            string.Equals(c.Slug, kategori, StringComparison.OrdinalIgnoreCase));
+    var title = activeCategory?.Title ?? "Ürünler";
+    var path = string.IsNullOrWhiteSpace(kategori)
+        ? "/urunler"
+        : "/urunler?kategori=" + Uri.EscapeDataString(kategori);
+    var description = activeCategory is null
+        ? null
+        : (activeCategory.Values.TryGetValue(ZestCatalogFieldKeys.SeoDescription, out var seoDesc)
+            ? seoDesc
+            : activeCategory.Values.TryGetValue(ZestCatalogFieldKeys.Summary, out var summary) ? summary : null);
+    var seo = seoComposer.ForCatalogList(
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        path,
+        title,
+        description,
+        siteName: siteContext.Current.Name);
+
     var html = await catalogHtml
-        .RenderListAsync(products, categories, theme, kategori, cancellationToken)
+        .RenderListAsync(products, categories, theme, kategori, seo, cancellationToken)
         .ConfigureAwait(false);
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
 app.MapGet("/urunler/{slug}", async (
+    HttpRequest request,
     string slug,
     ICatalogStore catalog,
     CatalogPublicHtmlRenderer catalogHtml,
     IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
     CancellationToken cancellationToken) =>
 {
     var product = await catalog
@@ -329,41 +431,65 @@ app.MapGet("/urunler/{slug}", async (
             related.Add(item);
     }
 
+    var seo = seoComposer.ForCatalogProduct(
+        product,
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        "/urunler/" + product.Slug,
+        siteContext.Current.Name);
     var html = await catalogHtml
-        .RenderDetailAsync(product, related, theme, cancellationToken)
+        .RenderDetailAsync(product, related, theme, seo, cancellationToken)
         .ConfigureAwait(false);
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
 // Live DynamicPage + tema zone HTML + pane assignment — draft yok
 app.MapGet("/", async (
+    HttpRequest request,
     IPagePublisher publisher,
     IPublicLivePageRenderer pageRenderer,
     IZestTheme theme,
     IZestFeatureRegistry features,
     IThemePageRenderer themeRenderer,
     IPaneRegionAssignmentStore panes,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
     CancellationToken cancellationToken) =>
 {
+    var baseUrl = ZestPublicUrl.GetPublicBaseUrl(request);
+    var siteName = siteContext.Current.Name;
     var live = await publisher.GetLiveBySlugAsync(ContentsSeed.HomeSlug, cancellationToken)
         .ConfigureAwait(false);
     if (live is not null)
     {
-        var html = await pageRenderer.RenderAsync(live, theme, cancellationToken).ConfigureAwait(false);
+        var seo = seoComposer.ForLivePage(live, theme, baseUrl, "/", siteName);
+        var html = await pageRenderer
+            .RenderAsync(live, theme, seo, cancellationToken)
+            .ConfigureAwait(false);
         return Results.Content(html, "text/html; charset=utf-8");
     }
 
     // Seed yoksa tema stub (smoke / boş DB) + atanmış pane'ler
     var assigned = await panes.RenderAssignedZonesAsync(theme, cancellationToken).ConfigureAwait(false);
     var zones = DefaultThemeZoneContent.Build(theme, features, assignedZoneHtml: assigned);
-    return Results.Content(themeRenderer.Render(theme, zones), "text/html; charset=utf-8");
+    var stubSeo = seoComposer.ForSimple(
+        theme,
+        baseUrl,
+        "/",
+        theme.Manifest.Name,
+        theme.Manifest.Description,
+        siteName: siteName);
+    return Results.Content(themeRenderer.Render(theme, zones, seo: stubSeo), "text/html; charset=utf-8");
 });
 
 app.MapGet("/{slug}", async (
+    HttpRequest request,
     string slug,
     IPagePublisher publisher,
     IPublicLivePageRenderer pageRenderer,
     IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
     CancellationToken cancellationToken) =>
 {
     if (IsReservedPublicPath(slug))
@@ -373,7 +499,15 @@ app.MapGet("/{slug}", async (
     if (live is null)
         return Results.NotFound();
 
-    var html = await pageRenderer.RenderAsync(live, theme, cancellationToken).ConfigureAwait(false);
+    var seo = seoComposer.ForLivePage(
+        live,
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        "/" + slug,
+        siteContext.Current.Name);
+    var html = await pageRenderer
+        .RenderAsync(live, theme, seo, cancellationToken)
+        .ConfigureAwait(false);
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
@@ -386,4 +520,6 @@ static bool IsReservedPublicPath(string slug) =>
     string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "teklif", StringComparison.OrdinalIgnoreCase) ||
-    string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase);
+    string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "robots.txt", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "sitemap.xml", StringComparison.OrdinalIgnoreCase);

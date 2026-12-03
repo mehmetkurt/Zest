@@ -1,6 +1,7 @@
 using System.Net;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Themes;
 
@@ -17,6 +18,7 @@ public sealed class PublicLivePageRenderer(
     public async Task<string> RenderAsync(
         DynamicPageDocument livePage,
         IZestTheme theme,
+        ZestSeoMeta? seo = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(livePage);
@@ -36,7 +38,11 @@ public sealed class PublicLivePageRenderer(
             features: null,
             contentHtml: contentHtml,
             assignedZoneHtml: assigned);
-        return themePageRenderer.Render(theme, zones, documentTitle: livePage.Title);
+        return themePageRenderer.Render(
+            theme,
+            zones,
+            documentTitle: seo?.Title ?? livePage.Title,
+            seo: seo);
     }
 
     private static string WrapContent(DynamicPageDocument page, string canvasHtml) =>

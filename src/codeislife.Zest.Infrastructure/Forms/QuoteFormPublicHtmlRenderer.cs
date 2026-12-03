@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Domain.Forms;
@@ -22,6 +23,7 @@ public sealed class QuoteFormPublicHtmlRenderer(
         string? productTitle = null,
         bool showSuccess = false,
         string? errorMessage = null,
+        ZestSeoMeta? seo = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(theme);
@@ -54,12 +56,13 @@ public sealed class QuoteFormPublicHtmlRenderer(
         sb.Append(formHtml);
         sb.Append("</main>\n");
 
-        return await WrapThemeAsync(theme, sb.ToString(), documentTitle: "Teklif Al", cancellationToken)
+        return await WrapThemeAsync(theme, sb.ToString(), documentTitle: "Teklif Al", seo, cancellationToken)
             .ConfigureAwait(false);
     }
 
     public async Task<string> RenderKvkkPageAsync(
         IZestTheme theme,
+        ZestSeoMeta? seo = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(theme);
@@ -87,7 +90,7 @@ public sealed class QuoteFormPublicHtmlRenderer(
             </main>
             """;
 
-        return await WrapThemeAsync(theme, content, documentTitle: "KVKK Aydınlatma", cancellationToken)
+        return await WrapThemeAsync(theme, content, documentTitle: "KVKK Aydınlatma", seo, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -95,6 +98,7 @@ public sealed class QuoteFormPublicHtmlRenderer(
         IZestTheme theme,
         string contentHtml,
         string documentTitle,
+        ZestSeoMeta? seo,
         CancellationToken cancellationToken)
     {
         var assigned = await paneAssignments
@@ -105,7 +109,7 @@ public sealed class QuoteFormPublicHtmlRenderer(
             features: null,
             contentHtml: contentHtml,
             assignedZoneHtml: assigned);
-        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle);
+        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo);
     }
 
     public static string Encode(string value) => WebUtility.HtmlEncode(value);

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using codeislife.Zest.Core.ContentTypes;
+using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Infrastructure.Themes;
@@ -26,6 +27,7 @@ public sealed class CatalogPublicHtmlRenderer(
         IReadOnlyList<CatalogEntryDocument> categories,
         IZestTheme theme,
         string? categorySlug = null,
+        ZestSeoMeta? seo = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(products);
@@ -121,7 +123,7 @@ public sealed class CatalogPublicHtmlRenderer(
         }
 
         sb.Append("</main>\n");
-        return await WrapThemeAsync(theme, sb.ToString(), documentTitle: title, cancellationToken)
+        return await WrapThemeAsync(theme, sb.ToString(), documentTitle: title, seo, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -129,6 +131,7 @@ public sealed class CatalogPublicHtmlRenderer(
         CatalogEntryDocument product,
         IReadOnlyList<CatalogEntryDocument> related,
         IZestTheme theme,
+        ZestSeoMeta? seo = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(product);
@@ -253,7 +256,7 @@ public sealed class CatalogPublicHtmlRenderer(
         sb.Append("\">Teklif Al</a> — ürün bilgisi forma taşınır. FloatingContact (tel+WA) ayrı kalır.</p>\n");
         sb.Append("            </main>\n");
 
-        return await WrapThemeAsync(theme, sb.ToString(), documentTitle, cancellationToken)
+        return await WrapThemeAsync(theme, sb.ToString(), documentTitle, seo, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -286,6 +289,7 @@ public sealed class CatalogPublicHtmlRenderer(
         IZestTheme theme,
         string contentHtml,
         string documentTitle,
+        ZestSeoMeta? seo,
         CancellationToken cancellationToken)
     {
         var assigned = await paneAssignments
@@ -296,7 +300,7 @@ public sealed class CatalogPublicHtmlRenderer(
             features: null,
             contentHtml: contentHtml,
             assignedZoneHtml: assigned);
-        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle);
+        return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo);
     }
 
     private static void AppendPriceOrQuote(StringBuilder sb, CatalogEntryDocument product, bool compact)

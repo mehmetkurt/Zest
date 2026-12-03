@@ -1,25 +1,33 @@
 using System.Net;
 using System.Text;
+using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Themes;
 
 namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
-/// Basit HTML layout renderer — zone’ları semantic section olarak basar.
+/// Basit HTML layout renderer — zone’ları semantic section olarak basar + SEO head meta.
 /// </summary>
 public sealed class DefaultThemePageRenderer : IThemePageRenderer
 {
     public string Render(
         IZestTheme theme,
         IReadOnlyDictionary<string, string> zoneHtml,
-        string? documentTitle = null)
+        string? documentTitle = null,
+        ZestSeoMeta? seo = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(zoneHtml);
 
         var manifest = theme.Manifest;
-        var title = string.IsNullOrWhiteSpace(documentTitle) ? manifest.Name : documentTitle.Trim();
-        var sb = new StringBuilder(2048);
+        var title = !string.IsNullOrWhiteSpace(seo?.Title)
+            ? seo!.Title.Trim()
+            : string.IsNullOrWhiteSpace(documentTitle) ? manifest.Name : documentTitle.Trim();
+        var ogSiteName = !string.IsNullOrWhiteSpace(seo?.SiteName)
+            ? seo!.SiteName!.Trim()
+            : manifest.Name;
+
+        var sb = new StringBuilder(4096);
         sb.Append("<!DOCTYPE html>\n");
         sb.Append("<html lang=\"tr\">\n<head>\n");
         sb.Append("  <meta charset=\"utf-8\" />\n");
@@ -28,6 +36,8 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
             .Append(Encode(title))
             .Append(" — Zest</title>\n");
         sb.Append("  <meta name=\"generator\" content=\"Zest CMS / code is life\" />\n");
+
+        AppendSeoMeta(sb, seo, title, ogSiteName);
 
         foreach (var asset in manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Css))
         {
@@ -69,6 +79,82 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
 
         sb.Append("</body>\n</html>\n");
         return sb.ToString();
+    }
+
+    private static void AppendSeoMeta(StringBuilder sb, ZestSeoMeta? seo, string title, string siteName)
+    {
+        if (seo is null)
+            return;
+
+        if (!string.IsNullOrWhiteSpace(seo.Description))
+        {
+            sb.Append("  <meta name=\"description\" content=\"")
+                .Append(Encode(seo.Description))
+                .Append("\" />\n");
+        }
+
+        if (!string.IsNullOrWhiteSpace(seo.CanonicalUrl))
+        {
+            sb.Append("  <link rel=\"canonical\" href=\"")
+                .Append(Encode(seo.CanonicalUrl))
+                .Append("\" />\n");
+        }
+
+        var ogTitle = string.IsNullOrWhiteSpace(seo.Title) ? title : seo.Title.Trim();
+        var ogType = string.IsNullOrWhiteSpace(seo.OgType) ? "website" : seo.OgType.Trim();
+
+        sb.Append("  <meta property=\"og:type\" content=\"")
+            .Append(Encode(ogType))
+            .Append("\" />\n");
+        sb.Append("  <meta property=\"og:title\" content=\"")
+            .Append(Encode(ogTitle))
+            .Append("\" />\n");
+        sb.Append("  <meta property=\"og:site_name\" content=\"")
+            .Append(Encode(siteName))
+            .Append("\" />\n");
+
+        if (!string.IsNullOrWhiteSpace(seo.Description))
+        {
+            sb.Append("  <meta property=\"og:description\" content=\"")
+                .Append(Encode(seo.Description))
+                .Append("\" />\n");
+        }
+
+        if (!string.IsNullOrWhiteSpace(seo.CanonicalUrl))
+        {
+            sb.Append("  <meta property=\"og:url\" content=\"")
+                .Append(Encode(seo.CanonicalUrl))
+                .Append("\" />\n");
+        }
+
+        if (!string.IsNullOrWhiteSpace(seo.ImageUrl))
+        {
+            sb.Append("  <meta property=\"og:image\" content=\"")
+                .Append(Encode(seo.ImageUrl))
+                .Append("\" />\n");
+        }
+
+        var twitterCard = string.IsNullOrWhiteSpace(seo.ImageUrl) ? "summary" : "summary_large_image";
+        sb.Append("  <meta name=\"twitter:card\" content=\"")
+            .Append(twitterCard)
+            .Append("\" />\n");
+        sb.Append("  <meta name=\"twitter:title\" content=\"")
+            .Append(Encode(ogTitle))
+            .Append("\" />\n");
+
+        if (!string.IsNullOrWhiteSpace(seo.Description))
+        {
+            sb.Append("  <meta name=\"twitter:description\" content=\"")
+                .Append(Encode(seo.Description))
+                .Append("\" />\n");
+        }
+
+        if (!string.IsNullOrWhiteSpace(seo.ImageUrl))
+        {
+            sb.Append("  <meta name=\"twitter:image\" content=\"")
+                .Append(Encode(seo.ImageUrl))
+                .Append("\" />\n");
+        }
     }
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);

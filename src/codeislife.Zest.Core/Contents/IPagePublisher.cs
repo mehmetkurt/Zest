@@ -22,4 +22,7 @@ public interface IPagePublisher
 
     /// <summary>Content API — slug ile yalnızca yayınlanmış gövde; draft satırları yok.</summary>
     Task<DynamicPageDocument?> GetLiveBySlugAsync(string slug, CancellationToken cancellationToken = default);
+
+    /// <summary>Yalnızca yayınlanmış (live) sayfalar — sitemap / SEO listeleri; draft yok.</summary>
+    Task<IReadOnlyList<DynamicPageDocument>> ListLiveAsync(CancellationToken cancellationToken = default);
 }
