@@ -28,6 +28,7 @@ public sealed class ProductCategoriesController(ICatalogStore catalog) : Control
         string title,
         string? slug,
         string? summary,
+        string? image,
         string? sortOrder,
         string? seoTitle,
         string? seoDescription,
@@ -58,6 +59,7 @@ public sealed class ProductCategoriesController(ICatalogStore catalog) : Control
                         Values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
                         {
                             [ZestCatalogFieldKeys.Summary] = summary,
+                            [ZestCatalogFieldKeys.Image] = image,
                             [ZestCatalogFieldKeys.SortOrder] = sortOrder,
                             [ZestCatalogFieldKeys.SeoTitle] = seoTitle,
                             [ZestCatalogFieldKeys.SeoDescription] = seoDescription
@@ -96,6 +98,7 @@ public sealed class ProductCategoriesController(ICatalogStore catalog) : Control
         string title,
         string? slug,
         string? summary,
+        string? image,
         string? sortOrder,
         string? seoTitle,
         string? seoDescription,
@@ -128,6 +131,7 @@ public sealed class ProductCategoriesController(ICatalogStore catalog) : Control
                         Values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
                         {
                             [ZestCatalogFieldKeys.Summary] = summary,
+                            [ZestCatalogFieldKeys.Image] = image,
                             [ZestCatalogFieldKeys.SortOrder] = sortOrder,
                             [ZestCatalogFieldKeys.SeoTitle] = seoTitle,
                             [ZestCatalogFieldKeys.SeoDescription] = seoDescription

@@ -1,6 +1,9 @@
 namespace codeislife.Zest.Core.ContentTypes;
 
-/// <summary>Ürün / kategori / proje alan anahtarları (şema kancaları).</summary>
+/// <summary>
+/// Katalog alan anahtarları — tek kaynak.
+/// Seed (<c>ZestCatalogTypeSeeds</c>), Admin bind ve Public/SEO renderer aynı sabitleri kullanır.
+/// </summary>
 public static class ZestCatalogFieldKeys
 {
     public const string Summary = "summary";

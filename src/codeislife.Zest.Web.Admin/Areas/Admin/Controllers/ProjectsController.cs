@@ -29,6 +29,7 @@ public sealed class ProjectsController(ICatalogStore catalog) : Controller
         string? slug,
         string? summary,
         string? body,
+        string? image = null,
         string? galleryJson = null,
         string? pdfUrl = null,
         string? seoTitle = null,
@@ -58,7 +59,7 @@ public sealed class ProjectsController(ICatalogStore catalog) : Controller
                         Title = title,
                         Slug = slug,
                         Publish = publish && User.CanPublish(),
-                        Values = BuildValues(summary, body, galleryJson, pdfUrl, seoTitle, seoDescription, sortOrder)
+                        Values = BuildValues(summary, body, image, galleryJson, pdfUrl, seoTitle, seoDescription, sortOrder)
                     },
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -94,6 +95,7 @@ public sealed class ProjectsController(ICatalogStore catalog) : Controller
         string? slug,
         string? summary,
         string? body,
+        string? image = null,
         string? galleryJson = null,
         string? pdfUrl = null,
         string? seoTitle = null,
@@ -125,7 +127,7 @@ public sealed class ProjectsController(ICatalogStore catalog) : Controller
                         Title = title,
                         Slug = slug,
                         Publish = User.CanPublish() ? wantPublish : null,
-                        Values = BuildValues(summary, body, galleryJson, pdfUrl, seoTitle, seoDescription, sortOrder)
+                        Values = BuildValues(summary, body, image, galleryJson, pdfUrl, seoTitle, seoDescription, sortOrder)
                     },
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -155,6 +157,7 @@ public sealed class ProjectsController(ICatalogStore catalog) : Controller
     private static IReadOnlyDictionary<string, string?> BuildValues(
         string? summary,
         string? body,
+        string? image,
         string? galleryJson,
         string? pdfUrl,
         string? seoTitle,
@@ -163,6 +166,7 @@ public sealed class ProjectsController(ICatalogStore catalog) : Controller
     {
         [ZestCatalogFieldKeys.Summary] = summary,
         [ZestCatalogFieldKeys.Body] = body,
+        [ZestCatalogFieldKeys.Image] = image,
         [ZestCatalogFieldKeys.GalleryJson] = galleryJson,
         [ZestCatalogFieldKeys.PdfUrl] = pdfUrl,
         [ZestCatalogFieldKeys.SeoTitle] = seoTitle,

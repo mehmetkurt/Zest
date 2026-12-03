@@ -34,6 +34,9 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         string? price,
         bool showPrice = false,
         string? specsJson = null,
+        string? image = null,
+        string? galleryJson = null,
+        string? ogImage = null,
         string? relatedProductSlugs = null,
         string? pdfUrl = null,
         string? videoUrl = null,
@@ -66,7 +69,8 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
                         Publish = publish && User.CanPublish(),
                         Values = BuildValues(
                             summary, body, categorySlug, sku, price, showPrice,
-                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription, sortOrder)
+                            specsJson, image, galleryJson, ogImage,
+                            relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription, sortOrder)
                     },
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -107,6 +111,9 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         string? price,
         bool showPrice = false,
         string? specsJson = null,
+        string? image = null,
+        string? galleryJson = null,
+        string? ogImage = null,
         string? relatedProductSlugs = null,
         string? pdfUrl = null,
         string? videoUrl = null,
@@ -141,7 +148,8 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
                         Publish = User.CanPublish() ? wantPublish : null,
                         Values = BuildValues(
                             summary, body, categorySlug, sku, price, showPrice,
-                            specsJson, relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription, sortOrder)
+                            specsJson, image, galleryJson, ogImage,
+                            relatedProductSlugs, pdfUrl, videoUrl, seoTitle, seoDescription, sortOrder)
                     },
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -176,6 +184,9 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         string? price,
         bool showPrice,
         string? specsJson,
+        string? image,
+        string? galleryJson,
+        string? ogImage,
         string? relatedProductSlugs,
         string? pdfUrl,
         string? videoUrl,
@@ -190,6 +201,9 @@ public sealed class ProductsController(ICatalogStore catalog) : Controller
         [ZestCatalogFieldKeys.Price] = price,
         [ZestCatalogFieldKeys.ShowPrice] = showPrice ? "true" : "false",
         [ZestCatalogFieldKeys.SpecsJson] = specsJson,
+        [ZestCatalogFieldKeys.Image] = image,
+        [ZestCatalogFieldKeys.GalleryJson] = galleryJson,
+        [ZestCatalogFieldKeys.OgImage] = ogImage,
         [ZestCatalogFieldKeys.RelatedProductSlugs] = relatedProductSlugs,
         [ZestCatalogFieldKeys.PdfUrl] = pdfUrl,
         [ZestCatalogFieldKeys.VideoUrl] = videoUrl,
