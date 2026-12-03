@@ -260,10 +260,33 @@ public static class AdminApiEndpoints
         var media = api.MapGroup("/media")
             .RequireAuthorization(ZestAuthPolicies.CanManageMedia);
 
-        media.MapGet("", async (IMediaLibrary library, CancellationToken cancellationToken) =>
+        media.MapGet("", async (
+            bool? altMissing,
+            IMediaLibrary library,
+            IMediaAltInventory altInventory,
+            CancellationToken cancellationToken) =>
         {
+            if (altMissing == true)
+            {
+                var missing = await altInventory.ListMissingAltAsync(cancellationToken).ConfigureAwait(false);
+                return Results.Json(missing.Select(a => ToMediaApi(a)));
+            }
+
             var assets = await library.ListAsync(cancellationToken).ConfigureAwait(false);
             return Results.Json(assets.Select(a => ToMediaApi(a)));
+        });
+
+        media.MapGet("/alt-missing", async (
+            IMediaAltInventory altInventory,
+            CancellationToken cancellationToken) =>
+        {
+            var missing = await altInventory.ListMissingAltAsync(cancellationToken).ConfigureAwait(false);
+            return Results.Json(new
+            {
+                count = missing.Count,
+                inventoryPath = "/admin/media?altMissing=1",
+                items = missing.Select(a => ToMediaApi(a))
+            });
         });
 
         media.MapGet("/{id:guid}", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>

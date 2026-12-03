@@ -68,3 +68,9 @@
   background: var(--zest-color-danger-bg);
   color: var(--zest-color-danger-text);
 }
+
+.zest-flash-warn {
+  border: 1px solid var(--zest-color-warning-border, #c9a227);
+  background: var(--zest-color-warning-bg, #fff8e1);
+  color: var(--zest-color-warning-text, #6b5a00);
+}

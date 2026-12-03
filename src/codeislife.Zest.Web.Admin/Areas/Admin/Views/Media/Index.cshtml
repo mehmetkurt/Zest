@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Medya";
     ViewData["Nav"] = "media";
+    var altFilter = ViewData["AltMissingFilter"] as bool? == true;
+    var altMissingCount = ViewData["AltMissingCount"] as int? ?? 0;
 }
 
 <section class="zest-media" data-zest-media-library>
@@ -9,7 +11,21 @@
         <p class="zest-lead">
             Medya kütüphanesi — disk blob + ImageSharp WebP thumb/medium + on-demand regenerate + picker.
             Hero LCP: medium WebP + <code>fetchpriority=high</code>; galeri kartları: thumb; alt soft uyarı veya <code>Zest:Media:RequireAlt</code> hard gate.
+            Publish-time envanter: soft uyarı veya <code>BlockPublishOnMissingAlt</code>.
         </p>
+        @if (altMissingCount > 0)
+        {
+            <p class="zest-flash zest-flash-warn" role="status">
+                Alt-eksik görsel envanteri: <strong>@altMissingCount</strong>
+                · <a href="/admin/media?altMissing=1">Yalnızca eksikleri göster</a>
+                · <a href="/admin/media">Tümü</a>
+                · PDF/video etkilenmez · S3 yok
+            </p>
+        }
+        else
+        {
+            <p class="zest-meta">Alt-eksik görsel yok — envanter temiz.</p>
+        }
         <form class="zest-media-upload" data-zest-media-upload enctype="multipart/form-data">
             <label class="zest-media-upload-label">
                 <span>Dosya yükle</span>
@@ -65,6 +81,25 @@
                         <option value="file">Dosya</option>
                     </select>
                 </label>
+                <label class="zest-dt-filter">
+                    Alt
+                    <select data-zest-dt-filter="alt" disabled="@altFilter">
+                        <option value="">Tümü</option>
+                        @if (altFilter)
+                        {
+                            <option value="eksik" selected>Alt eksik</option>
+                        }
+                        else
+                        {
+                            <option value="eksik">Alt eksik</option>
+                        }
+                        <option value="ok">Alt var</option>
+                    </select>
+                </label>
+                @if (altFilter)
+                {
+                    <a class="zest-btn zest-btn-ghost" href="/admin/media">Filtreyi kaldır</a>
+                }
                 <label class="zest-dt-page-size">
                     Sayfa boyutu
                     <select data-zest-dt-page-size>
@@ -79,6 +114,7 @@
                 @foreach (var asset in Model)
                 {
                     var kind = asset.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ? "image" : "file";
+                    var altState = asset.AltMissing ? "eksik" : "ok";
                     <li class="zest-media-card"
                         data-zest-dt-row
                         data-media-id="@asset.Id"
@@ -88,9 +124,10 @@
                         data-media-thumb="@asset.ThumbUrl"
                         data-media-medium="@asset.MediumUrl"
                         data-media-alt-missing="@(asset.AltMissing ? "true" : "false")"
-                        data-search="@asset.FileName @asset.ContentType @kind">
+                        data-search="@asset.FileName @asset.ContentType @kind @altState">
                         <span class="zest-sr-only" data-zest-dt-col="name" data-value="@asset.FileName">@asset.FileName</span>
                         <span class="zest-sr-only" data-zest-dt-col="kind" data-value="@kind">@kind</span>
+                        <span class="zest-sr-only" data-zest-dt-col="alt" data-value="@altState">@altState</span>
                         <span class="zest-sr-only" data-zest-dt-col="size" data-value="@asset.SizeBytes">@asset.SizeBytes</span>
                         <div class="zest-media-thumb">
                             @if (kind == "image")
