@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Features;
@@ -87,6 +88,19 @@ app.MapGet("/_zest/widgets", (IWidgetStrategyRegistry widgets) =>
         })
     });
 });
+
+app.MapGet("/_zest/patterns", (IZestCanvasPatternCatalog patterns) =>
+    Results.Json(new
+    {
+        note = "FE registerCanvasPattern contribution; marketplace store OUT.",
+        patterns = patterns.Patterns.Select(p => new
+        {
+            id = p.Id,
+            label = p.Label,
+            description = p.Description,
+            source = p.Source
+        })
+    }));
 
 // Teşhis — aktif tema manifest + pane assignments
 app.MapGet("/_zest/theme", async (

@@ -1,10 +1,12 @@
+import { registerCanvasPattern } from "./registry";
 import type { CanvasPatternDefinition } from "./types";
 
 /**
- * Editör içi blueprint’ler — recipe stub’larından türetilmiş; kör auto-apply yok.
- * hero+tiles · katalog+CTA · FAQ+quote
+ * Editör builtin blueprint’ler — recipe stub’larından türetilmiş; kör auto-apply yok.
+ * Phase 7: hero+tiles · katalog+CTA · FAQ+quote
+ * Phase 8: testimonial+trust · project-gallery+CTA · article-list stub
  */
-export const CANVAS_PATTERNS: CanvasPatternDefinition[] = [
+export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
   {
     id: "hero-tiles",
     label: "Hero + kategoriler",
@@ -108,8 +110,130 @@ export const CANVAS_PATTERNS: CanvasPatternDefinition[] = [
       },
     ],
   },
+  {
+    id: "testimonial-trust",
+    label: "Referans + güven",
+    description: "testimonial + trust-counters (sahte yıldız yok)",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "testimonial",
+                config: {
+                  heading: "Müşteri görüşleri",
+                  lead: "Sözlü sosyal kanıt — sayısal sayaçlardan ayrı.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "trust-counters",
+                config: {
+                  heading: "Neden biz?",
+                  lead: "Ölçüye göre imalat, yerinde montaj ve sevkiyat.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "project-gallery-cta",
+    label: "Projeler + CTA",
+    description: "project-gallery + teklif quote-form",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "project-gallery",
+                config: {
+                  heading: "Projeler",
+                  lead: "Referans kurulum örnekleri — tüm liste için /projeler.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "quote-form",
+                config: {
+                  heading: "Projenizi konuşalım",
+                  lead: "Benzer bir kurulum için teklif formu.",
+                  submitAction: "/teklif",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "article-list-stub",
+    label: "Yazı listesi (stub)",
+    description: "heading + text stub → /yazi (article-grid widget yok)",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Yazılar" },
+              },
+              {
+                type: "text",
+                config: {
+                  text: "Yazı listesi stub — canlı liste Public /yazi. Article-grid widget yok; bu kalıp iskelet metnidir. Marketplace pattern store OUT.",
+                },
+              },
+              {
+                type: "callout",
+                config: {
+                  title: "Devam",
+                  text: "Tüm yazılar için /yazi · tek yazı /yazi/{slug}.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
-export function getCanvasPattern(id: string): CanvasPatternDefinition | undefined {
-  return CANVAS_PATTERNS.find((p) => p.id === id);
+let registered = false;
+
+/** Builtin pattern contribution (idempotent). */
+export function registerBuiltinCanvasPatterns(): void {
+  if (registered) return;
+  for (const pattern of BUILTIN_CANVAS_PATTERNS) {
+    registerCanvasPattern(pattern);
+  }
+  registered = true;
 }
+
+/** @deprecated Prefer listCanvasPatterns() — geriye uyum. */
+export const CANVAS_PATTERNS = BUILTIN_CANVAS_PATTERNS;
