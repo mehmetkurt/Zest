@@ -1,0 +1,12 @@
+{
+  "src/main.tsx": {
+    "file": "zest-canvas.js",
+    "name": "zest-canvas",
+    "src": "src/main.tsx",
+    "isEntry": true
+  },
+  "style.css": {
+    "file": "zest-canvas.css",
+    "src": "style.css"
+  }
+}

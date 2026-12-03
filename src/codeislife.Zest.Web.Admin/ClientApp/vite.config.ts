@@ -9,7 +9,8 @@ export default defineConfig({
   plugins: [tailwindcss()],
   build: {
     outDir: resolve(rootDir, "../wwwroot/assets"),
-    emptyOutDir: true,
+    // false: packages/zest-canvas çıktısını silme
+    emptyOutDir: false,
     manifest: true,
     rollupOptions: {
       input: {

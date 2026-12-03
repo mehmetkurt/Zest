@@ -81,10 +81,6 @@
   }
 
   .zest-canvas-mount {
-    @apply mt-6 min-h-60 rounded-lg border border-dashed border-zest-muted/50 bg-zest-panel p-6;
-  }
-
-  .zest-canvas-placeholder {
-    @apply m-0 text-sm text-zest-muted;
+    @apply mt-6 min-h-[28rem];
   }
 }

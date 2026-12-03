@@ -5,10 +5,13 @@
 
 <section class="zest-canvas-page">
     <p class="zest-lead">
-        Canvas island mount stub. React 19 + Vite paketi sonraki fazda <code>#zest-canvas</code> üzerine bağlanır.
+        Canvas designer island — Row / Cell / Widget. Save ≠ Publish; PreviewHub senkronu sonraki faz.
     </p>
-    <div id="zest-canvas" data-page-id="@pageId" class="zest-canvas-mount" aria-label="Zest canvas">
-        <p class="zest-canvas-placeholder">Mount: <code>#zest-canvas</code> · pageId: <code>@pageId</code></p>
-    </div>
-    <p class="zest-meta">Preview hub: <code>/hubs/preview</code></p>
+    <div id="zest-canvas" data-page-id="@pageId" class="zest-canvas-mount" aria-label="Zest canvas"></div>
+    <p class="zest-meta">Preview hub stub: <code>/hubs/preview</code> · paket: <code>@@codeislife/zest-canvas</code> 0.2.0</p>
 </section>
+
+@section Scripts {
+    <link rel="stylesheet" href="~/assets/zest-canvas.css" asp-append-version="true" />
+    <script type="module" src="~/assets/zest-canvas.js" asp-append-version="true"></script>
+}
