@@ -58,10 +58,10 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article` + **`product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` (DataTable) + `/admin/api/catalog`; Public `/urunler` + `/urunler/{slug}` + Content `/api/products*`; fiyat gizlenebilir; related/PDF/video şema kancaları; ürün CTA → `/teklif?urun=`; full CPT / cart yok |
-| Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
+| Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate + Admin `/admin/media` picker; **alt soft uyarı** (`altMissing` / `warnings`); `thumbUrl`/`mediumUrl`; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Teklif kutusu** `/admin/forms/inbox` (DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK zorunlu checkbox); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif`; submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.3** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override**; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
-| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + `recipes/baseline.zest.json` (Harbor + home) + **`recipes/usta-baseline.zest.json`** (UstaYapi + Header/Footer/FloatingContact panes + home/katalog/urun-ornek/iletisim/kvkk canvas stubs); `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
+| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.2.0** (Harbor + home/katalog/urun-ornek/iletisim/kvkk; **product-grid** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/**ActiveThemes**/MigrationLedger; EnsureCreated yok |
@@ -170,12 +170,15 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Startup: EF `Database.Migrate()` + home/`iletisim` + ContentType `page`/`article`/`product`/`product-category`/`project` + örnek katalog + Sidebar pane seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Yeni migration: `dotnet ef migrations add <Name> --project src/codeislife.Zest.Infrastructure --startup-project src/codeislife.Zest.Infrastructure --output-dir Persistence/Migrations`
 
-### Medya blob (disk)
+### Medya blob (disk) + prod kurallar
 
 - Host varsayılanı: `DiskBlobStorage` (`AddZestDiskBlobStorage` / `AddZestInfrastructure`)
 - Yapılandırma: `Zest:BlobStorage:RootPath` (varsayılan `zest-blobs`; host’lar `../../zest-blobs` paylaşır)
 - ImageSharp **WebP** thumb/medium varyantları aynı kök altında (`media/{id}/v/{thumb|medium}.webp`); S3 / bulut adaptörü yok
 - On-demand regenerate: eksik varyantta `OpenContent` üretir; force için `POST /admin/api/media/{id}/regenerate?force=true`
+- **Varyant disiplini:** galeri/grid → `thumbUrl`; hero/detay LCP → `mediumUrl` + `fetchpriority=high` / `loading=eager`; kartlar `loading=lazy`
+- **Alt metin:** görsel yüklemede soft uyarı (`warnings: ["alt-text-recommended"]`, `altMissing`) — hard reject yok
+- Ürün PDF/video Public kancaları katalog detayda (`data-catalog-hook`)
 - Stub/test: `InMemoryBlobStorage` (`AddZestInfrastructureStubs`)
 
 ### Disk backup
@@ -185,6 +188,20 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Artifact’lar: `database/zest.db` + `blob/` (disk kopya) + `content/content-export.json` (pages/media/forms/content-types)
 - Restore: SQLite `BackupDatabase` + blob dizin geri yükleme; pipeline failure yolunda otomatik
 - Stub/test: `InMemoryBackupService` (`AddZestInfrastructureStubs`)
+
+### Host ayar özeti (prod checklist · deploy yok)
+
+| Anahtar | Host | Not |
+|---------|------|-----|
+| `ConnectionStrings:Zest` | Admin + Public | Paylaşılan SQLite (`../../zest.shared.db`) |
+| `Zest:BlobStorage:RootPath` | Admin + Public | Disk medya kökü |
+| `Zest:Backup:RootPath` | Admin | Update pipeline backup |
+| `Zest:PreviewToken:SigningKey` | Admin | **Prod’da değiştir**; varsayılan non-Development’da startup uyarısı |
+| `Zest:PreviewToken:LifetimeMinutes` | Admin | Varsayılan 30 |
+| `Zest:Auth:Mode` | Admin | `CookieStub` (dev) → `OpenIdConnect` / `AspNetIdentity` |
+| `Zest:Recipes:RootPath` / `ApplyOnStartup` | Admin + Public | Disk recipe; **ApplyOnStartup boş** (kör auto-apply yok) |
+
+Recipe: `POST /_zest/recipes/baseline/run` (Harbor + product-grid/spec-list canvas) · `usta-baseline` müşteri örneği (zorunlu değil).
 
 ### Admin auth / prod IdP iskeleti
 
@@ -220,15 +237,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Public SEO JSON-LD + breadcrumb chrome (Phase 6 madde 6–7)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — JSON-LD/breadcrumb IN (Phase 6)
-- [x] **Context `docs/zest-agent-rules/`** — `01` / `03` SEO JSON-LD + breadcrumb
-- [x] **Module / theme / widget manifest** — dokunulmadı (SEO Core/Infrastructure)
+- [x] **README durum tablosu** — medya prod kurallar + baseline 0.2.0 + host prod checklist (Phase 6 madde 10–12)
+- [x] **Context `docs/zest-mvp.md` / `zest-phase-6.md`** — Phase 6 1–12 DONE
+- [x] **Context `docs/zest-agent-rules/`** — önceki SEO/chrome; medya alt soft kural README’de
+- [x] **Module / theme / widget manifest** — Hero varsayılan alt generic
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.2**)
-- [x] **Breaking API / sözleşme** — `ZestSeoMeta` + `Breadcrumbs`/`JsonLdDocuments`; composer kategori opsiyonları
+- [x] **Breaking API / sözleşme** — media API `mediumUrl` / `altMissing` / `warnings` (additive)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 6** — madde 6–7 IN PROGRESS → PR
+- [x] **Context Phase 6** — madde 10–12 + aşama kapanışı
 
 ## Notlar
 

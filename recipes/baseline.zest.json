@@ -1,8 +1,8 @@
 {
   "name": "baseline",
   "displayName": "Baseline",
-  "version": "0.1.0",
-  "description": "Örnek recipe — Harbor temasını aktifleştirir ve home seed bayrağını işaretler; marketplace yok",
+  "version": "0.2.0",
+  "description": "Tema-agnostik Harbor baseline — home/katalog/urun-ornek/iletisim/kvkk canvas stubs (hero/tiles/product-grid/trust/gallery/faq/quote + spec-list); manuel POST /_zest/recipes/baseline/run — kör auto-apply yok; marketplace yok",
   "steps": [
     {
       "name": "theme",
@@ -10,7 +10,185 @@
     },
     {
       "name": "content",
-      "ensureHome": true
+      "pages": [
+        {
+          "slug": "home",
+          "title": "Ana Sayfa",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Zest",
+                "headline": "Modüler CMS ile katalog ve teklif",
+                "support": "Canvas-first sayfalar, ürün grid ve teklif formu — tema override ile uzatılır.",
+                "ctaPrimaryLabel": "Teklif Al",
+                "ctaPrimaryHref": "/teklif",
+                "ctaSecondaryLabel": "Ürünleri Gör",
+                "ctaSecondaryHref": "/urunler",
+                "alt": "Hero görseli"
+              }
+            },
+            {
+              "type": "category-tiles",
+              "config": {
+                "heading": "Kategoriler"
+              }
+            },
+            {
+              "type": "product-grid",
+              "config": {
+                "heading": "Öne çıkan ürünler"
+              }
+            },
+            {
+              "type": "trust-counters",
+              "config": {}
+            },
+            {
+              "type": "project-gallery",
+              "config": {}
+            },
+            {
+              "type": "faq",
+              "config": {}
+            },
+            {
+              "type": "quote-form",
+              "config": {
+                "heading": "Teklif Al",
+                "lead": "İhtiyacınızı yazın; ekibimiz dönüş yapsın."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "katalog",
+          "title": "Katalog",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Katalog",
+                "headline": "Ürün kataloğu",
+                "support": "Canvas stub — canlı liste /urunler. Breadcrumb: Ana sayfa → Katalog.",
+                "ctaPrimaryLabel": "Ürünlere Git",
+                "ctaPrimaryHref": "/urunler",
+                "alt": "Katalog hero"
+              }
+            },
+            {
+              "type": "product-grid",
+              "config": {
+                "heading": "Seçili ürünler"
+              }
+            },
+            {
+              "type": "category-tiles",
+              "config": {
+                "heading": "Ürün grupları"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Canlı ürün listesi ve detay: /urunler · PDF/video alanları ürün kaydında."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "urun-ornek",
+          "title": "Örnek Ürün (canvas stub)",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Ürün",
+                "headline": "Örnek ürün — canvas stub",
+                "support": "Gerçek katalog kaydı /urunler altında. Breadcrumb-dostu stub.",
+                "ctaPrimaryLabel": "Teklif Al",
+                "ctaPrimaryHref": "/teklif?urun=ornek-urun",
+                "ctaSecondaryLabel": "Katalogda Aç",
+                "ctaSecondaryHref": "/urunler",
+                "alt": "Örnek ürün"
+              }
+            },
+            {
+              "type": "spec-list",
+              "config": {
+                "heading": "Teknik özellikler"
+              }
+            },
+            {
+              "type": "faq",
+              "config": {
+                "heading": "Ürün SSS"
+              }
+            },
+            {
+              "type": "quote-form",
+              "config": {
+                "heading": "Bu ürün için teklif",
+                "productSlug": "ornek-urun",
+                "productTitle": "Örnek Ürün"
+              }
+            }
+          ]
+        },
+        {
+          "slug": "iletisim",
+          "title": "İletişim",
+          "widgets": [
+            {
+              "type": "heading",
+              "config": {
+                "text": "İletişim"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Teklif formu aşağıda veya /teklif. KVKK aydınlatma: /kvkk."
+              }
+            },
+            {
+              "type": "quote-form",
+              "config": {
+                "heading": "Bize yazın",
+                "lead": "İletişim / teklif talebi."
+              }
+            },
+            {
+              "type": "faq",
+              "config": {}
+            }
+          ]
+        },
+        {
+          "slug": "kvkk",
+          "title": "KVKK Aydınlatma",
+          "widgets": [
+            {
+              "type": "heading",
+              "config": {
+                "text": "KVKK Aydınlatma"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Kişisel verileriniz teklif talebinizi yanıtlamak amacıyla işlenir. Bu canvas stub aydınlatma kancasıdır; tam hukuki metin içerik olarak güncellenir."
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Form üzerinden ilettiğiniz ad, telefon, e-posta ve ürün notları yalnızca teklif sürecinde kullanılır; üçüncü taraflarla pazarlama amacıyla paylaşılmaz."
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
