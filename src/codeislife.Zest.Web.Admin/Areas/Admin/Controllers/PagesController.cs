@@ -1,12 +1,16 @@
+using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
 /// Canvas edit + draft preview sayfaları — React island mount ve PreviewHub token.
+/// Edit yetkisi gerekir; publish ayrı API claim'i.
 /// </summary>
 [Area("Admin")]
+[Authorize(Policy = ZestAuthPolicies.CanEdit)]
 [Route("admin/pages")]
 public sealed class PagesController : Controller
 {

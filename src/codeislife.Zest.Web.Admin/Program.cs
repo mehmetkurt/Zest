@@ -5,6 +5,7 @@ using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Web.Admin.Api;
+using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,7 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
     typeof(FormsFeature).Assembly);
+builder.Services.AddZestAdminAuth();
 
 var app = builder.Build();
 app.UseZestFeatures();
@@ -28,10 +30,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/", () => Results.Redirect("/admin"));
 
-// Admin API ≠ Content API — yönetim yüzeyi (draft/publish)
+// Admin API ≠ Content API — kimlikli yönetim (draft/publish; edit ≠ publish)
 app.MapZestAdminApi();
 
 app.MapAreaControllerRoute(
@@ -40,6 +44,6 @@ app.MapAreaControllerRoute(
     pattern: "admin/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllers();
-app.MapHub<PreviewHub>("/hubs/preview");
+app.MapHub<PreviewHub>("/hubs/preview").RequireAuthorization();
 
 app.Run();

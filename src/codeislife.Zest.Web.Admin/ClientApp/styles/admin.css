@@ -321,4 +321,64 @@
   .zest-updates-steps .is-fail {
     @apply text-red-800;
   }
+
+  .zest-sidebar-user {
+    @apply mt-auto flex flex-col gap-1 border-t border-white/10 pt-4;
+  }
+
+  .zest-sidebar-user-name {
+    @apply m-0 text-sm font-medium text-white;
+  }
+
+  .zest-sidebar-user-caps {
+    @apply m-0 text-xs uppercase tracking-wide text-zest-gold-soft/80;
+  }
+
+  .zest-sidebar-logout {
+    @apply mt-2 cursor-pointer rounded-md border-0 bg-transparent px-0 py-1 text-left text-sm text-white/70 underline-offset-2 hover:text-zest-gold hover:underline;
+  }
+
+  .zest-login-page {
+    @apply flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,#142a4a_0%,#0b1f3a_55%,#071526_100%)] px-4 py-10;
+  }
+
+  .zest-login {
+    @apply w-full max-w-md;
+  }
+
+  .zest-login-card {
+    @apply flex flex-col gap-5 rounded-xl border border-white/10 bg-zest-panel p-8 shadow-xl;
+  }
+
+  .zest-login-brand {
+    @apply m-0 text-3xl font-semibold tracking-tight text-zest-navy;
+  }
+
+  .zest-login-sub {
+    @apply m-0 text-sm text-zest-muted;
+  }
+
+  .zest-login-form {
+    @apply flex flex-col gap-4;
+  }
+
+  .zest-login-submit {
+    @apply w-full;
+  }
+
+  .zest-login-hint {
+    @apply rounded-lg border border-dashed border-zest-line bg-zest-surface px-4 py-3 text-sm text-zest-muted;
+  }
+
+  .zest-login-hint-title {
+    @apply m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-zest-navy;
+  }
+
+  .zest-login-hint ul {
+    @apply m-0 list-disc space-y-1 pl-5;
+  }
+
+  .zest-login-actions {
+    @apply m-0 flex flex-wrap gap-3;
+  }
 }

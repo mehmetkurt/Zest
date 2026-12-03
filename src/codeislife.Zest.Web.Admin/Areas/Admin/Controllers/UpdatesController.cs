@@ -1,4 +1,6 @@
+using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Updates;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
@@ -7,6 +9,7 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 /// Update / backup boru hattı — yalnızca manuel tetik (kör self-update yok).
 /// </summary>
 [Area("Admin")]
+[Authorize(Policy = ZestAuthPolicies.CanEdit)]
 public sealed class UpdatesController(
     IUpdatePipeline pipeline,
     IUpdateQuarantine quarantine) : Controller

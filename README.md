@@ -29,7 +29,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Proje | Rol |
 |-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms sözleşmeleri |
+| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms / Auth sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
 | `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, in-memory blob, theme |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
@@ -57,7 +57,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
-| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/pages|media|forms|updates|features` |
+| **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
+| Admin host | Razor Area `/admin` layout + dashboard; login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/me|pages|media|forms|updates|features` |
 | Public host | Aktif tema zone render (`/`) + `/_zest/theme` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css` |
 | `packages/zest-canvas` | React 19 island 0.3.0 — DnD/edit + SignalR PreviewHub publisher/consumer; marketplace yok |
 
@@ -120,6 +121,13 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Startup: EF `Database.Migrate()` + home/`iletisim` seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Yeni migration: `dotnet ef migrations add <Name> --project src/codeislife.Zest.Infrastructure --output-dir Persistence/Migrations`
 
+### Admin auth (stub)
+
+- Cookie scheme `ZestAdminCookie` · login `/admin/account/login`
+- Capability: `zest.edit` (draft/CRUD) ≠ `zest.publish` (publish/unpublish)
+- Stub hesaplar: `editor`/`editor` (edit), `publisher`/`publisher` + `admin`/`admin` (edit+publish)
+- `GET /admin/api/me` — oturum + yetkiler; prod IdP / Identity zorunlu değil
+
 ## Belgeler
 
 MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
@@ -128,13 +136,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Persistans DB (EF Core + SQLite) + ledger
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — EF kalıcılık IN
-- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` / `06-update-backup` persistans
+- [x] **README durum tablosu** — Admin auth cookie stub + edit≠publish
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Admin auth IN
+- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` / `04-admin-frontend` auth
 - [ ] **Module / theme manifest** — bu PR’da dokunulmadı
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.3.0; `#zest-canvas` + `#zest-preview` + SignalR
-- [x] **Breaking API / sözleşme** — `AddZestInfrastructure` + EF repos; Domain `Rehydrate` (additive)
+- [x] **Breaking API / sözleşme** — Admin `/admin` + `/admin/api` kimlik zorunlu; publish policy ayrı
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

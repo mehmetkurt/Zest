@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Formlar";
     ViewData["Nav"] = "forms";
+    var canPublish = ViewData["CanPublish"] as bool? == true;
 }
 
 <section class="zest-forms">
@@ -38,10 +39,17 @@
                 <span>Alanlar (satır: key;label;type;required;opt1|opt2)</span>
                 <textarea name="fieldsText" rows="5" placeholder="Boş bırakılırsa varsayılan iletişim alanları (name/email/message) kullanılır.&#10;name;Ad Soyad;Text;true&#10;email;E-posta;Email;true&#10;topic;Konu;Select;true;Satış|Destek"></textarea>
             </label>
-            <label class="zest-field zest-field-check">
-                <input type="checkbox" name="publish" value="true" checked />
-                <span>Yayınla (Public submit açık)</span>
-            </label>
+            @if (canPublish)
+            {
+                <label class="zest-field zest-field-check">
+                    <input type="checkbox" name="publish" value="true" checked />
+                    <span>Yayınla (Public submit açık)</span>
+                </label>
+            }
+            else
+            {
+                <p class="zest-meta zest-field-wide">Yayınlama yetkisi yok — form taslak olarak kaydedilir (edit ≠ publish).</p>
+            }
         </div>
         <button type="submit" class="zest-btn zest-btn-primary">Oluştur</button>
     </form>

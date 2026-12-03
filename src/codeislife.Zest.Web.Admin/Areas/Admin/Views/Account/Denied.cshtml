@@ -1,0 +1,31 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yetki yok — Zest Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
+</head>
+<body class="zest-admin zest-login-page">
+    <main class="zest-login">
+        <div class="zest-login-card">
+            <p class="zest-login-brand">Zest</p>
+            <p class="zest-login-sub">Yetki yok</p>
+            <p class="zest-lead">
+                Bu işlem için yetkiniz yok. <strong>edit ≠ publish</strong> —
+                yayınlama ayrı claim gerektirir.
+            </p>
+            <p class="zest-login-actions">
+                <a class="zest-btn zest-btn-primary" href="/admin">Dashboard</a>
+                <a class="zest-btn" href="/admin/account/login">Başka hesap</a>
+            </p>
+        </div>
+    </main>
+</body>
+</html>
