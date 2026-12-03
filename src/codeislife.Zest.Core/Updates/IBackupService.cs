@@ -14,8 +14,8 @@ public sealed record BackupResult(
     string? Error);
 
 /// <summary>
-/// Yedekleme: DB + blob + içerik export.
-/// MVP: in-memory snapshot.
+/// Yedekleme: DB + blob + içerik export (yalnızca SQL yetmez).
+/// Host: dosya tabanlı (<c>DiskBackupService</c>); stub/test: in-memory.
 /// </summary>
 public interface IBackupService
 {

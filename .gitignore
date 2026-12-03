@@ -37,3 +37,6 @@ docs/
 
 ## Local disk blob store
 zest-blobs/
+
+## Local disk backups
+zest-backups/

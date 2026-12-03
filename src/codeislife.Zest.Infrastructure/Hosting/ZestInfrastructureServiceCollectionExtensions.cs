@@ -3,6 +3,10 @@ using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
+using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Domain.ContentTypes;
+using codeislife.Zest.Domain.Forms;
+using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
@@ -12,13 +16,14 @@ using codeislife.Zest.Infrastructure.Updates;
 using codeislife.Zest.Infrastructure.Widgets;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Infrastructure.Hosting;
 
 public static class ZestInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Update pipeline + tema + disk blob + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/Ledger).
+    /// Update pipeline + tema + disk blob + disk backup + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/Ledger).
     /// </summary>
     public static IServiceCollection AddZestInfrastructure(
         this IServiceCollection services,
@@ -27,6 +32,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
     {
         services.AddZestInfrastructureStubs(includeInMemoryLedger: false, includeInMemoryBlob: false);
         services.AddZestDiskBlobStorage(configuration);
+        services.AddZestDiskBackup(configuration, connectionString: connectionString);
         services.AddZestPersistence(configuration, connectionString);
         return services;
     }
@@ -53,6 +59,50 @@ public static class ZestInfrastructureServiceCollectionExtensions
         }
 
         services.AddSingleton<IBlobStorage, DiskBlobStorage>();
+        return services;
+    }
+
+    /// <summary>
+    /// Disk <see cref="IBackupService"/> — <c>Zest:Backup:RootPath</c> (varsayılan <c>zest-backups</c>).
+    /// DB + blob + content artifact; Restore gerçek dosya. Kör auto-update yok.
+    /// </summary>
+    public static IServiceCollection AddZestDiskBackup(
+        this IServiceCollection services,
+        IConfiguration? configuration = null,
+        string? rootPath = null,
+        string? connectionString = null)
+    {
+        if (configuration is not null)
+            services.Configure<ZestBackupOptions>(configuration.GetSection(ZestBackupOptions.SectionName));
+        else
+            services.Configure<ZestBackupOptions>(_ => { });
+
+        if (!string.IsNullOrWhiteSpace(rootPath) || !string.IsNullOrWhiteSpace(connectionString))
+        {
+            services.PostConfigure<ZestBackupOptions>(options =>
+            {
+                if (!string.IsNullOrWhiteSpace(rootPath))
+                    options.RootPath = rootPath;
+                if (!string.IsNullOrWhiteSpace(connectionString))
+                    options.ConnectionString = connectionString;
+            });
+        }
+
+        services.AddSingleton<IBackupService>(sp =>
+        {
+            var backupOptions = sp.GetRequiredService<IOptions<ZestBackupOptions>>();
+            var blobOptions = sp.GetRequiredService<IOptions<ZestBlobStorageOptions>>();
+            var config = sp.GetService<IConfiguration>();
+            return new DiskBackupService(
+                backupOptions,
+                blobOptions,
+                config,
+                sp.GetService<IDynamicPageRepository>(),
+                sp.GetService<IMediaAssetRepository>(),
+                sp.GetService<IFormDefinitionRepository>(),
+                sp.GetService<IFormSubmissionRepository>(),
+                sp.GetService<IContentTypeRepository>());
+        });
         return services;
     }
 

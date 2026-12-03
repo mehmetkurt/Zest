@@ -58,7 +58,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan ekle/çıkar/kaydet) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
-| Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
+| Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
@@ -137,6 +137,14 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - On-demand regenerate: eksik varyantta `OpenContent` üretir; force için `POST /admin/api/media/{id}/regenerate?force=true`
 - Stub/test: `InMemoryBlobStorage` (`AddZestInfrastructureStubs`)
 
+### Disk backup
+
+- Host varsayılanı: `DiskBackupService` (`AddZestDiskBackup` / `AddZestInfrastructure`)
+- Yapılandırma: `Zest:Backup:RootPath` (varsayılan `zest-backups`; host’lar `../../zest-backups` paylaşır)
+- Artifact’lar: `database/zest.db` + `blob/` (disk kopya) + `content/content-export.json` (pages/media/forms/content-types)
+- Restore: SQLite `BackupDatabase` + blob dizin geri yükleme; pipeline failure yolunda otomatik
+- Stub/test: `InMemoryBackupService` (`AddZestInfrastructureStubs`)
+
 ### Admin auth (stub)
 
 - Cookie scheme `ZestAdminCookie` · login `/admin/account/login`
@@ -160,13 +168,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — ContentType registry iskeleti (EF + JSON katalog)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — ContentType registry IN; full CPT / marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` / `02-modules` / `04-admin-frontend` ContentType
+- [x] **README durum tablosu** — Disk backup (`DiskBackupService` / `Zest:Backup:RootPath`)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Disk backup IN; in-memory backup stub kalır
+- [x] **Context `docs/zest-agent-rules/`** — `06-update-backup` (+ `01-architecture`) disk backup
 - [x] **Module / theme / widget manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — `IContentTypeRegistry` + `/admin/api/content-types` + EF `ContentTypes`
+- [x] **Breaking API / sözleşme** — `IBackupService` host yüzeyi dosya tabanlı; `Zest:Backup:RootPath`
 - [x] **Solution hijyeni** — `/src/` solution-folder yok; dokunulmadı
 
 ## Notlar

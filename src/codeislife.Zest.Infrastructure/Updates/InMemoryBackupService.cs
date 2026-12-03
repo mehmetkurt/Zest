@@ -4,8 +4,8 @@ using codeislife.Zest.Core.Updates;
 namespace codeislife.Zest.Infrastructure.Updates;
 
 /// <summary>
-/// MVP in-memory backup — DB + blob + content export artifact’ları üretir.
-/// Gerçek SQL dump / blob copy sonraki faz.
+/// Stub/test in-memory backup — DB + blob + content artifact kimlikleri üretir.
+/// Host yüzeyi <see cref="DiskBackupService"/> kullanır.
 /// </summary>
 public sealed class InMemoryBackupService : IBackupService
 {
