@@ -1,0 +1,17 @@
+{
+  "id": "spec-list",
+  "version": "0.1.0",
+  "label": "Özellik listesi",
+  "description": "Teknik özellik / spec satırları (label + value) — ürün detay canvas omurgası; sepet yok",
+  "requiresZest": ">=0.1.0",
+  "defaultConfig": {
+    "heading": "Teknik özellikler",
+    "lead": "",
+    "specsJson": "[\n  {\"label\": \"Ölçü\", \"value\": \"Özel üretim\"},\n  {\"label\": \"Malzeme\", \"value\": \"Galvaniz / paslanmaz\"},\n  {\"label\": \"Sevkiyat\", \"value\": \"Türkiye geneli\"}\n]"
+  },
+  "fields": [
+    { "key": "heading", "label": "Başlık", "kind": "text" },
+    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
+    { "key": "specsJson", "label": "Özellik listesi (JSON)", "kind": "textarea" }
+  ]
+}

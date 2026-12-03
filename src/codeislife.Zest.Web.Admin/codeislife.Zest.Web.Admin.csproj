@@ -17,6 +17,7 @@
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.ProjectGallery\codeislife.Zest.Widget.ProjectGallery.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Faq\codeislife.Zest.Widget.Faq.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.ProductGrid\codeislife.Zest.Widget.ProductGrid.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.SpecList\codeislife.Zest.Widget.SpecList.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.0" />
