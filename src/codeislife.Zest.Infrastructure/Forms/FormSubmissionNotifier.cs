@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Json;
 using codeislife.Zest.Core.Forms;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Infrastructure.Forms;
 
@@ -13,7 +12,7 @@ namespace codeislife.Zest.Infrastructure.Forms;
 /// </summary>
 public sealed class FormSubmissionNotifier(
     IHttpClientFactory httpClientFactory,
-    IOptions<ZestFormsNotifyOptions> options,
+    IZestFormsNotifySettings settings,
     ILogger<FormSubmissionNotifier>? logger = null) : IFormSubmissionNotifier
 {
     public const string HttpClientName = "zest-forms-notify";
@@ -32,7 +31,7 @@ public sealed class FormSubmissionNotifier(
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(submission);
 
-        var opts = options.Value;
+        var opts = settings.GetEffective();
         if (!opts.Enabled)
             return;
 

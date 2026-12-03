@@ -57,6 +57,18 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
         },
         new()
         {
+            Id = "shell.settings.forms-notify",
+            Label = "Forms Notify",
+            Href = "/admin/settings/forms-notify",
+            NavKey = "settings-forms-notify",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 25,
+            Permission = ZestPermissions.Settings,
+            ParentId = "shell.settings",
+            Icon = "forms"
+        },
+        new()
+        {
             Id = "shell.settings.themes",
             Label = "Temalar",
             Href = "/admin/settings/themes",

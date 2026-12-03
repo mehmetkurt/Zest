@@ -17,6 +17,15 @@ public sealed class ZestFormsNotifyOptions
     public int WebhookTimeoutSeconds { get; set; } = 5;
 
     public ZestFormsNotifyEmailOptions Email { get; set; } = new();
+
+    /// <summary>Derin kopya — Admin form / store mutasyonu options singleton’ını bozmasın.</summary>
+    public ZestFormsNotifyOptions Clone() => new()
+    {
+        Enabled = Enabled,
+        WebhookUrl = WebhookUrl,
+        WebhookTimeoutSeconds = WebhookTimeoutSeconds,
+        Email = Email.Clone()
+    };
 }
 
 /// <summary>SMTP e-posta bildirimi (opsiyonel).</summary>
@@ -38,4 +47,16 @@ public sealed class ZestFormsNotifyEmailOptions
     public string? SmtpUser { get; set; }
 
     public string? SmtpPassword { get; set; }
+
+    public ZestFormsNotifyEmailOptions Clone() => new()
+    {
+        Enabled = Enabled,
+        From = From,
+        To = (To ?? []).ToArray(),
+        SmtpHost = SmtpHost,
+        SmtpPort = SmtpPort,
+        UseSsl = UseSsl,
+        SmtpUser = SmtpUser,
+        SmtpPassword = SmtpPassword
+    };
 }

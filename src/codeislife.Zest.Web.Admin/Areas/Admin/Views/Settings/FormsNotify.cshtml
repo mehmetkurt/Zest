@@ -1,0 +1,84 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsFormsNotifyViewModel
+@{
+    ViewData["Title"] = "Forms Notify";
+    ViewData["Nav"] = "settings-forms-notify";
+}
+
+<section class="zest-settings zest-forms">
+    <p class="zest-lead">
+        Form gönderim outbound bildirimi (webhook + SMTP). Inbox birincil kalır; notify best-effort —
+        başarısız bildirim submit’i bozmaz. Kaynak: <code>@Model.Source</code>
+        · <a href="/admin/settings">Ayarlar</a>
+        · <a href="/admin/forms/inbox">Gönderim kutusu</a>
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Settings" asp-action="SaveFormsNotify">
+        @Html.AntiForgeryToken()
+
+        <h2 class="zest-forms-section-title">Genel</h2>
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>Notify açık</span>
+                <input type="checkbox" name="enabled" value="true" @(Model.Enabled ? "checked" : null) />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Webhook URL</span>
+                <input type="url" name="webhookUrl" value="@Model.WebhookUrl" placeholder="https://…" autocomplete="off" />
+            </label>
+            <label class="zest-field">
+                <span>Webhook timeout (sn)</span>
+                <input type="number" name="webhookTimeoutSeconds" value="@Model.WebhookTimeoutSeconds" min="1" max="60" />
+            </label>
+        </div>
+
+        <h2 class="zest-forms-section-title">E-posta (SMTP)</h2>
+        <p class="zest-meta">Şifre alanı boş bırakılırsa mevcut değer korunur.</p>
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>E-posta bildirimi</span>
+                <input type="checkbox" name="emailEnabled" value="true" @(Model.EmailEnabled ? "checked" : null) />
+            </label>
+            <label class="zest-field">
+                <span>From</span>
+                <input type="email" name="emailFrom" value="@Model.EmailFrom" autocomplete="off" />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>To (virgül / satır)</span>
+                <textarea name="emailTo" rows="2" placeholder="ops@example.com">@Model.EmailTo</textarea>
+            </label>
+            <label class="zest-field">
+                <span>SMTP host</span>
+                <input type="text" name="smtpHost" value="@Model.SmtpHost" autocomplete="off" />
+            </label>
+            <label class="zest-field">
+                <span>SMTP port</span>
+                <input type="number" name="smtpPort" value="@Model.SmtpPort" min="1" max="65535" />
+            </label>
+            <label class="zest-field">
+                <span>SSL / TLS</span>
+                <input type="checkbox" name="useSsl" value="true" @(Model.UseSsl ? "checked" : null) />
+            </label>
+            <label class="zest-field">
+                <span>SMTP kullanıcı</span>
+                <input type="text" name="smtpUser" value="@Model.SmtpUser" autocomplete="off" />
+            </label>
+            <label class="zest-field">
+                <span>SMTP şifre @(Model.HasSmtpPassword ? "(kayıtlı)" : "")</span>
+                <input type="password" name="smtpPassword" value="" placeholder="@(Model.HasSmtpPassword ? "••••••••" : "")" autocomplete="new-password" />
+            </label>
+        </div>
+
+        <div class="zest-forms-actions">
+            <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+        </div>
+    </form>
+</section>
