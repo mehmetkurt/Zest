@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Canvas edit sayfası — yalnızca <c>#zest-canvas</c> mount stub (React island sonraki faz).
+/// Canvas edit sayfası — <c>#zest-canvas</c> üzerinde React island mount.
 /// </summary>
 [Area("Admin")]
 [Route("admin/pages")]

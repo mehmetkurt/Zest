@@ -49,12 +49,12 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Parça | Durum |
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
-| Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); in-memory store; canvas UI yok |
+| Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); in-memory store |
 | Theme (`IZestTheme`, Default theme zones) | Sözleşme + stub |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
-| Admin host | Razor Area `/admin` layout + boş dashboard; Tailwind v4 + Vite (`ClientApp`); canvas mount stub; `PreviewHub`; `/admin/api/features` |
+| Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; `PreviewHub` stub; `/admin/api/features` |
 | Public host | Feature discovery + theme zone stub; activate state |
-| `packages/zest-canvas` | React island placeholder |
+| `packages/zest-canvas` | React 19 island v1 — Zustand + `@dnd-kit` temel DnD/edit (0.2.0); marketplace / PreviewHub senkron yok |
 
 ## Ağaç
 
@@ -70,9 +70,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     ├── codeislife.Zest.Domain/
     ├── codeislife.Zest.Infrastructure/
     ├── codeislife.Zest.Web.Admin/
-    │   ├── Areas/Admin/          # Razor shell layout + dashboard
+    │   ├── Areas/Admin/          # Razor shell + pages/edit canvas host
     │   ├── ClientApp/            # Tailwind v4 + Vite (admin-core)
-    │   └── wwwroot/assets/       # Vite build çıktısı
+    │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
     ├── codeislife.Zest.Web.Public/
     └── Modules/
         ├── codeislife.Zest.Modules.Contents/
@@ -97,6 +97,14 @@ npm install
 npm run build
 ```
 
+Canvas island:
+
+```bash
+cd packages/zest-canvas
+npm install
+npm run build
+```
+
 Hedef framework: `net11.0` (`Directory.Build.props`).
 
 ## Belgeler
@@ -107,13 +115,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Contents çekirdeği: DynamicPage + draft≠live (Save ≠ Publish)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Contents domain + draft/publish sözleşmeleri
-- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` / `02-modules` Contents çekirdek notu
-- [x] **Module / theme manifest** — `Zest.Contents` 0.2.0; DynamicPage açıklaması
+- [x] **README durum tablosu** — Canvas island v1: React 19 + DnD/edit (`@codeislife/zest-canvas` 0.2.0)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — canvas island v1 (temel DnD); marketplace/PreviewHub OUT
+- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` island v1 notu
+- [ ] **Module / theme manifest** — Contents/Media/Forms sürüm veya açıklama
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
-- [ ] **`packages/zest-canvas` sürüm / giriş notu** — paket API veya mount sözleşmesi değiştiyse
-- [x] **Breaking API / sözleşme** — `IPageDraftEditor`, `IPagePublisher`, `DynamicPageDocument` draft/live ayrımı
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.2.0; mount `#zest-canvas` + `zest-canvas.js`
+- [ ] **Breaking API / sözleşme** — bu PR’da C# API kırılması yok
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

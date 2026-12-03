@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-zest-navy: #0b1f3a;
+  --color-zest-navy-soft: #142a4a;
+  --color-zest-gold: #c4a35a;
+  --color-zest-gold-soft: #e8d5a3;
+  --color-zest-ink: #0f172a;
+  --color-zest-muted: #64748b;
+  --color-zest-surface: #f7f5f0;
+  --color-zest-panel: #ffffff;
+  --color-zest-line: #e2e0d8;
+}
+
+.zc-root {
+  @apply flex min-h-[28rem] flex-col gap-4 font-sans text-zest-ink;
+}
+
+.zc-toolbar {
+  @apply flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zest-line bg-zest-panel px-4 py-3;
+}
+
+.zc-toolbar-meta {
+  @apply flex flex-wrap items-center gap-3 text-sm;
+}
+
+.zc-toolbar-actions {
+  @apply flex items-center gap-2;
+}
+
+.zc-body {
+  @apply grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem];
+}
+
+.zc-board {
+  @apply flex min-h-72 flex-col gap-4;
+}
+
+.zc-row {
+  @apply rounded-lg border border-zest-line bg-zest-panel p-3 transition;
+}
+
+.zc-row.is-selected {
+  @apply border-zest-gold ring-1 ring-zest-gold/40;
+}
+
+.zc-row-head {
+  @apply mb-3 flex items-center justify-between;
+}
+
+.zc-row-label {
+  @apply text-xs font-semibold uppercase tracking-[0.12em] text-zest-muted;
+}
+
+.zc-row-grid {
+  @apply grid gap-3;
+}
+
+.zc-cell {
+  @apply rounded-md border border-dashed border-zest-line bg-zest-surface/70 p-3 transition;
+}
+
+.zc-cell.is-over {
+  @apply border-zest-gold bg-zest-gold-soft/20;
+}
+
+.zc-cell-meta {
+  @apply mb-2 text-[0.7rem] uppercase tracking-wide text-zest-muted;
+}
+
+.zc-cell-drop {
+  @apply flex min-h-16 flex-col gap-2;
+}
+
+.zc-cell-actions {
+  @apply mt-3 flex flex-wrap gap-2;
+}
+
+.zc-widget {
+  @apply cursor-pointer rounded-md border border-zest-line bg-zest-panel px-3 py-2 shadow-sm transition;
+}
+
+.zc-widget.is-selected {
+  @apply border-zest-navy ring-1 ring-zest-navy/30;
+}
+
+.zc-widget.is-overlay {
+  @apply opacity-90 shadow-md;
+}
+
+.zc-widget-head {
+  @apply mb-1 flex items-center gap-2;
+}
+
+.zc-widget-type {
+  @apply flex-1 text-xs font-semibold uppercase tracking-wide text-zest-navy;
+}
+
+.zc-widget-preview {
+  @apply m-0 line-clamp-2 text-sm text-zest-ink/90;
+}
+
+.zc-drag {
+  @apply cursor-grab border-0 bg-transparent px-1 text-zest-muted;
+}
+
+.zc-drag:active {
+  @apply cursor-grabbing;
+}
+
+.zc-inspector {
+  @apply rounded-lg border border-zest-line bg-zest-panel p-4;
+}
+
+.zc-inspector-title {
+  @apply m-0 mb-3 text-sm font-semibold text-zest-navy;
+}
+
+.zc-field {
+  @apply mb-3 flex flex-col gap-1 text-sm;
+}
+
+.zc-field span {
+  @apply text-xs font-medium text-zest-muted;
+}
+
+.zc-field input,
+.zc-field select,
+.zc-field textarea {
+  @apply rounded-md border border-zest-line bg-zest-surface px-2.5 py-2 text-sm outline-none focus:border-zest-gold;
+}
+
+.zc-btn {
+  @apply rounded-md bg-zest-navy px-3 py-1.5 text-sm font-medium text-white transition hover:bg-zest-navy-soft;
+}
+
+.zc-chip {
+  @apply rounded-md border border-zest-line bg-zest-panel px-2 py-1 text-xs font-medium text-zest-navy transition hover:border-zest-gold hover:bg-zest-gold-soft/30;
+}
+
+.zc-icon-btn {
+  @apply border-0 bg-transparent text-lg leading-none text-zest-muted hover:text-zest-ink;
+}
+
+.zc-badge {
+  @apply rounded-full bg-zest-surface px-2 py-0.5 text-xs text-zest-muted;
+}
+
+.zc-badge.is-dirty {
+  @apply bg-zest-gold-soft text-zest-navy;
+}
+
+.zc-muted {
+  @apply text-sm text-zest-muted;
+}
+
+.zc-hint {
+  @apply mt-4 text-xs leading-relaxed text-zest-muted;
+}
+
+.zc-empty,
+.zc-empty-board {
+  @apply text-sm text-zest-muted;
+}
+
+.zc-empty-board {
+  @apply flex min-h-40 flex-col items-start justify-center gap-3 rounded-lg border border-dashed border-zest-line bg-zest-panel p-6;
+}

@@ -13,9 +13,19 @@ npm run build
 ```
 
 Çıktı: `../wwwroot/assets/` (`admin-core.js`, `admin-core.css`).
+`emptyOutDir: false` — `zest-canvas` asset’lerini silmez.
+
+Canvas island ayrı paket:
+
+```bash
+cd packages/zest-canvas
+npm install
+npm run build
+```
 
 ## Notlar
 
 - Entry: `src/admin-core.ts` (progressive enhancement)
 - Stil: `styles/admin.css` (`@import "tailwindcss"` + `@theme` brand token’ları)
+- Canvas: `#zest-canvas` → `~/assets/zest-canvas.js` (React 19 island)
 - Lazy page entries / api-client sonraki faz

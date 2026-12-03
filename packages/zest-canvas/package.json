@@ -1,7 +1,31 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Zest canvas designer island (MVP stub — React 19 + Vite sonraki faz)",
-  "license": "UNLICENSED"
+  "type": "module",
+  "description": "Zest canvas designer island — React 19 + TypeScript + Vite + @dnd-kit",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "tailwindcss": "^4.1.17",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1"
+  }
 }
