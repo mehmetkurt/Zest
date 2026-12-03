@@ -6,7 +6,8 @@ namespace codeislife.Zest.Web.Admin.Hubs;
 
 /// <summary>
 /// Canvas draft preview hub (Piranha ruhu) — Admin editor ↔ preview viewport senkronu.
-/// Marketplace / widget paketi yok; yalnızca Row/Cell/Widget draft JSON.
+/// İmzalı kısa ömürlü draft token zorunlu; süresi dolmuş / geçersiz token reddedilir.
+/// Marketplace / widget paketi yok; yalnızca Row/Cell/Widget draft JSON. Save ≠ Publish.
 /// </summary>
 public sealed class PreviewHub : Hub
 {
@@ -20,16 +21,18 @@ public sealed class PreviewHub : Hub
     };
 
     private readonly IPreviewSessionStore _sessions;
+    private readonly IPreviewDraftTokenService _tokens;
 
-    public PreviewHub(IPreviewSessionStore sessions)
+    public PreviewHub(IPreviewSessionStore sessions, IPreviewDraftTokenService tokens)
     {
         _sessions = sessions;
+        _tokens = tokens;
     }
 
     /// <summary>Draft token grubuna katıl (<c>editor</c> veya <c>preview</c>).</summary>
     public async Task JoinPreviewAsync(string draftToken, string role)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftToken);
+        RequireValidToken(draftToken);
         var normalizedRole = NormalizeRole(role);
         await Groups.AddToGroupAsync(Context.ConnectionId, PreviewHubGroups.ForToken(draftToken));
 
@@ -42,6 +45,7 @@ public sealed class PreviewHub : Hub
     /// <summary>Draft token grubundan ayrıl.</summary>
     public Task LeavePreviewAsync(string draftToken)
     {
+        // Ayrılma için imza zorunlu değil; boş token yine reddedilir.
         ArgumentException.ThrowIfNullOrWhiteSpace(draftToken);
         return Groups.RemoveFromGroupAsync(Context.ConnectionId, PreviewHubGroups.ForToken(draftToken));
     }
@@ -51,9 +55,14 @@ public sealed class PreviewHub : Hub
     /// </summary>
     public async Task PushDraftAsync(string draftToken, string pageId, string rowsJson)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftToken);
+        var payload = RequireValidToken(draftToken);
         ArgumentException.ThrowIfNullOrWhiteSpace(pageId);
         ArgumentNullException.ThrowIfNull(rowsJson);
+
+        if (!string.Equals(payload.PageId, pageId.Trim(), StringComparison.Ordinal))
+        {
+            throw new HubException("Preview token sayfa kimliği ile eşleşmiyor.");
+        }
 
         List<CanvasRow> rows;
         try
@@ -78,9 +87,23 @@ public sealed class PreviewHub : Hub
         await Clients.OthersInGroup(PreviewHubGroups.ForToken(draftToken)).SendAsync(DraftUpdatedEvent, snapshot);
     }
 
-    /// <summary>Bağlantı sağlık kontrolü.</summary>
+    /// <summary>Bağlantı sağlık kontrolü — geçerli token gerekir.</summary>
     public Task PingAsync(string draftToken)
-        => Clients.Caller.SendAsync(PongEvent, draftToken, DateTimeOffset.UtcNow);
+    {
+        RequireValidToken(draftToken);
+        return Clients.Caller.SendAsync(PongEvent, draftToken, DateTimeOffset.UtcNow);
+    }
+
+    private PreviewTokenPayload RequireValidToken(string draftToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftToken);
+        if (!_tokens.TryValidate(draftToken, out var payload) || payload is null)
+        {
+            throw new HubException("Preview token geçersiz veya süresi dolmuş.");
+        }
+
+        return payload;
+    }
 
     private static string NormalizeRole(string? role)
     {

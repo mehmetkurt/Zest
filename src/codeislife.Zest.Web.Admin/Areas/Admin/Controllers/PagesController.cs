@@ -15,7 +15,8 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 [Route("admin/pages")]
 public sealed class PagesController(
     IPageDraftEditor drafts,
-    IPagePublisher publisher) : Controller
+    IPagePublisher publisher,
+    IPreviewDraftTokenService previewTokens) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -64,7 +65,8 @@ public sealed class PagesController(
         if (page is null)
             return NotFound();
 
-        var token = PreviewDraftTokens.FromPageId(pageId.ToString("D"));
+        // Her edit yüklemesinde kısa ömürlü imzalı token (Save ≠ Publish).
+        var token = previewTokens.Issue(pageId.ToString("D"));
         ViewData["Title"] = page.Title;
         ViewData["Nav"] = "pages";
         ViewData["PageId"] = pageId.ToString("D");
@@ -127,12 +129,20 @@ public sealed class PagesController(
     [HttpGet("{pageId}/preview")]
     public IActionResult Preview(string pageId, [FromQuery] string? token)
     {
-        var draftToken = string.IsNullOrWhiteSpace(token)
-            ? PreviewDraftTokens.FromPageId(pageId)
-            : token.Trim();
+        if (string.IsNullOrWhiteSpace(pageId))
+            return BadRequest("Sayfa kimliği gerekli.");
+
+        if (string.IsNullOrWhiteSpace(token))
+            return BadRequest("İmzalı preview token gerekli.");
+
+        var payload = previewTokens.ValidateForPage(token.Trim(), pageId);
+        if (payload is null)
+            return BadRequest("Preview token geçersiz, süresi dolmuş veya sayfa ile eşleşmiyor.");
+
         ViewData["PageId"] = pageId;
-        ViewData["DraftToken"] = draftToken;
+        ViewData["DraftToken"] = token.Trim();
         ViewData["Title"] = "Draft önizleme";
+        ViewData["TokenExpiresAtUtc"] = payload.ExpiresAtUtc.ToString("O");
         return View();
     }
 }

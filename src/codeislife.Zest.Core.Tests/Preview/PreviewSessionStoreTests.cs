@@ -65,14 +65,4 @@ public sealed class PreviewSessionStoreTests
     {
         Assert.Equal("preview:tok", PreviewHubGroups.ForToken("tok"));
     }
-
-    [Fact]
-    public void DraftToken_IsStableForSamePageId()
-    {
-        var a = PreviewDraftTokens.FromPageId("demo");
-        var b = PreviewDraftTokens.FromPageId("demo");
-        Assert.Equal(a, b);
-        Assert.Equal(16, a.Length);
-        Assert.NotEqual(a, PreviewDraftTokens.FromPageId("other"));
-    }
 }

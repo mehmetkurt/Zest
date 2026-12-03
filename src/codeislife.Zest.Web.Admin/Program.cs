@@ -8,12 +8,20 @@ using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Web.Admin.Api;
 using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IPreviewSessionStore, InMemoryPreviewSessionStore>();
+builder.Services.Configure<PreviewTokenOptions>(
+    builder.Configuration.GetSection(PreviewTokenOptions.SectionName));
+builder.Services.AddSingleton<IPreviewDraftTokenService>(sp =>
+{
+    var opts = sp.GetRequiredService<IOptions<PreviewTokenOptions>>().Value;
+    return new HmacPreviewDraftTokenService(opts);
+});
 builder.Services.AddZestInfrastructure(builder.Configuration);
 builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
