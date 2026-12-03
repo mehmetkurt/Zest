@@ -50,7 +50,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Parça | Durum |
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
-| Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); Admin `/admin/api/pages` + Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
+| Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages`; Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + **ImageSharp** thumb/medium transform + Admin `/admin/media` picker; metadata **EF SQLite** |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan ekle/çıkar/kaydet) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
@@ -59,7 +59,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` layout + dashboard; login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/me|pages|media|forms|updates|features` |
+| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/me|pages|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
 | `packages/zest-canvas` | React 19 island **0.4.0** — widget registry + undo/redo + Admin media picker + DnD + PreviewHub; marketplace yok |
 
@@ -78,7 +78,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     ├── codeislife.Zest.Infrastructure/
     │   └── Persistence/          # EF DbContext, repos, migrations, ledger
     ├── codeislife.Zest.Web.Admin/
-    │   ├── Areas/Admin/          # Razor shell + pages/edit canvas host
+    │   ├── Areas/Admin/          # Razor shell + pages CRUD + canvas edit host
     │   ├── ClientApp/            # Tailwind v4 + Vite (admin-core)
     │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
     ├── codeislife.Zest.Web.Public/
@@ -145,13 +145,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — i18n / multi-site iskelet (culture + site context)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — site/culture iskelet IN; full tenant/i18n runtime OUT
-- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` site/culture
+- [x] **README durum tablosu** — Contents Admin CRUD (`/admin/pages` liste+oluştur+edit)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Contents Admin CRUD shell IN; marketplace/SPA OUT
+- [x] **Context `docs/zest-agent-rules/`** — `04-admin-frontend` Pages shell
 - [x] **Module / theme manifest** — dokunulmadı (Forms 0.3.0)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı
-- [x] **Breaking API / sözleşme** — `GET /admin/api/me` yanıtına `site`/`culture` eklendi (geriye uyumlu genişleme)
+- [x] **Breaking API / sözleşme** — yok (mevcut `/admin/api/pages` + Razor shell)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar
