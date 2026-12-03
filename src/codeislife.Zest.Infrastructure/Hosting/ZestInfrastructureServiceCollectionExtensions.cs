@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
@@ -11,6 +12,7 @@ using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Domain.Themes;
+using codeislife.Zest.Infrastructure.Canvas;
 using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Media;
@@ -183,6 +185,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
             services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
         services.AddSingleton<IMediaTransformPipeline, ImageSharpMediaTransformPipeline>();
         services.AddZestSiteAndCulture();
+        services.TryAddSingleton<IZestCanvasPatternCatalog, StubZestCanvasPatternCatalog>();
         services.AddZestThemes(configuration);
         services.AddZestRecipes(configuration);
         return services;

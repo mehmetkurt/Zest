@@ -961,6 +961,19 @@ public static class AdminApiEndpoints
                     allowInAreas = s.Manifest.AllowInAreas
                 })));
 
+        settings.MapGet("/canvas-patterns", (IZestCanvasPatternCatalog patterns) =>
+            Results.Json(new
+            {
+                note = "FE registerCanvasPattern; host mirror. Marketplace OUT.",
+                patterns = patterns.Patterns.Select(p => new
+                {
+                    id = p.Id,
+                    label = p.Label,
+                    description = p.Description,
+                    source = p.Source
+                })
+            }));
+
         settings.MapPost("/widgets/enablement", (
             WidgetEnablementRequest? request,
             IWidgetStrategyRegistry widgets,
