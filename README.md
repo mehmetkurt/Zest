@@ -29,13 +29,13 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Proje | Rol |
 |-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Canvas / Update / Media sözleşmeleri |
-| `codeislife.Zest.Domain` | Domain varlıkları |
+| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media sözleşmeleri |
+| `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, Row/Cell/Widget, `PageRevision`) |
 | `codeislife.Zest.Infrastructure` | Stub implementasyonlar (ledger, blob, theme) |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
-| `codeislife.Zest.Core.Tests` | Manifest parse / discovery / lifecycle birim testleri |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents draft≠live birim testleri |
 
 ### Modules / Theme sözleşmeleri
 
@@ -49,6 +49,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Parça | Durum |
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
+| Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); in-memory store; canvas UI yok |
 | Theme (`IZestTheme`, Default theme zones) | Sözleşme + stub |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
 | Admin host | Razor Area `/admin` layout + boş dashboard; Tailwind v4 + Vite (`ClientApp`); canvas mount stub; `PreviewHub`; `/admin/api/features` |
@@ -106,14 +107,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Feature host: discovery/DI + Install/Activate/Deactivate wiring
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Feature host runtime gerçek wiring
-- [x] **Context `docs/zest-agent-rules/`** — `02-modules` EmbeddedResource + lifecycle host
-- [x] **Module / theme manifest** — `zest.module.json` EmbeddedResource (host çıktı çakışması yok)
+- [x] **README durum tablosu** — Contents çekirdeği: DynamicPage + draft≠live (Save ≠ Publish)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Contents domain + draft/publish sözleşmeleri
+- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` / `02-modules` Contents çekirdek notu
+- [x] **Module / theme manifest** — `Zest.Contents` 0.2.0; DynamicPage açıklaması
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — paket API veya mount sözleşmesi değiştiyse
-- [x] **Breaking API / sözleşme** — `IZestFeatureRegistry`, `AddZestFeaturesFromAssemblies`, `UseZestFeatures`, zorunlu lifecycle metotları
-- [x] **Solution hijyeni** — `Core.Tests` `/tests/` solution-folder’a eklendi; disk `/src/` taşıması yok
+- [x] **Breaking API / sözleşme** — `IPageDraftEditor`, `IPagePublisher`, `DynamicPageDocument` draft/live ayrımı
+- [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar
 

@@ -15,5 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
+    <ProjectReference Include="..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />
+    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Contents\codeislife.Zest.Modules.Contents.csproj" />
   </ItemGroup>
 </Project>
