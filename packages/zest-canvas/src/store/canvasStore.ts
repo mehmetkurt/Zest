@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createId } from "../lib/ids";
+import { fetchPageDraft } from "../lib/pagesApi";
 import { widgetRegistry } from "../widgets/registry";
 import type { CanvasRow, CanvasWidget, WidgetType } from "../types/canvas";
 
@@ -11,6 +12,15 @@ export type Selection =
 
 const MAX_HISTORY = 50;
 const COALESCE_MS = 600;
+
+export type ServerDraftMeta = {
+  title: string;
+  slug: string;
+  rows: CanvasRow[];
+  latestRevisionNumber: number;
+  hasUnpublishedChanges: boolean;
+  updatedAtUtc?: string;
+};
 
 let coalesceKey: string | null = null;
 let coalesceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -52,13 +62,24 @@ function cloneRows(rows: CanvasRow[]): CanvasRow[] {
 
 interface CanvasState {
   pageId: string;
+  title: string;
+  slug: string;
   rows: CanvasRow[];
   selection: Selection;
   dirty: boolean;
+  hydrated: boolean;
+  hydrateError?: string;
+  latestRevisionNumber: number;
+  hasUnpublishedChanges: boolean;
   past: CanvasRow[][];
   future: CanvasRow[][];
   setPageId: (pageId: string) => void;
   loadRows: (rows: CanvasRow[]) => void;
+  applyServerDraft: (meta: ServerDraftMeta) => void;
+  markSaved: (
+    meta: Omit<ServerDraftMeta, "rows"> & { updatedAtUtc?: string },
+  ) => void;
+  setTitleSlug: (title: string, slug: string) => void;
   select: (selection: Selection) => void;
   addRow: () => void;
   removeRow: (rowId: string) => void;
@@ -162,9 +183,15 @@ function withHistory(
 
 export const useCanvasStore = create<CanvasState>((set, get) => ({
   pageId: "",
+  title: "",
+  slug: "",
   rows: [],
   selection: null,
   dirty: false,
+  hydrated: false,
+  hydrateError: undefined,
+  latestRevisionNumber: 0,
+  hasUnpublishedChanges: false,
   past: [],
   future: [],
 
@@ -174,6 +201,39 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     clearCoalesce();
     set({ rows, dirty: false, selection: null, past: [], future: [] });
   },
+
+  applyServerDraft: (meta) => {
+    clearCoalesce();
+    set({
+      title: meta.title,
+      slug: meta.slug,
+      rows: meta.rows,
+      dirty: false,
+      hydrated: true,
+      hydrateError: undefined,
+      latestRevisionNumber: meta.latestRevisionNumber,
+      hasUnpublishedChanges: meta.hasUnpublishedChanges,
+      selection: null,
+      past: [],
+      future: [],
+    });
+  },
+
+  markSaved: (meta) =>
+    set({
+      dirty: false,
+      title: meta.title,
+      slug: meta.slug,
+      latestRevisionNumber: meta.latestRevisionNumber,
+      hasUnpublishedChanges: meta.hasUnpublishedChanges,
+    }),
+
+  setTitleSlug: (title, slug) =>
+    set((state) => ({
+      title,
+      slug,
+      dirty: state.title !== title || state.slug !== slug ? true : state.dirty,
+    })),
 
   select: (selection) => set({ selection }),
 
@@ -376,7 +436,44 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   },
 }));
 
-export function bootstrapCanvas(pageId: string): void {
-  useCanvasStore.getState().setPageId(pageId);
-  useCanvasStore.getState().loadRows(demoRows(pageId || "demo"));
+/** Admin API’den draft hydrate; başarısızsa yerel demo satırlar (Save ≠ Publish). */
+export async function bootstrapCanvas(pageId: string): Promise<void> {
+  const store = useCanvasStore.getState();
+  store.setPageId(pageId);
+
+  if (!pageId) {
+    store.applyServerDraft({
+      title: "Demo",
+      slug: "demo",
+      rows: demoRows("demo"),
+      latestRevisionNumber: 0,
+      hasUnpublishedChanges: false,
+    });
+    return;
+  }
+
+  try {
+    const page = await fetchPageDraft(pageId);
+    useCanvasStore.getState().applyServerDraft({
+      title: page.title,
+      slug: page.slug,
+      rows: page.draftRows ?? [],
+      latestRevisionNumber: page.latestRevisionNumber,
+      hasUnpublishedChanges: page.hasUnpublishedChanges,
+      updatedAtUtc: page.updatedAtUtc,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Taslak yüklenemedi";
+    useCanvasStore.setState({
+      hydrated: true,
+      hydrateError: message,
+    });
+    useCanvasStore.getState().loadRows(demoRows(pageId));
+    useCanvasStore.setState({
+      title: `Sayfa ${pageId}`,
+      slug: pageId,
+      dirty: false,
+    });
+  }
 }

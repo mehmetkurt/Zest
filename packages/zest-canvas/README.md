@@ -29,6 +29,14 @@ Admin Razor host:
 
 React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 
+## v0.6.0 (Autosave + revision UI)
+
+- **Autosave** — debounce ile `PUT /admin/api/pages/{id}/draft` (Save ≠ Publish)
+- **Hydrate** — `GET /admin/api/pages/{id}` draft satırları
+- **Revision geçmişi** — list + “Taslağa yükle” (`POST …/revisions/{id}/restore`); Live/Publish yok
+- **Korunan:** palette, settings drawer, registry, undo/redo, media picker, PreviewHub
+- **Yok:** widget marketplace
+
 ## v0.5.0 (Palette + drawer)
 
 - **Widget palette** — sol panel; registry’den builtin listesi

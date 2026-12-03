@@ -144,6 +144,44 @@ public static class AdminApiEndpoints
             }
         }).RequireAuthorization(ZestAuthPolicies.CanEdit);
 
+        api.MapGet("/pages/{id:guid}/revisions", async (
+            Guid id,
+            IPageDraftEditor drafts,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                var revisions = await drafts.ListRevisionsAsync(id, cancellationToken).ConfigureAwait(false);
+                return Results.Json(revisions.Select(ToAdminRevisionSummary));
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.NotFound();
+            }
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
+
+        api.MapPost("/pages/{id:guid}/revisions/{revisionId:guid}/restore", async (
+            Guid id,
+            Guid revisionId,
+            IPageDraftEditor drafts,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                var restored = await drafts.RestoreRevisionAsync(id, revisionId, cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Json(ToAdminPage(restored));
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.NotFound();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
+
         api.MapPost("/pages/{id:guid}/publish", async (
             Guid id,
             PublishPageRequest? request,
@@ -453,6 +491,17 @@ public static class AdminApiEndpoints
         createdAtUtc = page.CreatedAtUtc,
         updatedAtUtc = page.UpdatedAtUtc,
         publishedAtUtc = page.PublishedAtUtc
+    };
+
+    private static object ToAdminRevisionSummary(PageRevisionDocument revision) => new
+    {
+        id = revision.Id,
+        pageId = revision.PageId,
+        number = revision.Number,
+        title = revision.Title,
+        slug = revision.Slug,
+        note = revision.Note,
+        createdAtUtc = revision.CreatedAtUtc
     };
 
     private static object ToMediaApi(MediaAssetDocument asset) => new

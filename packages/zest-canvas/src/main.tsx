@@ -14,17 +14,19 @@ if (mount) {
   const draftToken = mount.dataset.draftToken ?? "";
   const previewUrl = mount.dataset.previewUrl ?? "";
   const hubUrl = mount.dataset.hubUrl ?? "/hubs/preview";
-  bootstrapCanvas(pageId);
-  mount.replaceChildren();
-  createRoot(mount).render(
-    <StrictMode>
-      <CanvasApp
-        hubUrl={hubUrl}
-        draftToken={draftToken}
-        previewUrl={previewUrl || undefined}
-      />
-    </StrictMode>,
-  );
+
+  void bootstrapCanvas(pageId).then(() => {
+    mount.replaceChildren();
+    createRoot(mount).render(
+      <StrictMode>
+        <CanvasApp
+          hubUrl={hubUrl}
+          draftToken={draftToken}
+          previewUrl={previewUrl || undefined}
+        />
+      </StrictMode>,
+    );
+  });
 } else {
   console.warn("[zest-canvas] #zest-canvas mount bulunamadı.");
 }

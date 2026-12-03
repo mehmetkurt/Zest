@@ -76,7 +76,21 @@ public sealed class EfDynamicPageRepository(IDbContextFactory<ZestDbContext> dbF
         if (slugClash)
             throw new InvalidOperationException($"Page slug '{page.Slug}' already exists.");
 
+        var knownRevisionIds = record.Revisions.Select(r => r.Id).ToHashSet();
         PersistenceMapper.CopyToRecord(page, record);
+
+        // Yeni revision satırları navigation Add ile bazen Modified sayılabiliyor;
+        // INSERT için Explicit Added (Publish → PageRevision persist yolu).
+        foreach (var revision in record.Revisions)
+        {
+            if (knownRevisionIds.Contains(revision.Id))
+                continue;
+
+            var entry = db.Entry(revision);
+            if (entry.State != EntityState.Added)
+                entry.State = EntityState.Added;
+        }
+
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }

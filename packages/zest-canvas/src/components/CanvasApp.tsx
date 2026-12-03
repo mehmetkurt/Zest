@@ -10,6 +10,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useEffect, useState } from "react";
+import { useAutosave } from "../hooks/useAutosave";
 import { usePreviewPublisher } from "../hooks/usePreviewPublisher";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
@@ -82,11 +83,19 @@ export function CanvasApp(props: CanvasAppProps = {}) {
 
   const hubUrl = props.hubUrl ?? "/hubs/preview";
   const draftToken = props.draftToken ?? "";
+  const hydrated = useCanvasStore((s) => s.hydrated);
+  const hydrateError = useCanvasStore((s) => s.hydrateError);
   const { status: publisherStatus } = usePreviewPublisher({
     hubUrl,
     draftToken,
     pageId,
-    enabled: Boolean(draftToken && pageId),
+    enabled: Boolean(draftToken && pageId && hydrated),
+  });
+  const {
+    status: autosaveStatus,
+    detail: autosaveDetail,
+  } = useAutosave({
+    enabled: Boolean(pageId && hydrated),
   });
 
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
@@ -212,7 +221,14 @@ export function CanvasApp(props: CanvasAppProps = {}) {
       <Toolbar
         previewUrl={props.previewUrl}
         publisherStatus={publisherStatus}
+        autosaveStatus={autosaveStatus}
+        autosaveDetail={autosaveDetail}
       />
+      {hydrateError ? (
+        <p className="zc-hydrate-error" role="status">
+          Taslak yüklenemedi: {hydrateError}. Yerel demo satırlar gösteriliyor.
+        </p>
+      ) : null}
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

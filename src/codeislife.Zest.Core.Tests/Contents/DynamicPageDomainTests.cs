@@ -80,6 +80,26 @@ public sealed class DynamicPageDomainTests
     }
 
     [Fact]
+    public void RestoreRevision_loads_snapshot_into_draft_without_publish()
+    {
+        var page = DynamicPage.Create("Home", "home");
+        page.SaveDraft("Home", "home", SampleCanvas("hero"));
+        var published = page.Publish("v1");
+
+        page.SaveDraft("Home", "home", SampleCanvas("cta"));
+        Assert.True(page.HasUnpublishedChanges);
+
+        page.RestoreRevision(published.Id);
+
+        Assert.Equal(PagePublicationStatus.Published, page.Status);
+        Assert.Equal("hero", page.Draft.Rows[0].Cells[0].Widgets[0].Type);
+        Assert.Equal("hero", page.Live!.Rows[0].Cells[0].Widgets[0].Type);
+        Assert.Equal(1, page.LatestRevisionNumber);
+        Assert.Single(page.Revisions);
+        Assert.True(page.HasUnpublishedChanges);
+    }
+
+    [Fact]
     public void Archive_blocks_further_save_and_publish()
     {
         var page = DynamicPage.Create("Home", "home");
@@ -88,6 +108,8 @@ public sealed class DynamicPageDomainTests
         Assert.Throws<InvalidOperationException>(() =>
             page.SaveDraft("Home", "home", SampleCanvas("x")));
         Assert.Throws<InvalidOperationException>(() => page.Publish());
+        Assert.Throws<InvalidOperationException>(() =>
+            page.RestoreRevision(Guid.NewGuid()));
     }
 
     [Fact]
