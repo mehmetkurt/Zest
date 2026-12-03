@@ -86,7 +86,7 @@
     <h2 class="zest-forms-section-title">Gönderimler (@Model.Submissions.Count)</h2>
     @if (string.Equals(form.Slug, "teklif", StringComparison.OrdinalIgnoreCase))
     {
-        <p class="zest-meta"><a href="/admin/forms/inbox">Teklif kutusu (DataTable) →</a></p>
+        <p class="zest-meta"><a href="/admin/forms/inbox?form=@Model.Definition.Slug">Gönderim kutusu (DataTable) →</a></p>
     }
     @if (Model.Submissions.Count == 0)
     {

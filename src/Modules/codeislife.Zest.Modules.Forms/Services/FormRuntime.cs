@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace codeislife.Zest.Modules.Forms.Services;
 
-/// <summary>Forms runtime — tanım + gönderim; koşullu görünürlük + çok adımlı şema + teklif seed + outbound notify.</summary>
+/// <summary>Forms runtime — tanım + gönderim; koşullu görünürlük + çok adımlı şema + teklif/partner seed + outbound notify.</summary>
 public sealed class FormRuntime(
     IFormDefinitionRepository definitions,
     IFormSubmissionRepository submissions,
@@ -194,6 +194,7 @@ public sealed class FormRuntime(
         if (Interlocked.Exchange(ref _seedGate, 1) == 1)
         {
             await EnsureQuoteSeedAsync(cancellationToken).ConfigureAwait(false);
+            await EnsurePartnerSeedAsync(cancellationToken).ConfigureAwait(false);
             return;
         }
 
@@ -213,6 +214,7 @@ public sealed class FormRuntime(
         }
 
         await EnsureQuoteSeedAsync(cancellationToken).ConfigureAwait(false);
+        await EnsurePartnerSeedAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task EnsureQuoteSeedAsync(CancellationToken cancellationToken)
@@ -225,6 +227,24 @@ public sealed class FormRuntime(
         try
         {
             await definitions.AddAsync(ZestFormSeeds.CreateQuoteForm(), cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Yarış / unique slug
+        }
+    }
+
+    private async Task EnsurePartnerSeedAsync(CancellationToken cancellationToken)
+    {
+        var existing = await definitions.GetBySlugAsync(ZestFormSeeds.PartnerSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (existing is not null)
+            return;
+
+        try
+        {
+            await definitions.AddAsync(ZestFormSeeds.CreatePartnerForm(), cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (InvalidOperationException)

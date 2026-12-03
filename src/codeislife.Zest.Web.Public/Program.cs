@@ -323,6 +323,113 @@ app.MapPost("/teklif", async (
     return Results.Content(okHtml, "text/html; charset=utf-8");
 });
 
+// İkincil form seed — partner; quote-form widget ile coexist
+app.MapGet("/partner", async (
+    HttpRequest request,
+    IFormRuntime forms,
+    SecondaryFormPublicHtmlRenderer secondaryHtml,
+    IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
+    CancellationToken cancellationToken) =>
+{
+    var definition = await forms
+        .GetPublishedDefinitionBySlugAsync(ZestFormSeeds.PartnerSlug, cancellationToken)
+        .ConfigureAwait(false);
+    if (definition is null)
+        return Results.NotFound();
+
+    var seo = seoComposer.ForSimple(
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        "/partner",
+        definition.Name,
+        description: definition.Description ?? "İşbirliği / genel iletişim formu.",
+        siteName: siteContext.Current.Name);
+    var html = await secondaryHtml
+        .RenderAsync(
+            theme,
+            definition,
+            submitAction: "/partner",
+            documentTitle: definition.Name,
+            lead: "Markasız ikincil form şablonu — teklif kanalından bağımsız.",
+            seo: seo,
+            cancellationToken: cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
+app.MapPost("/partner", async (
+    HttpRequest request,
+    IFormRuntime forms,
+    SecondaryFormPublicHtmlRenderer secondaryHtml,
+    IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
+    CancellationToken cancellationToken) =>
+{
+    var definition = await forms
+        .GetPublishedDefinitionBySlugAsync(ZestFormSeeds.PartnerSlug, cancellationToken)
+        .ConfigureAwait(false);
+    if (definition is null)
+        return Results.NotFound();
+
+    var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+    var values = form
+        .Where(kv => !string.Equals(kv.Key, "__RequestVerificationToken", StringComparison.OrdinalIgnoreCase)
+                     && !string.Equals(kv.Key, "formSlug", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(kv => kv.Key, kv => (string?)kv.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+
+    var baseUrl = ZestPublicUrl.GetPublicBaseUrl(request);
+    var siteName = siteContext.Current.Name;
+    var result = await forms.SubmitAsync(ZestFormSeeds.PartnerSlug, values, cancellationToken)
+        .ConfigureAwait(false);
+
+    if (!result.Succeeded)
+    {
+        var error = string.Join(" ", result.Errors.Values);
+        var failSeo = seoComposer.ForSimple(
+            theme,
+            baseUrl,
+            "/partner",
+            definition.Name,
+            description: definition.Description ?? "İşbirliği / genel iletişim formu.",
+            siteName: siteName);
+        var failHtml = await secondaryHtml
+            .RenderAsync(
+                theme,
+                definition,
+                submitAction: "/partner",
+                documentTitle: definition.Name,
+                lead: "Markasız ikincil form şablonu — teklif kanalından bağımsız.",
+                showSuccess: false,
+                errorMessage: string.IsNullOrWhiteSpace(error) ? "Gönderim doğrulanamadı." : error,
+                seo: failSeo,
+                cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        return Results.Content(failHtml, "text/html; charset=utf-8");
+    }
+
+    var okSeo = seoComposer.ForSimple(
+        theme,
+        baseUrl,
+        "/partner",
+        definition.Name,
+        description: "Talebiniz alındı.",
+        siteName: siteName);
+    var okHtml = await secondaryHtml
+        .RenderAsync(
+            theme,
+            definition,
+            submitAction: "/partner",
+            documentTitle: definition.Name,
+            showSuccess: true,
+            seo: okSeo,
+            cancellationToken: cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(okHtml, "text/html; charset=utf-8");
+});
+
 app.MapGet("/kvkk", async (
     HttpRequest request,
     IPagePublisher publisher,
@@ -656,6 +763,7 @@ static bool IsReservedPublicPath(string slug) =>
     string.Equals(slug, "projeler", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "yazi", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "teklif", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "partner", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "robots.txt", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "sitemap.xml", StringComparison.OrdinalIgnoreCase);

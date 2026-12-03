@@ -17,7 +17,8 @@ public sealed class FormRuntimeTests
         var list = await runtime.ListDefinitionsAsync();
         Assert.Contains(list, f => f.Slug == "iletisim" && f.IsPublished);
         Assert.Contains(list, f => f.Slug == ZestFormSeeds.QuoteSlug && f.IsPublished);
-        Assert.Equal("0.6.0", provider.GetRequiredService<FormsFeature>().Manifest.Version);
+        Assert.Contains(list, f => f.Slug == ZestFormSeeds.PartnerSlug && f.IsPublished);
+        Assert.Equal("0.7.0", provider.GetRequiredService<FormsFeature>().Manifest.Version);
     }
 
     [Fact]

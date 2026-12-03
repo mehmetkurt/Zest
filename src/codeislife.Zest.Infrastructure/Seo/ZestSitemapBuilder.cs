@@ -24,6 +24,7 @@ public sealed class ZestSitemapBuilder(
         "/projeler",
         "/yazi",
         "/teklif",
+        "/partner",
         "/kvkk"
     ];
 
