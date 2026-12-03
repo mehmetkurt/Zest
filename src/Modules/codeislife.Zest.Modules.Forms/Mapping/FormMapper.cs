@@ -12,9 +12,17 @@ internal static class FormMapper
         Slug = definition.Slug,
         Description = definition.Description,
         IsPublished = definition.IsPublished,
+        Steps = definition.Steps.Select(ToStepDocument).ToList(),
         Fields = definition.Fields.Select(ToFieldDocument).ToList(),
         CreatedAtUtc = definition.CreatedAtUtc,
         UpdatedAtUtc = definition.UpdatedAtUtc
+    };
+
+    public static FormStepDocument ToStepDocument(FormStep step) => new()
+    {
+        Key = step.Key,
+        Title = step.Title,
+        SortOrder = step.SortOrder
     };
 
     public static FormFieldDocument ToFieldDocument(FormField field) => new()
@@ -25,7 +33,10 @@ internal static class FormMapper
         Required = field.Required,
         Placeholder = field.Placeholder,
         Options = field.Options,
-        SortOrder = field.SortOrder
+        SortOrder = field.SortOrder,
+        StepKey = field.StepKey,
+        VisibleWhenFieldKey = field.VisibleWhenFieldKey,
+        VisibleWhenEquals = field.VisibleWhenEquals
     };
 
     public static FormSubmissionDocument ToDocument(FormSubmission submission) => new()
@@ -47,6 +58,18 @@ internal static class FormMapper
             required: input.Required,
             placeholder: input.Placeholder,
             options: input.Options,
+            sortOrder: input.SortOrder != 0 ? input.SortOrder : fallbackSortOrder,
+            stepKey: input.StepKey,
+            visibleWhenFieldKey: input.VisibleWhenFieldKey,
+            visibleWhenEquals: input.VisibleWhenEquals);
+    }
+
+    public static FormStep ToStep(FormStepInput input, int fallbackSortOrder)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return FormStep.Create(
+            key: input.Key,
+            title: input.Title,
             sortOrder: input.SortOrder != 0 ? input.SortOrder : fallbackSortOrder);
     }
 }

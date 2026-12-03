@@ -6,6 +6,7 @@
     var canPublish = ViewData["CanPublish"] as bool? == true;
     var builderJson = ViewData["FormBuilderJson"] as string ?? "{}";
     var fieldsText = ViewData["FieldsText"] as string ?? string.Empty;
+    var stepsText = ViewData["StepsText"] as string ?? string.Empty;
 }
 
 <section class="zest-forms-detail">
@@ -57,7 +58,11 @@
                     <input type="text" name="description" value="@form.Description" />
                 </label>
                 <label class="zest-field zest-field-wide">
-                    <span>Alanlar (satır: key;label;type;required;opt1|opt2)</span>
+                    <span>Adımlar (satır: key;title — boş = tek adım)</span>
+                    <textarea name="stepsText" rows="3">@stepsText</textarea>
+                </label>
+                <label class="zest-field zest-field-wide">
+                    <span>Alanlar (satır: key;label;type;required;opt1|opt2;step;whenField;whenEquals)</span>
                     <textarea name="fieldsText" rows="8" required>@fieldsText</textarea>
                 </label>
                 @if (canPublish)

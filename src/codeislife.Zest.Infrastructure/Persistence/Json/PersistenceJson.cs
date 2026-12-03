@@ -30,15 +30,38 @@ internal static class PersistenceJson
     }
 
     public static string SerializeFields(IReadOnlyList<FormField> fields)
-        => JsonSerializer.Serialize(fields.Select(ToDto).ToList(), Options);
+        => SerializeFormSchema(fields, steps: []);
+
+    public static string SerializeFormSchema(IReadOnlyList<FormField> fields, IReadOnlyList<FormStep> steps)
+    {
+        var envelope = new FormSchemaDto
+        {
+            Version = 2,
+            Steps = steps.Select(ToStepDto).ToList(),
+            Fields = fields.Select(ToDto).ToList()
+        };
+        return JsonSerializer.Serialize(envelope, Options);
+    }
 
     public static IReadOnlyList<FormField> DeserializeFields(string json)
+        => DeserializeFormSchema(json).Fields;
+
+    public static (IReadOnlyList<FormField> Fields, IReadOnlyList<FormStep> Steps) DeserializeFormSchema(string json)
     {
         if (string.IsNullOrWhiteSpace(json))
-            return [];
+            return ([], []);
 
-        var dtos = JsonSerializer.Deserialize<List<FormFieldDto>>(json, Options) ?? [];
-        return dtos.Select(FromDto).ToList();
+        var trimmed = json.TrimStart();
+        if (trimmed.StartsWith('['))
+        {
+            var legacy = JsonSerializer.Deserialize<List<FormFieldDto>>(json, Options) ?? [];
+            return (legacy.Select(FromDto).ToList(), []);
+        }
+
+        var envelope = JsonSerializer.Deserialize<FormSchemaDto>(json, Options) ?? new FormSchemaDto();
+        var fields = (envelope.Fields ?? []).Select(FromDto).ToList();
+        var steps = (envelope.Steps ?? []).Select(FromStepDto).ToList();
+        return (fields, steps);
     }
 
     public static string SerializeValues(IReadOnlyDictionary<string, string> values)
@@ -141,7 +164,10 @@ internal static class PersistenceJson
         Required = field.Required,
         Placeholder = field.Placeholder,
         Options = field.Options.ToList(),
-        SortOrder = field.SortOrder
+        SortOrder = field.SortOrder,
+        StepKey = field.StepKey,
+        VisibleWhenFieldKey = field.VisibleWhenFieldKey,
+        VisibleWhenEquals = field.VisibleWhenEquals
     };
 
     private static FormField FromDto(FormFieldDto dto)
@@ -156,8 +182,21 @@ internal static class PersistenceJson
             required: dto.Required,
             placeholder: dto.Placeholder,
             options: dto.Options,
-            sortOrder: dto.SortOrder);
+            sortOrder: dto.SortOrder,
+            stepKey: dto.StepKey,
+            visibleWhenFieldKey: dto.VisibleWhenFieldKey,
+            visibleWhenEquals: dto.VisibleWhenEquals);
     }
+
+    private static FormStepDto ToStepDto(FormStep step) => new()
+    {
+        Key = step.Key,
+        Title = step.Title,
+        SortOrder = step.SortOrder
+    };
+
+    private static FormStep FromStepDto(FormStepDto dto)
+        => FormStep.Create(dto.Key, dto.Title, dto.SortOrder);
 
     private sealed class CanvasDto
     {
@@ -185,6 +224,20 @@ internal static class PersistenceJson
         public List<RowDto>? NestedRows { get; set; }
     }
 
+    private sealed class FormSchemaDto
+    {
+        public int Version { get; set; } = 2;
+        public List<FormStepDto>? Steps { get; set; }
+        public List<FormFieldDto>? Fields { get; set; }
+    }
+
+    private sealed class FormStepDto
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public int SortOrder { get; set; }
+    }
+
     private sealed class FormFieldDto
     {
         public string Key { get; set; } = string.Empty;
@@ -194,6 +247,9 @@ internal static class PersistenceJson
         public string? Placeholder { get; set; }
         public List<string>? Options { get; set; }
         public int SortOrder { get; set; }
+        public string? StepKey { get; set; }
+        public string? VisibleWhenFieldKey { get; set; }
+        public string? VisibleWhenEquals { get; set; }
     }
 
     private static ContentTypeFieldDto ToCatalogDto(ContentTypeField field) => new()

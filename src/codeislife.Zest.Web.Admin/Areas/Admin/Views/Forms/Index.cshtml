@@ -7,7 +7,7 @@
 
 <section class="zest-forms">
     <p class="zest-lead">
-        Form tanımları + gönderimler. Detay sayfasında alan ekle/çıkar/kaydet builder’ı kullanın.
+        Form tanımları + gönderimler. Detay sayfasında adım/koşullu alan builder’ını kullanın.
     </p>
 
     @if (TempData["Message"] is string message)
@@ -36,8 +36,8 @@
                 <input type="text" name="description" placeholder="Opsiyonel" />
             </label>
             <label class="zest-field zest-field-wide">
-                <span>Alanlar (satır: key;label;type;required;opt1|opt2)</span>
-                <textarea name="fieldsText" rows="5" placeholder="Boş bırakılırsa varsayılan iletişim alanları (name/email/message) kullanılır.&#10;name;Ad Soyad;Text;true&#10;email;E-posta;Email;true&#10;topic;Konu;Select;true;Satış|Destek"></textarea>
+                <span>Alanlar (satır: key;label;type;required;opts;step;whenField;whenEquals)</span>
+                <textarea name="fieldsText" rows="5" placeholder="Boş bırakılırsa varsayılan iletişim alanları (name/email/message) kullanılır. Adımlar detay builder’da tanımlanır.&#10;name;Ad Soyad;Text;true&#10;email;E-posta;Email;true&#10;topic;Konu;Select;true;Satış|Destek"></textarea>
             </label>
             @if (canPublish)
             {

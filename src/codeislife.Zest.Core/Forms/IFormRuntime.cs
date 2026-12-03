@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Core.Forms;
 
 /// <summary>
-/// Forms runtime — tanım CRUD + gönderim kabul/listeleme; Admin builder UI ayrı yüzey.
+/// Forms runtime — tanım CRUD + gönderim kabul/listeleme; koşullu görünürlük + çok adımlı şema.
 /// </summary>
 public interface IFormRuntime
 {
@@ -27,6 +27,7 @@ public interface IFormRuntime
         string? description,
         IReadOnlyList<FormFieldInput> fields,
         bool publish = true,
+        IReadOnlyList<FormStepInput>? steps = null,
         CancellationToken cancellationToken = default);
 
     Task<FormDefinitionDocument?> UpdateDefinitionAsync(
@@ -36,6 +37,7 @@ public interface IFormRuntime
         string? description,
         IReadOnlyList<FormFieldInput> fields,
         bool? publish = null,
+        IReadOnlyList<FormStepInput>? steps = null,
         CancellationToken cancellationToken = default);
 
     Task<bool> DeleteDefinitionAsync(Guid id, CancellationToken cancellationToken = default);

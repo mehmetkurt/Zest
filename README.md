@@ -56,7 +56,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article`; Admin `/admin/content-types` stub + `/admin/api/content-types`; full CPT / marketplace yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
-| Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan ekle/çıkar/kaydet) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı** |
+| Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}` (steps + visibility); submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/MigrationLedger; EnsureCreated yok |
@@ -168,13 +168,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Disk backup (`DiskBackupService` / `Zest:Backup:RootPath`)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Disk backup IN; in-memory backup stub kalır
-- [x] **Context `docs/zest-agent-rules/`** — `06-update-backup` (+ `01-architecture`) disk backup
-- [x] **Module / theme / widget manifest** — dokunulmadı
+- [x] **README durum tablosu** — Forms koşullu görünürlük + çok adımlı şema
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Forms conditional/steps IN; rules-engine marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` + `04-admin-frontend` Forms adım/koşul
+- [x] **Module / theme / widget manifest** — `Zest.Forms` **0.4.0**
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — `IBackupService` host yüzeyi dosya tabanlı; `Zest:Backup:RootPath`
+- [x] **Breaking API / sözleşme** — `FormDefinition` steps + field visibility; `IFormRuntime` Create/Update `steps`; FieldsJson v2 envelope (legacy array ok)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok; dokunulmadı
 
 ## Notlar

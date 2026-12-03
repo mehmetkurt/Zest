@@ -16,6 +16,9 @@ public sealed class FormField
     public string? Placeholder { get; private set; }
     public IReadOnlyList<string> Options { get; private set; } = [];
     public int SortOrder { get; private set; }
+    public string? StepKey { get; private set; }
+    public string? VisibleWhenFieldKey { get; private set; }
+    public string? VisibleWhenEquals { get; private set; }
 
     public static FormField Create(
         string key,
@@ -24,7 +27,10 @@ public sealed class FormField
         bool required = false,
         string? placeholder = null,
         IEnumerable<string>? options = null,
-        int sortOrder = 0)
+        int sortOrder = 0,
+        string? stepKey = null,
+        string? visibleWhenFieldKey = null,
+        string? visibleWhenEquals = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
@@ -43,6 +49,15 @@ public sealed class FormField
         if (fieldType == FormFieldType.Select && optionList.Count == 0)
             throw new ArgumentException("Select fields require at least one option.", nameof(options));
 
+        var normalizedStep = string.IsNullOrWhiteSpace(stepKey) ? null : NormalizeKey(stepKey);
+        var normalizedWhen = string.IsNullOrWhiteSpace(visibleWhenFieldKey)
+            ? null
+            : NormalizeKey(visibleWhenFieldKey);
+
+        if (normalizedWhen is not null
+            && string.Equals(normalizedWhen, normalizedKey, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Visibility cannot depend on the same field.", nameof(visibleWhenFieldKey));
+
         return new FormField
         {
             Key = normalizedKey,
@@ -51,7 +66,12 @@ public sealed class FormField
             Required = required,
             Placeholder = string.IsNullOrWhiteSpace(placeholder) ? null : placeholder.Trim(),
             Options = optionList,
-            SortOrder = sortOrder
+            SortOrder = sortOrder,
+            StepKey = normalizedStep,
+            VisibleWhenFieldKey = normalizedWhen,
+            VisibleWhenEquals = string.IsNullOrWhiteSpace(visibleWhenEquals)
+                ? null
+                : visibleWhenEquals.Trim()
         };
     }
 

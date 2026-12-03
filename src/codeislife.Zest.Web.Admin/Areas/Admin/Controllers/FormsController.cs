@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Forms shell — tanım listesi, builder UI (alan ekle/çıkar/kaydet) + gönderimler.</summary>
+/// <summary>Forms shell — builder UI (alan/adım/koşul) + gönderimler.</summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanEdit)]
 public sealed class FormsController(IFormRuntime forms) : Controller
@@ -33,6 +33,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         string? slug,
         string? description,
         string? fieldsText,
+        string? stepsText,
         bool publish = false,
         CancellationToken cancellationToken = default)
     {
@@ -54,12 +55,14 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         try
         {
             var fields = ParseFields(fieldsText);
+            var steps = ParseSteps(stepsText);
             var created = await forms.CreateDefinitionAsync(
                     name,
                     slug,
                     description,
                     fields,
                     publish && User.CanPublish(),
+                    steps,
                     cancellationToken)
                 .ConfigureAwait(false);
 
@@ -85,6 +88,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         ViewData["CanPublish"] = User.CanPublish();
         ViewData["FormBuilderJson"] = JsonSerializer.Serialize(ToBuilderPayload(definition), BuilderJsonOptions);
         ViewData["FieldsText"] = SerializeFields(definition.Fields);
+        ViewData["StepsText"] = SerializeSteps(definition.Steps);
         var submissions = await forms.ListSubmissionsAsync(id, cancellationToken).ConfigureAwait(false);
         return View(new FormDetailModel(definition, submissions));
     }
@@ -97,6 +101,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         string? slug,
         string? description,
         string? fieldsText,
+        string? stepsText,
         bool? publish = null,
         CancellationToken cancellationToken = default)
     {
@@ -116,6 +121,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         try
         {
             var fields = ParseFields(fieldsText);
+            var steps = ParseSteps(stepsText);
             var updated = await forms.UpdateDefinitionAsync(
                     id,
                     name,
@@ -123,6 +129,7 @@ public sealed class FormsController(IFormRuntime forms) : Controller
                     description,
                     fields,
                     User.CanPublish() ? wantPublish : null,
+                    steps,
                     cancellationToken)
                 .ConfigureAwait(false);
 
@@ -155,6 +162,12 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         slug = form.Slug,
         description = form.Description,
         isPublished = form.IsPublished,
+        steps = form.Steps.Select(s => new
+        {
+            key = s.Key,
+            title = s.Title,
+            sortOrder = s.SortOrder
+        }),
         fields = form.Fields.Select(f => new
         {
             key = f.Key,
@@ -163,9 +176,21 @@ public sealed class FormsController(IFormRuntime forms) : Controller
             required = f.Required,
             placeholder = f.Placeholder,
             options = f.Options,
-            sortOrder = f.SortOrder
+            sortOrder = f.SortOrder,
+            stepKey = f.StepKey,
+            visibleWhenFieldKey = f.VisibleWhenFieldKey,
+            visibleWhenEquals = f.VisibleWhenEquals
         })
     };
+
+    private static string SerializeSteps(IReadOnlyList<FormStepDocument> steps)
+    {
+        var lines = steps
+            .OrderBy(s => s.SortOrder)
+            .ThenBy(s => s.Key, StringComparer.Ordinal)
+            .Select(s => $"{s.Key};{s.Title}");
+        return string.Join('\n', lines);
+    }
 
     private static string SerializeFields(IReadOnlyList<FormFieldDocument> fields)
     {
@@ -175,9 +200,38 @@ public sealed class FormsController(IFormRuntime forms) : Controller
             .Select(f =>
             {
                 var options = f.Options.Count > 0 ? string.Join('|', f.Options) : string.Empty;
-                return $"{f.Key};{f.Label};{f.FieldType};{(f.Required ? "true" : "false")};{options}";
+                return
+                    $"{f.Key};{f.Label};{f.FieldType};{(f.Required ? "true" : "false")};{options};{f.StepKey};{f.VisibleWhenFieldKey};{f.VisibleWhenEquals}";
             });
         return string.Join('\n', lines);
+    }
+
+    private static IReadOnlyList<FormStepInput> ParseSteps(string? stepsText)
+    {
+        if (string.IsNullOrWhiteSpace(stepsText))
+            return [];
+
+        var steps = new List<FormStepInput>();
+        var lines = stepsText.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var order = 1;
+        foreach (var line in lines)
+        {
+            if (line.StartsWith('#'))
+                continue;
+
+            var parts = line.Split(';', StringSplitOptions.TrimEntries);
+            if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[0]) || string.IsNullOrWhiteSpace(parts[1]))
+                throw new ArgumentException($"Adım satırı geçersiz: '{line}'. Biçim: key;title");
+
+            steps.Add(new FormStepInput
+            {
+                Key = parts[0],
+                Title = parts[1],
+                SortOrder = order++
+            });
+        }
+
+        return steps;
     }
 
     private static IReadOnlyList<FormFieldInput> ParseFields(string? fieldsText)
@@ -202,7 +256,8 @@ public sealed class FormsController(IFormRuntime forms) : Controller
 
             var parts = line.Split(';', StringSplitOptions.TrimEntries);
             if (parts.Length < 2)
-                throw new ArgumentException($"Alan satırı geçersiz: '{line}'. Biçim: key;label;type;required");
+                throw new ArgumentException(
+                    $"Alan satırı geçersiz: '{line}'. Biçim: key;label;type;required;opts;step;whenField;whenEquals");
 
             var key = parts[0];
             var label = parts[1];
@@ -224,7 +279,10 @@ public sealed class FormsController(IFormRuntime forms) : Controller
                 FieldType = type,
                 Required = required,
                 Options = options,
-                SortOrder = order++
+                SortOrder = order++,
+                StepKey = parts.Length > 5 && !string.IsNullOrWhiteSpace(parts[5]) ? parts[5] : null,
+                VisibleWhenFieldKey = parts.Length > 6 && !string.IsNullOrWhiteSpace(parts[6]) ? parts[6] : null,
+                VisibleWhenEquals = parts.Length > 7 && !string.IsNullOrWhiteSpace(parts[7]) ? parts[7] : null
             });
         }
 
