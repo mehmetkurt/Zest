@@ -1,0 +1,61 @@
+@use "../catalog/colors" as *;
+@use "../catalog/tokens" as *;
+
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body.zest-theme {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--zest-ink);
+  background:
+    radial-gradient(
+      980px 420px at 6% -12%,
+      color-mix(in srgb, var(--zest-metal) 26%, transparent) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      720px 360px at 100% 0%,
+      color-mix(in srgb, var(--zest-accent) 8%, transparent) 0%,
+      transparent 48%
+    ),
+    linear-gradient(180deg, #dfe3e8 0%, var(--zest-paper) 40%, #d4d8dd 100%);
+  font-family: var(--zest-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--zest-accent-deep);
+}
+
+a:focus-visible,
+button:focus-visible,
+.zest-floating-contact__slot:focus-visible {
+  outline: none;
+  box-shadow: var(--zest-focus-ring);
+}
+
+.zest-zone {
+  width: min(var(--zest-container), calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.zest-theme-meta {
+  font-size: 0.85rem;
+  color: var(--zest-muted);
+}
+
+.zest-feature-list {
+  margin: 0 0 var(--zest-space-5);
+  padding-left: 1.2rem;
+  color: var(--zest-muted);
+}

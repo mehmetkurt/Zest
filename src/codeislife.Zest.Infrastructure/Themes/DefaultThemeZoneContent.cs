@@ -105,12 +105,12 @@ public static class DefaultThemeZoneContent
         """;
     }
 
-    /// <summary>FloatingContact chrome stub — tel + WhatsApp slot (pane assignment override edilebilir).</summary>
+    /// <summary>FloatingContact chrome — tel + WhatsApp FAB (pane assignment override edilebilir).</summary>
     private static string RenderFloatingContactStub() =>
         """
-            <div class="zest-pane zest-floating-contact" data-pane-id="FloatingContact" data-floating-contact="true">
-              <a class="zest-floating-contact__slot zest-floating-contact__slot--tel" href="tel:" aria-label="Telefon">Tel</a>
-              <a class="zest-floating-contact__slot zest-floating-contact__slot--wa" href="https://wa.me/" aria-label="WhatsApp" rel="noopener noreferrer">WA</a>
+            <div class="zest-pane zest-floating-contact" data-pane-id="FloatingContact" data-floating-contact="true" role="navigation" aria-label="Hızlı iletişim">
+              <a class="zest-floating-contact__slot zest-floating-contact__slot--tel" href="tel:" aria-label="Telefon ile ara">Ara</a>
+              <a class="zest-floating-contact__slot zest-floating-contact__slot--wa" href="https://wa.me/" aria-label="WhatsApp ile yaz" rel="noopener noreferrer" target="_blank">WhatsApp</a>
             </div>
         """;
 

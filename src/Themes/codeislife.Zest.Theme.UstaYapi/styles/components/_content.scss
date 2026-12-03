@@ -1,0 +1,103 @@
+@use "../catalog/colors" as *;
+@use "../catalog/tokens" as *;
+
+.zest-zone--content {
+  flex: 1;
+  padding-block: var(--zest-section-pad-y);
+}
+
+.zest-site-content h1,
+.zest-widget-heading {
+  margin: 0 0 var(--zest-space-3);
+  font-family: var(--zest-font);
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: var(--zest-steel);
+}
+
+.zest-site-content h1::after,
+.zest-widget-heading::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.55rem;
+  background: var(--zest-accent);
+  border-radius: 1px;
+}
+
+.zest-site-content p,
+.zest-widget-text {
+  margin: 0 0 var(--zest-space-4);
+  line-height: 1.6;
+  max-width: 42rem;
+  color: color-mix(in srgb, var(--zest-ink) 92%, var(--zest-muted));
+}
+
+.zest-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-5);
+}
+
+.zest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zest-space-4);
+}
+
+.zest-cell {
+  flex: 0 1 calc(100% * var(--zest-span, 12) / 12);
+  min-width: min(100%, 12rem);
+}
+
+.zest-widget {
+  margin: 0 0 var(--zest-space-3);
+}
+
+.zest-widget-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--zest-radius-sm);
+  border: 1px solid var(--zest-line);
+}
+
+.zest-widget-image-empty,
+.zest-widget-unknown {
+  color: var(--zest-muted);
+  font-size: 0.9rem;
+}
+
+.zest-widget-callout {
+  margin: 0 0 var(--zest-space-4);
+  padding: 0.95rem 1rem;
+  border-left: 3px solid var(--zest-accent);
+  background: var(--zest-accent-soft);
+  border-radius: 0 var(--zest-radius-sm) var(--zest-radius-sm) 0;
+}
+
+.zest-widget-callout-title {
+  display: block;
+  margin: 0 0 0.35rem;
+  font-family: var(--zest-font);
+  font-size: 1.15rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--zest-accent-deep);
+}
+
+.zest-widget-callout-text {
+  margin: 0;
+  line-height: 1.5;
+  max-width: 42rem;
+}
+
+.zest-nested {
+  margin-top: var(--zest-space-3);
+  padding-left: var(--zest-space-3);
+  border-left: 2px solid var(--zest-line);
+}

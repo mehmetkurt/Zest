@@ -1,0 +1,30 @@
+// Intentional motion budget (2–3): FAB entrance + hover lift + sticky header polish.
+// Continuous pulse / glow stacks avoided.
+
+@keyframes usta-fab-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zest-floating-contact__slot {
+  animation: usta-fab-in 420ms ease both;
+}
+
+.zest-floating-contact__slot--wa {
+  animation-delay: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zest-zone--header,
+  .zest-floating-contact__slot {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -89,13 +89,15 @@ public sealed class DefaultThemeSurfaceTests
 
         Assert.Equal("Zest.Theme.UstaYapi", theme.Manifest.Id);
         Assert.Equal("UstaYapi", theme.Manifest.Name);
-        Assert.Equal("0.1.0", theme.Manifest.Version);
+        Assert.Equal("0.2.0", theme.Manifest.Version);
         Assert.Equal(["Header", "Content", "Footer", "FloatingContact"], theme.Manifest.ZoneIds);
         Assert.Contains(theme.Manifest.Zones, z => z.Id == "FloatingContact" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
         Assert.Contains(theme.Manifest.Assets, a =>
             a.Kind == ZestThemeAssetKind.Css &&
             a.Path.Contains("/themes/ustayapi/", StringComparison.Ordinal));
+        Assert.Contains("Galvaniz", theme.Manifest.Description, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("#C8102E", theme.Manifest.Description, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -129,8 +131,36 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains("data-floating-contact=\"true\"", html, StringComparison.Ordinal);
         Assert.Contains("zest-floating-contact__slot--tel", html, StringComparison.Ordinal);
         Assert.Contains("zest-floating-contact__slot--wa", html, StringComparison.Ordinal);
+        Assert.Contains("Hızlı iletişim", html, StringComparison.Ordinal);
         Assert.Contains("/themes/ustayapi/theme.css", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-zone-id=\"Sidebar\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-zone-id=\"Aside\"", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void UstaYapi_public_theme_css_locks_galvaniz_accent_and_tokens()
+    {
+        var cssPath = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "..", "..", "..", "..",
+            "codeislife.Zest.Web.Public",
+            "wwwroot",
+            "themes",
+            "ustayapi",
+            "theme.css"));
+
+        Assert.True(File.Exists(cssPath), $"Missing skin CSS at {cssPath}");
+        var css = File.ReadAllText(cssPath);
+
+        Assert.Contains("--zest-accent: #c8102e", css, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("--zest-shell: #12151a", css, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("--zest-metal: #8b939c", css, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Barlow Condensed", css, StringComparison.Ordinal);
+        Assert.Contains("IBM Plex Sans", css, StringComparison.Ordinal);
+        Assert.Contains("FloatingContact", css, StringComparison.Ordinal);
+        Assert.Contains("prefers-reduced-motion", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("#F4F1EA", css, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("purple", css, StringComparison.OrdinalIgnoreCase);
+    }
 }
+

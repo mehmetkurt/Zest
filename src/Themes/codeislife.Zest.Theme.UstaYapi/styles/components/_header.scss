@@ -1,0 +1,59 @@
+@use "../catalog/colors" as *;
+@use "../catalog/tokens" as *;
+
+.zest-zone--header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--zest-metal) 45%, transparent);
+  background: color-mix(in srgb, var(--zest-shell) 94%, black);
+  color: var(--zest-footer-fg);
+  box-shadow: var(--zest-shadow-header);
+  backdrop-filter: blur(8px);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.zest-zone--header > .zest-site-header,
+.zest-zone--header > * {
+  width: min(var(--zest-container), calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: var(--zest-header-pad-y);
+}
+
+.zest-site-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.zest-brand {
+  margin: 0;
+  font-family: var(--zest-font);
+  font-size: clamp(1.85rem, 3.6vw, 2.45rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--zest-white);
+  line-height: 1.05;
+}
+
+.zest-brand::after {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 3px;
+  margin-top: 0.45rem;
+  background: var(--zest-accent);
+  border-radius: 1px;
+}
+
+.zest-tagline {
+  margin: 0.45rem 0 0;
+  color: color-mix(in srgb, var(--zest-metal) 88%, white);
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+}

@@ -1,0 +1,36 @@
+// Theme.UstaYapi — Galvaniz atölye color catalog (Public skin)
+// M14 accent LOCK: industrial machine red (Galloway-akin). Amber rejected.
+// NOT Admin navy/gold; NOT purple/cream-terracotta/broadsheet.
+
+$usta-charcoal: #12151a;
+$usta-steel: #1a1f26;
+$usta-ink: #1a1f26;
+$usta-paper: #e8eaed;
+$usta-surface: #f4f5f7;
+$usta-white: #ffffff;
+$usta-metal: #8b939c;
+$usta-line: #c5cad0;
+$usta-muted: #5a6169;
+$usta-accent: #c8102e; // LOCKED — single accent (M14)
+$usta-accent-deep: #9e0c24;
+$usta-accent-soft: color-mix(in srgb, $usta-accent 14%, transparent);
+$usta-footer-fg: #c8ced4;
+$usta-on-accent: #f8f5f5;
+
+:root {
+  --zest-charcoal: #{$usta-charcoal};
+  --zest-steel: #{$usta-steel};
+  --zest-shell: #{$usta-charcoal};
+  --zest-ink: #{$usta-ink};
+  --zest-paper: #{$usta-paper};
+  --zest-surface: #{$usta-surface};
+  --zest-white: #{$usta-white};
+  --zest-metal: #{$usta-metal};
+  --zest-line: #{$usta-line};
+  --zest-muted: #{$usta-muted};
+  --zest-accent: #{$usta-accent};
+  --zest-accent-deep: #{$usta-accent-deep};
+  --zest-accent-soft: #{$usta-accent-soft};
+  --zest-footer-fg: #{$usta-footer-fg};
+  --zest-on-accent: #{$usta-on-accent};
+}

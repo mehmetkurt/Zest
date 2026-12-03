@@ -1,0 +1,12 @@
+// Zest.Theme.UstaYapi — Galvaniz atölye Public skin
+// Source of truth: SCSS under Theme.UstaYapi/styles → compiled to Public wwwroot/themes/ustayapi/theme.css
+// Accent LOCK (M14): industrial red #C8102E · charcoal + steel · condensed typography
+// Admin SCSS catalog is separate · Widget polish OUT · Marketplace OUT
+
+@use "catalog";
+@use "components/base";
+@use "components/header";
+@use "components/content";
+@use "components/footer";
+@use "components/floating-contact";
+@use "components/motion";
