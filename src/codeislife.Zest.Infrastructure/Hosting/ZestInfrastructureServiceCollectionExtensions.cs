@@ -2,6 +2,7 @@ using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Recipes;
+using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Domain.Contents;
@@ -13,6 +14,7 @@ using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Recipes;
+using codeislife.Zest.Infrastructure.Seo;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Infrastructure.Updates;
@@ -168,6 +170,8 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.TryAddSingleton<IPaneRegionAssignmentStore, PaneRegionAssignmentStore>();
         services.AddZestWidgets();
         services.TryAddSingleton<IPublicLivePageRenderer, PublicLivePageRenderer>();
+        services.TryAddSingleton<IZestPublicSeoComposer, ZestPublicSeoComposer>();
+        services.TryAddSingleton<IZestSitemapBuilder, ZestSitemapBuilder>();
 
         // Default yoksa ekle — host ikinci temayı AddZestThemesFromAssemblies ile getirir.
         services.TryAddEnumerable(

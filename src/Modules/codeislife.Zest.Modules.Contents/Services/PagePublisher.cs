@@ -55,6 +55,18 @@ public sealed class PagePublisher(IDynamicPageRepository repository) : IPagePubl
         return ToLiveOnlyDocument(page);
     }
 
+    public async Task<IReadOnlyList<DynamicPageDocument>> ListLiveAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var pages = await repository.ListAsync(cancellationToken).ConfigureAwait(false);
+        return pages
+            .Select(ToLiveOnlyDocument)
+            .Where(doc => doc is not null)
+            .Cast<DynamicPageDocument>()
+            .ToList();
+    }
+
     /// <summary>Content yüzeyi — draft satırları asla sızmaz.</summary>
     private static DynamicPageDocument? ToLiveOnlyDocument(DynamicPage? page)
     {

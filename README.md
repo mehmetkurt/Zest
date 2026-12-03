@@ -29,9 +29,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Proje | Rol |
 |-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Widget / Canvas / Contents / ContentTypes / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
+| `codeislife.Zest.Core` | Feature / Theme / Widget / Canvas / Contents / ContentTypes / Seo / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `ContentTypeDefinition`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme registry, recipe executor, widget strategies, site/culture context |
+| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme registry, recipe executor, widget strategies, **Public SEO** (OG/Twitter/canonical + sitemap/robots), site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
@@ -69,7 +69,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler aynı (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler** (`/admin/products`, `/admin/productcategories`); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama, jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features` |
-| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog** `/urunler` + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`, `/api/products*`) + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA; draft yok |
+| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog** `/urunler` + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (statik + live sayfa + katalog URL) + OG/Twitter/canonical meta + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`, `/api/products*`) + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image; paketler `Callout` + **`Hero`** + **`CategoryTiles`** + **`QuoteForm`** + **`TrustCounters` (`trust-counters`)** + **`ProjectGallery` (`project-gallery`)** + **`Faq` (`faq`)**; sahte yıldız yok; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.0** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
@@ -214,14 +214,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — `usta-baseline` recipe (tema + panes + canvas stubs)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Usta recipe seed IN (M4/M5); SEO polish / marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `01` / `03` recipe `panes`+`pages` adımları
-- [x] **Module / theme / widget manifest** — dokunulmadı (Trust/Project/Faq **0.1.0**; CI pack **15**)
+- [x] **README durum tablosu** — Public SEO OG/Twitter/canonical + `/robots.txt` + `/sitemap.xml`
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — SEO OG/sitemap IN (M8 kısmi); JSON-LD/breadcrumb sonra; marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `01` / `03` Public SEO yüzeyleri
+- [x] **Module / theme / widget manifest** — dokunulmadı (CI pack **15**)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.0**)
-- [x] **Breaking API / sözleşme** — recipe step şeması genişledi (`panes` / `pages`); geriye uyumlu `baseline`
-- [x] **Solution hijyeni** — `/src/` solution-folder yok; `recipes/usta-baseline.zest.json`
+- [x] **Breaking API / sözleşme** — `IThemePageRenderer` / `IPublicLivePageRenderer` + SEO meta; `IPagePublisher.ListLiveAsync`; geriye uyumlu opsiyonel parametreler
+- [x] **Solution hijyeni** — `/src/` solution-folder yok
 
 ## Notlar
 
