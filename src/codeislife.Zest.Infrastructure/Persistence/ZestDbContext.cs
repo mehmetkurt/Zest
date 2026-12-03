@@ -10,6 +10,7 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
     public DbSet<MediaAssetRecord> MediaAssets => Set<MediaAssetRecord>();
     public DbSet<FormDefinitionRecord> FormDefinitions => Set<FormDefinitionRecord>();
     public DbSet<FormSubmissionRecord> FormSubmissions => Set<FormSubmissionRecord>();
+    public DbSet<ContentTypeRecord> ContentTypes => Set<ContentTypeRecord>();
     public DbSet<MigrationLedgerRecord> MigrationLedger => Set<MigrationLedgerRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -67,6 +68,16 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
             entity.Property(x => x.ValuesJson).IsRequired();
             entity.HasIndex(x => x.FormId);
             entity.HasIndex(x => x.SubmittedAtUtc);
+        });
+
+        modelBuilder.Entity<ContentTypeRecord>(entity =>
+        {
+            entity.ToTable("ContentTypes");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Alias).HasMaxLength(128).IsRequired();
+            entity.HasIndex(x => x.Alias).IsUnique();
+            entity.Property(x => x.Name).HasMaxLength(256).IsRequired();
+            entity.Property(x => x.CatalogJson).IsRequired();
         });
 
         modelBuilder.Entity<MigrationLedgerRecord>(entity =>

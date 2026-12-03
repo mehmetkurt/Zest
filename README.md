@@ -29,14 +29,14 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Proje | Rol |
 |-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Widget / Canvas / Contents / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
-| `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme, widget strategies, site/culture context |
+| `codeislife.Zest.Core` | Feature / Theme / Widget / Canvas / Contents / ContentTypes / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
+| `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `ContentTypeDefinition`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
+| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, ContentType registry, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme, widget strategies, site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
 | `Widget.Callout` (örnek) | Widget paketi + `zest.widget.json` + `IWidgetRenderingStrategy` |
-| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms / Widgets / Update / Persistence / Site+Culture birim testleri |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Widgets / Update / Persistence / Site+Culture birim testleri |
 
 ### Modules / Theme / Widget sözleşmeleri
 
@@ -54,15 +54,16 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
+| **ContentType registry** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article`; Admin `/admin/content-types` stub + `/admin/api/content-types`; full CPT / marketplace yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan ekle/çıkar/kaydet) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public live DynamicPage HTML; marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
-| **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/MigrationLedger; EnsureCreated yok |
+| **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|media|forms|updates|features` |
+| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image strategy arkasında; örnek `codeislife.Zest.Widget.Callout`; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.7.0** — autosave + revision + palette + drawer + registry (**callout coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
@@ -125,7 +126,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 ### Veritabanı (SQLite)
 
 - Connection string: `ConnectionStrings:Zest` (varsayılan `Data Source=zest.db`; host’lar `../../zest.shared.db` paylaşır)
-- Startup: EF `Database.Migrate()` + home/`iletisim` seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
+- Startup: EF `Database.Migrate()` + home/`iletisim` + ContentType `page`/`article` seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Yeni migration: `dotnet ef migrations add <Name> --project src/codeislife.Zest.Infrastructure --output-dir Persistence/Migrations`
 
 ### Medya blob (disk)
@@ -159,13 +160,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Media WebP thumb/medium + on-demand regenerate
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Media WebP + regenerate IN; S3/marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `02-modules` / `04-admin-frontend` WebP + regenerate
-- [x] **Module / theme / widget manifest** — Media `zest.module.json` **0.5.0**
+- [x] **README durum tablosu** — ContentType registry iskeleti (EF + JSON katalog)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — ContentType registry IN; full CPT / marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` / `02-modules` / `04-admin-frontend` ContentType
+- [x] **Module / theme / widget manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — varyant teslimatı JPEG → WebP; `RegenerateVariantsAsync` + `POST …/regenerate`
+- [x] **Breaking API / sözleşme** — `IContentTypeRegistry` + `/admin/api/content-types` + EF `ContentTypes`
 - [x] **Solution hijyeni** — `/src/` solution-folder yok; dokunulmadı
 
 ## Notlar

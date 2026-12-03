@@ -3,6 +3,7 @@ using codeislife.Zest.Core.Api;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
@@ -29,6 +30,7 @@ public static class AdminApiEndpoints
         MapPages(api);
         MapMedia(api);
         MapForms(api);
+        MapContentTypes(api);
         MapUpdates(api);
 
         return app;
@@ -460,6 +462,66 @@ public static class AdminApiEndpoints
         });
     }
 
+    private static void MapContentTypes(RouteGroupBuilder api)
+    {
+        api.MapGet("/content-types", async (IContentTypeRegistry registry, CancellationToken cancellationToken) =>
+        {
+            var types = await registry.ListAsync(cancellationToken).ConfigureAwait(false);
+            return Results.Json(types.Select(ToContentTypeApi));
+        });
+
+        api.MapGet("/content-types/{alias}", async (
+            string alias,
+            IContentTypeRegistry registry,
+            CancellationToken cancellationToken) =>
+        {
+            var type = await registry.GetByAliasAsync(alias, cancellationToken).ConfigureAwait(false);
+            return type is null ? Results.NotFound() : Results.Json(ToContentTypeApi(type));
+        });
+
+        api.MapPost("/content-types", async (
+            RegisterContentTypeRequest? request,
+            IContentTypeRegistry registry,
+            CancellationToken cancellationToken) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.Alias) || string.IsNullOrWhiteSpace(request.Name))
+                return Results.BadRequest(new { error = "alias ve name gerekli." });
+
+            try
+            {
+                var fields = (request.Fields ?? [])
+                    .Select(f => new ContentTypeFieldInput
+                    {
+                        Key = f.Key,
+                        Label = f.Label,
+                        FieldKind = Enum.TryParse<ContentTypeFieldKind>(f.FieldKind, ignoreCase: true, out var kind)
+                            ? kind
+                            : ContentTypeFieldKind.Text,
+                        Required = f.Required,
+                        SortOrder = f.SortOrder
+                    })
+                    .ToList();
+
+                var created = await registry.RegisterAsync(
+                        request.Alias,
+                        request.Name,
+                        request.Description,
+                        request.UsesCanvas,
+                        fields,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                return Results.Created(
+                    $"{ZestApiSurfaces.AdminPrefix}/content-types/{created.Alias}",
+                    ToContentTypeApi(created));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
+    }
+
     private static void MapUpdates(RouteGroupBuilder api)
     {
         api.MapGet("/updates/status", async (IUpdatePipeline pipeline, CancellationToken cancellationToken) =>
@@ -594,6 +656,26 @@ public static class AdminApiEndpoints
         new FormFieldRequest("message", "Mesaj", "TextArea", true, null, null, 3)
     ];
 
+    private static object ToContentTypeApi(ContentTypeDocument type) => new
+    {
+        id = type.Id,
+        alias = type.Alias,
+        name = type.Name,
+        description = type.Description,
+        usesCanvas = type.UsesCanvas,
+        isSystem = type.IsSystem,
+        fields = type.Fields.Select(f => new
+        {
+            key = f.Key,
+            label = f.Label,
+            fieldKind = f.FieldKind.ToString(),
+            required = f.Required,
+            sortOrder = f.SortOrder
+        }),
+        createdAtUtc = type.CreatedAtUtc,
+        updatedAtUtc = type.UpdatedAtUtc
+    };
+
     private static object ToUpdateStatusApi(UpdatePipelineStatus status) => new
     {
         isLocked = status.IsLocked,
@@ -653,5 +735,19 @@ public static class AdminApiEndpoints
         bool Required = false,
         string? Placeholder = null,
         IReadOnlyList<string>? Options = null,
+        int SortOrder = 0);
+
+    private sealed record RegisterContentTypeRequest(
+        string Alias,
+        string Name,
+        string? Description = null,
+        bool UsesCanvas = false,
+        IReadOnlyList<ContentTypeFieldRequest>? Fields = null);
+
+    private sealed record ContentTypeFieldRequest(
+        string Key,
+        string Label,
+        string? FieldKind = "Text",
+        bool Required = false,
         int SortOrder = 0);
 }

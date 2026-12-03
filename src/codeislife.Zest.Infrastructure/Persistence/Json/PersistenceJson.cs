@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 
 namespace codeislife.Zest.Infrastructure.Persistence.Json;
@@ -50,6 +52,18 @@ internal static class PersistenceJson
         var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(json, Options)
                    ?? new Dictionary<string, string>();
         return new Dictionary<string, string>(dict, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static string SerializeContentTypeCatalog(IReadOnlyList<ContentTypeField> fields)
+        => JsonSerializer.Serialize(fields.Select(ToCatalogDto).ToList(), Options);
+
+    public static IReadOnlyList<ContentTypeField> DeserializeContentTypeCatalog(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return [];
+
+        var dtos = JsonSerializer.Deserialize<List<ContentTypeFieldDto>>(json, Options) ?? [];
+        return dtos.Select(FromCatalogDto).ToList();
     }
 
     private static CanvasDto ToDto(PageCanvas canvas) => new()
@@ -179,6 +193,37 @@ internal static class PersistenceJson
         public bool Required { get; set; }
         public string? Placeholder { get; set; }
         public List<string>? Options { get; set; }
+        public int SortOrder { get; set; }
+    }
+
+    private static ContentTypeFieldDto ToCatalogDto(ContentTypeField field) => new()
+    {
+        Key = field.Key,
+        Label = field.Label,
+        FieldKind = field.FieldKind.ToString(),
+        Required = field.Required,
+        SortOrder = field.SortOrder
+    };
+
+    private static ContentTypeField FromCatalogDto(ContentTypeFieldDto dto)
+    {
+        if (!Enum.TryParse<ContentTypeFieldKind>(dto.FieldKind, ignoreCase: true, out var fieldKind))
+            fieldKind = ContentTypeFieldKind.Text;
+
+        return ContentTypeField.Create(
+            key: dto.Key,
+            label: dto.Label,
+            fieldKind: fieldKind,
+            required: dto.Required,
+            sortOrder: dto.SortOrder);
+    }
+
+    private sealed class ContentTypeFieldDto
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+        public string FieldKind { get; set; } = nameof(ContentTypeFieldKind.Text);
+        public bool Required { get; set; }
         public int SortOrder { get; set; }
     }
 }

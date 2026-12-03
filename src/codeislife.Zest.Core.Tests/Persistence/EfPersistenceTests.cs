@@ -1,8 +1,11 @@
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
+using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Modules.Contents;
@@ -20,18 +23,20 @@ namespace codeislife.Zest.Core.Tests.Persistence;
 public sealed class EfPersistenceTests
 {
     [Fact]
-    public async Task Pages_media_forms_and_ledger_survive_new_context()
+    public async Task Pages_media_forms_content_types_and_ledger_survive_new_context()
     {
         await using var harness = await SqliteHarness.CreateAsync();
 
         var pageId = Guid.Empty;
         var mediaId = Guid.Empty;
         var formId = Guid.Empty;
+        var contentTypeId = Guid.Empty;
 
         {
             var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
             var media = harness.Services.GetRequiredService<IMediaAssetRepository>();
             var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
+            var contentTypes = harness.Services.GetRequiredService<IContentTypeRepository>();
             var submissions = harness.Services.GetRequiredService<IFormSubmissionRepository>();
             var ledger = harness.Services.GetRequiredService<IMigrationLedger>();
 
@@ -57,6 +62,13 @@ public sealed class EfPersistenceTests
                 form.Slug,
                 new Dictionary<string, string> { ["name"] = "Zest" }));
 
+            var contentType = ContentTypeDefinition.Create(
+                "widget-pack",
+                "Widget Pack",
+                fields: [ContentTypeField.Create("label", "Etiket")]);
+            await contentTypes.AddAsync(contentType);
+            contentTypeId = contentType.Id;
+
             await ledger.RecordAsync("core.001.baseline", "0.1.0");
         }
 
@@ -65,6 +77,7 @@ public sealed class EfPersistenceTests
             var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
             var media = harness.Services.GetRequiredService<IMediaAssetRepository>();
             var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
+            var contentTypes = harness.Services.GetRequiredService<IContentTypeRepository>();
             var submissions = harness.Services.GetRequiredService<IFormSubmissionRepository>();
             var ledger = harness.Services.GetRequiredService<IMigrationLedger>();
 
@@ -84,6 +97,11 @@ public sealed class EfPersistenceTests
             Assert.Single(list);
             Assert.Equal("Zest", list[0].Values["name"]);
 
+            var contentType = await contentTypes.GetByAliasAsync("widget-pack");
+            Assert.NotNull(contentType);
+            Assert.Equal(contentTypeId, contentType!.Id);
+            Assert.Single(contentType.Fields);
+
             Assert.True(await ledger.HasAsync("core.001.baseline"));
             Assert.Single(await ledger.ListAsync());
         }
@@ -100,6 +118,8 @@ public sealed class EfPersistenceTests
             harness.Services.GetRequiredService<IMediaAssetRepository>());
         Assert.IsType<Infrastructure.Persistence.Repositories.EfFormDefinitionRepository>(
             harness.Services.GetRequiredService<IFormDefinitionRepository>());
+        Assert.IsType<Infrastructure.Persistence.Repositories.EfContentTypeRepository>(
+            harness.Services.GetRequiredService<IContentTypeRepository>());
         Assert.IsType<Infrastructure.Persistence.Repositories.EfMigrationLedger>(
             harness.Services.GetRequiredService<IMigrationLedger>());
     }
@@ -144,12 +164,13 @@ public sealed class EfPersistenceTests
     }
 
     [Fact]
-    public async Task Initializer_migrates_and_seeds_home_and_contact()
+    public async Task Initializer_migrates_and_seeds_home_contact_and_content_types()
     {
         await using var harness = await SqliteHarness.CreateAsync(runInitializer: true);
 
         var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
         var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
+        var contentTypes = harness.Services.GetRequiredService<IContentTypeRepository>();
 
         var home = await pages.GetBySlugAsync("home");
         Assert.NotNull(home);
@@ -158,6 +179,15 @@ public sealed class EfPersistenceTests
         var contact = await forms.GetBySlugAsync("iletisim");
         Assert.NotNull(contact);
         Assert.True(contact!.IsPublished);
+
+        var pageType = await contentTypes.GetByAliasAsync("page");
+        Assert.NotNull(pageType);
+        Assert.True(pageType!.UsesCanvas);
+        Assert.True(pageType.IsSystem);
+
+        var article = await contentTypes.GetByAliasAsync("article");
+        Assert.NotNull(article);
+        Assert.Equal(3, article!.Fields.Count);
     }
 
     private static PageCanvas BuildCanvas(string type, string config)
@@ -194,6 +224,8 @@ public sealed class EfPersistenceTests
             services.AddSingleton<IMediaAssetRepository, Infrastructure.Persistence.Repositories.EfMediaAssetRepository>();
             services.AddSingleton<IFormDefinitionRepository, Infrastructure.Persistence.Repositories.EfFormDefinitionRepository>();
             services.AddSingleton<IFormSubmissionRepository, Infrastructure.Persistence.Repositories.EfFormSubmissionRepository>();
+            services.AddSingleton<IContentTypeRepository, Infrastructure.Persistence.Repositories.EfContentTypeRepository>();
+            services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
             services.AddSingleton<IMigrationLedger, Infrastructure.Persistence.Repositories.EfMigrationLedger>();
 
             if (registerFeatures)
