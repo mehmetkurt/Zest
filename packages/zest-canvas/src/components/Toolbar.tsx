@@ -1,17 +1,24 @@
+import { useState } from "react";
 import { useCanvasStore } from "../store/canvasStore";
+import type { AutosaveStatus } from "../hooks/useAutosave";
 import type { PublisherStatus } from "../hooks/usePreviewPublisher";
+import { RevisionHistory } from "./RevisionHistory";
 
 export function Toolbar(props: {
   previewUrl?: string;
   publisherStatus: PublisherStatus;
+  autosaveStatus: AutosaveStatus;
+  autosaveDetail?: string;
 }) {
   const pageId = useCanvasStore((s) => s.pageId);
   const dirty = useCanvasStore((s) => s.dirty);
+  const latestRevisionNumber = useCanvasStore((s) => s.latestRevisionNumber);
   const pastLength = useCanvasStore((s) => s.past.length);
   const futureLength = useCanvasStore((s) => s.future.length);
   const addRow = useCanvasStore((s) => s.addRow);
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
+  const [revisionsOpen, setRevisionsOpen] = useState(false);
 
   const statusLabel =
     props.publisherStatus === "connected"
@@ -24,59 +31,95 @@ export function Toolbar(props: {
             ? "Preview kopuk"
             : "Preview kapalı";
 
+  const autosaveLabel =
+    props.autosaveStatus === "saving"
+      ? "Kaydediliyor…"
+      : props.autosaveStatus === "pending"
+        ? "Autosave bekliyor"
+        : props.autosaveStatus === "saved"
+          ? "Taslak kaydedildi"
+          : props.autosaveStatus === "error"
+            ? "Autosave hata"
+            : dirty
+              ? "Kaydedilmedi"
+              : "Taslak hazır";
+
   return (
-    <div className="zc-toolbar">
-      <div className="zc-toolbar-meta">
-        <strong>Zest Canvas</strong>
-        <span className="zc-muted">pageId: {pageId || "—"}</span>
-        {dirty ? (
-          <span className="zc-badge is-dirty">Yerel değişiklik</span>
-        ) : (
-          <span className="zc-badge">Hazır</span>
-        )}
-        <span
-          className={
-            props.publisherStatus === "connected"
-              ? "zc-badge is-live"
-              : "zc-badge"
-          }
-        >
-          {statusLabel}
-        </span>
-      </div>
-      <div className="zc-toolbar-actions">
-        <button
-          type="button"
-          className="zc-btn zc-btn-secondary"
-          disabled={pastLength === 0}
-          onClick={undo}
-          title="Geri al (Ctrl+Z)"
-        >
-          Geri al
-        </button>
-        <button
-          type="button"
-          className="zc-btn zc-btn-secondary"
-          disabled={futureLength === 0}
-          onClick={redo}
-          title="Yinele (Ctrl+Shift+Z)"
-        >
-          Yinele
-        </button>
-        {props.previewUrl ? (
-          <a
-            className="zc-btn zc-btn-secondary"
-            href={props.previewUrl}
-            target="zest-preview"
-            rel="noreferrer"
+    <div className="zc-toolbar-wrap">
+      <div className="zc-toolbar">
+        <div className="zc-toolbar-meta">
+          <strong>Zest Canvas</strong>
+          <span className="zc-muted">pageId: {pageId || "—"}</span>
+          <span
+            className={
+              props.autosaveStatus === "error"
+                ? "zc-badge is-error"
+                : props.autosaveStatus === "saved" || (!dirty && props.autosaveStatus !== "pending")
+                  ? "zc-badge is-live"
+                  : dirty || props.autosaveStatus === "pending"
+                    ? "zc-badge is-dirty"
+                    : "zc-badge"
+            }
+            title={props.autosaveDetail}
           >
-            Önizleme
-          </a>
-        ) : null}
-        <button type="button" className="zc-btn" onClick={addRow}>
-          + Satır
-        </button>
+            {autosaveLabel}
+          </span>
+          <span
+            className={
+              props.publisherStatus === "connected"
+                ? "zc-badge is-live"
+                : "zc-badge"
+            }
+          >
+            {statusLabel}
+          </span>
+          <span className="zc-badge">Rev #{latestRevisionNumber}</span>
+        </div>
+        <div className="zc-toolbar-actions">
+          <button
+            type="button"
+            className="zc-btn zc-btn-secondary"
+            disabled={pastLength === 0}
+            onClick={undo}
+            title="Geri al (Ctrl+Z)"
+          >
+            Geri al
+          </button>
+          <button
+            type="button"
+            className="zc-btn zc-btn-secondary"
+            disabled={futureLength === 0}
+            onClick={redo}
+            title="Yinele (Ctrl+Shift+Z)"
+          >
+            Yinele
+          </button>
+          <button
+            type="button"
+            className={`zc-btn zc-btn-secondary${revisionsOpen ? " is-active" : ""}`}
+            onClick={() => setRevisionsOpen((v) => !v)}
+          >
+            Revision’lar
+          </button>
+          {props.previewUrl ? (
+            <a
+              className="zc-btn zc-btn-secondary"
+              href={props.previewUrl}
+              target="zest-preview"
+              rel="noreferrer"
+            >
+              Önizleme
+            </a>
+          ) : null}
+          <button type="button" className="zc-btn" onClick={addRow}>
+            + Satır
+          </button>
+        </div>
       </div>
+      <RevisionHistory
+        open={revisionsOpen}
+        onClose={() => setRevisionsOpen(false)}
+      />
     </div>
   );
 }

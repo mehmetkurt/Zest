@@ -86,6 +86,83 @@ public sealed class PageDraftPublishServiceTests
         Assert.Equal("{\"v\":2}", draftDirty.DraftRows[0].Cells[0].Widgets[0].ConfigJson);
     }
 
+    [Fact]
+    public async Task List_and_restore_revision_does_not_publish()
+    {
+        await using var provider = BuildProvider();
+        var drafts = provider.GetRequiredService<IPageDraftEditor>();
+        var publisher = provider.GetRequiredService<IPagePublisher>();
+
+        var created = await drafts.CreateAsync("Rev", "rev");
+        await drafts.SaveDraftAsync(
+            created.Id,
+            "Rev",
+            "rev",
+            [
+                new CanvasRow
+                {
+                    Cells =
+                    [
+                        new CanvasCell
+                        {
+                            Span = 12,
+                            Widgets = [new CanvasWidget { Type = "heading", ConfigJson = "{\"t\":\"a\"}" }]
+                        }
+                    ]
+                }
+            ]);
+
+        var first = await publisher.PublishAsync(created.Id, "v1");
+        await drafts.SaveDraftAsync(
+            created.Id,
+            "Rev",
+            "rev",
+            [
+                new CanvasRow
+                {
+                    Cells =
+                    [
+                        new CanvasCell
+                        {
+                            Widgets = [new CanvasWidget { Type = "heading", ConfigJson = "{\"t\":\"b\"}" }]
+                        }
+                    ]
+                }
+            ]);
+        await publisher.PublishAsync(created.Id, "v2");
+
+        await drafts.SaveDraftAsync(
+            created.Id,
+            "Rev",
+            "rev",
+            [
+                new CanvasRow
+                {
+                    Cells =
+                    [
+                        new CanvasCell
+                        {
+                            Widgets = [new CanvasWidget { Type = "heading", ConfigJson = "{\"t\":\"c\"}" }]
+                        }
+                    ]
+                }
+            ]);
+
+        var revisions = await drafts.ListRevisionsAsync(created.Id);
+        Assert.Equal(2, revisions.Count);
+        Assert.Equal(2, revisions[0].Number);
+        Assert.Equal(1, revisions[1].Number);
+
+        var restored = await drafts.RestoreRevisionAsync(created.Id, first.Id);
+        var live = await publisher.GetLiveAsync(created.Id);
+
+        Assert.Equal("{\"t\":\"a\"}", restored.DraftRows[0].Cells[0].Widgets[0].ConfigJson);
+        Assert.Equal("{\"t\":\"b\"}", live!.LiveRows![0].Cells[0].Widgets[0].ConfigJson);
+        Assert.Equal(PagePublicationStatus.Published, live.Status);
+        Assert.True(restored.HasUnpublishedChanges);
+        Assert.Equal(2, restored.LatestRevisionNumber);
+    }
+
     private static ServiceProvider BuildProvider()
     {
         var services = new ServiceCollection();

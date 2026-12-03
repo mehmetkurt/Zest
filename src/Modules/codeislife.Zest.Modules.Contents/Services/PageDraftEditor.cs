@@ -52,6 +52,30 @@ public sealed class PageDraftEditor(IDynamicPageRepository repository) : IPageDr
         return pages.Select(p => PageCanvasMapper.ToDocument(p)).ToList();
     }
 
+    public async Task<IReadOnlyList<PageRevisionDocument>> ListRevisionsAsync(
+        Guid pageId,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
+        return page.Revisions
+            .OrderByDescending(r => r.Number)
+            .Select(PageCanvasMapper.ToDocument)
+            .ToList();
+    }
+
+    public async Task<DynamicPageDocument> RestoreRevisionAsync(
+        Guid pageId,
+        Guid revisionId,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
+        page.RestoreRevision(revisionId);
+        await repository.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
+        return PageCanvasMapper.ToDocument(page);
+    }
+
     private Task EnsureSeedAsync(CancellationToken cancellationToken)
         => ContentsSeed.EnsureAsync(repository, cancellationToken);
 

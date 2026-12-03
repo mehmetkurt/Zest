@@ -105,6 +105,45 @@ public sealed class EfPersistenceTests
     }
 
     [Fact]
+    public async Task Publish_after_create_persists_new_revisions_on_update()
+    {
+        await using var harness = await SqliteHarness.CreateAsync();
+        var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
+
+        var page = DynamicPage.Create("Rev Persist", "rev-persist");
+        await pages.AddAsync(page);
+
+        page = (await pages.GetByIdAsync(page.Id))!;
+        page.SaveDraft("Rev Persist", "rev-persist", BuildCanvas("heading", "{\"t\":1}"));
+        await pages.UpdateAsync(page);
+
+        page = (await pages.GetByIdAsync(page.Id))!;
+        page.Publish("v1");
+        await pages.UpdateAsync(page);
+
+        page = (await pages.GetByIdAsync(page.Id))!;
+        Assert.Single(page.Revisions);
+        Assert.Equal(1, page.LatestRevisionNumber);
+
+        page.SaveDraft("Rev Persist", "rev-persist", BuildCanvas("text", "{\"t\":2}"));
+        page.Publish("v2");
+        await pages.UpdateAsync(page);
+
+        page = (await pages.GetByIdAsync(page.Id))!;
+        Assert.Equal(2, page.Revisions.Count);
+        Assert.Equal(2, page.LatestRevisionNumber);
+
+        var first = page.Revisions[0];
+        page.RestoreRevision(first.Id);
+        await pages.UpdateAsync(page);
+
+        page = (await pages.GetByIdAsync(page.Id))!;
+        Assert.Equal("heading", page.Draft.Rows[0].Cells[0].Widgets[0].Type);
+        Assert.Equal("text", page.Live!.Rows[0].Cells[0].Widgets[0].Type);
+        Assert.Equal(2, page.Revisions.Count);
+    }
+
+    [Fact]
     public async Task Initializer_migrates_and_seeds_home_and_contact()
     {
         await using var harness = await SqliteHarness.CreateAsync(runInitializer: true);

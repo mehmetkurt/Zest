@@ -137,6 +137,24 @@ public sealed class DynamicPage
         return revision;
     }
 
+    /// <summary>
+    /// Yayın revision’ını draft’a geri yükler — Live/Status değişmez; yeni revision üretmez (Restore ≠ Publish).
+    /// </summary>
+    public void RestoreRevision(Guid revisionId, DateTimeOffset? utcNow = null)
+    {
+        EnsureNotArchived();
+        var revision = _revisions.FirstOrDefault(r => r.Id == revisionId)
+            ?? throw new KeyNotFoundException($"Revision '{revisionId}' was not found on page '{Id}'.");
+
+        Title = revision.Title;
+        Slug = revision.Slug;
+        Draft = revision.Snapshot.Clone();
+        UpdatedAtUtc = utcNow ?? DateTimeOffset.UtcNow;
+
+        if (Status == PagePublicationStatus.Published)
+            _draftDirtySincePublish = true;
+    }
+
     /// <summary>Live’ı kaldırır; draft korunur. Status → Draft.</summary>
     public void Unpublish(DateTimeOffset? utcNow = null)
     {

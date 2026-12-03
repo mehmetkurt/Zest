@@ -338,6 +338,58 @@ a.zc-btn {
   @apply text-zest-navy underline;
 }
 
+.zc-toolbar-wrap {
+  @apply flex flex-col gap-2;
+}
+
+.zc-badge.is-error {
+  @apply bg-red-100 text-red-900;
+}
+
+.zc-btn-secondary.is-active {
+  @apply bg-zest-gold-soft/50 ring-zest-gold;
+}
+
+.zc-hydrate-error {
+  @apply m-0 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900;
+}
+
+.zc-revisions {
+  @apply rounded-lg border border-zest-line bg-zest-panel px-4 py-3;
+}
+
+.zc-revisions-head {
+  @apply mb-1 flex items-center justify-between gap-2;
+}
+
+.zc-revisions-title {
+  @apply m-0 text-sm font-semibold text-zest-navy;
+}
+
+.zc-revisions-hint {
+  @apply m-0 mb-3 text-xs text-zest-muted;
+}
+
+.zc-revisions-error {
+  @apply m-0 mb-2 text-sm text-red-800;
+}
+
+.zc-revisions-list {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+}
+
+.zc-revisions-item {
+  @apply flex flex-wrap items-center justify-between gap-3 rounded-md border border-zest-line bg-zest-surface/60 px-3 py-2;
+}
+
+.zc-revisions-item-meta {
+  @apply flex flex-wrap items-center gap-2 text-sm;
+}
+
+.zc-revisions-note {
+  @apply text-xs text-zest-ink/80;
+}
+
 @media (max-width: 1023px) {
   .zc-body,
   .zc-body.is-drawer-open {
