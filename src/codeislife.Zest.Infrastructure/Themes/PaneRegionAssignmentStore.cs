@@ -128,10 +128,16 @@ public sealed class PaneRegionAssignmentStore(
     private string RenderZoneWidgets(ZestThemeZone zone, IReadOnlyList<PaneAssignment> assignments)
     {
         var sb = new StringBuilder();
+        var isFloatingContact = string.Equals(
+            zone.Id,
+            "FloatingContact",
+            StringComparison.OrdinalIgnoreCase);
+
         var roleClass = zone.Role switch
         {
             ZestThemeZoneRole.Header => "zest-site-header",
             ZestThemeZoneRole.Footer => "zest-site-footer",
+            _ when isFloatingContact => "zest-pane zest-floating-contact",
             _ => "zest-pane"
         };
 
@@ -139,7 +145,24 @@ public sealed class PaneRegionAssignmentStore(
             .Append(roleClass)
             .Append("\" data-pane-id=\"")
             .Append(Encode(zone.Id))
-            .Append("\" data-pane-assigned=\"true\">\n");
+            .Append("\" data-pane-assigned=\"true\"");
+        if (isFloatingContact)
+        {
+            sb.Append(" data-floating-contact=\"true\" role=\"navigation\" aria-label=\"Hızlı iletişim\"");
+        }
+
+        sb.Append(">\n");
+
+        // FloatingContact: tel+WA chrome korunur; pane seed ek içerik olarak gelir.
+        if (isFloatingContact)
+        {
+            sb.Append(
+                """
+                  <a class="zest-floating-contact__slot zest-floating-contact__slot--tel" href="tel:" aria-label="Telefon ile ara">Ara</a>
+                  <a class="zest-floating-contact__slot zest-floating-contact__slot--wa" href="https://wa.me/" aria-label="WhatsApp ile yaz" rel="noopener noreferrer" target="_blank">WhatsApp</a>
+
+                """);
+        }
 
         foreach (var assignment in assignments)
         {

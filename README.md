@@ -61,7 +61,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Teklif kutusu** `/admin/forms/inbox` (DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK zorunlu checkbox); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif`; submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.0** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; Public live HTML; marketplace yok; Theme.Forge/base değil |
-| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + `recipes/baseline.zest.json` (Harbor aktif + home seed); Public `GET/POST /_zest/recipes`; kör auto-apply yok |
+| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + `recipes/baseline.zest.json` (Harbor + home) + **`recipes/usta-baseline.zest.json`** (UstaYapi + Header/Footer/FloatingContact panes + home/katalog/urun-ornek/iletisim/kvkk canvas stubs); `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/MigrationLedger; EnsureCreated yok |
@@ -84,7 +84,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 ├── codeislife.Zest.slnx
 ├── packages/zest-canvas/
 ├── recipes/
-│   └── baseline.zest.json        # örnek recipe (Harbor + home seed)
+│   ├── baseline.zest.json        # örnek recipe (Harbor + home seed)
+│   └── usta-baseline.zest.json   # UstaYapi + panes + canvas stubs (manuel run)
 └── src/
     ├── codeislife.Zest.Core/
     ├── codeislife.Zest.Core.Tests/
@@ -213,14 +214,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — trust-counters / project-gallery / faq widget’ları + Usta skin
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — trust/project/faq IN; cart / Usta recipe / marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `02` / `03` / `05` trust/project/faq notları
-- [x] **Module / theme / widget manifest** — `TrustCounters` / `ProjectGallery` / `Faq` **0.1.0**; CI pack **15**
+- [x] **README durum tablosu** — `usta-baseline` recipe (tema + panes + canvas stubs)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Usta recipe seed IN (M4/M5); SEO polish / marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `01` / `03` recipe `panes`+`pages` adımları
+- [x] **Module / theme / widget manifest** — dokunulmadı (Trust/Project/Faq **0.1.0**; CI pack **15**)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.0** + trust/project/faq FE registry
-- [x] **Breaking API / sözleşme** — yok (yeni widget tip id’leri coexist)
-- [x] **Solution hijyeni** — `/src/` solution-folder yok; `/Widgets/` + Trust/Project/Faq projeleri
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.0**)
+- [x] **Breaking API / sözleşme** — recipe step şeması genişledi (`panes` / `pages`); geriye uyumlu `baseline`
+- [x] **Solution hijyeni** — `/src/` solution-folder yok; `recipes/usta-baseline.zest.json`
 
 ## Notlar
 

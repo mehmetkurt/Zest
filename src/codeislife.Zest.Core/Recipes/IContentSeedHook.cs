@@ -5,5 +5,13 @@ namespace codeislife.Zest.Core.Recipes;
 /// </summary>
 public interface IContentSeedHook
 {
+    /// <summary>Minimal home seed (baseline geriye uyum).</summary>
     Task EnsureHomeAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Canvas stub sayfa upsert + publish. Var olan slug güncellenir (manuel recipe re-run).
+    /// </summary>
+    Task EnsurePageAsync(
+        ZestRecipePageSeed page,
+        CancellationToken cancellationToken = default);
 }

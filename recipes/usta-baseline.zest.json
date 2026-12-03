@@ -1,0 +1,197 @@
+{
+  "name": "usta-baseline",
+  "displayName": "Usta Yapı Baseline",
+  "version": "0.1.0",
+  "description": "Theme.UstaYapi aktif + Header/Footer pane seed + home/katalog/urun-ornek/iletisim/kvkk canvas stubs (hero/tiles/trust/faq/quote); FloatingContact tema chrome (tel+WA); manuel run — kör auto-apply yok; marketplace yok",
+  "steps": [
+    {
+      "name": "theme",
+      "themeId": "Zest.Theme.UstaYapi"
+    },
+    {
+      "name": "panes",
+      "assignments": [
+        {
+          "zoneId": "Header",
+          "widgetType": "text",
+          "configJson": "{\"text\":\"Usta Yapı · Ana sayfa · Ürünler · İletişim · Teklif Al\"}",
+          "sortOrder": 0
+        },
+        {
+          "zoneId": "Footer",
+          "widgetType": "text",
+          "configJson": "{\"text\":\"code is life · Zest · KVKK Aydınlatma · Teklif Al\"}",
+          "sortOrder": 0
+        },
+        {
+          "zoneId": "FloatingContact",
+          "widgetType": "text",
+          "configJson": "{\"text\":\"FloatingContact pane seed — tel + WhatsApp chrome tema fallback ile birlikte kullanılır\"}",
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "name": "content",
+      "pages": [
+        {
+          "slug": "home",
+          "title": "Ana Sayfa",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Usta Yapı Makine",
+                "headline": "Büyükbaş ve küçükbaş ahır ekipmanları",
+                "support": "Ölçüye göre imalat, yerinde montaj, Türkiye geneli sevkiyat.",
+                "ctaPrimaryLabel": "Teklif Al",
+                "ctaPrimaryHref": "/teklif",
+                "ctaSecondaryLabel": "Ürünleri Gör",
+                "ctaSecondaryHref": "/urunler"
+              }
+            },
+            {
+              "type": "category-tiles",
+              "config": {
+                "heading": "Kategoriler"
+              }
+            },
+            {
+              "type": "trust-counters",
+              "config": {}
+            },
+            {
+              "type": "project-gallery",
+              "config": {}
+            },
+            {
+              "type": "faq",
+              "config": {}
+            },
+            {
+              "type": "quote-form",
+              "config": {
+                "heading": "Teklif Al",
+                "lead": "İhtiyacınızı yazın; ekibimiz dönüş yapsın."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "katalog",
+          "title": "Katalog",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Katalog",
+                "headline": "Ahır ekipman kataloğu",
+                "support": "Büyükbaş ve küçükbaş ürün listesi — canvas stub; canlı katalog /urunler.",
+                "ctaPrimaryLabel": "Ürünlere Git",
+                "ctaPrimaryHref": "/urunler"
+              }
+            },
+            {
+              "type": "category-tiles",
+              "config": {
+                "heading": "Ürün grupları"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Canlı ürün listesi ve detay: /urunler · canvas stub SEO polish dışarıda."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "urun-ornek",
+          "title": "Örnek Ürün (canvas stub)",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Ürün",
+                "headline": "Örnek yemlik — canvas stub",
+                "support": "Gerçek katalog kaydı /urunler/ornek-yemlik adresinde.",
+                "ctaPrimaryLabel": "Teklif Al",
+                "ctaPrimaryHref": "/teklif?urun=ornek-yemlik",
+                "ctaSecondaryLabel": "Katalogda Aç",
+                "ctaSecondaryHref": "/urunler/ornek-yemlik"
+              }
+            },
+            {
+              "type": "faq",
+              "config": {
+                "heading": "Ürün SSS",
+                "lead": "Özel ölçü, sevkiyat ve montaj."
+              }
+            },
+            {
+              "type": "quote-form",
+              "config": {
+                "heading": "Bu ürün için teklif",
+                "productSlug": "ornek-yemlik",
+                "productTitle": "Örnek Yemlik"
+              }
+            }
+          ]
+        },
+        {
+          "slug": "iletisim",
+          "title": "İletişim",
+          "widgets": [
+            {
+              "type": "heading",
+              "config": {
+                "text": "İletişim"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Telefon ve WhatsApp için FloatingContact; teklif formu aşağıda veya /teklif."
+              }
+            },
+            {
+              "type": "quote-form",
+              "config": {
+                "heading": "Bize yazın",
+                "lead": "İletişim / teklif talebi."
+              }
+            },
+            {
+              "type": "faq",
+              "config": {}
+            }
+          ]
+        },
+        {
+          "slug": "kvkk",
+          "title": "KVKK Aydınlatma",
+          "widgets": [
+            {
+              "type": "heading",
+              "config": {
+                "text": "KVKK Aydınlatma"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Kişisel verileriniz teklif talebinizi yanıtlamak amacıyla işlenir. Bu canvas stub M13 kancasıdır; tam hukuki metin içerik olarak güncellenir. Form checkbox yerine geçen aydınlatma sayfasıdır."
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Form üzerinden ilettiğiniz ad, telefon, e-posta ve ürün notları yalnızca teklif sürecinde kullanılır; üçüncü taraflarla pazarlama amacıyla paylaşılmaz."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

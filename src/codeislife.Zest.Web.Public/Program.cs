@@ -134,7 +134,9 @@ app.MapGet("/_zest/recipes", (IZestRecipeCatalog catalog) =>
             {
                 name = s.Name,
                 themeId = s.ThemeId,
-                ensureHome = s.EnsureHome
+                ensureHome = s.EnsureHome,
+                assignmentCount = s.Assignments?.Count ?? 0,
+                pageCount = s.Pages?.Count ?? 0
             })
         })
     });
@@ -262,10 +264,20 @@ app.MapPost("/teklif", async (
 });
 
 app.MapGet("/kvkk", async (
+    IPagePublisher publisher,
+    IPublicLivePageRenderer pageRenderer,
     QuoteFormPublicHtmlRenderer quoteHtml,
     IZestTheme theme,
     CancellationToken cancellationToken) =>
 {
+    // Recipe canvas stub varsa onu kullan; yoksa sabit aydınlatma kancası (M13).
+    var live = await publisher.GetLiveBySlugAsync("kvkk", cancellationToken).ConfigureAwait(false);
+    if (live is not null)
+    {
+        var pageHtml = await pageRenderer.RenderAsync(live, theme, cancellationToken).ConfigureAwait(false);
+        return Results.Content(pageHtml, "text/html; charset=utf-8");
+    }
+
     var html = await quoteHtml.RenderKvkkPageAsync(theme, cancellationToken).ConfigureAwait(false);
     return Results.Content(html, "text/html; charset=utf-8");
 });
