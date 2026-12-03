@@ -6,8 +6,9 @@ namespace codeislife.Zest.Widget.CategoryTiles;
 
 /// <summary>
 /// Kategori mozaiği — <c>category-tiles</c> Public HTML (Büyükbaş/Küçükbaş varsayılan).
+/// Liste tekrarları encode-safe <c>itemsHtml</c> fragment (#each yok).
 /// </summary>
-public sealed class CategoryTilesWidgetStrategy : WidgetRenderingStrategyBase
+public sealed class CategoryTilesWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
     private static readonly Tile[] DefaultTiles =
     [
@@ -15,21 +16,47 @@ public sealed class CategoryTilesWidgetStrategy : WidgetRenderingStrategyBase
         new("Küçükbaş", "/urunler/kucukbas", "", "Küçükbaş ekipman")
     ];
 
-    public override string RenderHtml(string? configJson)
+    public CategoryTilesWidgetStrategy()
+        : this(null)
+    {
+    }
+
+    public CategoryTilesWidgetStrategy(IWidgetMarkupTemplateResolver? templates)
+        : base(templates)
+    {
+    }
+
+    protected override IReadOnlyDictionary<string, string> BuildTokens(string? configJson)
     {
         var heading = ReadString(configJson, "heading") ?? "Kategoriler";
         var tiles = ReadTiles(configJson);
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["heading"] = Encode(heading),
+            ["itemsHtml"] = BuildItemsHtml(tiles)
+        };
+    }
 
-        var sb = new StringBuilder();
-        sb.AppendLine(
-            """
+    protected override string RenderFallbackHtml(
+        IReadOnlyDictionary<string, string> tokens,
+        string? configJson)
+    {
+        var heading = tokens.GetValueOrDefault("heading") ?? string.Empty;
+        var itemsHtml = tokens.GetValueOrDefault("itemsHtml") ?? string.Empty;
+        return
+            $"""
                     <section class="zest-widget-category-tiles" aria-label="Kategoriler">
-            """);
-        sb.Append("                      <h2 class=\"zest-widget-category-tiles__heading\">")
-            .Append(Encode(heading))
-            .AppendLine("</h2>");
-        sb.AppendLine("""                      <ul class="zest-widget-category-tiles__grid">""");
+                      <h2 class="zest-widget-category-tiles__heading">{heading}</h2>
+                      <ul class="zest-widget-category-tiles__grid">
+            {itemsHtml}          </ul>
+                    </section>
 
+            """;
+    }
+
+    private static string BuildItemsHtml(IReadOnlyList<Tile> tiles)
+    {
+        var sb = new StringBuilder();
         for (var i = 0; i < tiles.Count; i++)
         {
             var tile = tiles[i];
@@ -52,12 +79,7 @@ public sealed class CategoryTilesWidgetStrategy : WidgetRenderingStrategyBase
                 """);
         }
 
-        sb.AppendLine(
-            """
-                      </ul>
-                    </section>
-            """);
-        return sb.ToString();
+        return sb.ToString().TrimEnd('\r', '\n');
     }
 
     private static IReadOnlyList<Tile> ReadTiles(string? configJson)
@@ -151,14 +173,6 @@ public sealed class CategoryTilesWidgetStrategy : WidgetRenderingStrategyBase
             return null;
         }
     }
-
-    private static string Encode(string value) =>
-        value
-            .Replace("&", "&amp;", StringComparison.Ordinal)
-            .Replace("<", "&lt;", StringComparison.Ordinal)
-            .Replace(">", "&gt;", StringComparison.Ordinal)
-            .Replace("\"", "&quot;", StringComparison.Ordinal)
-            .Replace("'", "&#39;", StringComparison.Ordinal);
 
     private readonly record struct Tile(string Title, string Href, string ImageSrc, string ImageAlt);
 }

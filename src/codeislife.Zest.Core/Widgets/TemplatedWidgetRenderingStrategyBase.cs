@@ -1,12 +1,14 @@
 using System.Net;
+using System.Reflection;
 
 namespace codeislife.Zest.Core.Widgets;
 
 /// <summary>
-/// Markup’ı gömülü şablondan (tema override → paket varsayılanı) üreten strategy tabanı.
+/// Markup’ı gömülü şablondan (tema override → paket/infra varsayılanı) üreten strategy tabanı.
 /// Config parse / token üretimi C#’ta kalır; HTML iskeleti şablonda. Temada iş mantığı yok.
+/// Builtin (çoklu strategy / tek assembly) ve tek-widget paketler bu tabanı kullanır.
 /// </summary>
-public abstract class TemplatedWidgetRenderingStrategyBase : WidgetRenderingStrategyBase
+public abstract class TemplatedWidgetRenderingStrategyBase : IWidgetRenderingStrategy
 {
     private readonly IWidgetMarkupTemplateResolver? _templates;
 
@@ -15,10 +17,14 @@ public abstract class TemplatedWidgetRenderingStrategyBase : WidgetRenderingStra
         _templates = templates;
     }
 
-    public sealed override string RenderHtml(string? configJson)
+    public abstract ZestWidgetManifest Manifest { get; }
+
+    public string WidgetType => Manifest.Id;
+
+    public string RenderHtml(string? configJson)
     {
         var tokens = BuildTokens(configJson);
-        var package = GetType().Assembly;
+        var package = TemplatePackageAssembly;
         var template = _templates?.Resolve(WidgetType, package)
                        ?? WidgetMarkupTemplateLoader.TryLoad(package, WidgetType);
 
@@ -32,7 +38,13 @@ public abstract class TemplatedWidgetRenderingStrategyBase : WidgetRenderingStra
     }
 
     /// <summary>
+    /// Şablonun arandığı paket/infra assembly (varsayılan: strategy tipi).
+    /// </summary>
+    protected virtual Assembly TemplatePackageAssembly => GetType().Assembly;
+
+    /// <summary>
     /// Config → HTML-encode edilmiş token sözlüğü (<c>{{key}}</c>).
+    /// Liste tekrarları için önceden üretilmiş encode-safe fragment (<c>itemsHtml</c>) kullanılabilir.
     /// </summary>
     protected abstract IReadOnlyDictionary<string, string> BuildTokens(string? configJson);
 
@@ -54,4 +66,21 @@ public abstract class TemplatedWidgetRenderingStrategyBase : WidgetRenderingStra
 
     /// <summary><see cref="WebUtility.HtmlEncode"/> ile aynı yüzey (test/kolaylık).</summary>
     protected static string EncodeWeb(string value) => WebUtility.HtmlEncode(value);
+}
+
+/// <summary>
+/// Tek-widget paketler (<c>codeislife.Zest.Widget.*</c>) — manifest assembly’deki
+/// <c>zest.widget.json</c>’dan yüklenir.
+/// </summary>
+public abstract class PackageTemplatedWidgetRenderingStrategyBase : TemplatedWidgetRenderingStrategyBase
+{
+    private readonly ZestWidgetManifest _manifest;
+
+    protected PackageTemplatedWidgetRenderingStrategyBase(IWidgetMarkupTemplateResolver? templates = null)
+        : base(templates)
+    {
+        _manifest = ZestWidgetManifestLoader.LoadFromAssembly(GetType().Assembly);
+    }
+
+    public sealed override ZestWidgetManifest Manifest => _manifest;
 }

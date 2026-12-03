@@ -6,7 +6,7 @@ namespace codeislife.Zest.Widget.Callout;
 /// <summary>
 /// Örnek widget paketi — <c>callout</c> Public HTML; markup şablon + tema override.
 /// </summary>
-public sealed class CalloutWidgetStrategy : TemplatedWidgetRenderingStrategyBase
+public sealed class CalloutWidgetStrategy : PackageTemplatedWidgetRenderingStrategyBase
 {
     public CalloutWidgetStrategy()
         : this(null)

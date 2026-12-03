@@ -22,5 +22,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Recipes\baseline.zest.json" />
     <EmbeddedResource Include="Recipes\usta-baseline.zest.json" />
+    <EmbeddedResource Include="templates/widgets/heading.html" LogicalName="zest.widget.templates.heading.html" />
+    <EmbeddedResource Include="templates/widgets/text.html" LogicalName="zest.widget.templates.text.html" />
+    <EmbeddedResource Include="templates/widgets/image.html" LogicalName="zest.widget.templates.image.html" />
   </ItemGroup>
 </Project>
