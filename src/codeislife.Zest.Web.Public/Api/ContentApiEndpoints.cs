@@ -212,6 +212,30 @@ public static class ContentApiEndpoints
                 })
             });
         });
+
+        api.MapGet("/articles", async (
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var articles = await catalog
+                .ListAsync(ZestCatalogAliases.Article, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            return Results.Json(articles.Select(ToCatalogApi));
+        });
+
+        api.MapGet("/articles/{slug}", async (
+            string slug,
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var article = await catalog
+                .GetBySlugAsync(ZestCatalogAliases.Article, slug, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            if (article is null)
+                return Results.NotFound();
+
+            return Results.Json(new { article = ToCatalogApi(article) });
+        });
     }
 
     private static object ToCatalogApi(CatalogEntryDocument entry) => new

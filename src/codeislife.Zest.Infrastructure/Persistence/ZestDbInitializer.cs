@@ -142,23 +142,8 @@ public sealed class ZestDbInitializer(
                 cancellationToken)
             .ConfigureAwait(false);
 
-        await EnsureContentTypeAsync(
-                repository,
-                ContentTypeDefinition.Create(
-                    alias: "article",
-                    name: "Makale",
-                    description: "Yapılandırılmış içerik iskeleti (JSON katalog alanları).",
-                    usesCanvas: false,
-                    isSystem: true,
-                    fields:
-                    [
-                        ContentTypeField.Create("title", "Başlık", ContentTypeFieldKind.Text, required: true, sortOrder: 1),
-                        ContentTypeField.Create("summary", "Özet", ContentTypeFieldKind.Text, required: false, sortOrder: 2),
-                        ContentTypeField.Create("body", "Gövde", ContentTypeFieldKind.RichText, required: true, sortOrder: 3)
-                    ]),
-                cancellationToken)
+        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.Article(), cancellationToken)
             .ConfigureAwait(false);
-
         await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.Product(), cancellationToken)
             .ConfigureAwait(false);
         await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.ProductCategory(), cancellationToken)
@@ -285,6 +270,42 @@ public sealed class ZestDbInitializer(
                         [ZestCatalogFieldKeys.GalleryJson] =
                             """[{"title":"Hat detayı","caption":"Özel ölçü","imageSrc":"","imageAlt":"Hat detayı","href":""}]""",
                         [ZestCatalogFieldKeys.SeoTitle] = "Örnek Kurulum B | Projeler",
+                        [ZestCatalogFieldKeys.SortOrder] = "20"
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.Article,
+                    title: "Örnek Makale",
+                    slug: "ornek-makale",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "Platform içerik örneği — özet.",
+                        [ZestCatalogFieldKeys.Body] =
+                            "Makale gövde metni. Full CPT yok; CatalogEntry + tip alanları.",
+                        [ZestCatalogFieldKeys.SeoTitle] = "Örnek Makale | Yazılar",
+                        [ZestCatalogFieldKeys.SeoDescription] = "Örnek makale SEO açıklaması.",
+                        [ZestCatalogFieldKeys.SortOrder] = "10"
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.Article,
+                    title: "İkinci Makale",
+                    slug: "ikinci-makale",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "İkinci örnek yazı.",
+                        [ZestCatalogFieldKeys.Body] = "Kısa gövde — liste sıralaması için.",
+                        [ZestCatalogFieldKeys.SeoTitle] = "İkinci Makale | Yazılar",
                         [ZestCatalogFieldKeys.SortOrder] = "20"
                     }),
                 cancellationToken)

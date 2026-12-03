@@ -47,7 +47,7 @@ public sealed class ContentTypeRegistryTests
 
         var seeded = await registry.ListAsync();
         Assert.Contains(seeded, t => t.Alias == "page" && t.UsesCanvas && t.IsSystem);
-        Assert.Contains(seeded, t => t.Alias == "article" && t.Fields.Count == 3 && t.IsSystem);
+        Assert.Contains(seeded, t => t.Alias == ZestCatalogAliases.Article && t.Fields.Count == 6 && t.IsSystem);
 
         Assert.Contains(seeded, t => t.Alias == ZestCatalogAliases.Product && t.IsSystem);
         Assert.Contains(seeded, t => t.Alias == ZestCatalogAliases.ProductCategory && t.IsSystem);

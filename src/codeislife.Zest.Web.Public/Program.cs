@@ -527,6 +527,56 @@ app.MapGet("/projeler/{slug}", async (
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
+// Yazılar — article CT liste/detay (full CPT yok; /{slug} DynamicPage ayrı kalır)
+app.MapGet("/yazi", async (
+    HttpRequest request,
+    ICatalogStore catalog,
+    ArticlePublicHtmlRenderer articleHtml,
+    IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
+    CancellationToken cancellationToken) =>
+{
+    var articles = await catalog
+        .ListAsync(ZestCatalogAliases.Article, publishedOnly: true, cancellationToken)
+        .ConfigureAwait(false);
+    var seo = seoComposer.ForArticleList(
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        siteName: siteContext.Current.Name);
+    var html = await articleHtml
+        .RenderListAsync(articles, theme, seo, cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
+app.MapGet("/yazi/{slug}", async (
+    HttpRequest request,
+    string slug,
+    ICatalogStore catalog,
+    ArticlePublicHtmlRenderer articleHtml,
+    IZestTheme theme,
+    IZestPublicSeoComposer seoComposer,
+    IZestSiteContext siteContext,
+    CancellationToken cancellationToken) =>
+{
+    var article = await catalog
+        .GetBySlugAsync(ZestCatalogAliases.Article, slug, publishedOnly: true, cancellationToken)
+        .ConfigureAwait(false);
+    if (article is null)
+        return Results.NotFound();
+
+    var seo = seoComposer.ForArticleDetail(
+        article,
+        theme,
+        ZestPublicUrl.GetPublicBaseUrl(request),
+        siteName: siteContext.Current.Name);
+    var html = await articleHtml
+        .RenderDetailAsync(article, theme, seo, cancellationToken)
+        .ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
 // Live DynamicPage + tema zone HTML + pane assignment — draft yok
 app.MapGet("/", async (
     HttpRequest request,
@@ -604,6 +654,7 @@ static bool IsReservedPublicPath(string slug) =>
     string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "projeler", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "yazi", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "teklif", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "robots.txt", StringComparison.OrdinalIgnoreCase) ||

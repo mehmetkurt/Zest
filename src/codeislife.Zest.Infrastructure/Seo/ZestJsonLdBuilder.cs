@@ -7,7 +7,7 @@ using codeislife.Zest.Core.Seo;
 namespace codeislife.Zest.Infrastructure.Seo;
 
 /// <summary>
-/// Public JSON-LD üretici — Organization/LocalBusiness, Product (+ Offer), BreadcrumbList.
+/// Public JSON-LD üretici — Organization/LocalBusiness, Product (+ Offer), Article, BreadcrumbList.
 /// Ham SSR script; JS-lazy yok.
 /// </summary>
 public static class ZestJsonLdBuilder
@@ -79,6 +79,41 @@ public static class ZestJsonLdBuilder
                 ["availability"] = "https://schema.org/InStock"
             };
         }
+
+        return node.ToJsonString(SerializeOptions);
+    }
+
+    public static string? Article(
+        CatalogEntryDocument article,
+        string publicBaseUrl,
+        string path,
+        string? description = null,
+        string? imageUrl = null)
+    {
+        ArgumentNullException.ThrowIfNull(article);
+
+        var url = ZestPublicUrl.Combine(publicBaseUrl, path);
+        var node = new JsonObject
+        {
+            ["@context"] = "https://schema.org",
+            ["@type"] = "Article",
+            ["headline"] = article.Title,
+            ["url"] = url
+        };
+
+        if (!string.IsNullOrWhiteSpace(description))
+            node["description"] = description.Trim();
+
+        var absoluteImage = string.IsNullOrWhiteSpace(imageUrl)
+            ? null
+            : ZestPublicUrl.ToAbsolute(publicBaseUrl, imageUrl);
+        if (!string.IsNullOrWhiteSpace(absoluteImage))
+            node["image"] = absoluteImage;
+
+        if (article.CreatedAtUtc != default)
+            node["datePublished"] = article.CreatedAtUtc.UtcDateTime.ToString("o", CultureInfo.InvariantCulture);
+        if (article.UpdatedAtUtc != default)
+            node["dateModified"] = article.UpdatedAtUtc.UtcDateTime.ToString("o", CultureInfo.InvariantCulture);
 
         return node.ToJsonString(SerializeOptions);
     }

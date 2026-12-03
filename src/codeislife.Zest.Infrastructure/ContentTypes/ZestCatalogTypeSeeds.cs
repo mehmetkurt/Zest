@@ -64,4 +64,20 @@ public static class ZestCatalogTypeSeeds
             ContentTypeField.Create(ZestCatalogFieldKeys.SeoDescription, "SEO açıklama", ContentTypeFieldKind.Text, required: false, sortOrder: 7),
             ContentTypeField.Create(ZestCatalogFieldKeys.SortOrder, "Sıra", ContentTypeFieldKind.Number, required: false, sortOrder: 8)
         ]);
+
+    public static ContentTypeDefinition Article() => ContentTypeDefinition.Create(
+        alias: ZestCatalogAliases.Article,
+        name: "Makale",
+        description: "İçerik makalesi — özet/gövde, kapak, SEO; Public /yazi; full CPT yok.",
+        usesCanvas: false,
+        isSystem: true,
+        fields:
+        [
+            ContentTypeField.Create(ZestCatalogFieldKeys.Summary, "Özet", ContentTypeFieldKind.Text, required: false, sortOrder: 1),
+            ContentTypeField.Create(ZestCatalogFieldKeys.Body, "Gövde", ContentTypeFieldKind.RichText, required: true, sortOrder: 2),
+            ContentTypeField.Create(ZestCatalogFieldKeys.Image, "Kapak görseli", ContentTypeFieldKind.Media, required: false, sortOrder: 3),
+            ContentTypeField.Create(ZestCatalogFieldKeys.SeoTitle, "SEO başlık", ContentTypeFieldKind.Text, required: false, sortOrder: 4),
+            ContentTypeField.Create(ZestCatalogFieldKeys.SeoDescription, "SEO açıklama", ContentTypeFieldKind.Text, required: false, sortOrder: 5),
+            ContentTypeField.Create(ZestCatalogFieldKeys.SortOrder, "Sıra", ContentTypeFieldKind.Number, required: false, sortOrder: 6)
+        ]);
 }
