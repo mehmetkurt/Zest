@@ -240,15 +240,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — canvas pattern set (Phase 8 madde 14)
-- [x] **Context `docs/zest-phase-8.md`** — madde 14
-- [x] **Context `docs/zest-platform-operator-runbook.md`** — patterns
+- [x] **README durum tablosu** — Phase 8 COMPLETE (test/docs borcu)
+- [x] **Context `docs/zest-phase-8.md`** — madde 15 · COMPLETE
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — Notify / OIDC / footer chrome
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (6 kalıp + contribution)
-- [x] **Breaking API / sözleşme** — additive patterns + `IZestCanvasPatternCatalog`; marketplace OUT
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)
+- [x] **Breaking API / sözleşme** — yok (smoke/docs only)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 8** — handoff `internal/phase-8-canvas-patterns.md`
+- [x] **Context Phase 8** — handoff `internal/phase-8-test-docs.md` · agent-rules `02`/`04`
 
 ## Notlar
 
