@@ -1,0 +1,8 @@
+{
+  "id": "Zest.Forms",
+  "name": "Forms",
+  "version": "0.1.0",
+  "requiresZest": ">=0.1.0",
+  "dependencies": [],
+  "description": "Formlar (MVP stub)"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@codeislife/zest-canvas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zest canvas designer island (MVP stub — React 19 + Vite sonraki faz)",
+  "license": "UNLICENSED"
+}

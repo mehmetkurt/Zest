@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
+  </ItemGroup>
+</Project>
