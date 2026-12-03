@@ -26,6 +26,9 @@ public sealed class ZestSettingsTests
         Assert.Equal(2, settings.GetWidgetArray("product-grid", "products").Count);
         Assert.Equal("Teknik özellikler", settings.GetWidgetString("spec-list", "heading"));
         Assert.Equal(3, settings.GetWidgetArray("spec-list", "specs").Count);
+        Assert.Equal("Zest", settings.GetChromeString("brand"));
+        Assert.True(settings.GetHeaderNav().Count >= 3);
+        Assert.True(settings.GetDisclosureBand().Enabled);
     }
 
     [Fact]

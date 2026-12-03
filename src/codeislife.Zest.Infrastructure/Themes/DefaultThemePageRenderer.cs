@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using codeislife.Zest.Core.Seo;
+using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Seo;
 
@@ -8,18 +9,23 @@ namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
 /// Basit HTML layout renderer — zone’ları semantic section olarak basar + SEO head meta +
-/// JSON-LD SSR + breadcrumb chrome.
+/// JSON-LD SSR + breadcrumb chrome + opsiyonel KVKK disclosure band.
 /// </summary>
 public sealed class DefaultThemePageRenderer : IThemePageRenderer
 {
+    private static readonly Lazy<IZestSettings> EmbeddedSettings =
+        new(() => ZestSettingsLoader.LoadEmbedded());
+
     public string Render(
         IZestTheme theme,
         IReadOnlyDictionary<string, string> zoneHtml,
         string? documentTitle = null,
-        ZestSeoMeta? seo = null)
+        ZestSeoMeta? seo = null,
+        IZestSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(zoneHtml);
+        settings ??= EmbeddedSettings.Value;
 
         var manifest = theme.Manifest;
         var title = !string.IsNullOrWhiteSpace(seo?.Title)
@@ -92,6 +98,8 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
             sb.Append("  </section>\n");
         }
 
+        AppendDisclosureBand(sb, settings.GetDisclosureBand());
+
         foreach (var asset in manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Js))
         {
             sb.Append("  <script src=\"")
@@ -101,6 +109,42 @@ public sealed class DefaultThemePageRenderer : IThemePageRenderer
 
         sb.Append("</body>\n</html>\n");
         return sb.ToString();
+    }
+
+    private static void AppendDisclosureBand(StringBuilder sb, ZestDisclosureBandSettings band)
+    {
+        if (!band.Enabled || string.IsNullOrWhiteSpace(band.Text))
+            return;
+
+        sb.Append("  <aside class=\"zest-disclosure-band\" data-disclosure-band=\"true\" role=\"note\" aria-label=\"Aydınlatma\" hidden>\n");
+        sb.Append("    <p class=\"zest-disclosure-band__text\">");
+        sb.Append(Encode(band.Text));
+        if (!string.IsNullOrWhiteSpace(band.LinkHref) && !string.IsNullOrWhiteSpace(band.LinkLabel))
+        {
+            sb.Append(" <a href=\"")
+                .Append(Encode(band.LinkHref))
+                .Append("\">")
+                .Append(Encode(band.LinkLabel))
+                .Append("</a>");
+        }
+
+        sb.Append("</p>\n");
+        sb.Append("    <button type=\"button\" class=\"zest-disclosure-band__dismiss\" data-disclosure-dismiss=\"true\">Tamam</button>\n");
+        sb.Append("  </aside>\n");
+        sb.Append("  <script>\n");
+        sb.Append("  (function () {\n");
+        sb.Append("    var key = \"zest.disclosure.dismissed\";\n");
+        sb.Append("    var band = document.querySelector(\"[data-disclosure-band]\");\n");
+        sb.Append("    if (!band) return;\n");
+        sb.Append("    try { if (localStorage.getItem(key) === \"1\") return; } catch (e) {}\n");
+        sb.Append("    band.hidden = false;\n");
+        sb.Append("    var btn = band.querySelector(\"[data-disclosure-dismiss]\");\n");
+        sb.Append("    if (btn) btn.addEventListener(\"click\", function () {\n");
+        sb.Append("      band.hidden = true;\n");
+        sb.Append("      try { localStorage.setItem(key, \"1\"); } catch (e) {}\n");
+        sb.Append("    });\n");
+        sb.Append("  })();\n");
+        sb.Append("  </script>\n");
     }
 
     private static void AppendSeoMeta(StringBuilder sb, ZestSeoMeta? seo, string title, string siteName)

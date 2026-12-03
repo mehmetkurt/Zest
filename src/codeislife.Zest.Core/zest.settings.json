@@ -1,5 +1,21 @@
 {
   "version": "0.1.0",
+  "chrome": {
+    "brand": "Zest",
+    "headerNav": [
+      { "label": "Ana sayfa", "href": "/", "enabled": true },
+      { "label": "Ürünler", "href": "/urunler", "enabled": true },
+      { "label": "Kategori 1", "href": "/urunler?kategori=kategori-1", "enabled": false },
+      { "label": "Kategori 2", "href": "/urunler?kategori=kategori-2", "enabled": false },
+      { "label": "Teklif", "href": "/teklif", "enabled": true }
+    ],
+    "disclosureBand": {
+      "enabled": true,
+      "text": "Bu sitede teklif formları için kişisel veri işlenir.",
+      "linkLabel": "KVKK aydınlatma",
+      "linkHref": "/kvkk"
+    }
+  },
   "widgets": {
     "heading": {
       "text": "Yeni başlık"

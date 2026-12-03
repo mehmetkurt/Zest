@@ -53,6 +53,10 @@ public static class ZestSettingsLoader
                 widgets[prop.Name] = prop.Value.Clone();
         }
 
-        return new ZestSettingsDocument(version, widgets);
+        JsonElement? chrome = null;
+        if (root.TryGetProperty("chrome", out var chromeEl) && chromeEl.ValueKind == JsonValueKind.Object)
+            chrome = chromeEl.Clone();
+
+        return new ZestSettingsDocument(version, widgets, chrome);
     }
 }

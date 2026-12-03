@@ -116,6 +116,45 @@ button:focus-visible {
   margin: 0 0 0.75rem;
 }
 
+.zest-disclosure-band {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--zest-line);
+  background: color-mix(in srgb, var(--zest-paper, #f7f8fa) 90%, #1e3a5f);
+  color: var(--zest-ink, #1a1f2c);
+  font-size: 0.9rem;
+}
+
+.zest-disclosure-band[hidden] {
+  display: none !important;
+}
+
+.zest-disclosure-band__text {
+  margin: 0;
+  flex: 1 1 16rem;
+  line-height: 1.45;
+}
+
+.zest-disclosure-band__dismiss {
+  flex: 0 0 auto;
+  border: 1px solid var(--zest-line);
+  border-radius: 0.35rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+}
+
 .zest-zone--footer {
   padding: 1.25rem 0 2rem;
   border-top: 1px solid var(--zest-line);

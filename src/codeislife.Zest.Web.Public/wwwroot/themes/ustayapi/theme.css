@@ -271,6 +271,50 @@ button:focus-visible,
   outline: none;
 }
 
+.zest-disclosure-band {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--zest-line);
+  background: color-mix(in srgb, var(--zest-charcoal) 92%, black);
+  color: var(--zest-metal);
+  font-size: 0.9rem;
+}
+
+.zest-disclosure-band[hidden] {
+  display: none !important;
+}
+
+.zest-disclosure-band__text {
+  margin: 0;
+  flex: 1 1 16rem;
+  line-height: 1.45;
+}
+
+.zest-disclosure-band__text a {
+  color: var(--zest-accent);
+  font-weight: 600;
+}
+
+.zest-disclosure-band__dismiss {
+  flex: 0 0 auto;
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-sm);
+  background: var(--zest-steel);
+  color: var(--zest-white);
+  font: inherit;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+}
+
 .zest-catalog-header,
 .zest-catalog-detail-header {
   margin-bottom: var(--zest-space-5);
