@@ -37,53 +37,93 @@
         </div>
     </div>
 
-    <ul class="zest-media-grid" data-zest-media-grid>
-        @if (Model.Count == 0)
-        {
-            <li class="zest-media-empty" data-zest-media-empty>Henüz medya yok. Bir dosya yükleyin.</li>
-        }
-        else
-        {
-            foreach (var asset in Model)
-            {
-                <li class="zest-media-card"
-                    data-media-id="@asset.Id"
-                    data-media-name="@asset.FileName"
-                    data-media-type="@asset.ContentType"
-                    data-media-url="@asset.ContentUrl"
-                    data-media-thumb="@asset.ThumbUrl">
-                    <div class="zest-media-thumb">
-                        @if (asset.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+    @if (Model.Count == 0)
+    {
+        ViewData["EmptyTitle"] = "Henüz medya yok";
+        ViewData["EmptyBody"] = "Bir dosya yükleyin; ImageSharp WebP thumb/medium varyantları otomatik üretilir.";
+        <partial name="_EmptyState" />
+        <ul class="zest-media-grid" data-zest-media-grid hidden></ul>
+    }
+    else
+    {
+        <div class="zest-dt" data-zest-datatable data-page-size="12">
+            <div class="zest-dt-toolbar">
+                <label class="zest-dt-search">
+                    Ara
+                    <input type="search" data-zest-dt-search placeholder="Dosya adı, tip…" />
+                </label>
+                <label class="zest-dt-filter">
+                    Tip
+                    <select data-zest-dt-filter="kind">
+                        <option value="">Tümü</option>
+                        <option value="image">Görsel</option>
+                        <option value="file">Dosya</option>
+                    </select>
+                </label>
+                <label class="zest-dt-page-size">
+                    Sayfa boyutu
+                    <select data-zest-dt-page-size>
+                        <option value="12">12</option>
+                        <option value="24">24</option>
+                        <option value="48">48</option>
+                    </select>
+                </label>
+            </div>
+
+            <ul class="zest-media-grid" data-zest-media-grid data-zest-dt-body>
+                @foreach (var asset in Model)
+                {
+                    var kind = asset.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ? "image" : "file";
+                    <li class="zest-media-card"
+                        data-zest-dt-row
+                        data-media-id="@asset.Id"
+                        data-media-name="@asset.FileName"
+                        data-media-type="@asset.ContentType"
+                        data-media-url="@asset.ContentUrl"
+                        data-media-thumb="@asset.ThumbUrl"
+                        data-search="@asset.FileName @asset.ContentType @kind">
+                        <span class="zest-sr-only" data-zest-dt-col="name" data-value="@asset.FileName">@asset.FileName</span>
+                        <span class="zest-sr-only" data-zest-dt-col="kind" data-value="@kind">@kind</span>
+                        <span class="zest-sr-only" data-zest-dt-col="size" data-value="@asset.SizeBytes">@asset.SizeBytes</span>
+                        <div class="zest-media-thumb">
+                            @if (kind == "image")
+                            {
+                                <img src="@asset.ThumbUrl" alt="@(asset.AltText ?? asset.FileName)" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="zest-media-file-icon" aria-hidden="true">DOC</span>
+                            }
+                        </div>
+                        <div class="zest-media-meta">
+                            <strong class="zest-media-name">@asset.FileName</strong>
+                            <span class="zest-media-size">@FormatSize(asset.SizeBytes)</span>
+                        </div>
+                        @if (kind == "image")
                         {
-                            <img src="@asset.ThumbUrl" alt="@(asset.AltText ?? asset.FileName)" loading="lazy" />
+                            <button type="button"
+                                    class="zest-btn zest-media-regenerate"
+                                    data-zest-media-regenerate="@asset.Id"
+                                    title="WebP varyantlarını yenile">
+                                Yenile
+                            </button>
                         }
-                        else
-                        {
-                            <span class="zest-media-file-icon" aria-hidden="true">DOC</span>
-                        }
-                    </div>
-                    <div class="zest-media-meta">
-                        <strong class="zest-media-name">@asset.FileName</strong>
-                        <span class="zest-media-size">@FormatSize(asset.SizeBytes)</span>
-                    </div>
-                    @if (asset.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-                    {
                         <button type="button"
-                                class="zest-btn zest-media-regenerate"
-                                data-zest-media-regenerate="@asset.Id"
-                                title="WebP varyantlarını yenile">
-                            Yenile
+                                class="zest-btn zest-btn-danger zest-media-delete"
+                                data-zest-media-delete="@asset.Id">
+                            Sil
                         </button>
-                    }
-                    <button type="button"
-                            class="zest-btn zest-btn-danger zest-media-delete"
-                            data-zest-media-delete="@asset.Id">
-                        Sil
-                    </button>
-                </li>
-            }
-        }
-    </ul>
+                    </li>
+                }
+            </ul>
+
+            <p class="zest-empty zest-dt-empty" data-zest-dt-empty hidden>Eşleşen medya yok.</p>
+            <div class="zest-dt-footer">
+                <p class="zest-dt-info" data-zest-dt-info></p>
+                <div class="zest-dt-pager" data-zest-dt-pager></div>
+            </div>
+        </div>
+    }
 </section>
 
 <dialog class="zest-media-dialog" data-zest-media-dialog>

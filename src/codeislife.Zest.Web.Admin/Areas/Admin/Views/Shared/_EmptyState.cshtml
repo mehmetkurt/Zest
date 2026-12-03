@@ -1,0 +1,8 @@
+@{
+    var title = ViewData["EmptyTitle"] as string ?? "Henüz kayıt yok";
+    var body = ViewData["EmptyBody"] as string ?? "Yukarıdaki formdan yeni bir kayıt oluşturabilirsiniz.";
+}
+<div class="zest-empty" role="status">
+    <p class="zest-empty-title">@title</p>
+    <p class="zest-empty-body">@body</p>
+</div>

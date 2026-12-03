@@ -1,0 +1,29 @@
+// Zest Admin shell — SCSS design system + Tailwind utilities
+@import "./catalog/index";
+@import "tailwindcss";
+
+// Bridge catalog → Tailwind v4 theme (utilities may remain; ownership = SCSS)
+@theme {
+  --font-sans: var(--zest-font-sans);
+  --color-zest-navy: var(--zest-color-navy);
+  --color-zest-navy-soft: var(--zest-color-navy-soft);
+  --color-zest-gold: var(--zest-color-gold);
+  --color-zest-gold-soft: var(--zest-color-gold-soft);
+  --color-zest-ink: var(--zest-color-ink);
+  --color-zest-muted: var(--zest-color-muted);
+  --color-zest-surface: var(--zest-color-surface);
+  --color-zest-panel: var(--zest-color-panel);
+  --color-zest-line: var(--zest-color-line);
+}
+
+@import "./components/base";
+@import "./components/shell";
+@import "./components/buttons";
+@import "./components/forms";
+@import "./components/empty";
+@import "./components/datatable";
+@import "./components/pages";
+@import "./components/media";
+@import "./components/forms-admin";
+@import "./components/updates";
+@import "./components/login";

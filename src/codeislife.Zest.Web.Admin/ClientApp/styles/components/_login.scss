@@ -1,0 +1,88 @@
+.zest-login-page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse at top,
+    var(--zest-color-navy-soft) 0%,
+    var(--zest-color-navy) 55%,
+    var(--zest-color-navy-deep) 100%
+  );
+  padding: 2.5rem 1rem;
+}
+
+.zest-login {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.zest-login-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-5);
+  border: 1px solid var(--zest-color-white-10);
+  border-radius: var(--zest-radius-xl);
+  background: var(--zest-color-panel);
+  padding: var(--zest-space-8);
+  box-shadow: var(--zest-shadow-dialog);
+}
+
+.zest-login-brand {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--zest-color-navy);
+}
+
+.zest-login-sub {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--zest-color-muted);
+}
+
+.zest-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-4);
+}
+
+.zest-login-submit {
+  width: 100%;
+}
+
+.zest-login-hint {
+  border: 1px dashed var(--zest-color-line);
+  border-radius: var(--zest-radius-lg);
+  background: var(--zest-color-surface);
+  padding: var(--zest-space-3) var(--zest-space-4);
+  font-size: 0.875rem;
+  color: var(--zest-color-muted);
+}
+
+.zest-login-hint-title {
+  margin: 0 0 var(--zest-space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--zest-color-navy);
+}
+
+.zest-login-hint ul {
+  margin: 0;
+  list-style: disc;
+  padding-left: var(--zest-space-5);
+}
+
+.zest-login-hint ul li + li {
+  margin-top: var(--zest-space-1);
+}
+
+.zest-login-actions {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zest-space-3);
+}

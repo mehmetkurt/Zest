@@ -1,0 +1,68 @@
+html {
+  height: 100%;
+}
+
+body.zest-admin {
+  margin: 0;
+  min-height: 100%;
+  background: var(--zest-color-surface);
+  font-family: var(--zest-font-sans);
+  color: var(--zest-color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+code {
+  border-radius: var(--zest-radius-sm);
+  background: var(--zest-color-gold-soft-40);
+  padding: 0.125rem 0.25rem;
+  font-size: 0.9em;
+}
+
+.zest-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.zest-lead {
+  margin: 0;
+  max-width: 42rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--zest-color-ink);
+}
+
+.zest-meta {
+  margin-top: var(--zest-space-4);
+  font-size: 0.875rem;
+  color: var(--zest-color-muted);
+}
+
+.zest-section-title {
+  margin: 0 0 var(--zest-space-3);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--zest-color-navy);
+}
+
+.zest-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-4);
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-lg);
+  background: var(--zest-color-panel);
+  padding: var(--zest-space-5);
+}
+
+.zest-list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-4);
+}
