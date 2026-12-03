@@ -4,6 +4,10 @@
     <Project Path="src/Modules/codeislife.Zest.Modules.Forms/codeislife.Zest.Modules.Forms.csproj" />
     <Project Path="src/Modules/codeislife.Zest.Modules.Media/codeislife.Zest.Modules.Media.csproj" />
   </Folder>
+  <Folder Name="/Themes/">
+    <Project Path="src/Themes/codeislife.Zest.Theme.Default/codeislife.Zest.Theme.Default.csproj" />
+    <Project Path="src/Themes/codeislife.Zest.Theme.Harbor/codeislife.Zest.Theme.Harbor.csproj" />
+  </Folder>
   <Folder Name="/Widgets/">
     <Project Path="src/Widgets/codeislife.Zest.Widget.Callout/codeislife.Zest.Widget.Callout.csproj" />
   </Folder>

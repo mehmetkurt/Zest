@@ -1,9 +1,9 @@
 using codeislife.Zest.Core.Themes;
 
-namespace codeislife.Zest.Infrastructure.Themes;
+namespace codeislife.Zest.Theme.Default;
 
 /// <summary>
-/// Varsayılan tema — gömülü <c>zest.theme.json</c>; Header / Content / Footer + Sidebar pane.
+/// Varsayılan tema paketi — gömülü <c>zest.theme.json</c>; Header / Content / Footer + Sidebar pane.
 /// </summary>
 public sealed class DefaultZestTheme : IZestTheme
 {

@@ -1,0 +1,16 @@
+{
+  "name": "baseline",
+  "displayName": "Baseline",
+  "version": "0.1.0",
+  "description": "Örnek recipe — Harbor temasını aktifleştirir ve home seed bayrağını işaretler; marketplace yok",
+  "steps": [
+    {
+      "name": "theme",
+      "themeId": "Zest.Theme.Harbor"
+    },
+    {
+      "name": "content",
+      "ensureHome": true
+    }
+  ]
+}

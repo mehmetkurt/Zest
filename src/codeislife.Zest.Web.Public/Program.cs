@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Localization;
+using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
@@ -9,14 +10,25 @@ using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Contents.Persistence;
+using codeislife.Zest.Modules.Contents.Recipes;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
+using codeislife.Zest.Theme.Default;
+using codeislife.Zest.Theme.Harbor;
 using codeislife.Zest.Web.Public.Api;
 using codeislife.Zest.Widget.Callout;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddZestInfrastructure(builder.Configuration);
+builder.Services.AddZestThemesFromAssemblies(
+    typeof(DefaultZestTheme).Assembly,
+    typeof(HarborZestTheme).Assembly);
+builder.Services.Configure<ZestRecipeOptions>(options =>
+{
+    options.RootPath ??= Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "recipes"));
+});
+builder.Services.AddSingleton<IContentSeedHook, ContentsContentSeedHook>();
 builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
@@ -78,8 +90,45 @@ app.MapGet("/_zest/theme", async (
             widgetType = a.WidgetType,
             sortOrder = a.SortOrder
         }),
-        themes = registry.Themes.Select(t => t.Manifest.Id)
+        themes = registry.Themes.Select(t => new
+        {
+            id = t.Manifest.Id,
+            name = t.Manifest.Name,
+            version = t.Manifest.Version
+        })
     });
+});
+
+// Teşhis — recipe katalog (marketplace yok; kör auto-apply yok)
+app.MapGet("/_zest/recipes", (IZestRecipeCatalog catalog) =>
+{
+    return Results.Json(new
+    {
+        recipes = catalog.Recipes.Select(r => new
+        {
+            name = r.Manifest.Name,
+            displayName = r.Manifest.DisplayName,
+            version = r.Manifest.Version,
+            description = r.Manifest.Description,
+            steps = r.Manifest.Steps.Select(s => new
+            {
+                name = s.Name,
+                themeId = s.ThemeId,
+                ensureHome = s.EnsureHome
+            })
+        })
+    });
+});
+
+app.MapPost("/_zest/recipes/{name}/run", async (
+    string name,
+    IZestRecipeExecutor executor,
+    CancellationToken cancellationToken) =>
+{
+    var result = await executor.ExecuteAsync(name, cancellationToken).ConfigureAwait(false);
+    return result.Succeeded
+        ? Results.Json(result)
+        : Results.Json(result, statusCode: StatusCodes.Status400BadRequest);
 });
 
 // Teşhis — site + culture context (multi-tenant shell / i18n marketplace yok)
