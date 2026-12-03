@@ -827,6 +827,7 @@ public static class AdminApiEndpoints
         {
             var org = zestSettings.GetOrganization();
             var band = zestSettings.GetDisclosureBand();
+            var fab = zestSettings.GetFloatingContact();
             return Results.Json(new
             {
                 brand = zestSettings.GetChromeString("brand"),
@@ -857,6 +858,14 @@ public static class AdminApiEndpoints
                     text = band.Text,
                     linkLabel = band.LinkLabel,
                     linkHref = band.LinkHref
+                },
+                floatingContact = new
+                {
+                    enabled = fab.Enabled,
+                    ariaLabel = fab.AriaLabel,
+                    tel = new { enabled = fab.Tel.Enabled, href = fab.Tel.Href, label = fab.Tel.Label, ariaLabel = fab.Tel.AriaLabel },
+                    whatsApp = new { enabled = fab.WhatsApp.Enabled, href = fab.WhatsApp.Href, label = fab.WhatsApp.Label, ariaLabel = fab.WhatsApp.AriaLabel },
+                    mailto = new { enabled = fab.Mailto.Enabled, href = fab.Mailto.Href, label = fab.Mailto.Label, ariaLabel = fab.Mailto.AriaLabel }
                 }
             });
         });
@@ -914,6 +923,18 @@ public static class AdminApiEndpoints
                                      .Select(s => s.Trim())
                                      .ToList()
                                  ?? []
+                    },
+                FloatingContact = request.FloatingContact is null
+                    ? null
+                    : new ZestFloatingContactSettings
+                    {
+                        Enabled = request.FloatingContact.Enabled,
+                        AriaLabel = string.IsNullOrWhiteSpace(request.FloatingContact.AriaLabel)
+                            ? "Hızlı iletişim"
+                            : request.FloatingContact.AriaLabel.Trim(),
+                        Tel = ToFloatingSlot(request.FloatingContact.Tel, true, "tel:", "Ara", "Telefon ile ara"),
+                        WhatsApp = ToFloatingSlot(request.FloatingContact.WhatsApp, true, "https://wa.me/", "WhatsApp", "WhatsApp ile yaz"),
+                        Mailto = ToFloatingSlot(request.FloatingContact.Mailto, false, "mailto:", "E-posta", "E-posta gönder")
                     }
             };
 
@@ -921,6 +942,28 @@ public static class AdminApiEndpoints
             return Results.Json(new { ok = true });
         });
     }
+
+    private static ZestFloatingContactSlot ToFloatingSlot(
+        SiteFloatingSlotRequest? slot,
+        bool defaultEnabled,
+        string defaultHref,
+        string defaultLabel,
+        string defaultAria) =>
+        slot is null
+            ? new ZestFloatingContactSlot
+            {
+                Enabled = defaultEnabled,
+                Href = defaultHref,
+                Label = defaultLabel,
+                AriaLabel = defaultAria
+            }
+            : new ZestFloatingContactSlot
+            {
+                Enabled = slot.Enabled,
+                Href = string.IsNullOrWhiteSpace(slot.Href) ? defaultHref : slot.Href.Trim(),
+                Label = string.IsNullOrWhiteSpace(slot.Label) ? defaultLabel : slot.Label.Trim(),
+                AriaLabel = string.IsNullOrWhiteSpace(slot.AriaLabel) ? defaultAria : slot.AriaLabel.Trim()
+            };
 
     private static string? EmptyToNull(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -1036,7 +1079,8 @@ public static class AdminApiEndpoints
         string? Brand,
         SiteOrganizationRequest? Organization,
         IReadOnlyList<SiteNavItemRequest>? HeaderNav,
-        SiteDisclosureRequest? DisclosureBand);
+        SiteDisclosureRequest? DisclosureBand,
+        SiteFloatingContactRequest? FloatingContact);
 
     private sealed record SiteOrganizationRequest(
         string? Name,
@@ -1061,6 +1105,19 @@ public static class AdminApiEndpoints
         string? Text,
         string? LinkLabel,
         string? LinkHref);
+
+    private sealed record SiteFloatingContactRequest(
+        bool Enabled,
+        string? AriaLabel,
+        SiteFloatingSlotRequest? Tel,
+        SiteFloatingSlotRequest? WhatsApp,
+        SiteFloatingSlotRequest? Mailto);
+
+    private sealed record SiteFloatingSlotRequest(
+        bool Enabled,
+        string? Href,
+        string? Label,
+        string? AriaLabel);
 
     private sealed record CreateAdminUserRequest(
         string? UserName,

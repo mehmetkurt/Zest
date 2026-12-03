@@ -31,4 +31,7 @@ public interface IZestSettings
 
     /// <summary>Organization / LocalBusiness — JSON-LD ve site kimliği kaynağı.</summary>
     ZestOrganizationSettings GetOrganization();
+
+    /// <summary>Sticky / floating iletişim chrome (tel / WA / mailto).</summary>
+    ZestFloatingContactSettings GetFloatingContact();
 }

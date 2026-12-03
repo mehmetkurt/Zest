@@ -149,6 +149,73 @@
             </label>
         </div>
 
+        <h2 class="zest-forms-section-title">Floating contact</h2>
+        <p class="zest-meta">
+            Sticky tel / WhatsApp / mailto. Boş <code>tel:</code> / <code>wa.me/</code> Organization telefonundan dolar.
+            Pane assignment <code>FloatingContact</code> zone’unu override eder; skin child theme’de.
+        </p>
+        <div class="zest-forms-grid">
+            <label class="zest-field zest-field-check">
+                <input type="checkbox" name="floatingEnabled" value="true" checked="@Model.FloatingEnabled" />
+                <span>Floating contact açık</span>
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Aria label</span>
+                <input type="text" name="floatingAriaLabel" value="@Model.FloatingAriaLabel" />
+            </label>
+
+            <label class="zest-field zest-field-check">
+                <input type="checkbox" name="floatingTelEnabled" value="true" checked="@Model.FloatingTelEnabled" />
+                <span>Tel slot</span>
+            </label>
+            <label class="zest-field">
+                <span>Tel href</span>
+                <input type="text" name="floatingTelHref" value="@Model.FloatingTelHref" placeholder="tel:+90…" />
+            </label>
+            <label class="zest-field">
+                <span>Tel etiket</span>
+                <input type="text" name="floatingTelLabel" value="@Model.FloatingTelLabel" />
+            </label>
+            <label class="zest-field">
+                <span>Tel aria</span>
+                <input type="text" name="floatingTelAria" value="@Model.FloatingTelAria" />
+            </label>
+
+            <label class="zest-field zest-field-check">
+                <input type="checkbox" name="floatingWaEnabled" value="true" checked="@Model.FloatingWaEnabled" />
+                <span>WhatsApp slot</span>
+            </label>
+            <label class="zest-field">
+                <span>WA href</span>
+                <input type="text" name="floatingWaHref" value="@Model.FloatingWaHref" placeholder="https://wa.me/90…" />
+            </label>
+            <label class="zest-field">
+                <span>WA etiket</span>
+                <input type="text" name="floatingWaLabel" value="@Model.FloatingWaLabel" />
+            </label>
+            <label class="zest-field">
+                <span>WA aria</span>
+                <input type="text" name="floatingWaAria" value="@Model.FloatingWaAria" />
+            </label>
+
+            <label class="zest-field zest-field-check">
+                <input type="checkbox" name="floatingMailtoEnabled" value="true" checked="@Model.FloatingMailtoEnabled" />
+                <span>Mailto slot</span>
+            </label>
+            <label class="zest-field">
+                <span>Mailto href</span>
+                <input type="text" name="floatingMailtoHref" value="@Model.FloatingMailtoHref" placeholder="mailto:…" />
+            </label>
+            <label class="zest-field">
+                <span>Mailto etiket</span>
+                <input type="text" name="floatingMailtoLabel" value="@Model.FloatingMailtoLabel" />
+            </label>
+            <label class="zest-field">
+                <span>Mailto aria</span>
+                <input type="text" name="floatingMailtoAria" value="@Model.FloatingMailtoAria" />
+            </label>
+        </div>
+
         <div class="zest-forms-actions">
             <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
         </div>

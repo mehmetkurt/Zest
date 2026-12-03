@@ -48,4 +48,7 @@ public sealed class OverlayZestSettings(IZestSettings baseline, IZestSiteSetting
 
     public ZestOrganizationSettings GetOrganization()
         => store.GetOverlay()?.Organization ?? baseline.GetOrganization();
+
+    public ZestFloatingContactSettings GetFloatingContact()
+        => store.GetOverlay()?.FloatingContact ?? baseline.GetFloatingContact();
 }

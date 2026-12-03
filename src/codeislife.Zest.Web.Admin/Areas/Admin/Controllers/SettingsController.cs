@@ -59,7 +59,21 @@ public sealed class SettingsController(
         bool disclosureEnabled = false,
         string? disclosureText = null,
         string? disclosureLinkLabel = null,
-        string? disclosureLinkHref = null)
+        string? disclosureLinkHref = null,
+        bool floatingEnabled = false,
+        string? floatingAriaLabel = null,
+        bool floatingTelEnabled = false,
+        string? floatingTelHref = null,
+        string? floatingTelLabel = null,
+        string? floatingTelAria = null,
+        bool floatingWaEnabled = false,
+        string? floatingWaHref = null,
+        string? floatingWaLabel = null,
+        string? floatingWaAria = null,
+        bool floatingMailtoEnabled = false,
+        string? floatingMailtoHref = null,
+        string? floatingMailtoLabel = null,
+        string? floatingMailtoAria = null)
     {
         var nav = new List<ZestChromeNavItem>();
         var labelCount = navLabel?.Length ?? 0;
@@ -117,6 +131,40 @@ public sealed class SettingsController(
                     AddressCountry = EmptyToNull(addressCountry) ?? "TR"
                 },
                 SameAs = sameAsList
+            },
+            FloatingContact = new ZestFloatingContactSettings
+            {
+                Enabled = floatingEnabled,
+                AriaLabel = string.IsNullOrWhiteSpace(floatingAriaLabel)
+                    ? "Hızlı iletişim"
+                    : floatingAriaLabel.Trim(),
+                Tel = new ZestFloatingContactSlot
+                {
+                    Enabled = floatingTelEnabled,
+                    Href = string.IsNullOrWhiteSpace(floatingTelHref) ? "tel:" : floatingTelHref.Trim(),
+                    Label = string.IsNullOrWhiteSpace(floatingTelLabel) ? "Ara" : floatingTelLabel.Trim(),
+                    AriaLabel = string.IsNullOrWhiteSpace(floatingTelAria)
+                        ? "Telefon ile ara"
+                        : floatingTelAria.Trim()
+                },
+                WhatsApp = new ZestFloatingContactSlot
+                {
+                    Enabled = floatingWaEnabled,
+                    Href = string.IsNullOrWhiteSpace(floatingWaHref) ? "https://wa.me/" : floatingWaHref.Trim(),
+                    Label = string.IsNullOrWhiteSpace(floatingWaLabel) ? "WhatsApp" : floatingWaLabel.Trim(),
+                    AriaLabel = string.IsNullOrWhiteSpace(floatingWaAria)
+                        ? "WhatsApp ile yaz"
+                        : floatingWaAria.Trim()
+                },
+                Mailto = new ZestFloatingContactSlot
+                {
+                    Enabled = floatingMailtoEnabled,
+                    Href = string.IsNullOrWhiteSpace(floatingMailtoHref) ? "mailto:" : floatingMailtoHref.Trim(),
+                    Label = string.IsNullOrWhiteSpace(floatingMailtoLabel) ? "E-posta" : floatingMailtoLabel.Trim(),
+                    AriaLabel = string.IsNullOrWhiteSpace(floatingMailtoAria)
+                        ? "E-posta gönder"
+                        : floatingMailtoAria.Trim()
+                }
             }
         };
 
@@ -129,6 +177,7 @@ public sealed class SettingsController(
     {
         var org = settings.GetOrganization();
         var band = settings.GetDisclosureBand();
+        var fab = settings.GetFloatingContact();
         return new SettingsSiteViewModel
         {
             Brand = settings.GetChromeString("brand") ?? "Zest",
@@ -147,7 +196,21 @@ public sealed class SettingsController(
             DisclosureEnabled = band.Enabled,
             DisclosureText = band.Text,
             DisclosureLinkLabel = band.LinkLabel,
-            DisclosureLinkHref = band.LinkHref
+            DisclosureLinkHref = band.LinkHref,
+            FloatingEnabled = fab.Enabled,
+            FloatingAriaLabel = fab.AriaLabel,
+            FloatingTelEnabled = fab.Tel.Enabled,
+            FloatingTelHref = fab.Tel.Href,
+            FloatingTelLabel = fab.Tel.Label,
+            FloatingTelAria = fab.Tel.AriaLabel,
+            FloatingWaEnabled = fab.WhatsApp.Enabled,
+            FloatingWaHref = fab.WhatsApp.Href,
+            FloatingWaLabel = fab.WhatsApp.Label,
+            FloatingWaAria = fab.WhatsApp.AriaLabel,
+            FloatingMailtoEnabled = fab.Mailto.Enabled,
+            FloatingMailtoHref = fab.Mailto.Href,
+            FloatingMailtoLabel = fab.Mailto.Label,
+            FloatingMailtoAria = fab.Mailto.AriaLabel
         };
     }
 
@@ -272,6 +335,20 @@ public sealed class SettingsSiteViewModel
     public required string DisclosureText { get; init; }
     public required string DisclosureLinkLabel { get; init; }
     public required string DisclosureLinkHref { get; init; }
+    public required bool FloatingEnabled { get; init; }
+    public required string FloatingAriaLabel { get; init; }
+    public required bool FloatingTelEnabled { get; init; }
+    public required string FloatingTelHref { get; init; }
+    public required string FloatingTelLabel { get; init; }
+    public required string FloatingTelAria { get; init; }
+    public required bool FloatingWaEnabled { get; init; }
+    public required string FloatingWaHref { get; init; }
+    public required string FloatingWaLabel { get; init; }
+    public required string FloatingWaAria { get; init; }
+    public required bool FloatingMailtoEnabled { get; init; }
+    public required string FloatingMailtoHref { get; init; }
+    public required string FloatingMailtoLabel { get; init; }
+    public required string FloatingMailtoAria { get; init; }
 }
 
 /// <summary>Ayarlar → temalar view modeli.</summary>

@@ -1,7 +1,29 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "chrome": {
     "brand": "Zest",
+    "floatingContact": {
+      "enabled": true,
+      "ariaLabel": "Hızlı iletişim",
+      "tel": {
+        "enabled": true,
+        "href": "tel:",
+        "label": "Ara",
+        "ariaLabel": "Telefon ile ara"
+      },
+      "whatsApp": {
+        "enabled": true,
+        "href": "https://wa.me/",
+        "label": "WhatsApp",
+        "ariaLabel": "WhatsApp ile yaz"
+      },
+      "mailto": {
+        "enabled": false,
+        "href": "mailto:",
+        "label": "E-posta",
+        "ariaLabel": "E-posta gönder"
+      }
+    },
     "headerNav": [
       { "label": "Ana sayfa", "href": "/", "enabled": true },
       { "label": "Ürünler", "href": "/urunler", "enabled": true },

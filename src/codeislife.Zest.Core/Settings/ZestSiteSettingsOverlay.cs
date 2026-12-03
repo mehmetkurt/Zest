@@ -10,4 +10,5 @@ public sealed class ZestSiteSettingsOverlay
     public IReadOnlyList<ZestChromeNavItem>? HeaderNav { get; init; }
     public ZestDisclosureBandSettings? DisclosureBand { get; init; }
     public ZestOrganizationSettings? Organization { get; init; }
+    public ZestFloatingContactSettings? FloatingContact { get; init; }
 }

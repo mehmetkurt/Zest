@@ -98,6 +98,22 @@ public sealed class DefaultThemePageRenderer(IZestSettings? injectedSettings = n
             sb.Append("  </section>\n");
         }
 
+        // Tema FloatingContact zone yoksa chrome’u page-level ekle (Default/Harbor); zone varsa orada basılır.
+        var hasFloatingZone = manifest.Zones.Any(z =>
+            string.Equals(z.Id, "FloatingContact", StringComparison.OrdinalIgnoreCase));
+        if (!hasFloatingZone)
+        {
+            var floatingHtml = DefaultThemeZoneContent.RenderFloatingContact(settings);
+            if (!string.IsNullOrWhiteSpace(floatingHtml))
+            {
+                sb.Append("  <aside class=\"zest-zone zest-zone--pane\" data-zone-id=\"FloatingContact\" data-zone-role=\"pane\" data-chrome-floating=\"true\" aria-label=\"Floating Contact\">\n");
+                sb.Append(floatingHtml);
+                if (!floatingHtml.EndsWith('\n'))
+                    sb.Append('\n');
+                sb.Append("  </aside>\n");
+            }
+        }
+
         AppendDisclosureBand(sb, settings.GetDisclosureBand());
 
         foreach (var asset in manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Js))
