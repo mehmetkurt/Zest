@@ -1,4 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest Media Feature package (disk blob library).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
     <ProjectReference Include="..\..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />

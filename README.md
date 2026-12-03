@@ -72,12 +72,14 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default|harbor/theme.css`; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image strategy arkasında; örnek `codeislife.Zest.Widget.Callout`; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.7.0** — autosave + revision + palette + drawer + registry (**callout coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
+| **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
 
 ```text
 .
-├── Directory.Build.props
+├── .github/workflows/ci.yml      # restore/build/test + pack (no publish)
+├── Directory.Build.props         # TFM + NuGet metadata (Version 0.1.0-preview.1)
 ├── README.md
 ├── codeislife.Zest.slnx
 ├── packages/zest-canvas/
@@ -114,6 +116,25 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 dotnet build codeislife.Zest.slnx
 dotnet test src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj
 ```
+
+### CI (GitHub Actions)
+
+- Workflow: `.github/workflows/ci.yml`
+- Tetik: `pull_request` + `push` → `master` (+ `workflow_dispatch`)
+- Adımlar: `dotnet restore` → `build -c Release` → `test`
+- Pack job: `dotnet pack` → `artifacts/nuget/*.nupkg` artifact upload — **nuget.org / feed push yok**, **prod deploy yok**
+- Admin’den kör paket auto-update yok (update pipeline manuel kalır)
+
+### NuGet pack iskeleti
+
+Packable (`IsPackable=true`): Core, Domain, Infrastructure, Modules.*, Themes.*, Widgets.*  
+Non-packable (varsayılan): Web.Admin, Web.Public, Core.Tests  
+
+```bash
+dotnet pack codeislife.Zest.slnx -c Release -o artifacts/nuget
+```
+
+Sürüm / metadata: `Directory.Build.props` (`Version` = `0.1.0-preview.1`). Publish adımı isteğe bağlı/manuel; CI yalnız dry-run + artifact.
 
 Admin shell asset’leri (isteğe bağlı yeniden üretim):
 
@@ -178,14 +199,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Themes/ Default+Harbor + recipe/seed iskeleti
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Themes/recipes IN; theme marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `03-themes` Themes/ + recipe; `01-architecture` ağaç
-- [x] **Module / theme / widget manifest** — `Zest.Theme.Default` **0.2.0** + `Zest.Theme.Harbor` **0.1.0** + `baseline.zest.json`
-- [x] **`Directory.Build.props` / TFM** — dokunulmadı
+- [x] **README durum tablosu** — CI + NuGet pack iskeleti
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — CI/NuGet pack IN; auto-publish / prod deploy OUT
+- [x] **Context `docs/zest-agent-rules/`** — `06-update-backup` CI/NuGet dağıtım notu
+- [x] **Module / theme / widget manifest** — dokunulmadı (pack metadata csproj)
+- [x] **`Directory.Build.props` / TFM** — `Version` `0.1.0-preview.1` + pack metadata; TFM `net11.0`
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — `IZestThemeRegistry.SetActive`; `ActiveZestTheme`; `IZestRecipe*` ; Themes paket taşınması
-- [x] **Solution hijyeni** — `/Themes/` solution-folder eklendi; `/src/` solution-folder yok
+- [x] **Breaking API / sözleşme** — yok (yalnız pack/CI)
+- [x] **Solution hijyeni** — `/src/` solution-folder yok; CI workflow eklendi
 
 ## Notlar
 

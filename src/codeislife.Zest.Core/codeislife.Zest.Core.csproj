@@ -1,2 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest CMS core contracts (Feature / Theme / Widget / Recipe / Update).</Description>
+  </PropertyGroup>
 </Project>

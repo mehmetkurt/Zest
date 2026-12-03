@@ -9,5 +9,19 @@
     <Authors>code is life</Authors>
     <!-- ImageSharp 3.x Apache (OSS); 4.x ticari. Transitive NU190x ta ki SixLabors 3.x patch. -->
     <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+
+    <!-- NuGet pack iskeleti — varsayılan kapalı; packable projeler açıkça IsPackable=true set eder. -->
+    <IsPackable>false</IsPackable>
+    <Version>0.1.0-preview.1</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/mehmetkurt/Zest</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mehmetkurt/Zest</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>zest;cms;codeislife</PackageTags>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/nuget</PackageOutputPath>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- GeneratePackageOnBuild kapalı — yalnız explicit `dotnet pack` / CI pack job. -->
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
 </Project>
