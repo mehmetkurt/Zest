@@ -15,7 +15,7 @@ $usta-accent: #c8102e; // LOCKED — single accent (M14)
 $usta-accent-deep: #9e0c24;
 $usta-accent-soft: color-mix(in srgb, $usta-accent 14%, transparent);
 $usta-footer-fg: #c8ced4;
-$usta-on-accent: #f8f5f5;
+$usta-on-accent: #ffffff; // solid white on #C8102E — stronger contrast than off-white
 
 :root {
   --zest-charcoal: #{$usta-charcoal};

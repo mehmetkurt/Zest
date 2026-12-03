@@ -25,6 +25,33 @@ body.zest-theme {
   font-family: var(--zest-sans);
 }
 
+.zest-skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.375rem;
+  background: var(--zest-harbor);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+.zest-skip-link:focus,
+.zest-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--zest-harbor);
+  outline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--zest-harbor);
+  outline-offset: 2px;
+}
+
 .zest-zone {
   width: min(960px, calc(100% - 2rem));
   margin-inline: auto;

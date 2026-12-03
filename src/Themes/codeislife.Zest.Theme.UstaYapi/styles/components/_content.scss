@@ -4,6 +4,14 @@
 .zest-zone--content {
   flex: 1;
   padding-block: var(--zest-section-pad-y);
+  /* FAB / mobile sticky contact bar örtüşmesin (M11) */
+  padding-bottom: calc(var(--zest-section-pad-y) + var(--zest-fab-size) + 1.25rem);
+}
+
+@media (max-width: 640px) {
+  .zest-zone--content {
+    padding-bottom: calc(var(--zest-section-pad-y) + 4.25rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .zest-site-content h1,
@@ -101,7 +109,7 @@
 
 .zest-catalog-eyebrow {
   margin: 0 0 0.35rem;
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -136,8 +144,8 @@
 
 .zest-catalog-cat:hover,
 .zest-catalog-cat.is-active {
-  border-color: var(--zest-accent);
-  color: var(--zest-accent);
+  border-color: var(--zest-accent-deep);
+  color: var(--zest-accent-deep);
 }
 
 .zest-catalog-cat.is-active {
@@ -199,9 +207,9 @@
   display: inline-flex;
   align-items: center;
   padding: 0.35rem 0.7rem;
-  border-left: 3px solid var(--zest-accent);
+  border-left: 3px solid var(--zest-accent-deep);
   background: var(--zest-accent-soft);
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 700;
   font-size: 0.88rem;
   letter-spacing: 0.04em;
@@ -210,7 +218,7 @@
 }
 
 a.zest-catalog-quote-cta:hover {
-  color: var(--zest-accent-deep);
+  color: var(--zest-ink);
 }
 
 .zest-catalog-specs {
@@ -257,8 +265,29 @@ a.zest-catalog-quote-cta:hover {
 
 .zest-catalog-pdf,
 .zest-catalog-video {
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 600;
+}
+
+.zest-catalog-card-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--zest-surface);
+}
+
+.zest-catalog-detail-media {
+  display: block;
+  width: min(100%, 42rem);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  margin: 0 0 var(--zest-space-5);
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-surface);
 }
 
 .zest-catalog-breadcrumb {
@@ -445,14 +474,14 @@ a.zest-catalog-quote-cta:hover {
 
 .zest-widget-hero__cta--primary {
   background: var(--zest-accent);
-  color: var(--zest-paper);
+  color: var(--zest-on-accent);
   border: 1px solid var(--zest-accent);
 }
 
 .zest-widget-hero__cta--primary:hover {
   background: var(--zest-accent-deep);
   border-color: var(--zest-accent-deep);
-  color: var(--zest-paper);
+  color: var(--zest-on-accent);
 }
 
 .zest-widget-hero__cta--secondary {

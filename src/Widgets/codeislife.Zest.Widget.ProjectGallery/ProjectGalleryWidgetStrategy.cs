@@ -72,7 +72,7 @@ public sealed class ProjectGalleryWidgetStrategy : WidgetRenderingStrategyBase
                 sb.Append(Encode(item.ImageSrc));
                 sb.Append("\" alt=\"");
                 sb.Append(Encode(item.ImageAlt));
-                sb.AppendLine("\" loading=\"lazy\" decoding=\"async\" />");
+                sb.AppendLine("\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\" />");
             }
 
             sb.AppendLine("                                      <span class=\"zest-widget-project-gallery__body\">");

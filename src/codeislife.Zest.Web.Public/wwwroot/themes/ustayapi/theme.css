@@ -1,5 +1,4 @@
 @charset "UTF-8";
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 :root {
   --zest-charcoal: #12151a;
   --zest-steel: #1a1f26;
@@ -15,7 +14,7 @@
   --zest-accent-deep: #9e0c24;
   --zest-accent-soft: color-mix(in srgb, #c8102e 14%, transparent);
   --zest-footer-fg: #c8ced4;
-  --zest-on-accent: #f8f5f5;
+  --zest-on-accent: #ffffff;
 }
 
 :root {
@@ -60,13 +59,41 @@ body.zest-theme {
   -webkit-font-smoothing: antialiased;
 }
 
+.zest-skip-link {
+  position: absolute;
+  left: var(--zest-space-3);
+  top: var(--zest-space-3);
+  z-index: 100;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-shell);
+  color: var(--zest-white);
+  font-family: var(--zest-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 140ms ease;
+}
+
+.zest-skip-link:focus,
+.zest-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: none;
+  box-shadow: var(--zest-focus-ring);
+}
+
 a {
   color: var(--zest-accent-deep);
 }
 
 a:focus-visible,
 button:focus-visible,
-.zest-floating-contact__slot:focus-visible {
+.zest-skip-link:focus-visible,
+.zest-floating-contact__slot:focus-visible,
+.zest-catalog-cat:focus-visible,
+.zest-catalog-quote-cta:focus-visible,
+.zest-widget-hero__cta:focus-visible {
   outline: none;
   box-shadow: var(--zest-focus-ring);
 }
@@ -147,8 +174,15 @@ button:focus-visible,
 .zest-zone--content {
   flex: 1;
   padding-block: var(--zest-section-pad-y);
+  /* FAB / mobile sticky contact bar örtüşmesin (M11) */
+  padding-bottom: calc(var(--zest-section-pad-y) + var(--zest-fab-size) + 1.25rem);
 }
 
+@media (max-width: 640px) {
+  .zest-zone--content {
+    padding-bottom: calc(var(--zest-section-pad-y) + 4.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
 .zest-site-content h1,
 .zest-widget-heading {
   margin: 0 0 var(--zest-space-3);
@@ -244,7 +278,7 @@ button:focus-visible,
 
 .zest-catalog-eyebrow {
   margin: 0 0 0.35rem;
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -279,8 +313,8 @@ button:focus-visible,
 
 .zest-catalog-cat:hover,
 .zest-catalog-cat.is-active {
-  border-color: var(--zest-accent);
-  color: var(--zest-accent);
+  border-color: var(--zest-accent-deep);
+  color: var(--zest-accent-deep);
 }
 
 .zest-catalog-cat.is-active {
@@ -342,9 +376,9 @@ button:focus-visible,
   display: inline-flex;
   align-items: center;
   padding: 0.35rem 0.7rem;
-  border-left: 3px solid var(--zest-accent);
+  border-left: 3px solid var(--zest-accent-deep);
   background: var(--zest-accent-soft);
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 700;
   font-size: 0.88rem;
   letter-spacing: 0.04em;
@@ -353,7 +387,7 @@ button:focus-visible,
 }
 
 a.zest-catalog-quote-cta:hover {
-  color: var(--zest-accent-deep);
+  color: var(--zest-ink);
 }
 
 .zest-catalog-specs {
@@ -400,8 +434,29 @@ a.zest-catalog-quote-cta:hover {
 
 .zest-catalog-pdf,
 .zest-catalog-video {
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 600;
+}
+
+.zest-catalog-card-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  background: var(--zest-surface);
+}
+
+.zest-catalog-detail-media {
+  display: block;
+  width: min(100%, 42rem);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  margin: 0 0 var(--zest-space-5);
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-surface);
 }
 
 .zest-catalog-breadcrumb {
@@ -574,14 +629,14 @@ a.zest-catalog-quote-cta:hover {
 
 .zest-widget-hero__cta--primary {
   background: var(--zest-accent);
-  color: var(--zest-paper);
+  color: var(--zest-on-accent);
   border: 1px solid var(--zest-accent);
 }
 
 .zest-widget-hero__cta--primary:hover {
   background: var(--zest-accent-deep);
   border-color: var(--zest-accent-deep);
-  color: var(--zest-paper);
+  color: var(--zest-on-accent);
 }
 
 .zest-widget-hero__cta--secondary {
@@ -915,7 +970,7 @@ a.zest-catalog-quote-cta:hover {
 }
 
 .zest-widget-quote-form__kvkk-link {
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 700;
 }
 
@@ -925,7 +980,7 @@ a.zest-catalog-quote-cta:hover {
   padding: 0.7rem 1.2rem;
   border: 0;
   background: var(--zest-accent);
-  color: var(--zest-paper);
+  color: var(--zest-on-accent);
   font-family: var(--zest-font);
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -936,6 +991,7 @@ a.zest-catalog-quote-cta:hover {
 
 .zest-widget-quote-form__submit:hover {
   background: var(--zest-accent-deep);
+  color: var(--zest-on-accent);
   transform: translateY(-1px);
 }
 
@@ -952,7 +1008,7 @@ a.zest-catalog-quote-cta:hover {
 }
 
 .zest-kvkk-body a {
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 700;
 }
 
@@ -1239,7 +1295,7 @@ a.zest-widget-project-gallery__card:hover {
 .zest-widget-faq__question::after {
   content: "+";
   float: right;
-  color: var(--zest-accent);
+  color: var(--zest-accent-deep);
   font-weight: 700;
 }
 

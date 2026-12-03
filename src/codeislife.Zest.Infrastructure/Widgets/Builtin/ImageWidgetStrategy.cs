@@ -34,6 +34,6 @@ public sealed class ImageWidgetStrategy : IWidgetRenderingStrategy
             return "        <p class=\"zest-widget-image-empty\">Görsel yok</p>\n";
 
         return
-            $"        <img class=\"zest-widget-image\" src=\"{WidgetConfigJson.Encode(src)}\" alt=\"{WidgetConfigJson.Encode(alt)}\" loading=\"lazy\" />\n";
+            $"        <img class=\"zest-widget-image\" src=\"{WidgetConfigJson.Encode(src)}\" alt=\"{WidgetConfigJson.Encode(alt)}\" width=\"1200\" height=\"800\" loading=\"lazy\" decoding=\"async\" />\n";
     }
 }

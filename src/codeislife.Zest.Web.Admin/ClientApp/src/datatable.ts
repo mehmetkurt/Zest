@@ -1,6 +1,7 @@
 /**
  * Zest Admin DataTable — TypeScript ES module (not jQuery DataTables).
  * Progressive enhancement for `[data-zest-datatable]`: search, filter, sort, paginate.
+ * Keyboard basics: native buttons, aria-sort, labeled pager, aria-live info.
  */
 
 type SortDir = "asc" | "desc";
@@ -75,25 +76,58 @@ function renderPager(
   host.replaceChildren();
   if (pageCount <= 1) return;
 
-  const addBtn = (label: string, target: number, opts?: { active?: boolean; disabled?: boolean }) => {
+  host.setAttribute("role", "navigation");
+  host.setAttribute("aria-label", "Sayfalama");
+
+  const addBtn = (
+    label: string,
+    target: number,
+    opts?: { active?: boolean; disabled?: boolean; ariaLabel?: string },
+  ) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "zest-dt-page-btn" + (opts?.active ? " is-active" : "");
     btn.textContent = label;
     btn.disabled = Boolean(opts?.disabled);
+    btn.setAttribute("aria-label", opts?.ariaLabel ?? `Sayfa ${label}`);
+    if (opts?.active) btn.setAttribute("aria-current", "page");
     btn.addEventListener("click", () => onPage(target));
     host.appendChild(btn);
   };
 
-  addBtn("‹", page - 1, { disabled: page <= 1 });
+  addBtn("‹", page - 1, {
+    disabled: page <= 1,
+    ariaLabel: "Önceki sayfa",
+  });
   const windowSize = 5;
   let start = Math.max(1, page - Math.floor(windowSize / 2));
   let end = Math.min(pageCount, start + windowSize - 1);
   start = Math.max(1, end - windowSize + 1);
   for (let p = start; p <= end; p += 1) {
-    addBtn(String(p), p, { active: p === page });
+    addBtn(String(p), p, { active: p === page, ariaLabel: `Sayfa ${p}` });
   }
-  addBtn("›", page + 1, { disabled: page >= pageCount });
+  addBtn("›", page + 1, {
+    disabled: page >= pageCount,
+    ariaLabel: "Sonraki sayfa",
+  });
+}
+
+function syncSortAria(buttons: HTMLButtonElement[], sortKey: string | null, sortDir: SortDir): void {
+  for (const btn of buttons) {
+    const key = btn.dataset.zestDtSort;
+    const label = (btn.textContent ?? key ?? "Sütun").trim();
+    const th = btn.closest("th");
+    if (key === sortKey) {
+      th?.setAttribute("aria-sort", sortDir === "asc" ? "ascending" : "descending");
+      btn.setAttribute(
+        "aria-label",
+        `${label}, ${sortDir === "asc" ? "artan" : "azalan"} sıralı — sıralamayı değiştir`,
+      );
+    } else {
+      th?.setAttribute("aria-sort", "none");
+      btn.setAttribute("aria-label", `${label} — sırala`);
+    }
+  }
 }
 
 function bindDataTable(root: HTMLElement): void {
@@ -107,6 +141,10 @@ function bindDataTable(root: HTMLElement): void {
   const infoEl = root.querySelector<HTMLElement>("[data-zest-dt-info]");
   const pagerEl = root.querySelector<HTMLElement>("[data-zest-dt-pager]");
   const sortButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-zest-dt-sort]"));
+
+  if (infoEl && !infoEl.hasAttribute("aria-live")) {
+    infoEl.setAttribute("aria-live", "polite");
+  }
 
   const state: DataTableState = {
     search: "",
@@ -186,6 +224,7 @@ function bindDataTable(root: HTMLElement): void {
       btn.classList.toggle("is-asc", key === state.sortKey && state.sortDir === "asc");
       btn.classList.toggle("is-desc", key === state.sortKey && state.sortDir === "desc");
     }
+    syncSortAria(sortButtons, state.sortKey, state.sortDir);
   };
 
   searchInput?.addEventListener("input", () => {

@@ -89,13 +89,17 @@ public sealed class DefaultThemeSurfaceTests
 
         Assert.Equal("Zest.Theme.UstaYapi", theme.Manifest.Id);
         Assert.Equal("UstaYapi", theme.Manifest.Name);
-        Assert.Equal("0.2.0", theme.Manifest.Version);
+        Assert.Equal("0.2.1", theme.Manifest.Version);
         Assert.Equal(["Header", "Content", "Footer", "FloatingContact"], theme.Manifest.ZoneIds);
         Assert.Contains(theme.Manifest.Zones, z => z.Id == "FloatingContact" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
         Assert.Contains(theme.Manifest.Assets, a =>
             a.Kind == ZestThemeAssetKind.Css &&
             a.Path.Contains("/themes/ustayapi/", StringComparison.Ordinal));
+        Assert.Contains(theme.Manifest.Assets, a =>
+            a.Kind == ZestThemeAssetKind.Css &&
+            a.Path.Contains("fonts.googleapis.com", StringComparison.OrdinalIgnoreCase) &&
+            a.Path.Contains("display=swap", StringComparison.OrdinalIgnoreCase));
         Assert.Contains("Galvaniz", theme.Manifest.Description, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#C8102E", theme.Manifest.Description, StringComparison.OrdinalIgnoreCase);
     }
@@ -131,7 +135,13 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains("data-floating-contact=\"true\"", html, StringComparison.Ordinal);
         Assert.Contains("zest-floating-contact__slot--tel", html, StringComparison.Ordinal);
         Assert.Contains("zest-floating-contact__slot--wa", html, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Telefon ile ara\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"WhatsApp ile yaz\"", html, StringComparison.Ordinal);
         Assert.Contains("Hızlı iletişim", html, StringComparison.Ordinal);
+        Assert.Contains("zest-skip-link", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"#zest-content\"", html, StringComparison.Ordinal);
+        Assert.Contains("fonts.googleapis.com", html, StringComparison.Ordinal);
+        Assert.Contains("rel=\"preconnect\"", html, StringComparison.Ordinal);
         Assert.Contains("/themes/ustayapi/theme.css", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-zone-id=\"Sidebar\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-zone-id=\"Aside\"", html, StringComparison.Ordinal);
@@ -159,8 +169,24 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains("IBM Plex Sans", css, StringComparison.Ordinal);
         Assert.Contains("FloatingContact", css, StringComparison.Ordinal);
         Assert.Contains("prefers-reduced-motion", css, StringComparison.Ordinal);
+        Assert.Contains(".zest-skip-link", css, StringComparison.Ordinal);
+        Assert.Contains("focus-visible", css, StringComparison.Ordinal);
+        Assert.Contains("--zest-on-accent: #ffffff", css, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("@import url(\"https://fonts.googleapis.com", css, StringComparison.Ordinal);
         Assert.DoesNotContain("#F4F1EA", css, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("purple", css, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Page_renderer_emits_skip_link_for_default_theme()
+    {
+        var theme = new DefaultZestTheme();
+        var html = new DefaultThemePageRenderer().Render(theme, DefaultThemeZoneContent.Build(theme));
+
+        Assert.Contains("class=\"zest-skip-link\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"#zest-content\"", html, StringComparison.Ordinal);
+        Assert.Contains("İçeriğe atla", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"zest-content\"", html, StringComparison.Ordinal);
     }
 }
 

@@ -158,8 +158,8 @@ public sealed class PaneRegionAssignmentStore(
         {
             sb.Append(
                 """
-                  <a class="zest-floating-contact__slot zest-floating-contact__slot--tel" href="tel:" aria-label="Telefon ile ara">Ara</a>
-                  <a class="zest-floating-contact__slot zest-floating-contact__slot--wa" href="https://wa.me/" aria-label="WhatsApp ile yaz" rel="noopener noreferrer" target="_blank">WhatsApp</a>
+                  <a class="zest-floating-contact__slot zest-floating-contact__slot--tel" href="tel:" aria-label="Telefon ile ara" title="Telefon ile ara">Ara</a>
+                  <a class="zest-floating-contact__slot zest-floating-contact__slot--wa" href="https://wa.me/" aria-label="WhatsApp ile yaz" title="WhatsApp ile yaz" rel="noopener noreferrer" target="_blank">WhatsApp</a>
 
                 """);
         }

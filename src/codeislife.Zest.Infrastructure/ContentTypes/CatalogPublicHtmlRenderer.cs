@@ -104,6 +104,7 @@ public sealed class CatalogPublicHtmlRenderer(
                 sb.Append("      <a class=\"zest-catalog-card-link\" href=\"/urunler/");
                 sb.Append(Encode(product.Slug));
                 sb.Append("\">\n");
+                AppendCatalogImage(sb, product, compact: true);
                 sb.Append("        <h2 class=\"zest-catalog-card-title\">");
                 sb.Append(Encode(product.Title));
                 sb.Append("</h2>\n");
@@ -191,6 +192,7 @@ public sealed class CatalogPublicHtmlRenderer(
 
         AppendPriceOrQuote(sb, product, compact: false);
         sb.Append("  </header>\n");
+        AppendCatalogImage(sb, product, compact: false);
 
         if (specs.Count > 0)
         {
@@ -301,6 +303,24 @@ public sealed class CatalogPublicHtmlRenderer(
             contentHtml: contentHtml,
             assignedZoneHtml: assigned);
         return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo);
+    }
+
+    private static void AppendCatalogImage(StringBuilder sb, CatalogEntryDocument product, bool compact)
+    {
+        var image = Get(product, ZestCatalogFieldKeys.Image);
+        if (string.IsNullOrWhiteSpace(image))
+            return;
+
+        var css = compact ? "zest-catalog-card-media" : "zest-catalog-detail-media";
+        var indent = compact ? "        " : "  ";
+        sb.Append(indent);
+        sb.Append("<img class=\"");
+        sb.Append(css);
+        sb.Append("\" src=\"");
+        sb.Append(Encode(image));
+        sb.Append("\" alt=\"");
+        sb.Append(Encode(product.Title));
+        sb.Append("\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\" />\n");
     }
 
     private static void AppendPriceOrQuote(StringBuilder sb, CatalogEntryDocument product, bool compact)

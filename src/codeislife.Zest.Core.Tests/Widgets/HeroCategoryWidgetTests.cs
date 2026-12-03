@@ -80,6 +80,20 @@ public sealed class HeroCategoryWidgetTests
     }
 
     [Fact]
+    public void Hero_image_includes_dimensions_and_lcp_hints()
+    {
+        var strategy = new HeroSlideshowWidgetStrategy();
+        var html = strategy.RenderHtml(
+            """{"headline":"H","src":"/m.jpg","alt":"Atölye"}""");
+
+        Assert.Contains("width=\"1600\"", html, StringComparison.Ordinal);
+        Assert.Contains("height=\"900\"", html, StringComparison.Ordinal);
+        Assert.Contains("loading=\"eager\"", html, StringComparison.Ordinal);
+        Assert.Contains("fetchpriority=\"high\"", html, StringComparison.Ordinal);
+        Assert.Contains("decoding=\"async\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Category_tiles_defaults_to_buyukbas_kucukbas()
     {
         var strategy = new CategoryTilesWidgetStrategy();

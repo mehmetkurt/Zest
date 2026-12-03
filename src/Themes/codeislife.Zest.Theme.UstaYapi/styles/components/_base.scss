@@ -1,7 +1,8 @@
 @use "../catalog/colors" as *;
 @use "../catalog/tokens" as *;
 
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+// Fonts: Google CSS loaded via zest.theme.json asset (+ preconnect in page renderer).
+// Avoid @import here — it blocks CSS and worsens FOIT vs display=swap link.
 
 *,
 *::before,
@@ -33,13 +34,41 @@ body.zest-theme {
   -webkit-font-smoothing: antialiased;
 }
 
+.zest-skip-link {
+  position: absolute;
+  left: var(--zest-space-3);
+  top: var(--zest-space-3);
+  z-index: 100;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-shell);
+  color: var(--zest-white);
+  font-family: var(--zest-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 140ms ease;
+}
+
+.zest-skip-link:focus,
+.zest-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: none;
+  box-shadow: var(--zest-focus-ring);
+}
+
 a {
   color: var(--zest-accent-deep);
 }
 
 a:focus-visible,
 button:focus-visible,
-.zest-floating-contact__slot:focus-visible {
+.zest-skip-link:focus-visible,
+.zest-floating-contact__slot:focus-visible,
+.zest-catalog-cat:focus-visible,
+.zest-catalog-quote-cta:focus-visible,
+.zest-widget-hero__cta:focus-visible {
   outline: none;
   box-shadow: var(--zest-focus-ring);
 }
