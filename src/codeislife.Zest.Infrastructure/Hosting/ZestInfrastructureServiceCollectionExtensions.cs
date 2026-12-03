@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Seo;
@@ -11,6 +12,7 @@ using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Contents;
+using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Recipes;
@@ -44,6 +46,24 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.AddZestDiskBlobStorage(configuration);
         services.AddZestDiskBackup(configuration, connectionString: connectionString);
         services.AddZestPersistence(configuration, connectionString);
+        services.AddZestFormsNotify(configuration);
+        return services;
+    }
+
+    /// <summary>
+    /// Form submit outbound notify — <c>Zest:Forms:Notify</c> webhook/SMTP; best-effort.
+    /// </summary>
+    public static IServiceCollection AddZestFormsNotify(
+        this IServiceCollection services,
+        IConfiguration? configuration = null)
+    {
+        if (configuration is not null)
+            services.Configure<ZestFormsNotifyOptions>(configuration.GetSection(ZestFormsNotifyOptions.SectionName));
+        else
+            services.Configure<ZestFormsNotifyOptions>(_ => { });
+
+        services.AddHttpClient(FormSubmissionNotifier.HttpClientName);
+        services.AddSingleton<IFormSubmissionNotifier, FormSubmissionNotifier>();
         return services;
     }
 
