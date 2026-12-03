@@ -2,6 +2,7 @@ using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Modules.Contents.Mapping;
+using codeislife.Zest.Modules.Contents.Persistence;
 
 namespace codeislife.Zest.Modules.Contents.Services;
 
@@ -13,6 +14,7 @@ public sealed class PagePublisher(IDynamicPageRepository repository) : IPagePubl
         string? note = null,
         CancellationToken cancellationToken = default)
     {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
         var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
         var revision = page.Publish(note);
         await repository.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
@@ -21,6 +23,7 @@ public sealed class PagePublisher(IDynamicPageRepository repository) : IPagePubl
 
     public async Task UnpublishAsync(Guid pageId, CancellationToken cancellationToken = default)
     {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
         var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
         page.Unpublish();
         await repository.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
@@ -28,6 +31,7 @@ public sealed class PagePublisher(IDynamicPageRepository repository) : IPagePubl
 
     public async Task ArchiveAsync(Guid pageId, CancellationToken cancellationToken = default)
     {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
         var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
         page.Archive();
         await repository.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
@@ -37,15 +41,47 @@ public sealed class PagePublisher(IDynamicPageRepository repository) : IPagePubl
         Guid pageId,
         CancellationToken cancellationToken = default)
     {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
         var page = await repository.GetByIdAsync(pageId, cancellationToken).ConfigureAwait(false);
+        return ToLiveOnlyDocument(page);
+    }
+
+    public async Task<DynamicPageDocument?> GetLiveBySlugAsync(
+        string slug,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var page = await repository.GetBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+        return ToLiveOnlyDocument(page);
+    }
+
+    /// <summary>Content yüzeyi — draft satırları asla sızmaz.</summary>
+    private static DynamicPageDocument? ToLiveOnlyDocument(DynamicPage? page)
+    {
         if (page is null || page.Status != PagePublicationStatus.Published || page.Live is null)
             return null;
 
-        var document = PageCanvasMapper.ToDocument(page);
-        // Public yüzey yalnızca live satırları görür.
-        document.DraftRows = document.LiveRows ?? [];
-        return document;
+        var liveRows = PageCanvasMapper.ToDocument(page.Live);
+        return new DynamicPageDocument
+        {
+            Id = page.Id,
+            Title = page.Title,
+            Slug = page.Slug,
+            Status = page.Status,
+            HasUnpublishedChanges = false,
+            DraftRows = [],
+            LiveRows = liveRows,
+            LatestRevisionNumber = page.LatestRevisionNumber,
+            CreatedAtUtc = page.CreatedAtUtc,
+            UpdatedAtUtc = page.UpdatedAtUtc,
+            PublishedAtUtc = page.PublishedAtUtc
+        };
     }
+
+    private Task EnsureSeedAsync(CancellationToken cancellationToken)
+        => repository is InMemoryDynamicPageRepository memory
+            ? memory.EnsureSeedAsync(cancellationToken)
+            : Task.CompletedTask;
 
     private async Task<DynamicPage> GetRequiredAsync(Guid pageId, CancellationToken cancellationToken)
     {

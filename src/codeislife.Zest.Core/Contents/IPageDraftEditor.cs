@@ -4,6 +4,7 @@ namespace codeislife.Zest.Core.Contents;
 
 /// <summary>
 /// Draft düzenleme yüzeyi — <c>Save</c> canlıyı etkilemez (Save ≠ Publish).
+/// Admin API’ye aittir; Content API bu sözleşmeyi kullanmaz.
 /// </summary>
 public interface IPageDraftEditor
 {
@@ -20,4 +21,7 @@ public interface IPageDraftEditor
         CancellationToken cancellationToken = default);
 
     Task<DynamicPageDocument?> GetDraftAsync(Guid pageId, CancellationToken cancellationToken = default);
+
+    /// <summary>Admin liste — draft + durum meta; live Content API değil.</summary>
+    Task<IReadOnlyList<DynamicPageDocument>> ListDraftsAsync(CancellationToken cancellationToken = default);
 }

@@ -2,6 +2,7 @@ using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Modules.Contents.Mapping;
+using codeislife.Zest.Modules.Contents.Persistence;
 
 namespace codeislife.Zest.Modules.Contents.Services;
 
@@ -13,6 +14,7 @@ public sealed class PageDraftEditor(IDynamicPageRepository repository) : IPageDr
         string? slug = null,
         CancellationToken cancellationToken = default)
     {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
         var page = DynamicPage.Create(title, slug);
         await repository.AddAsync(page, cancellationToken).ConfigureAwait(false);
         return PageCanvasMapper.ToDocument(page);
@@ -25,6 +27,7 @@ public sealed class PageDraftEditor(IDynamicPageRepository repository) : IPageDr
         IReadOnlyList<CanvasRow> draftRows,
         CancellationToken cancellationToken = default)
     {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
         var page = await GetRequiredAsync(pageId, cancellationToken).ConfigureAwait(false);
         var canvas = PageCanvasMapper.ToDomain(draftRows);
         page.SaveDraft(title, slug, canvas);
@@ -36,9 +39,23 @@ public sealed class PageDraftEditor(IDynamicPageRepository repository) : IPageDr
         Guid pageId,
         CancellationToken cancellationToken = default)
     {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
         var page = await repository.GetByIdAsync(pageId, cancellationToken).ConfigureAwait(false);
         return page is null ? null : PageCanvasMapper.ToDocument(page);
     }
+
+    public async Task<IReadOnlyList<DynamicPageDocument>> ListDraftsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var pages = await repository.ListAsync(cancellationToken).ConfigureAwait(false);
+        return pages.Select(p => PageCanvasMapper.ToDocument(p)).ToList();
+    }
+
+    private Task EnsureSeedAsync(CancellationToken cancellationToken)
+        => repository is InMemoryDynamicPageRepository memory
+            ? memory.EnsureSeedAsync(cancellationToken)
+            : Task.CompletedTask;
 
     private async Task<DynamicPage> GetRequiredAsync(Guid pageId, CancellationToken cancellationToken)
     {
