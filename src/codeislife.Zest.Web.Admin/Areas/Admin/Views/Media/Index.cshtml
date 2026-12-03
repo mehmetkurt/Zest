@@ -8,15 +8,20 @@
     <div class="zest-media-toolbar">
         <p class="zest-lead">
             Medya kütüphanesi — disk blob + ImageSharp WebP thumb/medium + on-demand regenerate + picker.
+            Hero LCP: medium WebP + <code>fetchpriority=high</code>; galeri kartları: thumb; görsellerde alt metin önerilir.
         </p>
         <form class="zest-media-upload" data-zest-media-upload enctype="multipart/form-data">
             <label class="zest-media-upload-label">
                 <span>Dosya yükle</span>
                 <input type="file" name="file" accept="image/*,application/pdf,video/*" required />
             </label>
-            <input class="zest-media-alt" type="text" name="altText" placeholder="Alt metin (opsiyonel)" />
+            <input class="zest-media-alt" type="text" name="altText" placeholder="Alt metin (görseller için önerilir)" aria-describedby="zest-media-alt-hint" />
+            <p id="zest-media-alt-hint" class="zest-meta" data-media-alt-hint>
+                Görsel yüklerken alt metin boş bırakılırsa uyarı döner; yükleme engellenmez (prod soft kural).
+            </p>
             <button type="submit" class="zest-btn zest-btn-primary">Yükle</button>
         </form>
+        <p class="zest-media-upload-status" data-zest-media-upload-status hidden role="status"></p>
     </div>
 
     <div class="zest-media-picker-demo">
@@ -81,6 +86,8 @@
                         data-media-type="@asset.ContentType"
                         data-media-url="@asset.ContentUrl"
                         data-media-thumb="@asset.ThumbUrl"
+                        data-media-medium="@asset.MediumUrl"
+                        data-media-alt-missing="@(asset.AltMissing ? "true" : "false")"
                         data-search="@asset.FileName @asset.ContentType @kind">
                         <span class="zest-sr-only" data-zest-dt-col="name" data-value="@asset.FileName">@asset.FileName</span>
                         <span class="zest-sr-only" data-zest-dt-col="kind" data-value="@kind">@kind</span>
@@ -98,6 +105,10 @@
                         <div class="zest-media-meta">
                             <strong class="zest-media-name">@asset.FileName</strong>
                             <span class="zest-media-size">@FormatSize(asset.SizeBytes)</span>
+                            @if (asset.AltMissing)
+                            {
+                                <span class="zest-media-alt-warn" data-media-alt-warn title="Alt metin önerilir">Alt eksik</span>
+                            }
                         </div>
                         @if (kind == "image")
                         {

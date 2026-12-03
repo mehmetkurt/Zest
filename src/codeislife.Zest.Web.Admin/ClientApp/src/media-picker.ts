@@ -12,9 +12,12 @@ type MediaAssetDto = {
   sizeBytes: number;
   contentUrl: string;
   thumbUrl?: string;
+  mediumUrl?: string;
   variants?: MediaVariantDto[];
   altText?: string | null;
+  altMissing?: boolean;
   title?: string | null;
+  warnings?: string[];
 };
 
 const apiBase = "/admin/api/media";
@@ -44,6 +47,8 @@ function renderCard(asset: MediaAssetDto, { selectable = false } = {}): HTMLLIEl
   li.dataset.mediaUrl = asset.contentUrl;
   const thumbUrl = asset.thumbUrl || asset.contentUrl;
   li.dataset.mediaThumb = thumbUrl;
+  if (asset.mediumUrl) li.dataset.mediaMedium = asset.mediumUrl;
+  li.dataset.mediaAltMissing = asset.altMissing ? "true" : "false";
 
   const thumb = document.createElement("div");
   thumb.className = "zest-media-thumb";
@@ -70,6 +75,14 @@ function renderCard(asset: MediaAssetDto, { selectable = false } = {}): HTMLLIEl
   size.className = "zest-media-size";
   size.textContent = formatSize(asset.sizeBytes);
   meta.append(name, size);
+  if (asset.altMissing) {
+    const warn = document.createElement("span");
+    warn.className = "zest-media-alt-warn";
+    warn.dataset.mediaAltWarn = "";
+    warn.title = "Alt metin önerilir";
+    warn.textContent = "Alt eksik";
+    meta.appendChild(warn);
+  }
 
   li.append(thumb, meta);
 
@@ -126,6 +139,19 @@ async function uploadFromForm(form: HTMLFormElement): Promise<void> {
 
   const response = await fetch(apiBase, { method: "POST", body });
   if (!response.ok) throw new Error(`Yükleme başarısız (${response.status})`);
+
+  const created = (await response.json()) as MediaAssetDto;
+  const status = document.querySelector<HTMLElement>("[data-zest-media-upload-status]");
+  if (status) {
+    if (created.warnings?.includes("alt-text-recommended")) {
+      status.hidden = false;
+      status.textContent =
+        "Yüklendi — görsel için alt metin önerilir (SEO/a11y). Yükleme engellenmedi.";
+    } else {
+      status.hidden = true;
+      status.textContent = "";
+    }
+  }
 
   form.reset();
   const assets = await fetchAssets();

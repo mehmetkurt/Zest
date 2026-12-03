@@ -38,6 +38,20 @@ builder.Services.AddSingleton<IPreviewDraftTokenService>(sp =>
     var opts = sp.GetRequiredService<IOptions<PreviewTokenOptions>>().Value;
     return new HmacPreviewDraftTokenService(opts);
 });
+
+// Prod polish: varsayılan PreviewToken imza anahtarı uyarısı (deploy yok — yalnızca log).
+{
+    var previewOpts = builder.Configuration
+        .GetSection(PreviewTokenOptions.SectionName)
+        .Get<PreviewTokenOptions>() ?? new PreviewTokenOptions();
+    if (!builder.Environment.IsDevelopment() && previewOpts.IsUsingDevelopmentSigningKey)
+    {
+        Console.Error.WriteLine(
+            "[Zest] UYARI: Zest:PreviewToken:SigningKey hâlâ geliştirme varsayılanı. " +
+            "Prod/staging’de güçlü bir anahtar ayarlayın (deploy Mehmet onayıyla).");
+    }
+}
+
 builder.Services.AddZestInfrastructure(builder.Configuration);
 builder.Services.AddZestThemesFromAssemblies(
     typeof(DefaultZestTheme).Assembly,

@@ -55,6 +55,25 @@
   border-color: var(--zest-color-gold);
 }
 
+.zest-media-alt-warn {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--zest-radius-sm);
+  border: 1px solid var(--zest-color-gold-muted);
+  background: var(--zest-color-gold-soft-40);
+  color: var(--zest-color-navy);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.zest-media-upload-status {
+  margin: 0.5rem 0 0;
+  color: var(--zest-color-navy);
+  font-size: 0.875rem;
+}
+
 .zest-media-picker-demo {
   display: flex;
   flex-direction: column;

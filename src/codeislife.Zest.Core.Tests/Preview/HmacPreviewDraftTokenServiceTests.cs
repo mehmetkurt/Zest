@@ -15,6 +15,18 @@ public sealed class HmacPreviewDraftTokenServiceTests
         });
 
     [Fact]
+    public void Development_signing_key_flag_detects_default()
+    {
+        Assert.True(new PreviewTokenOptions().IsUsingDevelopmentSigningKey);
+        Assert.True(new PreviewTokenOptions { SigningKey = "  " }.IsUsingDevelopmentSigningKey);
+        Assert.True(new PreviewTokenOptions
+        {
+            SigningKey = PreviewTokenOptions.DevelopmentSigningKey
+        }.IsUsingDevelopmentSigningKey);
+        Assert.False(new PreviewTokenOptions { SigningKey = "prod-secret" }.IsUsingDevelopmentSigningKey);
+    }
+
+    [Fact]
     public void Issue_Then_Validate_ReturnsMatchingPageAndExpiry()
     {
         var svc = Create();

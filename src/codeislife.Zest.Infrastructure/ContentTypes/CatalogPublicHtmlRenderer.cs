@@ -394,8 +394,11 @@ public sealed class CatalogPublicHtmlRenderer(
         if (string.IsNullOrWhiteSpace(image))
             return;
 
+        // Kart: lazy + thumb/medium disiplin (URL operatör alanı); detay: LCP adayı → eager.
         var css = compact ? "zest-catalog-card-media" : "zest-catalog-detail-media";
         var indent = compact ? "        " : "  ";
+        var loading = compact ? "lazy" : "eager";
+        var fetchPriority = compact ? string.Empty : " fetchpriority=\"high\"";
         sb.Append(indent);
         sb.Append("<img class=\"");
         sb.Append(css);
@@ -403,7 +406,11 @@ public sealed class CatalogPublicHtmlRenderer(
         sb.Append(Encode(image));
         sb.Append("\" alt=\"");
         sb.Append(Encode(product.Title));
-        sb.Append("\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\" />\n");
+        sb.Append("\" width=\"800\" height=\"600\" loading=\"");
+        sb.Append(loading);
+        sb.Append("\" decoding=\"async\"");
+        sb.Append(fetchPriority);
+        sb.Append(" />\n");
     }
 
     private static void AppendPriceOrQuote(StringBuilder sb, CatalogEntryDocument product, bool compact)

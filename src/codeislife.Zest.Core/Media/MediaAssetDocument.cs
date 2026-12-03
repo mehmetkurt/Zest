@@ -29,4 +29,21 @@ public sealed class MediaAssetDocument
             return thumb?.ContentUrl ?? ContentUrl;
         }
     }
+
+    /// <summary>
+    /// Hero / detay / galeri kartı için medium WebP URL; yoksa thumb, sonra orijinal.
+    /// LCP: hero <c>fetchpriority=high</c> + medium; galeri grid: thumb.
+    /// </summary>
+    public string MediumUrl
+    {
+        get
+        {
+            var medium = Variants.FirstOrDefault(v =>
+                string.Equals(v.Name, MediaVariants.Medium, StringComparison.OrdinalIgnoreCase));
+            return medium?.ContentUrl ?? ThumbUrl;
+        }
+    }
+
+    /// <summary>Görsel ve boş alt — Admin uyarı bayrağı.</summary>
+    public bool AltMissing => MediaAltRules.IsAltMissing(ContentType, AltText);
 }

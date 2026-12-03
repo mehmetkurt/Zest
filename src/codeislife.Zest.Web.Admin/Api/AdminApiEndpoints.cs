@@ -262,7 +262,7 @@ public static class AdminApiEndpoints
         media.MapGet("", async (IMediaLibrary library, CancellationToken cancellationToken) =>
         {
             var assets = await library.ListAsync(cancellationToken).ConfigureAwait(false);
-            return Results.Json(assets.Select(ToMediaApi));
+            return Results.Json(assets.Select(a => ToMediaApi(a)));
         });
 
         media.MapGet("/{id:guid}", async (Guid id, IMediaLibrary library, CancellationToken cancellationToken) =>
@@ -318,17 +318,23 @@ public static class AdminApiEndpoints
             var altText = form["altText"].FirstOrDefault();
             var title = form["title"].FirstOrDefault();
 
+            var contentType = string.IsNullOrWhiteSpace(file.ContentType)
+                ? "application/octet-stream"
+                : file.ContentType;
             await using var stream = file.OpenReadStream();
             var asset = await library.UploadAsync(
                     file.FileName,
-                    string.IsNullOrWhiteSpace(file.ContentType) ? "application/octet-stream" : file.ContentType,
+                    contentType,
                     stream,
                     title,
                     altText,
                     cancellationToken)
                 .ConfigureAwait(false);
 
-            return Results.Created($"{ZestApiSurfaces.AdminPrefix}/media/{asset.Id}", ToMediaApi(asset));
+            var warnings = MediaAltRules.CollectUploadWarnings(contentType, altText);
+            return Results.Created(
+                $"{ZestApiSurfaces.AdminPrefix}/media/{asset.Id}",
+                ToMediaApi(asset, warnings));
         });
 
         media.MapPost("/{id:guid}/regenerate", async (
@@ -973,7 +979,9 @@ public static class AdminApiEndpoints
         createdAtUtc = revision.CreatedAtUtc
     };
 
-    private static object ToMediaApi(MediaAssetDocument asset) => new
+    private static object ToMediaApi(
+        MediaAssetDocument asset,
+        IReadOnlyList<string>? warnings = null) => new
     {
         id = asset.Id,
         fileName = asset.FileName,
@@ -982,8 +990,10 @@ public static class AdminApiEndpoints
         blobPath = asset.BlobPath,
         title = asset.Title,
         altText = asset.AltText,
+        altMissing = asset.AltMissing,
         contentUrl = asset.ContentUrl,
         thumbUrl = asset.ThumbUrl,
+        mediumUrl = asset.MediumUrl,
         variants = asset.Variants.Select(v => new
         {
             name = v.Name,
@@ -992,6 +1002,9 @@ public static class AdminApiEndpoints
             blobPath = v.BlobPath,
             contentUrl = v.ContentUrl
         }),
+        warnings = warnings ?? (asset.AltMissing
+            ? MediaAltRules.CollectUploadWarnings(asset.ContentType, asset.AltText)
+            : Array.Empty<string>()),
         createdAtUtc = asset.CreatedAtUtc,
         updatedAtUtc = asset.UpdatedAtUtc
     };
