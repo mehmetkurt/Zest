@@ -16,6 +16,7 @@ public sealed class FormsFeature : ZestFeatureBase
         services.AddSingleton(this);
         services.TryAddSingleton<IFormDefinitionRepository, InMemoryFormDefinitionRepository>();
         services.TryAddSingleton<IFormSubmissionRepository, InMemoryFormSubmissionRepository>();
+        services.TryAddSingleton<IFormSubmissionNotifier, NoOpFormSubmissionNotifier>();
         services.AddSingleton<IFormRuntime, FormRuntime>();
     }
 }

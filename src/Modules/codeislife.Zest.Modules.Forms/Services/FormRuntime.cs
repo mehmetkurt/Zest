@@ -1,13 +1,16 @@
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Modules.Forms.Mapping;
+using Microsoft.Extensions.Logging;
 
 namespace codeislife.Zest.Modules.Forms.Services;
 
-/// <summary>Forms runtime — tanım + gönderim; koşullu görünürlük + çok adımlı şema + teklif seed.</summary>
+/// <summary>Forms runtime — tanım + gönderim; koşullu görünürlük + çok adımlı şema + teklif seed + outbound notify.</summary>
 public sealed class FormRuntime(
     IFormDefinitionRepository definitions,
-    IFormSubmissionRepository submissions) : IFormRuntime
+    IFormSubmissionRepository submissions,
+    IFormSubmissionNotifier? notifier = null,
+    ILogger<FormRuntime>? logger = null) : IFormRuntime
 {
     private int _seedGate;
 
@@ -138,7 +141,34 @@ public sealed class FormRuntime(
         var normalized = definition.NormalizeSubmissionValues(values);
         var submission = FormSubmission.Create(definition.Id, definition.Slug, normalized);
         await submissions.AddAsync(submission, cancellationToken).ConfigureAwait(false);
-        return FormSubmissionResult.Success(FormMapper.ToDocument(submission));
+
+        var document = FormMapper.ToDocument(submission);
+        await TryNotifyAsync(FormMapper.ToDocument(definition), document, cancellationToken)
+            .ConfigureAwait(false);
+        return FormSubmissionResult.Success(document);
+    }
+
+    private async Task TryNotifyAsync(
+        FormDefinitionDocument definition,
+        FormSubmissionDocument submission,
+        CancellationToken cancellationToken)
+    {
+        if (notifier is null)
+            return;
+
+        try
+        {
+            await notifier.NotifyAsync(definition, submission, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            // Inbox zaten yazıldı — outbound asla submit’i bozmaz.
+            logger?.LogWarning(
+                ex,
+                "Form outbound notify failed for {Slug} {SubmissionId}",
+                definition.Slug,
+                submission.Id);
+        }
     }
 
     public async Task<IReadOnlyList<FormSubmissionDocument>> ListSubmissionsAsync(
