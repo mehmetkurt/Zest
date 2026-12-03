@@ -69,6 +69,18 @@
                 <textarea name="specsJson" rows="3" placeholder='[{"label":"Malzeme","value":"Galvaniz"}]'>@Val(ZestCatalogFieldKeys.SpecsJson)</textarea>
             </label>
             <label class="zest-field zest-field-wide">
+                <span>Kapak görseli URL</span>
+                <input type="text" name="image" value="@Val(ZestCatalogFieldKeys.Image)" placeholder="/media/…" />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Galeri JSON</span>
+                <textarea name="galleryJson" rows="3" placeholder='[{"title":"Detay","imageSrc":"/media/…","imageAlt":""}]'>@Val(ZestCatalogFieldKeys.GalleryJson)</textarea>
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>OG görsel URL</span>
+                <input type="text" name="ogImage" value="@Val(ZestCatalogFieldKeys.OgImage)" placeholder="/media/…" />
+            </label>
+            <label class="zest-field zest-field-wide">
                 <span>İlgili ürün slug’ları JSON</span>
                 <textarea name="relatedProductSlugs" rows="2" placeholder='["ornek-suluk"]'>@Val(ZestCatalogFieldKeys.RelatedProductSlugs)</textarea>
             </label>
