@@ -90,6 +90,18 @@
   @apply mt-3 text-[0.65rem] leading-snug text-zest-muted;
 }
 
+.zc-patterns {
+  @apply mt-4 border-t border-zest-line pt-3;
+}
+
+.zc-pattern-item {
+  @apply cursor-pointer;
+}
+
+.zc-pattern-item:active {
+  @apply cursor-pointer;
+}
+
 .zc-drawer {
   @apply overflow-hidden;
 }

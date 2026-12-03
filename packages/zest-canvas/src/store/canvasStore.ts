@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createId } from "../lib/ids";
 import { fetchPageDraft } from "../lib/pagesApi";
+import { buildPatternRows, getCanvasPattern } from "../patterns";
 import { widgetRegistry } from "../widgets/registry";
 import type { CanvasRow, CanvasWidget, WidgetType } from "../types/canvas";
 
@@ -82,6 +83,8 @@ interface CanvasState {
   setTitleSlug: (title: string, slug: string) => void;
   select: (selection: Selection) => void;
   addRow: () => void;
+  /** Hazır blok kalıbını draft sonuna ekler (marketplace yok). */
+  insertPattern: (patternId: string) => boolean;
   removeRow: (rowId: string) => void;
   addWidget: (
     rowId: string,
@@ -136,7 +139,7 @@ function demoRows(pageId: string): CanvasRow[] {
               id: createId("wgt"),
               type: "text",
               configJson: JSON.stringify({
-                text: "Canvas — palette, ayar çekmecesi, registry, undo/redo, medya picker.",
+                text: "Canvas — palette, kalıp inserter, ayar çekmecesi, registry, undo/redo, medya picker.",
               }),
             },
           ],
@@ -242,6 +245,33 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       rows: [...state.rows, emptyRow()],
       dirty: true,
     })),
+
+  insertPattern: (patternId) => {
+    const pattern = getCanvasPattern(patternId);
+    if (!pattern) return false;
+    const built = buildPatternRows(pattern);
+    if (built.length === 0) return false;
+    withHistory(set, get, (state) => {
+      const rows = [...state.rows, ...built];
+      const last = built[built.length - 1]!;
+      const lastCell = last.cells[last.cells.length - 1];
+      const lastWidget = lastCell?.widgets[lastCell.widgets.length - 1];
+      return {
+        rows,
+        dirty: true,
+        selection:
+          lastWidget && lastCell
+            ? {
+                kind: "widget",
+                rowId: last.id,
+                cellId: lastCell.id,
+                widgetId: lastWidget.id,
+              }
+            : { kind: "row", rowId: last.id },
+      };
+    });
+    return true;
+  },
 
   removeRow: (rowId) =>
     withHistory(set, get, (state) => ({

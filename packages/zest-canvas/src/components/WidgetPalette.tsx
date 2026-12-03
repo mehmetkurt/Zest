@@ -1,6 +1,7 @@
 import { useDraggable } from "@dnd-kit/core";
 import { widgetRegistry } from "../widgets/registry";
 import type { WidgetDefinition } from "../widgets/types";
+import { PatternInserter } from "./PatternInserter";
 
 export const PALETTE_PREFIX = "palette:";
 
@@ -60,6 +61,7 @@ export function WidgetPalette() {
         ))}
       </ul>
       <p className="zc-palette-footer">Marketplace yok — yalnızca kayıtlı builtin’ler.</p>
+      <PatternInserter />
     </aside>
   );
 }
