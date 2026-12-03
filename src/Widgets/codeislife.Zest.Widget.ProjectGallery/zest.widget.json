@@ -1,0 +1,17 @@
+{
+  "id": "project-gallery",
+  "version": "0.1.0",
+  "label": "Proje galerisi",
+  "description": "Gerçek kurulum / proje foto yuvaları — sahte yıldız yok",
+  "requiresZest": ">=0.1.0",
+  "defaultConfig": {
+    "heading": "Projelerimiz",
+    "lead": "Müşteri ahırında yerinde montaj ve kurulum örnekleri.",
+    "itemsJson": "[\n  {\"title\": \"Büyükbaş yemlik kurulumu\", \"caption\": \"Yerinde montaj\", \"imageSrc\": \"\", \"imageAlt\": \"Büyükbaş yemlik kurulumu\", \"href\": \"\"},\n  {\"title\": \"Küçükbaş suluk hattı\", \"caption\": \"Özel ölçü imalat\", \"imageSrc\": \"\", \"imageAlt\": \"Küçükbaş suluk hattı\", \"href\": \"\"},\n  {\"title\": \"Ahır ekipman seti\", \"caption\": \"Türkiye geneli sevkiyat\", \"imageSrc\": \"\", \"imageAlt\": \"Ahır ekipman seti\", \"href\": \"\"}\n]"
+  },
+  "fields": [
+    { "key": "heading", "label": "Başlık", "kind": "text" },
+    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
+    { "key": "itemsJson", "label": "Proje listesi (JSON)", "kind": "textarea" }
+  ]
+}

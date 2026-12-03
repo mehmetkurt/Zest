@@ -27,5 +27,8 @@
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Hero\codeislife.Zest.Widget.Hero.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.CategoryTiles\codeislife.Zest.Widget.CategoryTiles.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.QuoteForm\codeislife.Zest.Widget.QuoteForm.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.TrustCounters\codeislife.Zest.Widget.TrustCounters.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.ProjectGallery\codeislife.Zest.Widget.ProjectGallery.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Faq\codeislife.Zest.Widget.Faq.csproj" />
   </ItemGroup>
 </Project>

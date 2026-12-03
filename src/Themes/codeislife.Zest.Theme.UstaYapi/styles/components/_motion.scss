@@ -59,6 +59,42 @@
   }
 }
 
+@keyframes usta-trust-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.55rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes usta-gallery-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes usta-faq-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .zest-floating-contact__slot {
   animation: usta-fab-in 420ms ease both;
 }
@@ -74,7 +110,11 @@
   .zest-widget-hero__content,
   .zest-widget-category-tiles__item,
   .zest-widget-category-tiles__link,
-  .zest-widget-quote-form {
+  .zest-widget-quote-form,
+  .zest-widget-trust-counters__item,
+  .zest-widget-project-gallery__item,
+  .zest-widget-project-gallery__card,
+  .zest-widget-faq__item {
     transition: none !important;
     animation: none !important;
     transform: none !important;

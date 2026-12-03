@@ -1,0 +1,17 @@
+{
+  "id": "trust-counters",
+  "version": "0.1.0",
+  "label": "Güven sayaçları",
+  "description": "Gerçek içerik yuvaları (yıl / sevkiyat / montaj) — sahte yıldız yok",
+  "requiresZest": ">=0.1.0",
+  "defaultConfig": {
+    "heading": "Neden biz?",
+    "lead": "Ölçüye göre imalat, yerinde montaj ve Türkiye geneli sevkiyat.",
+    "countersJson": "[\n  {\"value\": \"15+\", \"label\": \"Yıl tecrübe\", \"hint\": \"\"},\n  {\"value\": \"TR\", \"label\": \"Türkiye geneli sevkiyat\", \"hint\": \"\"},\n  {\"value\": \"Montaj\", \"label\": \"Yerinde kurulum\", \"hint\": \"\"}\n]"
+  },
+  "fields": [
+    { "key": "heading", "label": "Başlık", "kind": "text" },
+    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
+    { "key": "countersJson", "label": "Sayaç listesi (JSON)", "kind": "textarea" }
+  ]
+}

@@ -149,12 +149,90 @@ const quoteForm: WidgetDefinition = {
   },
 };
 
+/** Paket `codeislife.Zest.Widget.TrustCounters` — gerçek içerik yuvaları (sahte yıldız yok). */
+const trustCounters: WidgetDefinition = {
+  type: "trust-counters",
+  label: "Güven sayaçları",
+  description: "Yıl / sevkiyat / montaj yuvaları — sahte yıldız yok",
+  defaultConfig: {
+    heading: "Neden biz?",
+    lead: "Ölçüye göre imalat, yerinde montaj ve Türkiye geneli sevkiyat.",
+    countersJson: `[
+  {"value": "15+", "label": "Yıl tecrübe", "hint": ""},
+  {"value": "TR", "label": "Türkiye geneli sevkiyat", "hint": ""},
+  {"value": "Montaj", "label": "Yerinde kurulum", "hint": ""}
+]`,
+  },
+  fields: [
+    { key: "heading", label: "Başlık", kind: "text" },
+    { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "countersJson", label: "Sayaç listesi (JSON)", kind: "textarea" },
+  ],
+  preview: (config) => String(config.heading ?? "Güven sayaçları"),
+};
+
+/** Paket `codeislife.Zest.Widget.ProjectGallery` — gerçek proje foto yuvaları. */
+const projectGallery: WidgetDefinition = {
+  type: "project-gallery",
+  label: "Proje galerisi",
+  description: "Kurulum / proje foto yuvaları — sahte yıldız yok",
+  defaultConfig: {
+    heading: "Projelerimiz",
+    lead: "Müşteri ahırında yerinde montaj ve kurulum örnekleri.",
+    itemsJson: `[
+  {"title": "Büyükbaş yemlik kurulumu", "caption": "Yerinde montaj", "imageSrc": "", "imageAlt": "Büyükbaş yemlik kurulumu", "href": ""},
+  {"title": "Küçükbaş suluk hattı", "caption": "Özel ölçü imalat", "imageSrc": "", "imageAlt": "Küçükbaş suluk hattı", "href": ""},
+  {"title": "Ahır ekipman seti", "caption": "Türkiye geneli sevkiyat", "imageSrc": "", "imageAlt": "Ahır ekipman seti", "href": ""}
+]`,
+  },
+  fields: [
+    { key: "heading", label: "Başlık", kind: "text" },
+    { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "itemsJson", label: "Proje listesi (JSON)", kind: "textarea" },
+  ],
+  preview: (config) => String(config.heading ?? "Proje galerisi"),
+};
+
+/** Paket `codeislife.Zest.Widget.Faq` — sevkiyat / özel ölçü SSS. */
+const faq: WidgetDefinition = {
+  type: "faq",
+  label: "SSS",
+  description: "Sevkiyat / özel ölçü / montaj SSS (native accordion)",
+  defaultConfig: {
+    heading: "Sıkça sorulan sorular",
+    lead: "Sevkiyat, özel ölçü üretim ve yerinde montaj hakkında.",
+    itemsJson: `[
+  {"question": "Türkiye geneli sevkiyat yapıyor musunuz?", "answer": "Evet. Ürünleri Türkiye geneline sevk ediyoruz; süre ve ücret teklif aşamasında netleşir."},
+  {"question": "Özel ölçü üretim mümkün mü?", "answer": "Evet. Büyükbaş ve küçükbaş ekipmanlarını ölçüye göre imal ediyoruz; ihtiyacınızı teklif formunda belirtin."},
+  {"question": "Yerinde montaj hizmetiniz var mı?", "answer": "Evet. Kurulum ve yerinde montaj desteği sunuyoruz; kapsam projeye göre planlanır."},
+  {"question": "Teklif nasıl alınır?", "answer": "Teklif Al formunu doldurun veya telefon / WhatsApp ile ulaşın. Ürün sayfasından da doğrudan talep açabilirsiniz."}
+]`,
+  },
+  fields: [
+    { key: "heading", label: "Başlık", kind: "text" },
+    { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "itemsJson", label: "Soru listesi (JSON)", kind: "textarea" },
+  ],
+  preview: (config) => String(config.heading ?? "SSS"),
+};
+
 let registered = false;
 
 /** Builtin + paket tipi kayıtları (idempotent); marketplace yok. */
 export function registerBuiltinWidgets(): void {
   if (registered) return;
-  for (const def of [heading, text, image, callout, heroSlideshow, categoryTiles, quoteForm]) {
+  for (const def of [
+    heading,
+    text,
+    image,
+    callout,
+    heroSlideshow,
+    categoryTiles,
+    quoteForm,
+    trustCounters,
+    projectGallery,
+    faq,
+  ]) {
     widgetRegistry.register(def);
   }
   registered = true;

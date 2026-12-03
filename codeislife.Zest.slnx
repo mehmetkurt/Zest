@@ -14,6 +14,9 @@
     <Project Path="src/Widgets/codeislife.Zest.Widget.Hero/codeislife.Zest.Widget.Hero.csproj" />
     <Project Path="src/Widgets/codeislife.Zest.Widget.CategoryTiles/codeislife.Zest.Widget.CategoryTiles.csproj" />
     <Project Path="src/Widgets/codeislife.Zest.Widget.QuoteForm/codeislife.Zest.Widget.QuoteForm.csproj" />
+    <Project Path="src/Widgets/codeislife.Zest.Widget.TrustCounters/codeislife.Zest.Widget.TrustCounters.csproj" />
+    <Project Path="src/Widgets/codeislife.Zest.Widget.ProjectGallery/codeislife.Zest.Widget.ProjectGallery.csproj" />
+    <Project Path="src/Widgets/codeislife.Zest.Widget.Faq/codeislife.Zest.Widget.Faq.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj" />
