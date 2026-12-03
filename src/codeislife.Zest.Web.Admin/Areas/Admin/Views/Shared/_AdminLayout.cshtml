@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — Zest Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
+</head>
+<body class="zest-admin">
+    <div class="zest-shell">
+        <aside class="zest-sidebar" aria-label="Admin menü">
+            <a class="zest-brand" href="/admin">Zest</a>
+            <p class="zest-brand-sub">code is life</p>
+            <nav class="zest-nav">
+                <a class="zest-nav-link is-active" href="/admin">Dashboard</a>
+            </nav>
+        </aside>
+        <div class="zest-main">
+            <header class="zest-header">
+                <h1 class="zest-header-title">@ViewData["Title"]</h1>
+            </header>
+            <main class="zest-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script type="module" src="~/assets/admin-core.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

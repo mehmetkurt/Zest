@@ -1,0 +1,11 @@
+{
+  "src/admin-core.ts": {
+    "file": "admin-core.js",
+    "name": "admin-core",
+    "src": "src/admin-core.ts",
+    "isEntry": true,
+    "css": [
+      "admin-core.css"
+    ]
+  }
+}

@@ -49,7 +49,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Feature host (`IZestFeature`, `AddZestFeatures`) | Sözleşme + Contents/Media/Forms stub |
 | Theme (`IZestTheme`, Default theme zones) | Sözleşme + stub |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
-| Admin host | Feature wiring, `/admin`, canvas mount, `PreviewHub` |
+| Admin host | Razor Area `/admin` layout + boş dashboard; Tailwind v4 + Vite (`ClientApp`); canvas mount stub; `PreviewHub` |
 | Public host | Feature + theme zone stub |
 | `packages/zest-canvas` | React island placeholder |
 
@@ -66,6 +66,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     ├── codeislife.Zest.Domain/
     ├── codeislife.Zest.Infrastructure/
     ├── codeislife.Zest.Web.Admin/
+    │   ├── Areas/Admin/          # Razor shell layout + dashboard
+    │   ├── ClientApp/            # Tailwind v4 + Vite (admin-core)
+    │   └── wwwroot/assets/       # Vite build çıktısı
     ├── codeislife.Zest.Web.Public/
     └── Modules/
         ├── codeislife.Zest.Modules.Contents/
@@ -73,10 +76,20 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
         └── codeislife.Zest.Modules.Forms/
 ```
 
+> Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez.
+
 ## Derleme
 
 ```bash
 dotnet build codeislife.Zest.slnx
+```
+
+Admin shell asset’leri (isteğe bağlı yeniden üretim):
+
+```bash
+cd src/codeislife.Zest.Web.Admin/ClientApp
+npm install
+npm run build
 ```
 
 Hedef framework: `net11.0` (`Directory.Build.props`).
@@ -89,14 +102,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [ ] **README durum tablosu** — yeni/ değişen Feature, host veya paket durumunu yansıt
+- [x] **README durum tablosu** — Admin host: Razor `/admin` shell + Vite/TW v4 yolu
 - [ ] **Context `docs/zest-mvp.md` IN/OUT** — kapsam kayarsa güncelle
 - [ ] **Context `docs/zest-agent-rules/`** — mimari/sözleşme/FE kararı değiştiyse ilgili madde (`02`–`06`; commit öncesi `07`+`08`)
 - [ ] **Module / theme manifest** — `zest.module.json` / `zest.theme.json` / `zest.widget.json` alanları veya Id/Version
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — paket API veya mount sözleşmesi değiştiyse
 - [ ] **Breaking API / sözleşme** — `IZestFeature`, `IZestTheme`, hub route, Admin≠Content ayrımı vb. dokümante et
-- [ ] **Solution hijyeni** — yeni proje `codeislife.Zest.slnx` içinde; ağaç/README ile uyumlu
+- [x] **Solution hijyeni** — Admin shell mevcut `Web.Admin` içinde; slnx’e yeni proje eklenmedi; `/src/` solution-folder dokunulmadı
 
 ## Notlar
 
