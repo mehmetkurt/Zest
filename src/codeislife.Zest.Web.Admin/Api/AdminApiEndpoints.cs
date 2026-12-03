@@ -50,12 +50,14 @@ public static class AdminApiEndpoints
             ClaimsPrincipal user,
             IZestSiteContext siteContext,
             IZestCultureContext cultureContext,
+            IZestContentCultureAssociationStore associations,
             IOptions<ZestAuthOptions> authOptions) =>
         {
             var permissions = user.GetZestPermissions();
             var site = siteContext.Current;
             var culture = cultureContext.Current;
             var mode = authOptions.Value.Mode;
+            var contentCulture = cultureContext.ContentCultureName;
 
             return Results.Json(new
             {
@@ -83,7 +85,12 @@ public static class AdminApiEndpoints
                 {
                     name = culture.Name,
                     uiCultureName = cultureContext.UiCultureName,
-                    contentCultureName = cultureContext.ContentCultureName
+                    contentCultureName = contentCulture
+                },
+                contentAssociations = new
+                {
+                    count = associations.All.Count,
+                    forContentCulture = associations.ListByCulture(contentCulture).Count
                 }
             });
         });

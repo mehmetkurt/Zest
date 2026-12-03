@@ -15,6 +15,7 @@ public static class ZestSiteAndCultureServiceCollectionExtensions
     {
         services.AddSingleton<IZestCultureCatalog, StubZestCultureCatalog>();
         services.AddSingleton<IZestCultureResolver, QueryAndAcceptLanguageCultureResolver>();
+        services.AddSingleton<IZestContentCultureAssociationStore, StubZestContentCultureAssociationStore>();
         services.AddSingleton<IZestSiteCatalog, StubZestSiteCatalog>();
         services.AddSingleton<IZestSiteResolver, HostHeaderSiteResolver>();
         services.AddScoped<ZestRequestAmbient>();

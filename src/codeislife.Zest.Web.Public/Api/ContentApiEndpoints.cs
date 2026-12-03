@@ -2,6 +2,7 @@ using codeislife.Zest.Core.Api;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Infrastructure.ContentTypes;
 
 namespace codeislife.Zest.Web.Public.Api;
@@ -25,9 +26,17 @@ public static class ContentApiEndpoints
 
     private static void MapPages(RouteGroupBuilder api)
     {
-        api.MapGet("/pages/{slug}", async (string slug, IPagePublisher publisher, CancellationToken cancellationToken) =>
+        api.MapGet("/pages/{slug}", async (
+            string slug,
+            IPagePublisher publisher,
+            IZestCultureContext cultureContext,
+            IZestContentCultureAssociationStore associations,
+            CancellationToken cancellationToken) =>
         {
-            var page = await publisher.GetLiveBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+            var lookup = associations.ResolveLookup(
+                ZestContentCultureKinds.Page, slug, cultureContext.ContentCultureName);
+            var page = await publisher.GetLiveBySlugAsync(lookup.LookupSlug, cancellationToken)
+                .ConfigureAwait(false);
             if (page is null)
                 return Results.NotFound();
 
@@ -37,6 +46,16 @@ public static class ContentApiEndpoints
                 id = page.Id,
                 title = page.Title,
                 slug = page.Slug,
+                requestSlug = lookup.RequestSlug,
+                lookupSlug = lookup.LookupSlug,
+                contentCultureName = lookup.ContentCultureName,
+                associationKey = lookup.AssociationKey,
+                alternates = lookup.Alternates.Select(a => new
+                {
+                    culture = a.CultureName,
+                    slug = a.Slug,
+                    lookupSlug = a.LookupSlug
+                }),
                 status = page.Status.ToString(),
                 rows = page.LiveRows ?? [],
                 latestRevisionNumber = page.LatestRevisionNumber,
@@ -137,10 +156,14 @@ public static class ContentApiEndpoints
         api.MapGet("/products/{slug}", async (
             string slug,
             ICatalogStore catalog,
+            IZestCultureContext cultureContext,
+            IZestContentCultureAssociationStore associations,
             CancellationToken cancellationToken) =>
         {
+            var lookup = associations.ResolveLookup(
+                ZestContentCultureKinds.Product, slug, cultureContext.ContentCultureName);
             var product = await catalog
-                .GetBySlugAsync(ZestCatalogAliases.Product, slug, publishedOnly: true, cancellationToken)
+                .GetBySlugAsync(ZestCatalogAliases.Product, lookup.LookupSlug, publishedOnly: true, cancellationToken)
                 .ConfigureAwait(false);
             if (product is null)
                 return Results.NotFound();
@@ -162,6 +185,16 @@ public static class ContentApiEndpoints
             return Results.Json(new
             {
                 product = ToCatalogApi(product),
+                requestSlug = lookup.RequestSlug,
+                lookupSlug = lookup.LookupSlug,
+                contentCultureName = lookup.ContentCultureName,
+                associationKey = lookup.AssociationKey,
+                alternates = lookup.Alternates.Select(a => new
+                {
+                    culture = a.CultureName,
+                    slug = a.Slug,
+                    lookupSlug = a.LookupSlug
+                }),
                 related
             });
         });
