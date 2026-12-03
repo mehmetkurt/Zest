@@ -149,3 +149,24 @@ body.zest-theme {
 .zest-site-footer p {
   margin: 0;
 }
+
+.zest-zone--pane {
+  padding: 0 0 1.5rem;
+}
+
+.zest-pane {
+  padding: 1rem 0;
+  border-top: 1px dashed var(--zest-line);
+}
+
+.zest-pane[data-pane-assigned="true"] {
+  border-top-style: solid;
+}
+
+.zest-pane-widget {
+  margin: 0 0 0.75rem;
+}
+
+.zest-pane-widget:last-child {
+  margin-bottom: 0;
+}

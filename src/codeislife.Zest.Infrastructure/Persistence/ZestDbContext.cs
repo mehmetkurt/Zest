@@ -11,6 +11,7 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
     public DbSet<FormDefinitionRecord> FormDefinitions => Set<FormDefinitionRecord>();
     public DbSet<FormSubmissionRecord> FormSubmissions => Set<FormSubmissionRecord>();
     public DbSet<ContentTypeRecord> ContentTypes => Set<ContentTypeRecord>();
+    public DbSet<PaneAssignmentRecord> PaneAssignments => Set<PaneAssignmentRecord>();
     public DbSet<MigrationLedgerRecord> MigrationLedger => Set<MigrationLedgerRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -78,6 +79,17 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
             entity.HasIndex(x => x.Alias).IsUnique();
             entity.Property(x => x.Name).HasMaxLength(256).IsRequired();
             entity.Property(x => x.CatalogJson).IsRequired();
+        });
+
+        modelBuilder.Entity<PaneAssignmentRecord>(entity =>
+        {
+            entity.ToTable("PaneAssignments");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ZoneId).HasMaxLength(128).IsRequired();
+            entity.HasIndex(x => x.ZoneId);
+            entity.Property(x => x.WidgetType).HasMaxLength(128).IsRequired();
+            entity.Property(x => x.ConfigJson);
+            entity.Property(x => x.SortOrder);
         });
 
         modelBuilder.Entity<MigrationLedgerRecord>(entity =>

@@ -15,7 +15,7 @@ partial class ZestDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203180924_AddContentTypes";
+    public override string LastMigrationId => "20261203182801_AddPaneAssignments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -286,6 +286,41 @@ partial class ZestDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("PageRevisions");
+            });
+
+        modelBuilder.Entity("codeislife.Zest.Infrastructure.Persistence.Entities.PaneAssignmentRecord", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ConfigJson")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTimeOffset>("UpdatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("WidgetType")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ZoneId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ZoneId");
+
+                b.ToTable("PaneAssignments");
             });
 
         modelBuilder.Entity("codeislife.Zest.Infrastructure.Persistence.Entities.PageRevisionRecord", b =>

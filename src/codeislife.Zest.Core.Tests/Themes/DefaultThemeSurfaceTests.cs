@@ -14,8 +14,9 @@ public sealed class DefaultThemeSurfaceTests
         var theme = new DefaultZestTheme();
 
         Assert.Equal("Zest.Theme.Default", theme.Manifest.Id);
-        Assert.Equal(["Header", "Content", "Footer"], theme.Manifest.ZoneIds);
+        Assert.Equal(["Header", "Content", "Sidebar", "Footer"], theme.Manifest.ZoneIds);
         Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
+        Assert.Contains(theme.Manifest.Zones, z => z.Id == "Sidebar" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Contains(theme.Manifest.Assets, a =>
             a.Kind == ZestThemeAssetKind.Css &&
             a.Path.Contains("/themes/default/", StringComparison.Ordinal));
@@ -40,6 +41,7 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains("data-theme-id=\"Zest.Theme.Default\"", html, StringComparison.Ordinal);
         Assert.Contains("data-zone-id=\"Header\"", html, StringComparison.Ordinal);
         Assert.Contains("data-zone-id=\"Content\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-zone-id=\"Sidebar\"", html, StringComparison.Ordinal);
         Assert.Contains("data-zone-id=\"Footer\"", html, StringComparison.Ordinal);
         Assert.Contains("/themes/default/theme.css", html, StringComparison.Ordinal);
         Assert.Contains("Zest", html, StringComparison.Ordinal);

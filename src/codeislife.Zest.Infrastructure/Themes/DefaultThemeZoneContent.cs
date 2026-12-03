@@ -6,21 +6,31 @@ using codeislife.Zest.Core.Themes;
 namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
-/// Varsayılan zone chrome (Header/Footer) + Content stub veya live gövde.
-/// Live DynamicPage Content zone için <paramref name="contentHtml"/> verilir.
+/// Varsayılan zone chrome (Header/Footer) + Content stub veya live gövde + pane stub.
+/// Atanmış region HTML'i <paramref name="assignedZoneHtml"/> ile override edilir.
 /// </summary>
 public static class DefaultThemeZoneContent
 {
     public static IReadOnlyDictionary<string, string> Build(
         IZestTheme theme,
         IZestFeatureRegistry? features = null,
-        string? contentHtml = null)
+        string? contentHtml = null,
+        IReadOnlyDictionary<string, string>? assignedZoneHtml = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
 
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var zone in theme.Manifest.Zones)
         {
+            if (zone.Role != ZestThemeZoneRole.Content
+                && assignedZoneHtml is not null
+                && assignedZoneHtml.TryGetValue(zone.Id, out var assigned)
+                && !string.IsNullOrWhiteSpace(assigned))
+            {
+                map[zone.Id] = assigned;
+                continue;
+            }
+
             map[zone.Id] = zone.Role switch
             {
                 ZestThemeZoneRole.Header => RenderHeader(theme),

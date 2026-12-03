@@ -3,6 +3,7 @@ using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
+using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Persistence.Entities;
 using codeislife.Zest.Infrastructure.Persistence.Json;
 
@@ -215,5 +216,37 @@ internal static class PersistenceMapper
         record.CatalogJson = PersistenceJson.SerializeContentTypeCatalog(definition.Fields);
         record.CreatedAtUtc = definition.CreatedAtUtc;
         record.UpdatedAtUtc = definition.UpdatedAtUtc;
+    }
+
+    public static PaneAssignment ToDomain(PaneAssignmentRecord record)
+        => PaneAssignment.Rehydrate(
+            record.Id,
+            record.ZoneId,
+            record.WidgetType,
+            record.ConfigJson,
+            record.SortOrder,
+            record.CreatedAtUtc,
+            record.UpdatedAtUtc);
+
+    public static PaneAssignmentRecord ToRecord(PaneAssignment assignment) => new()
+    {
+        Id = assignment.Id,
+        ZoneId = assignment.ZoneId,
+        WidgetType = assignment.WidgetType,
+        ConfigJson = assignment.ConfigJson,
+        SortOrder = assignment.SortOrder,
+        CreatedAtUtc = assignment.CreatedAtUtc,
+        UpdatedAtUtc = assignment.UpdatedAtUtc
+    };
+
+    public static void CopyToRecord(PaneAssignment assignment, PaneAssignmentRecord record)
+    {
+        record.Id = assignment.Id;
+        record.ZoneId = assignment.ZoneId;
+        record.WidgetType = assignment.WidgetType;
+        record.ConfigJson = assignment.ConfigJson;
+        record.SortOrder = assignment.SortOrder;
+        record.CreatedAtUtc = assignment.CreatedAtUtc;
+        record.UpdatedAtUtc = assignment.UpdatedAtUtc;
     }
 }

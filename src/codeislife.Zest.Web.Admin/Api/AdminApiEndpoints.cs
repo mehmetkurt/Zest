@@ -9,6 +9,7 @@ using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Sites;
+using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using Microsoft.AspNetCore.Builder;
 
@@ -31,6 +32,7 @@ public static class AdminApiEndpoints
         MapMedia(api);
         MapForms(api);
         MapContentTypes(api);
+        MapPanes(api);
         MapUpdates(api);
 
         return app;
@@ -527,6 +529,64 @@ public static class AdminApiEndpoints
         }).RequireAuthorization(ZestAuthPolicies.CanEdit);
     }
 
+    private static void MapPanes(RouteGroupBuilder api)
+    {
+        api.MapGet("/panes", async (IPaneRegionAssignmentStore store, CancellationToken cancellationToken) =>
+        {
+            var items = await store.ListAsync(cancellationToken).ConfigureAwait(false);
+            return Results.Json(items.Select(ToPaneAssignmentApi));
+        });
+
+        api.MapGet("/panes/{id:guid}", async (
+            Guid id,
+            IPaneRegionAssignmentStore store,
+            CancellationToken cancellationToken) =>
+        {
+            var item = await store.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+            return item is null ? Results.NotFound() : Results.Json(ToPaneAssignmentApi(item));
+        });
+
+        api.MapPost("/panes", async (
+            AssignPaneRequest? request,
+            IPaneRegionAssignmentStore store,
+            CancellationToken cancellationToken) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.ZoneId) || string.IsNullOrWhiteSpace(request.WidgetType))
+                return Results.BadRequest(new { error = "zoneId ve widgetType gerekli." });
+
+            try
+            {
+                var created = await store.AssignAsync(
+                        new PaneAssignmentInput
+                        {
+                            ZoneId = request.ZoneId,
+                            WidgetType = request.WidgetType,
+                            ConfigJson = request.ConfigJson,
+                            SortOrder = request.SortOrder
+                        },
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                return Results.Created(
+                    $"{ZestApiSurfaces.AdminPrefix}/panes/{created.Id:D}",
+                    ToPaneAssignmentApi(created));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
+
+        api.MapDelete("/panes/{id:guid}", async (
+            Guid id,
+            IPaneRegionAssignmentStore store,
+            CancellationToken cancellationToken) =>
+        {
+            await store.RemoveAsync(id, cancellationToken).ConfigureAwait(false);
+            return Results.NoContent();
+        }).RequireAuthorization(ZestAuthPolicies.CanEdit);
+    }
+
     private static void MapUpdates(RouteGroupBuilder api)
     {
         api.MapGet("/updates/status", async (IUpdatePipeline pipeline, CancellationToken cancellationToken) =>
@@ -700,6 +760,17 @@ public static class AdminApiEndpoints
         updatedAtUtc = type.UpdatedAtUtc
     };
 
+    private static object ToPaneAssignmentApi(PaneAssignmentDocument assignment) => new
+    {
+        id = assignment.Id,
+        zoneId = assignment.ZoneId,
+        widgetType = assignment.WidgetType,
+        configJson = assignment.ConfigJson,
+        sortOrder = assignment.SortOrder,
+        createdAtUtc = assignment.CreatedAtUtc,
+        updatedAtUtc = assignment.UpdatedAtUtc
+    };
+
     private static object ToUpdateStatusApi(UpdatePipelineStatus status) => new
     {
         isLocked = status.IsLocked,
@@ -783,5 +854,11 @@ public static class AdminApiEndpoints
         string Label,
         string? FieldKind = "Text",
         bool Required = false,
+        int SortOrder = 0);
+
+    private sealed record AssignPaneRequest(
+        string ZoneId,
+        string WidgetType,
+        string? ConfigJson = null,
         int SortOrder = 0);
 }
