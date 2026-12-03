@@ -1,0 +1,48 @@
+// Theme.UstaYapi — non-color design tokens (Public skin)
+// Condensed display + humanist body — Inter/Roboto/Arial defaults avoided.
+
+$usta-font-display: '"Barlow Condensed", Teko, "Segoe UI Condensed", "Arial Narrow", sans-serif';
+$usta-font-body: '"IBM Plex Sans", "Source Sans 3", "Segoe UI", "Helvetica Neue", sans-serif';
+
+$usta-radius-sm: 0.375rem;
+$usta-radius-md: 0.625rem;
+$usta-radius-lg: 0.75rem;
+$usta-radius-pill: 999px;
+
+$usta-space-1: 0.25rem;
+$usta-space-2: 0.5rem;
+$usta-space-3: 0.75rem;
+$usta-space-4: 1rem;
+$usta-space-5: 1.25rem;
+$usta-space-6: 1.5rem;
+$usta-space-8: 2rem;
+
+$usta-container: 68rem;
+$usta-header-pad-y: 1.15rem;
+$usta-section-pad-y: 2.25rem;
+$usta-fab-size: 3.15rem;
+$usta-shadow-fab: 0 6px 18px color-mix(in srgb, #12151a 38%, transparent);
+$usta-shadow-header: 0 1px 0 color-mix(in srgb, #8b939c 35%, transparent);
+
+:root {
+  --zest-font: #{$usta-font-display};
+  --zest-sans: #{$usta-font-body};
+  --zest-radius-sm: #{$usta-radius-sm};
+  --zest-radius-md: #{$usta-radius-md};
+  --zest-radius-lg: #{$usta-radius-lg};
+  --zest-radius-pill: #{$usta-radius-pill};
+  --zest-space-1: #{$usta-space-1};
+  --zest-space-2: #{$usta-space-2};
+  --zest-space-3: #{$usta-space-3};
+  --zest-space-4: #{$usta-space-4};
+  --zest-space-5: #{$usta-space-5};
+  --zest-space-6: #{$usta-space-6};
+  --zest-space-8: #{$usta-space-8};
+  --zest-container: #{$usta-container};
+  --zest-header-pad-y: #{$usta-header-pad-y};
+  --zest-section-pad-y: #{$usta-section-pad-y};
+  --zest-fab-size: #{$usta-fab-size};
+  --zest-shadow-fab: #{$usta-shadow-fab};
+  --zest-shadow-header: #{$usta-shadow-header};
+  --zest-focus-ring: 0 0 0 2px var(--zest-paper), 0 0 0 4px var(--zest-accent);
+}

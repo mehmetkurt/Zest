@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>Zest UstaYapi customer theme package (Header/Content/Footer/FloatingContact).</Description>
+    <Description>Zest UstaYapi customer theme — Galvaniz atölye Public skin (Header/Content/Footer/FloatingContact).</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />

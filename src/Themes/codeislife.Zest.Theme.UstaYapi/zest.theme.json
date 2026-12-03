@@ -1,9 +1,9 @@
 {
   "id": "Zest.Theme.UstaYapi",
   "name": "UstaYapi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "requiresZest": ">=0.1.0",
-  "description": "Müşteri teması — Header / Content / Footer + FloatingContact (tel+WA); Theme.Forge/base değil; marketplace yok",
+  "description": "Müşteri teması — Galvaniz atölye Public skin (charcoal/steel + accent #C8102E); Header/Content/Footer + FloatingContact; Theme.Forge/base değil; marketplace yok",
   "zones": [
     { "id": "Header", "displayName": "Header", "role": "header" },
     { "id": "Content", "displayName": "Content", "role": "content" },

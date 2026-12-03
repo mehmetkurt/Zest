@@ -1,0 +1,39 @@
+@use "../catalog/colors" as *;
+@use "../catalog/tokens" as *;
+
+.zest-zone--footer {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--zest-metal) 40%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--zest-shell) 88%, #2a3038) 0%,
+      color-mix(in srgb, var(--zest-shell) 96%, black) 100%
+    );
+  color: var(--zest-footer-fg);
+  font-size: 0.9rem;
+}
+
+.zest-zone--footer .zest-site-footer,
+.zest-zone--footer > * {
+  width: min(var(--zest-container), calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: var(--zest-space-5) var(--zest-space-8);
+}
+
+.zest-site-footer p {
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.zest-site-footer::before {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 2px;
+  margin-bottom: var(--zest-space-3);
+  background: var(--zest-accent);
+}

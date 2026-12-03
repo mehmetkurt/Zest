@@ -60,7 +60,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **ContentType registry** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article`; Admin `/admin/content-types` stub + `/admin/api/content-types`; full CPT / marketplace yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}` (steps + visibility); submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
-| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.1.0** (Header/Content/Footer/**FloatingContact** tel+WA); keşif/aktivasyon; Public live HTML; marketplace yok; Theme.Forge/base değil |
+| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.0** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; Public live HTML; marketplace yok; Theme.Forge/base değil |
 | **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + `recipes/baseline.zest.json` (Harbor aktif + home seed); Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
@@ -104,7 +104,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     ├── Themes/
     │   ├── codeislife.Zest.Theme.Default/
     │   ├── codeislife.Zest.Theme.Harbor/    # örnek ikinci tema
-    │   └── codeislife.Zest.Theme.UstaYapi/  # müşteri teması (FloatingContact)
+    │   └── codeislife.Zest.Theme.UstaYapi/  # müşteri teması — Galvaniz skin + FloatingContact
     └── Widgets/
         └── codeislife.Zest.Widget.Callout/   # örnek paket + zest.widget.json
 ```
@@ -207,13 +207,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — `Theme.UstaYapi` **0.1.0** (Header/Content/Footer/FloatingContact)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Theme.UstaYapi müşteri iskeleti IN; skin polish / widget set / recipe Usta OUT
-- [x] **Context `docs/zest-agent-rules/`** — `03-themes` + `01-architecture` UstaYapi zone notu
-- [x] **Module / theme / widget manifest** — `Themes/codeislife.Zest.Theme.UstaYapi/zest.theme.json` **0.1.0**
+- [x] **README durum tablosu** — `Theme.UstaYapi` **0.2.0** Galvaniz atölye skin (accent `#C8102E` kilit)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — UstaYapi Public skin IN; widget set / Usta recipe OUT
+- [x] **Context `docs/zest-agent-rules/`** — `03-themes` UstaYapi **0.2.0** skin/token notu
+- [x] **Module / theme / widget manifest** — `Themes/codeislife.Zest.Theme.UstaYapi/zest.theme.json` **0.2.0**
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — yok (yeni tema paketi; Default/Harbor aynı)
+- [x] **Breaking API / sözleşme** — yok (skin CSS + manifest bump; zones aynı)
 - [x] **Solution hijyeni** — `/Themes/` folder; `/src/` solution-folder yok
 
 ## Notlar
