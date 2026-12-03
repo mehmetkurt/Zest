@@ -61,7 +61,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/me|pages|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
-| `packages/zest-canvas` | React 19 island **0.4.0** — widget registry + undo/redo + Admin media picker + DnD + PreviewHub; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.5.0** — widget palette + settings drawer + registry + undo/redo + Admin media picker + DnD + PreviewHub; marketplace yok |
 
 ## Ağaç
 
@@ -152,14 +152,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — kalıcı disk blob (`DiskBlobStorage` + `Zest:BlobStorage:RootPath`)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Media disk blob IN; S3 OUT
-- [x] **Context `docs/zest-agent-rules/`** — `02-modules` Media disk blob
-- [x] **Module / theme manifest** — Media **0.4.0** (disk blob + ImageSharp)
+- [x] **README durum tablosu** — canvas **0.5.0** palette + settings drawer
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — canvas palette/drawer IN; marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` palette + drawer
+- [x] **Module / theme manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı
-- [x] **Breaking API / sözleşme** — yok (`IBlobStorage` aynı; host implementasyonu disk)
-- [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.5.0** (palette + drawer + DnD polish)
+- [x] **Breaking API / sözleşme** — yok (Admin Razor island mount aynı)
+- [x] **Solution hijyeni** — `/src/` solution-folder yok; yeni solution-folder eklenmedi
 
 ## Notlar
 

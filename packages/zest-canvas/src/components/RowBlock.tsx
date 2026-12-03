@@ -1,4 +1,4 @@
-import type { CanvasRow, WidgetType } from "../types/canvas";
+import type { CanvasRow } from "../types/canvas";
 import { CellBoard } from "./CellBoard";
 
 interface RowBlockProps {
@@ -10,7 +10,6 @@ interface RowBlockProps {
   onRemoveRow: () => void;
   onSelectCell: (cellId: string) => void;
   onSelectWidget: (cellId: string, widgetId: string) => void;
-  onAddWidget: (cellId: string, type: WidgetType) => void;
   onRemoveWidget: (cellId: string, widgetId: string) => void;
 }
 
@@ -23,7 +22,6 @@ export function RowBlock({
   onRemoveRow,
   onSelectCell,
   onSelectWidget,
-  onAddWidget,
   onRemoveWidget,
 }: RowBlockProps) {
   return (
@@ -59,7 +57,6 @@ export function RowBlock({
             }
             onSelectWidget={(widgetId) => onSelectWidget(cell.id, widgetId)}
             onSelectCell={() => onSelectCell(cell.id)}
-            onAddWidget={(type) => onAddWidget(cell.id, type)}
             onRemoveWidget={(widgetId) => onRemoveWidget(cell.id, widgetId)}
           />
         ))}

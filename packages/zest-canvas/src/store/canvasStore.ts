@@ -62,7 +62,12 @@ interface CanvasState {
   select: (selection: Selection) => void;
   addRow: () => void;
   removeRow: (rowId: string) => void;
-  addWidget: (rowId: string, cellId: string, type: WidgetType) => void;
+  addWidget: (
+    rowId: string,
+    cellId: string,
+    type: WidgetType,
+    index?: number,
+  ) => void;
   removeWidget: (rowId: string, cellId: string, widgetId: string) => void;
   updateWidget: (
     rowId: string,
@@ -110,7 +115,7 @@ function demoRows(pageId: string): CanvasRow[] {
               id: createId("wgt"),
               type: "text",
               configJson: JSON.stringify({
-                text: "Canvas v2 — widget registry, undo/redo, Admin medya picker.",
+                text: "Canvas — palette, ayar çekmecesi, registry, undo/redo, medya picker.",
               }),
             },
           ],
@@ -190,7 +195,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       dirty: true,
     })),
 
-  addWidget: (rowId, cellId, type) =>
+  addWidget: (rowId, cellId, type, index) =>
     withHistory(set, get, (state) => {
       const widget: CanvasWidget = {
         id: createId("wgt"),
@@ -205,11 +210,16 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
             ? row
             : {
                 ...row,
-                cells: row.cells.map((cell) =>
-                  cell.id !== cellId
-                    ? cell
-                    : { ...cell, widgets: [...cell.widgets, widget] },
-                ),
+                cells: row.cells.map((cell) => {
+                  if (cell.id !== cellId) return cell;
+                  const widgets = [...cell.widgets];
+                  const at =
+                    typeof index === "number" && index >= 0
+                      ? Math.min(index, widgets.length)
+                      : widgets.length;
+                  widgets.splice(at, 0, widget);
+                  return { ...cell, widgets };
+                }),
               },
         ),
       };

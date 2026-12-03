@@ -30,11 +30,96 @@
 }
 
 .zc-body {
-  @apply grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem];
+  @apply grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)_0];
+  transition: grid-template-columns 180ms ease;
+}
+
+.zc-body.is-drawer-open {
+  @apply lg:grid-cols-[13rem_minmax(0,1fr)_17rem];
 }
 
 .zc-board {
   @apply flex min-h-72 flex-col gap-4;
+}
+
+.zc-palette {
+  @apply rounded-lg border border-zest-line bg-zest-panel p-3;
+}
+
+.zc-palette-title {
+  @apply m-0 text-sm font-semibold text-zest-navy;
+}
+
+.zc-palette-hint {
+  @apply m-0 mt-1 text-xs text-zest-muted;
+}
+
+.zc-palette-list {
+  @apply mt-3 flex list-none flex-col gap-2 p-0;
+}
+
+.zc-palette-item {
+  @apply flex w-full cursor-grab items-start gap-2 rounded-md border border-zest-line bg-zest-surface px-2 py-2 text-left transition hover:border-zest-gold hover:bg-zest-gold-soft/25;
+}
+
+.zc-palette-item.is-dragging {
+  @apply opacity-40;
+}
+
+.zc-palette-item:active {
+  @apply cursor-grabbing;
+}
+
+.zc-palette-grip {
+  @apply mt-0.5 text-zest-muted;
+}
+
+.zc-palette-item-body {
+  @apply flex min-w-0 flex-col gap-0.5;
+}
+
+.zc-palette-item-label {
+  @apply text-sm font-medium text-zest-navy;
+}
+
+.zc-palette-item-desc {
+  @apply text-[0.7rem] leading-snug text-zest-muted;
+}
+
+.zc-palette-footer {
+  @apply mt-3 text-[0.65rem] leading-snug text-zest-muted;
+}
+
+.zc-drawer {
+  @apply overflow-hidden;
+}
+
+.zc-drawer-panel {
+  @apply h-full rounded-lg border border-zest-line bg-zest-panel p-4 opacity-0 transition;
+}
+
+.zc-drawer.is-open .zc-drawer-panel {
+  @apply opacity-100;
+}
+
+.zc-drawer-head {
+  @apply mb-3 flex items-center justify-between gap-2;
+}
+
+.zc-drawer-title {
+  @apply m-0 text-sm font-semibold text-zest-navy;
+}
+
+.zc-drawer-empty {
+  @apply m-0;
+}
+
+.zc-drawer-body {
+  @apply min-h-0;
+}
+
+.zc-widget.is-palette {
+  @apply min-w-40 border-zest-gold bg-zest-gold-soft/40;
 }
 
 .zc-row {
@@ -107,14 +192,6 @@
 
 .zc-drag:active {
   @apply cursor-grabbing;
-}
-
-.zc-inspector {
-  @apply rounded-lg border border-zest-line bg-zest-panel p-4;
-}
-
-.zc-inspector-title {
-  @apply m-0 mb-3 text-sm font-semibold text-zest-navy;
 }
 
 .zc-field {
@@ -257,6 +334,17 @@ a.zc-btn {
   @apply cursor-not-allowed opacity-40;
 }
 
-.zc-inspector a {
+.zc-drawer a {
   @apply text-zest-navy underline;
+}
+
+@media (max-width: 1023px) {
+  .zc-body,
+  .zc-body.is-drawer-open {
+    @apply grid-cols-1;
+  }
+
+  .zc-drawer:not(.is-open) {
+    @apply hidden;
+  }
 }
