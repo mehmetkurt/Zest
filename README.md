@@ -40,8 +40,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 ### Modules / Theme sözleşmeleri
 
 - Feature: `IZestFeature` + gömülü `zest.module.json` (EmbeddedResource)
-- Theme: `IZestTheme` + `zest.theme.json` (widget için `zest.widget.json`)
+- Theme: `IZestTheme` + gömülü `zest.theme.json` (zones/assets); widget için `zest.widget.json`
 - Keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
+- Tema: `AddZestThemes` / `UseZestThemes` + `IZestThemeRegistry` (aktif Default; marketplace yok)
 - Yaşam döngüsü: Install → Activate → Deactivate (host `IHostedService` + `UseZestFeatures`)
 
 ### Durum (MVP iskelet)
@@ -50,10 +51,10 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); in-memory store |
-| Theme (`IZestTheme`, Default theme zones) | Sözleşme + stub |
+| Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public HTML render; marketplace yok |
 | Update/Backup (`IMigrationLedger`, preflight, backup) | Arayüz + in-memory/no-op |
 | Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub draft senkron (`/hubs/preview`); `/admin/pages/{id}/preview`; `/admin/api/features` |
-| Public host | Feature discovery + theme zone stub; activate state |
+| Public host | Aktif tema zone render (`/`) + `/_zest/theme` + `/themes/default/theme.css` |
 | `packages/zest-canvas` | React 19 island 0.3.0 — DnD/edit + SignalR PreviewHub publisher/consumer; marketplace yok |
 
 ## Ağaç
@@ -74,6 +75,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     │   ├── ClientApp/            # Tailwind v4 + Vite (admin-core)
     │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
     ├── codeislife.Zest.Web.Public/
+    │   └── wwwroot/themes/default/   # Default theme.css
     └── Modules/
         ├── codeislife.Zest.Modules.Contents/
         ├── codeislife.Zest.Modules.Media/
@@ -115,13 +117,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — PreviewHub draft senkron + canvas 0.3.0
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — PreviewHub Admin↔preview senkron IN; marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `05-canvas` PreviewHub notu
-- [ ] **Module / theme manifest** — Contents/Media/Forms sürüm veya açıklama
+- [x] **README durum tablosu** — Theme yüzeyi: Default zones + Public render
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Theme zones + Public render IN; theme marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `03-themes` Public render notu
+- [x] **Module / theme manifest** — `zest.theme.json` (Default 0.1.0) EmbeddedResource + assets
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.3.0; `#zest-canvas` + `#zest-preview` + SignalR
-- [x] **Breaking API / sözleşme** — `PreviewDraftSnapshot` / `IPreviewSessionStore` eklendi (additive)
+- [x] **Breaking API / sözleşme** — `ZestThemeManifest` zones/assets + `IZestThemeRegistry` / `IThemePageRenderer` (additive)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

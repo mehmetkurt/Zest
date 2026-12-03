@@ -2,14 +2,15 @@ using codeislife.Zest.Core.Themes;
 
 namespace codeislife.Zest.Infrastructure.Themes;
 
-/// <summary>Varsayılan boş tema — Header / Content / Footer zone'ları.</summary>
+/// <summary>
+/// Varsayılan tema — gömülü <c>zest.theme.json</c>; Header / Content / Footer zone'ları.
+/// </summary>
 public sealed class DefaultZestTheme : IZestTheme
 {
-    public ZestThemeManifest Manifest { get; } = new()
+    public DefaultZestTheme()
     {
-        Id = "Zest.Theme.Default",
-        Name = "Default",
-        Version = "0.1.0",
-        Zones = ["Header", "Content", "Footer"]
-    };
+        Manifest = ZestThemeManifestLoader.LoadFromAssembly(typeof(DefaultZestTheme).Assembly);
+    }
+
+    public ZestThemeManifest Manifest { get; }
 }

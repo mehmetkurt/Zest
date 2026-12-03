@@ -3,4 +3,7 @@
     <ProjectReference Include="..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
     <ProjectReference Include="..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Themes\zest.theme.json" />
+  </ItemGroup>
 </Project>

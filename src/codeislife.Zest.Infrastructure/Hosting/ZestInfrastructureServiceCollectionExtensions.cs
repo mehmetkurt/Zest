@@ -16,7 +16,27 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.AddSingleton<IUpdatePreflight, PassThroughUpdatePreflight>();
         services.AddSingleton<IBackupService, NoOpBackupService>();
         services.AddSingleton<IBlobStorage, NullBlobStorage>();
-        services.AddSingleton<IZestTheme, DefaultZestTheme>();
+        services.AddZestThemes();
+        return services;
+    }
+
+    /// <summary>
+    /// Default tema + registry + Public render yüzeyi (marketplace yok).
+    /// </summary>
+    public static IServiceCollection AddZestThemes(this IServiceCollection services)
+    {
+        services.AddSingleton<IThemeActivationValidator, PassThroughThemeActivationValidator>();
+        services.AddSingleton<DefaultZestTheme>();
+        services.AddSingleton<IZestThemeRegistry>(sp =>
+        {
+            var registry = new ZestThemeRegistry(sp.GetRequiredService<IThemeActivationValidator>());
+            var defaultTheme = sp.GetRequiredService<DefaultZestTheme>();
+            registry.Register(defaultTheme);
+            registry.SetActive(defaultTheme.Manifest.Id);
+            return registry;
+        });
+        services.AddSingleton<IZestTheme>(sp => sp.GetRequiredService<IZestThemeRegistry>().GetActiveTheme());
+        services.AddSingleton<IThemePageRenderer, DefaultThemePageRenderer>();
         return services;
     }
 }

@@ -1,0 +1,90 @@
+using System.Net;
+using System.Text;
+using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Themes;
+
+namespace codeislife.Zest.Infrastructure.Themes;
+
+/// <summary>
+/// Varsayılan zone içerik stub’ları — Feature/widget çıktısı sonraki faz.
+/// </summary>
+public static class DefaultThemeZoneContent
+{
+    public static IReadOnlyDictionary<string, string> Build(
+        IZestTheme theme,
+        IZestFeatureRegistry? features = null)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var zone in theme.Manifest.Zones)
+        {
+            map[zone.Id] = zone.Role switch
+            {
+                ZestThemeZoneRole.Header => RenderHeader(theme),
+                ZestThemeZoneRole.Content => RenderContent(theme, features),
+                ZestThemeZoneRole.Footer => RenderFooter(),
+                _ => RenderPane(zone)
+            };
+        }
+
+        return map;
+    }
+
+    private static string RenderHeader(IZestTheme theme) =>
+        $$"""
+            <header class="zest-site-header">
+              <p class="zest-brand">Zest</p>
+              <p class="zest-tagline">code is life · {{Encode(theme.Manifest.Name)}} tema</p>
+            </header>
+        """;
+
+    private static string RenderContent(IZestTheme theme, IZestFeatureRegistry? features)
+    {
+        var sb = new StringBuilder();
+        sb.Append("""
+            <main class="zest-site-content" id="zest-content">
+              <h1>Zest Public</h1>
+              <p>Canvas gövde birincil — Content zone stub. Widget marketplace yok.</p>
+            """);
+
+        if (features is not null)
+        {
+            sb.Append("  <ul class=\"zest-feature-list\">\n");
+            foreach (var feature in features.Features)
+            {
+                var state = features.GetState(feature.Manifest.Id);
+                sb.Append("    <li>")
+                    .Append(Encode(feature.Manifest.Id))
+                    .Append(": ")
+                    .Append(Encode(state.ToString()))
+                    .Append("</li>\n");
+            }
+            sb.Append("  </ul>\n");
+        }
+
+        sb.Append("  <p class=\"zest-theme-meta\">Theme ")
+            .Append(Encode(theme.Manifest.Id))
+            .Append(" v")
+            .Append(Encode(theme.Manifest.Version))
+            .Append("</p>\n");
+        sb.Append("</main>\n");
+        return sb.ToString();
+    }
+
+    private static string RenderFooter() =>
+        """
+            <footer class="zest-site-footer">
+              <p>code is life · Zest CMS</p>
+            </footer>
+        """;
+
+    private static string RenderPane(ZestThemeZone zone) =>
+        $"""
+            <div class="zest-pane" data-pane-id="{Encode(zone.Id)}">
+              <p>{Encode(zone.DisplayName ?? zone.Id)} pane stub</p>
+            </div>
+        """;
+
+    private static string Encode(string value) => WebUtility.HtmlEncode(value);
+}
