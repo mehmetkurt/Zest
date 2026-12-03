@@ -31,20 +31,23 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|-----|
 | `codeislife.Zest.Core` | Feature / Theme / Widget / Canvas / Contents / ContentTypes / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `ContentTypeDefinition`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme, widget strategies, site/culture context |
+| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme registry, recipe executor, widget strategies, site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
-| `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
+| `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
+| `Theme.Default` / `Theme.Harbor` | Tema paketleri + `zest.theme.json` (Default + örnek ikinci tema) |
 | `Widget.Callout` (örnek) | Widget paketi + `zest.widget.json` + `IWidgetRenderingStrategy` |
-| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Widgets / Update / Persistence / Site+Culture birim testleri |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
 
 ### Modules / Theme / Widget sözleşmeleri
 
 - Feature: `IZestFeature` + gömülü `zest.module.json` (EmbeddedResource)
-- Theme: `IZestTheme` + gömülü `zest.theme.json` (zones/assets)
+- Theme: `IZestTheme` + gömülü `zest.theme.json` (zones/assets); paketler `Themes/`
+- Recipe: `IZestRecipe` / `IZestRecipeExecutor` + `*.zest.json` (baseline içerik/tema; marketplace yok)
 - Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`
 - Feature keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
-- Tema: `AddZestThemes` / `UseZestThemes` + `IZestThemeRegistry` (aktif Default; marketplace yok)
+- Tema keşif: `AddZestThemes` / `AddZestTheme<T>` / `AddZestThemesFromAssemblies` / `UseZestThemes` + `IZestThemeRegistry.SetActive` (aktif Default; Harbor örnek; marketplace yok)
+- Recipe: `AddZestRecipes` + `Zest:Recipes:RootPath` / `ApplyOnStartup` (boş = kör auto-apply yok)
 - Yaşam döngüsü: Install → Activate → Deactivate (host `IHostedService` + `UseZestFeatures`)
 - Public canvas: strategy registry → HTML; canvas FE registry ayrı kalır (tip id coexist); **widget marketplace yok**
 
@@ -57,7 +60,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **ContentType registry** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page`/`article`; Admin `/admin/content-types` stub + `/admin/api/content-types`; full CPT / marketplace yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate (`POST /admin/api/media/{id}/regenerate`) + Admin `/admin/media` picker; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}` (steps + visibility); submit yalnızca görünür alanları doğrular; **EF SQLite kalıcı** |
-| Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` **0.2.0** + Header/Content/Footer/**Sidebar** pane + assets; Public live DynamicPage HTML; marketplace yok |
+| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer); keşif/aktivasyon; Public live HTML; marketplace yok |
+| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + `recipes/baseline.zest.json` (Harbor aktif + home seed); Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/PaneAssignments/MigrationLedger; EnsureCreated yok |
@@ -65,7 +69,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Pane/region** (`/admin/panes`); login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|panes|media|forms|updates|features` |
-| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
+| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default|harbor/theme.css`; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image strategy arkasında; örnek `codeislife.Zest.Widget.Callout`; marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.7.0** — autosave + revision + palette + drawer + registry (**callout coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 
@@ -77,6 +81,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 ├── README.md
 ├── codeislife.Zest.slnx
 ├── packages/zest-canvas/
+├── recipes/
+│   └── baseline.zest.json        # örnek recipe (Harbor + home seed)
 └── src/
     ├── codeislife.Zest.Core/
     ├── codeislife.Zest.Core.Tests/
@@ -88,16 +94,19 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     │   ├── ClientApp/            # Tailwind v4 + Vite (admin-core)
     │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
     ├── codeislife.Zest.Web.Public/
-    │   └── wwwroot/themes/default/   # Default theme.css
+    │   └── wwwroot/themes/       # default + harbor theme.css
     ├── Modules/
     │   ├── codeislife.Zest.Modules.Contents/
     │   ├── codeislife.Zest.Modules.Media/
     │   └── codeislife.Zest.Modules.Forms/
+    ├── Themes/
+    │   ├── codeislife.Zest.Theme.Default/
+    │   └── codeislife.Zest.Theme.Harbor/   # örnek ikinci tema
     └── Widgets/
         └── codeislife.Zest.Widget.Callout/   # örnek paket + zest.widget.json
 ```
 
-> Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz (`/Modules/`, `/Widgets/`, `/tests/` solution-folder OK).
+> Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz (`/Modules/`, `/Themes/`, `/Widgets/`, `/tests/` solution-folder OK).
 
 ## Derleme
 
@@ -169,14 +178,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Global pane/region assignment + Default theme Sidebar
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Pane assignment IN; theme marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `03-themes` pane assignment
-- [x] **Module / theme / widget manifest** — `Zest.Theme.Default` **0.2.0** (Sidebar pane)
+- [x] **README durum tablosu** — Themes/ Default+Harbor + recipe/seed iskeleti
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Themes/recipes IN; theme marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `03-themes` Themes/ + recipe; `01-architecture` ağaç
+- [x] **Module / theme / widget manifest** — `Zest.Theme.Default` **0.2.0** + `Zest.Theme.Harbor` **0.1.0** + `baseline.zest.json`
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — `IPublicLivePageRenderer.RenderAsync`; `IPaneRegionAssignmentStore`; EF `PaneAssignments`
-- [x] **Solution hijyeni** — `/src/` solution-folder yok; dokunulmadı
+- [x] **Breaking API / sözleşme** — `IZestThemeRegistry.SetActive`; `ActiveZestTheme`; `IZestRecipe*` ; Themes paket taşınması
+- [x] **Solution hijyeni** — `/Themes/` solution-folder eklendi; `/src/` solution-folder yok
 
 ## Notlar
 

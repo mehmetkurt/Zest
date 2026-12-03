@@ -1,11 +1,16 @@
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Recipes;
+using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Modules.Contents;
+using codeislife.Zest.Modules.Contents.Recipes;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
+using codeislife.Zest.Theme.Default;
+using codeislife.Zest.Theme.Harbor;
 using codeislife.Zest.Web.Admin.Api;
 using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
@@ -25,6 +30,14 @@ builder.Services.AddSingleton<IPreviewDraftTokenService>(sp =>
     return new HmacPreviewDraftTokenService(opts);
 });
 builder.Services.AddZestInfrastructure(builder.Configuration);
+builder.Services.AddZestThemesFromAssemblies(
+    typeof(DefaultZestTheme).Assembly,
+    typeof(HarborZestTheme).Assembly);
+builder.Services.Configure<ZestRecipeOptions>(options =>
+{
+    options.RootPath ??= Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "recipes"));
+});
+builder.Services.AddSingleton<IContentSeedHook, ContentsContentSeedHook>();
 builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
@@ -35,6 +48,7 @@ builder.Services.AddZestAdminAuth();
 var app = builder.Build();
 app.UseZestFeatures();
 app.UseZestSiteAndCulture();
+app.UseZestThemes();
 app.UseZestWidgets();
 
 if (!app.Environment.IsDevelopment())

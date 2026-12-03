@@ -5,6 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
     <ProjectReference Include="..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />
+    <ProjectReference Include="..\Themes\codeislife.Zest.Theme.Default\codeislife.Zest.Theme.Default.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
@@ -15,6 +16,6 @@
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Themes\zest.theme.json" />
+    <EmbeddedResource Include="Recipes\baseline.zest.json" />
   </ItemGroup>
 </Project>

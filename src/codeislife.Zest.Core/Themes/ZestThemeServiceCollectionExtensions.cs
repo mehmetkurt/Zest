@@ -1,7 +1,40 @@
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace codeislife.Zest.Core.Themes;
+
+/// <summary>Tema keşif / kayıt DI uzantıları.</summary>
+public static class ZestThemeServiceCollectionExtensions
+{
+    /// <summary>Tek bir tema tipini kaydeder (discovery).</summary>
+    public static IServiceCollection AddZestTheme<TTheme>(this IServiceCollection services)
+        where TTheme : class, IZestTheme, new()
+    {
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IZestThemeRegistration, ZestThemeRegistration<TTheme>>());
+        return services;
+    }
+
+    /// <summary>
+    /// Verilen assembly’lerde <see cref="IZestTheme"/> uygulamalarını keşfeder ve kaydeder.
+    /// </summary>
+    public static IServiceCollection AddZestThemesFromAssemblies(
+        this IServiceCollection services,
+        params Assembly[] assemblies)
+    {
+        ArgumentNullException.ThrowIfNull(assemblies);
+        foreach (var type in ZestThemeDiscovery.DiscoverThemeTypes(assemblies))
+        {
+            var registrationType = typeof(ZestThemeRegistration<>).MakeGenericType(type);
+            services.TryAddEnumerable(
+                ServiceDescriptor.Singleton(typeof(IZestThemeRegistration), registrationType));
+        }
+
+        return services;
+    }
+}
 
 /// <summary>Tema registry doğrulama / Use noktası.</summary>
 public static class ZestThemeHostApplicationExtensions

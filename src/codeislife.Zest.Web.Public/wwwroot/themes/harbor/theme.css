@@ -1,0 +1,115 @@
+/* Zest Harbor theme — örnek ikinci tema (marketplace yok) */
+:root {
+  --zest-ink: #10233a;
+  --zest-paper: #f2f6fa;
+  --zest-harbor: #1f5f8b;
+  --zest-line: #c5d4e2;
+  --zest-muted: #51657a;
+  --zest-font: "Freight Text", "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --zest-sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body.zest-theme {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--zest-ink);
+  background:
+    radial-gradient(900px 420px at 90% -5%, #d7e7f4 0%, transparent 50%),
+    linear-gradient(180deg, #e8f0f7 0%, var(--zest-paper) 45%, #dde8f1 100%);
+  font-family: var(--zest-sans);
+}
+
+.zest-zone {
+  width: min(960px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.zest-zone--header {
+  padding: 1.75rem 0 1rem;
+  border-bottom: 1px solid var(--zest-line);
+}
+
+.zest-brand {
+  margin: 0;
+  font-family: var(--zest-font);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.02em;
+  color: var(--zest-harbor);
+}
+
+.zest-tagline {
+  margin: 0.35rem 0 0;
+  color: var(--zest-muted);
+  font-size: 0.95rem;
+}
+
+.zest-zone--content {
+  flex: 1;
+  padding: 2rem 0;
+}
+
+.zest-site-content h1,
+.zest-widget-heading {
+  margin: 0 0 0.75rem;
+  font-family: var(--zest-font);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+
+.zest-site-content p,
+.zest-widget-text {
+  margin: 0 0 1rem;
+  line-height: 1.55;
+  max-width: 42rem;
+}
+
+.zest-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.zest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.zest-cell {
+  flex: 0 1 calc(100% * var(--zest-span, 12) / 12);
+  min-width: min(100%, 12rem);
+}
+
+.zest-widget {
+  margin: 0 0 0.75rem;
+}
+
+.zest-zone--footer {
+  padding: 1.25rem 0 2rem;
+  border-top: 1px solid var(--zest-line);
+  color: var(--zest-muted);
+  font-size: 0.9rem;
+}
+
+.zest-zone--pane {
+  padding: 0 0 1.5rem;
+}
+
+.zest-pane {
+  padding: 1rem 0;
+  border-top: 1px dashed var(--zest-line);
+}
+
+.zest-pane[data-pane-assigned="true"] {
+  border-top-style: solid;
+}
+
+.zest-theme-meta {
+  font-size: 0.85rem;
+  color: var(--zest-muted);
+}

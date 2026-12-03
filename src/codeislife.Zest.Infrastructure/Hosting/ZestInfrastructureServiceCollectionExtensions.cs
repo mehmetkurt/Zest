@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Domain.Contents;
@@ -11,12 +12,15 @@ using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
+using codeislife.Zest.Infrastructure.Recipes;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Infrastructure.Updates;
 using codeislife.Zest.Infrastructure.Widgets;
+using codeislife.Zest.Theme.Default;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Infrastructure.Hosting;
@@ -31,7 +35,10 @@ public static class ZestInfrastructureServiceCollectionExtensions
         IConfiguration? configuration = null,
         string? connectionString = null)
     {
-        services.AddZestInfrastructureStubs(includeInMemoryLedger: false, includeInMemoryBlob: false);
+        services.AddZestInfrastructureStubs(
+            includeInMemoryLedger: false,
+            includeInMemoryBlob: false,
+            configuration: configuration);
         services.AddZestDiskBlobStorage(configuration);
         services.AddZestDiskBackup(configuration, connectionString: connectionString);
         services.AddZestPersistence(configuration, connectionString);
@@ -113,7 +120,8 @@ public static class ZestInfrastructureServiceCollectionExtensions
     public static IServiceCollection AddZestInfrastructureStubs(
         this IServiceCollection services,
         bool includeInMemoryLedger = true,
-        bool includeInMemoryBlob = true)
+        bool includeInMemoryBlob = true,
+        IConfiguration? configuration = null)
     {
         if (includeInMemoryLedger)
             services.AddSingleton<IMigrationLedger, InMemoryMigrationLedger>();
@@ -136,31 +144,61 @@ public static class ZestInfrastructureServiceCollectionExtensions
             services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
         services.AddSingleton<IMediaTransformPipeline, ImageSharpMediaTransformPipeline>();
         services.AddZestSiteAndCulture();
-        services.AddZestThemes();
+        services.AddZestThemes(configuration);
+        services.AddZestRecipes(configuration);
         return services;
     }
 
     /// <summary>
-    /// Default tema + registry + pane assignment + Public render yüzeyi (marketplace yok).
+    /// Tema registry + pane assignment + Public render yüzeyi (marketplace yok).
+    /// Keşif: <c>AddZestTheme&lt;T&gt;</c> / <c>AddZestThemesFromAssemblies</c>; Default yoksa otomatik eklenir.
     /// </summary>
-    public static IServiceCollection AddZestThemes(this IServiceCollection services)
+    public static IServiceCollection AddZestThemes(
+        this IServiceCollection services,
+        IConfiguration? configuration = null)
     {
-        services.AddSingleton<IThemeActivationValidator, PassThroughThemeActivationValidator>();
-        services.AddSingleton<DefaultZestTheme>();
-        services.AddSingleton<IZestThemeRegistry>(sp =>
+        if (configuration is not null)
+            services.Configure<ZestThemeOptions>(configuration.GetSection(ZestThemeOptions.SectionName));
+        else
+            services.Configure<ZestThemeOptions>(_ => { });
+
+        services.TryAddSingleton<IThemeActivationValidator, PassThroughThemeActivationValidator>();
+        services.TryAddSingleton<IThemePageRenderer, DefaultThemePageRenderer>();
+        services.TryAddSingleton<IPaneAssignmentRepository, InMemoryPaneAssignmentRepository>();
+        services.TryAddSingleton<IPaneRegionAssignmentStore, PaneRegionAssignmentStore>();
+        services.AddZestWidgets();
+        services.TryAddSingleton<IPublicLivePageRenderer, PublicLivePageRenderer>();
+
+        // Default yoksa ekle — host ikinci temayı AddZestThemesFromAssemblies ile getirir.
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IZestThemeRegistration, ZestThemeRegistration<DefaultZestTheme>>());
+
+        services.TryAddSingleton<IZestThemeRegistry>(sp =>
         {
             var registry = new ZestThemeRegistry(sp.GetRequiredService<IThemeActivationValidator>());
-            var defaultTheme = sp.GetRequiredService<DefaultZestTheme>();
-            registry.Register(defaultTheme);
-            registry.SetActive(defaultTheme.Manifest.Id);
+            foreach (var registration in sp.GetServices<IZestThemeRegistration>())
+            {
+                var theme = registration.Theme;
+                if (registry.GetTheme(theme.Manifest.Id) is null)
+                    registry.Register(theme);
+            }
+
+            if (registry.Themes.Count == 0)
+                throw new InvalidOperationException("Hiç tema kayıtlı değil.");
+
+            var options = sp.GetRequiredService<IOptions<ZestThemeOptions>>().Value;
+            var preferred = options.ActiveThemeId;
+            if (!string.IsNullOrWhiteSpace(preferred) && registry.GetTheme(preferred) is not null)
+                registry.SetActive(preferred);
+            else
+            {
+                var defaultTheme = registry.GetTheme("Zest.Theme.Default") ?? registry.Themes[0];
+                registry.SetActive(defaultTheme.Manifest.Id);
+            }
+
             return registry;
         });
-        services.AddSingleton<IZestTheme>(sp => sp.GetRequiredService<IZestThemeRegistry>().GetActiveTheme());
-        services.AddSingleton<IThemePageRenderer, DefaultThemePageRenderer>();
-        services.AddSingleton<IPaneAssignmentRepository, InMemoryPaneAssignmentRepository>();
-        services.AddSingleton<IPaneRegionAssignmentStore, PaneRegionAssignmentStore>();
-        services.AddZestWidgets();
-        services.AddSingleton<IPublicLivePageRenderer, PublicLivePageRenderer>();
+        services.TryAddSingleton<IZestTheme, ActiveZestTheme>();
         return services;
     }
 }

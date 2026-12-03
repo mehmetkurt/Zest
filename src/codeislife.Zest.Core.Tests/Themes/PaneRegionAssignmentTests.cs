@@ -4,6 +4,7 @@ using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Themes;
+using codeislife.Zest.Theme.Default;
 using codeislife.Zest.Modules.Contents;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

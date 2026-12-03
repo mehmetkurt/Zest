@@ -1,6 +1,8 @@
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Themes;
+using codeislife.Zest.Theme.Default;
+using codeislife.Zest.Theme.Harbor;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -34,7 +36,7 @@ public sealed class DefaultThemeSurfaceTests
         var renderer = provider.GetRequiredService<IThemePageRenderer>();
 
         Assert.Equal("Zest.Theme.Default", registry.ActiveThemeId);
-        Assert.Same(registry.GetActiveTheme(), theme);
+        Assert.Equal(registry.GetActiveTheme().Manifest.Id, theme.Manifest.Id);
 
         var html = renderer.Render(theme, DefaultThemeZoneContent.Build(theme));
 
@@ -57,5 +59,25 @@ public sealed class DefaultThemeSurfaceTests
         registry.Register(theme);
 
         Assert.Throws<InvalidOperationException>(() => registry.Register(new DefaultZestTheme()));
+    }
+
+    [Fact]
+    public void AddZestThemes_discovers_harbor_and_can_activate()
+    {
+        var services = new ServiceCollection();
+        services.AddZestThemes();
+        services.AddZestThemesFromAssemblies(typeof(HarborZestTheme).Assembly);
+        using var provider = services.BuildServiceProvider();
+
+        var registry = provider.GetRequiredService<IZestThemeRegistry>();
+        Assert.Contains(registry.Themes, t => t.Manifest.Id == "Zest.Theme.Default");
+        Assert.Contains(registry.Themes, t => t.Manifest.Id == "Zest.Theme.Harbor");
+
+        registry.SetActive("Zest.Theme.Harbor");
+        var active = provider.GetRequiredService<IZestTheme>();
+        Assert.Equal("Zest.Theme.Harbor", registry.ActiveThemeId);
+        Assert.Equal("Zest.Theme.Harbor", active.Manifest.Id);
+        Assert.Contains(active.Manifest.Zones, z => z.Id == "Aside");
+        Assert.Contains(active.Manifest.Assets, a => a.Path.Contains("/themes/harbor/", StringComparison.Ordinal));
     }
 }

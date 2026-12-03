@@ -12,4 +12,7 @@ public interface IZestThemeRegistry
     IZestTheme GetActiveTheme();
 
     string ActiveThemeId { get; }
+
+    /// <summary>Aktif temayı değiştirir (recipe / host wiring). Marketplace yok.</summary>
+    void SetActive(string themeId);
 }
