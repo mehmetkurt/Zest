@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace codeislife.Zest.Modules.Forms;
 
-/// <summary>Forms Feature — tanım + gönderim runtime; advanced builder UI sonraki faz.</summary>
+/// <summary>Forms Feature — tanım + gönderim runtime; Admin builder UI (alan ekle/çıkar/kaydet).</summary>
 public sealed class FormsFeature : ZestFeatureBase
 {
     public override void ConfigureServices(IServiceCollection services)

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Forms;
 using Microsoft.AspNetCore.Authorization;
@@ -5,11 +6,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Forms shell — tanım listesi + gönderimler (advanced builder yok).</summary>
+/// <summary>Forms shell — tanım listesi, builder UI (alan ekle/çıkar/kaydet) + gönderimler.</summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanEdit)]
 public sealed class FormsController(IFormRuntime forms) : Controller
 {
+    private static readonly JsonSerializerOptions BuilderJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
@@ -76,8 +82,61 @@ public sealed class FormsController(IFormRuntime forms) : Controller
 
         ViewData["Title"] = definition.Name;
         ViewData["Nav"] = "forms";
+        ViewData["CanPublish"] = User.CanPublish();
+        ViewData["FormBuilderJson"] = JsonSerializer.Serialize(ToBuilderPayload(definition), BuilderJsonOptions);
+        ViewData["FieldsText"] = SerializeFields(definition.Fields);
         var submissions = await forms.ListSubmissionsAsync(id, cancellationToken).ConfigureAwait(false);
         return View(new FormDetailModel(definition, submissions));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(
+        Guid id,
+        string name,
+        string? slug,
+        string? description,
+        string? fieldsText,
+        bool? publish = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            TempData["Error"] = "Form adı gerekli.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var wantPublish = publish == true;
+        if (wantPublish && !User.CanPublish())
+        {
+            TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        try
+        {
+            var fields = ParseFields(fieldsText);
+            var updated = await forms.UpdateDefinitionAsync(
+                    id,
+                    name,
+                    slug,
+                    description,
+                    fields,
+                    User.CanPublish() ? wantPublish : null,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            if (updated is null)
+                return NotFound();
+
+            TempData["Message"] = "Form kaydedildi.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
     }
 
     [HttpPost]
@@ -87,6 +146,38 @@ public sealed class FormsController(IFormRuntime forms) : Controller
         await forms.DeleteDefinitionAsync(id, cancellationToken).ConfigureAwait(false);
         TempData["Message"] = "Form silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private static object ToBuilderPayload(FormDefinitionDocument form) => new
+    {
+        id = form.Id,
+        name = form.Name,
+        slug = form.Slug,
+        description = form.Description,
+        isPublished = form.IsPublished,
+        fields = form.Fields.Select(f => new
+        {
+            key = f.Key,
+            label = f.Label,
+            fieldType = f.FieldType.ToString(),
+            required = f.Required,
+            placeholder = f.Placeholder,
+            options = f.Options,
+            sortOrder = f.SortOrder
+        })
+    };
+
+    private static string SerializeFields(IReadOnlyList<FormFieldDocument> fields)
+    {
+        var lines = fields
+            .OrderBy(f => f.SortOrder)
+            .ThenBy(f => f.Key, StringComparer.Ordinal)
+            .Select(f =>
+            {
+                var options = f.Options.Count > 0 ? string.Join('|', f.Options) : string.Empty;
+                return $"{f.Key};{f.Label};{f.FieldType};{(f.Required ? "true" : "false")};{options}";
+            });
+        return string.Join('\n', lines);
     }
 
     private static IReadOnlyList<FormFieldInput> ParseFields(string? fieldsText)
