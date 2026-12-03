@@ -215,6 +215,220 @@ button:focus-visible,
   font-size: 0.9rem;
 }
 
+.zest-site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.25rem;
+  margin-top: 0.85rem;
+}
+
+.zest-site-nav a {
+  color: color-mix(in srgb, var(--zest-metal) 70%, white);
+  text-decoration: none;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.zest-site-nav a:hover,
+.zest-site-nav a:focus-visible {
+  color: var(--zest-white);
+  outline: none;
+}
+
+.zest-catalog-header,
+.zest-catalog-detail-header {
+  margin-bottom: var(--zest-space-5);
+}
+
+.zest-catalog-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--zest-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.zest-catalog-lead {
+  max-width: 36rem;
+  color: color-mix(in srgb, var(--zest-ink) 88%, var(--zest-muted));
+}
+
+.zest-catalog-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 var(--zest-space-5);
+}
+
+.zest-catalog-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-sm);
+  color: var(--zest-ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--zest-panel) 88%, white);
+  transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.zest-catalog-cat:hover,
+.zest-catalog-cat.is-active {
+  border-color: var(--zest-accent);
+  color: var(--zest-accent);
+}
+
+.zest-catalog-cat.is-active {
+  transform: translateY(-1px);
+}
+
+.zest-catalog-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--zest-space-4);
+}
+
+.zest-catalog-card {
+  margin: 0;
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-sm);
+  background: color-mix(in srgb, var(--zest-panel) 92%, white);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.zest-catalog-card:hover {
+  border-color: color-mix(in srgb, var(--zest-accent) 55%, var(--zest-line));
+  box-shadow: 0 10px 28px color-mix(in srgb, black 18%, transparent);
+  transform: translateY(-2px);
+}
+
+.zest-catalog-card-link {
+  display: block;
+  padding: 1.1rem 1.15rem 1.2rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.zest-catalog-card-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.zest-catalog-card-summary,
+.zest-catalog-sku {
+  margin: 0 0 0.65rem;
+  color: var(--zest-muted);
+  font-size: 0.92rem;
+}
+
+.zest-catalog-price {
+  margin: 0;
+  font-weight: 700;
+  color: var(--zest-steel);
+}
+
+.zest-catalog-quote-cta {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-left: 3px solid var(--zest-accent);
+  background: var(--zest-accent-soft);
+  color: var(--zest-accent);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.zest-catalog-specs {
+  margin: 0 0 var(--zest-space-5);
+}
+
+.zest-catalog-specs h2,
+.zest-catalog-related h2 {
+  margin: 0 0 var(--zest-space-3);
+  font-size: 1.15rem;
+  text-transform: uppercase;
+}
+
+.zest-catalog-specs dl {
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.zest-catalog-specs dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) 1fr;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--zest-line);
+}
+
+.zest-catalog-specs dt {
+  margin: 0;
+  font-weight: 700;
+  color: var(--zest-steel);
+}
+
+.zest-catalog-specs dd {
+  margin: 0;
+}
+
+.zest-catalog-media-hooks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 var(--zest-space-5);
+}
+
+.zest-catalog-pdf,
+.zest-catalog-video {
+  color: var(--zest-accent);
+  font-weight: 600;
+}
+
+.zest-catalog-breadcrumb {
+  margin: 0 0 var(--zest-space-3);
+  font-size: 0.88rem;
+  color: var(--zest-muted);
+}
+
+.zest-catalog-breadcrumb a {
+  color: inherit;
+}
+
+.zest-catalog-quote-note {
+  margin-top: var(--zest-space-5);
+  color: var(--zest-muted);
+  font-size: 0.9rem;
+}
+
+.zest-catalog-empty {
+  color: var(--zest-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zest-catalog-card,
+  .zest-catalog-cat {
+    transition: none;
+  }
+  .zest-catalog-card:hover,
+  .zest-catalog-cat.is-active {
+    transform: none;
+  }
+}
 .zest-widget-callout {
   margin: 0 0 var(--zest-space-4);
   padding: 0.95rem 1rem;

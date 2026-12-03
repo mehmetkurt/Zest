@@ -15,12 +15,56 @@ partial class ZestDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203182801_AddPaneAssignments";
+    public override string LastMigrationId => "20261203192618_AddCatalogEntries";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+
+        modelBuilder.Entity("codeislife.Zest.Infrastructure.Persistence.Entities.CatalogEntryRecord", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ContentTypeAlias")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("IsPublished")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("UpdatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ValuesJson")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ContentTypeAlias");
+
+                b.HasIndex("ContentTypeAlias", "Slug")
+                    .IsUnique();
+
+                b.ToTable("CatalogEntries");
+            });
 
         modelBuilder.Entity("codeislife.Zest.Infrastructure.Persistence.Entities.ContentTypeRecord", b =>
             {

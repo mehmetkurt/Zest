@@ -4,6 +4,7 @@ using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Themes;
+using codeislife.Zest.Infrastructure.ContentTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.Logging;
 namespace codeislife.Zest.Infrastructure.Persistence;
 
 /// <summary>
-/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes/PaneAssignments seed.
+/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes/Catalog/PaneAssignments seed.
 /// Kör update-pipeline / schema auto-update yok.
 /// </summary>
 public sealed class ZestDbInitializer(
@@ -31,10 +32,12 @@ public sealed class ZestDbInitializer(
         var pages = scope.ServiceProvider.GetRequiredService<IDynamicPageRepository>();
         var forms = scope.ServiceProvider.GetRequiredService<IFormDefinitionRepository>();
         var contentTypes = scope.ServiceProvider.GetRequiredService<IContentTypeRepository>();
+        var catalog = scope.ServiceProvider.GetRequiredService<ICatalogEntryRepository>();
         var panes = scope.ServiceProvider.GetRequiredService<IPaneAssignmentRepository>();
         await SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
+        await SeedCatalogAsync(catalog, cancellationToken).ConfigureAwait(false);
         await SeedPaneAssignmentsAsync(panes, cancellationToken).ConfigureAwait(false);
     }
 
@@ -140,6 +143,116 @@ public sealed class ZestDbInitializer(
                     ]),
                 cancellationToken)
             .ConfigureAwait(false);
+
+        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.Product(), cancellationToken)
+            .ConfigureAwait(false);
+        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.ProductCategory(), cancellationToken)
+            .ConfigureAwait(false);
+        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.Project(), cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    internal static async Task SeedCatalogAsync(
+        ICatalogEntryRepository repository,
+        CancellationToken cancellationToken)
+    {
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.ProductCategory,
+                    title: "Büyükbaş",
+                    slug: "buyukbas",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "Büyükbaş hayvan ekipmanları",
+                        [ZestCatalogFieldKeys.SortOrder] = "1"
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.ProductCategory,
+                    title: "Küçükbaş",
+                    slug: "kucukbas",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "Küçükbaş hayvan ekipmanları",
+                        [ZestCatalogFieldKeys.SortOrder] = "2"
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.Product,
+                    title: "Örnek Yemlik",
+                    slug: "ornek-yemlik",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "Galvaniz yemlik — örnek katalog kaydı.",
+                        [ZestCatalogFieldKeys.Body] = "Özel üretim teklif modeli; fiyat varsayılan gizli.",
+                        [ZestCatalogFieldKeys.CategorySlug] = "buyukbas",
+                        [ZestCatalogFieldKeys.Sku] = "UY-YEM-001",
+                        [ZestCatalogFieldKeys.Price] = "12500",
+                        [ZestCatalogFieldKeys.ShowPrice] = "false",
+                        [ZestCatalogFieldKeys.SpecsJson] = """[{"label":"Malzeme","value":"Galvaniz"},{"label":"Kapasite","value":"2 m"}]""",
+                        [ZestCatalogFieldKeys.SeoTitle] = "Örnek Yemlik | Katalog",
+                        [ZestCatalogFieldKeys.SeoDescription] = "Büyükbaş yemlik örnek ürün.",
+                        [ZestCatalogFieldKeys.RelatedProductSlugs] = """["ornek-suluk"]""",
+                        [ZestCatalogFieldKeys.PdfUrl] = "",
+                        [ZestCatalogFieldKeys.VideoUrl] = ""
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        await EnsureCatalogEntryAsync(
+                repository,
+                CatalogEntry.Create(
+                    contentTypeAlias: ZestCatalogAliases.Product,
+                    title: "Örnek Suluk",
+                    slug: "ornek-suluk",
+                    publish: true,
+                    values: new Dictionary<string, string?>
+                    {
+                        [ZestCatalogFieldKeys.Summary] = "Otomatik suluk — fiyat görünür örnek.",
+                        [ZestCatalogFieldKeys.Body] = "Show-price açık demo kaydı.",
+                        [ZestCatalogFieldKeys.CategorySlug] = "kucukbas",
+                        [ZestCatalogFieldKeys.Sku] = "UY-SUL-002",
+                        [ZestCatalogFieldKeys.Price] = "4800",
+                        [ZestCatalogFieldKeys.ShowPrice] = "true",
+                        [ZestCatalogFieldKeys.SpecsJson] = """[{"label":"Malzeme","value":"Paslanmaz"},{"label":"Hacim","value":"40 L"}]""",
+                        [ZestCatalogFieldKeys.SeoTitle] = "Örnek Suluk | Katalog",
+                        [ZestCatalogFieldKeys.RelatedProductSlugs] = """["ornek-yemlik"]"""
+                    }),
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private static async Task EnsureCatalogEntryAsync(
+        ICatalogEntryRepository repository,
+        CatalogEntry seed,
+        CancellationToken cancellationToken)
+    {
+        var existing = await repository
+            .GetBySlugAsync(seed.ContentTypeAlias, seed.Slug, cancellationToken)
+            .ConfigureAwait(false);
+        if (existing is not null)
+            return;
+
+        try
+        {
+            await repository.AddAsync(seed, cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Yarış / unique slug
+        }
     }
 
     private static async Task EnsureContentTypeAsync(

@@ -49,9 +49,13 @@ public sealed class ContentTypeRegistryTests
         Assert.Contains(seeded, t => t.Alias == "page" && t.UsesCanvas && t.IsSystem);
         Assert.Contains(seeded, t => t.Alias == "article" && t.Fields.Count == 3 && t.IsSystem);
 
+        Assert.Contains(seeded, t => t.Alias == ZestCatalogAliases.Product && t.IsSystem);
+        Assert.Contains(seeded, t => t.Alias == ZestCatalogAliases.ProductCategory && t.IsSystem);
+        Assert.Contains(seeded, t => t.Alias == ZestCatalogAliases.Project && t.IsSystem);
+
         var created = await registry.RegisterAsync(
-            "product",
-            "Ürün",
+            "gadget",
+            "Gadget",
             description: "Özel tip",
             usesCanvas: false,
             fields:
@@ -66,16 +70,16 @@ public sealed class ContentTypeRegistryTests
                 }
             ]);
 
-        Assert.Equal("product", created.Alias);
+        Assert.Equal("gadget", created.Alias);
         Assert.False(created.IsSystem);
         Assert.Single(created.Fields);
 
-        var byAlias = await registry.GetByAliasAsync("product");
+        var byAlias = await registry.GetByAliasAsync("gadget");
         Assert.NotNull(byAlias);
         Assert.Equal(created.Id, byAlias!.Id);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            registry.RegisterAsync("product", "Tekrar"));
+            registry.RegisterAsync("gadget", "Tekrar"));
     }
 
     [Fact]
@@ -115,10 +119,13 @@ public sealed class ContentTypeRegistryTests
             services.AddDbContextFactory<ZestDbContext>(options => options.UseSqlite(keepAlive));
             services.AddSingleton<IContentTypeRepository, EfContentTypeRepository>();
             services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
+            services.AddSingleton<ICatalogEntryRepository, EfCatalogEntryRepository>();
+            services.AddSingleton<ICatalogStore, CatalogStore>();
             services.AddSingleton<Domain.Contents.IDynamicPageRepository, EfDynamicPageRepository>();
             services.AddSingleton<Domain.Forms.IFormDefinitionRepository, EfFormDefinitionRepository>();
             services.AddSingleton<Domain.Forms.IFormSubmissionRepository, EfFormSubmissionRepository>();
             services.AddSingleton<Domain.Media.IMediaAssetRepository, EfMediaAssetRepository>();
+            services.AddSingleton<Domain.Themes.IPaneAssignmentRepository, EfPaneAssignmentRepository>();
             services.AddSingleton<Core.Updates.IMigrationLedger, EfMigrationLedger>();
 
             var provider = services.BuildServiceProvider();

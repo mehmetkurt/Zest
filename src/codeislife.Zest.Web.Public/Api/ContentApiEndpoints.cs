@@ -1,6 +1,8 @@
 using codeislife.Zest.Core.Api;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Infrastructure.ContentTypes;
 
 namespace codeislife.Zest.Web.Public.Api;
 
@@ -16,6 +18,7 @@ public static class ContentApiEndpoints
 
         MapPages(api);
         MapForms(api);
+        MapCatalog(api);
 
         return app;
     }
@@ -114,4 +117,78 @@ public static class ContentApiEndpoints
             });
         });
     }
+
+    private static void MapCatalog(RouteGroupBuilder api)
+    {
+        api.MapGet("/products", async (
+            string? kategori,
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var products = await catalog
+                .ListAsync(ZestCatalogAliases.Product, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            if (!string.IsNullOrWhiteSpace(kategori))
+            {
+                products = products
+                    .Where(p => p.Values.TryGetValue(ZestCatalogFieldKeys.CategorySlug, out var cat)
+                                && string.Equals(cat, kategori, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            return Results.Json(products.Select(ToCatalogApi));
+        });
+
+        api.MapGet("/products/{slug}", async (
+            string slug,
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var product = await catalog
+                .GetBySlugAsync(ZestCatalogAliases.Product, slug, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            if (product is null)
+                return Results.NotFound();
+
+            var relatedSlugs = CatalogPublicHtmlRenderer.ParseRelatedSlugs(
+                product.Values.TryGetValue(ZestCatalogFieldKeys.RelatedProductSlugs, out var raw) ? raw : null);
+            var related = new List<object>();
+            foreach (var relatedSlug in relatedSlugs)
+            {
+                if (string.Equals(relatedSlug, product.Slug, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var item = await catalog
+                    .GetBySlugAsync(ZestCatalogAliases.Product, relatedSlug, publishedOnly: true, cancellationToken)
+                    .ConfigureAwait(false);
+                if (item is not null)
+                    related.Add(ToCatalogApi(item));
+            }
+
+            return Results.Json(new
+            {
+                product = ToCatalogApi(product),
+                related
+            });
+        });
+
+        api.MapGet("/product-categories", async (
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var categories = await catalog
+                .ListAsync(ZestCatalogAliases.ProductCategory, publishedOnly: true, cancellationToken)
+                .ConfigureAwait(false);
+            return Results.Json(categories.Select(ToCatalogApi));
+        });
+    }
+
+    private static object ToCatalogApi(CatalogEntryDocument entry) => new
+    {
+        id = entry.Id,
+        contentTypeAlias = entry.ContentTypeAlias,
+        title = entry.Title,
+        slug = entry.Slug,
+        values = entry.Values,
+        updatedAtUtc = entry.UpdatedAtUtc
+    };
 }

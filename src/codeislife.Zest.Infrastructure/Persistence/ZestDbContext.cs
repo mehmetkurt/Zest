@@ -11,6 +11,7 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
     public DbSet<FormDefinitionRecord> FormDefinitions => Set<FormDefinitionRecord>();
     public DbSet<FormSubmissionRecord> FormSubmissions => Set<FormSubmissionRecord>();
     public DbSet<ContentTypeRecord> ContentTypes => Set<ContentTypeRecord>();
+    public DbSet<CatalogEntryRecord> CatalogEntries => Set<CatalogEntryRecord>();
     public DbSet<PaneAssignmentRecord> PaneAssignments => Set<PaneAssignmentRecord>();
     public DbSet<MigrationLedgerRecord> MigrationLedger => Set<MigrationLedgerRecord>();
 
@@ -79,6 +80,18 @@ public sealed class ZestDbContext(DbContextOptions<ZestDbContext> options) : DbC
             entity.HasIndex(x => x.Alias).IsUnique();
             entity.Property(x => x.Name).HasMaxLength(256).IsRequired();
             entity.Property(x => x.CatalogJson).IsRequired();
+        });
+
+        modelBuilder.Entity<CatalogEntryRecord>(entity =>
+        {
+            entity.ToTable("CatalogEntries");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ContentTypeAlias).HasMaxLength(128).IsRequired();
+            entity.Property(x => x.Title).HasMaxLength(256).IsRequired();
+            entity.Property(x => x.Slug).HasMaxLength(256).IsRequired();
+            entity.HasIndex(x => new { x.ContentTypeAlias, x.Slug }).IsUnique();
+            entity.HasIndex(x => x.ContentTypeAlias);
+            entity.Property(x => x.ValuesJson).IsRequired();
         });
 
         modelBuilder.Entity<PaneAssignmentRecord>(entity =>

@@ -33,6 +33,7 @@ public static class AdminApiEndpoints
         MapMedia(api);
         MapForms(api);
         MapContentTypes(api);
+        MapCatalog(api);
         MapPanes(api);
         MapUpdates(api);
 
@@ -548,6 +549,111 @@ public static class AdminApiEndpoints
         });
     }
 
+    private static void MapCatalog(RouteGroupBuilder api)
+    {
+        var catalog = api.MapGroup("/catalog")
+            .RequireAuthorization(ZestAuthPolicies.CanManageContentTypes);
+
+        catalog.MapGet("", async (
+            string? type,
+            ICatalogStore store,
+            CancellationToken cancellationToken) =>
+        {
+            var items = await store.ListAsync(type, publishedOnly: false, cancellationToken).ConfigureAwait(false);
+            return Results.Json(items.Select(ToCatalogApi));
+        });
+
+        catalog.MapGet("/{id:guid}", async (
+            Guid id,
+            ICatalogStore store,
+            CancellationToken cancellationToken) =>
+        {
+            var item = await store.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+            return item is null ? Results.NotFound() : Results.Json(ToCatalogApi(item));
+        });
+
+        catalog.MapPost("", async (
+            CatalogUpsertRequest? request,
+            ClaimsPrincipal user,
+            ICatalogStore store,
+            CancellationToken cancellationToken) =>
+        {
+            if (request is null
+                || string.IsNullOrWhiteSpace(request.ContentTypeAlias)
+                || string.IsNullOrWhiteSpace(request.Title))
+                return Results.BadRequest(new { error = "contentTypeAlias ve title gerekli." });
+
+            if (request.Publish == true && !user.CanPublish())
+                return Results.Forbid();
+
+            try
+            {
+                var created = await store.CreateAsync(
+                        new CatalogEntryInput
+                        {
+                            ContentTypeAlias = request.ContentTypeAlias,
+                            Title = request.Title,
+                            Slug = request.Slug,
+                            Publish = request.Publish == true && user.CanPublish(),
+                            Values = request.Values
+                        },
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Created(
+                    $"{ZestApiSurfaces.AdminPrefix}/catalog/{created.Id}",
+                    ToCatalogApi(created));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        catalog.MapPut("/{id:guid}", async (
+            Guid id,
+            CatalogUpsertRequest? request,
+            ClaimsPrincipal user,
+            ICatalogStore store,
+            CancellationToken cancellationToken) =>
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.Title))
+                return Results.BadRequest(new { error = "title gerekli." });
+
+            if (request.Publish == true && !user.CanPublish())
+                return Results.Forbid();
+
+            try
+            {
+                var updated = await store.UpdateAsync(
+                        id,
+                        new CatalogEntryInput
+                        {
+                            ContentTypeAlias = request.ContentTypeAlias ?? ZestCatalogAliases.Product,
+                            Title = request.Title,
+                            Slug = request.Slug,
+                            Publish = user.CanPublish() ? request.Publish : null,
+                            Values = request.Values
+                        },
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return updated is null ? Results.NotFound() : Results.Json(ToCatalogApi(updated));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        catalog.MapDelete("/{id:guid}", async (
+            Guid id,
+            ICatalogStore store,
+            CancellationToken cancellationToken) =>
+        {
+            var deleted = await store.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+            return deleted ? Results.NoContent() : Results.NotFound();
+        });
+    }
+
     private static void MapPanes(RouteGroupBuilder api)
     {
         var panes = api.MapGroup("/panes")
@@ -785,6 +891,18 @@ public static class AdminApiEndpoints
         updatedAtUtc = type.UpdatedAtUtc
     };
 
+    private static object ToCatalogApi(CatalogEntryDocument entry) => new
+    {
+        id = entry.Id,
+        contentTypeAlias = entry.ContentTypeAlias,
+        title = entry.Title,
+        slug = entry.Slug,
+        isPublished = entry.IsPublished,
+        values = entry.Values,
+        createdAtUtc = entry.CreatedAtUtc,
+        updatedAtUtc = entry.UpdatedAtUtc
+    };
+
     private static object ToPaneAssignmentApi(PaneAssignmentDocument assignment) => new
     {
         id = assignment.Id,
@@ -886,4 +1004,11 @@ public static class AdminApiEndpoints
         string WidgetType,
         string? ConfigJson = null,
         int SortOrder = 0);
+
+    private sealed record CatalogUpsertRequest(
+        string? ContentTypeAlias,
+        string Title,
+        string? Slug = null,
+        bool? Publish = null,
+        IReadOnlyDictionary<string, string?>? Values = null);
 }
