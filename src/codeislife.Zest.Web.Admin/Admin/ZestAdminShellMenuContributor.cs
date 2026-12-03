@@ -1,0 +1,84 @@
+using codeislife.Zest.Core.Admin;
+using codeislife.Zest.Core.Auth;
+
+namespace codeislife.Zest.Web.Admin.Admin;
+
+/// <summary>
+/// Host shell menüleri — Feature paketine ait olmayan Dashboard / Güncelleme / Ayarlar.
+/// Katalog CT menüleri Contents/Media/Forms manifest’lerinde.
+/// </summary>
+public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
+{
+    public IReadOnlyList<ZestAdminMenuItem> Contribute() =>
+    [
+        new()
+        {
+            Id = "shell.dashboard",
+            Label = "Dashboard",
+            Href = "/admin",
+            NavKey = "dashboard",
+            Section = ZestAdminMenuSections.Main,
+            Order = 10
+        },
+        new()
+        {
+            Id = "shell.updates",
+            Label = "Güncelleme",
+            Href = "/admin/updates",
+            NavKey = "updates",
+            Section = ZestAdminMenuSections.Main,
+            Order = 90,
+            Permission = ZestPermissions.Updates
+        },
+        new()
+        {
+            Id = "shell.settings",
+            Label = "Özet",
+            Href = "/admin/settings",
+            NavKey = "settings",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 10,
+            Permission = ZestPermissions.Settings
+        },
+        new()
+        {
+            Id = "shell.settings.site",
+            Label = "Site kimliği",
+            Href = "/admin/settings/site",
+            NavKey = "settings-site",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 20,
+            Permission = ZestPermissions.Settings
+        },
+        new()
+        {
+            Id = "shell.settings.themes",
+            Label = "Temalar",
+            Href = "/admin/settings/themes",
+            NavKey = "settings-themes",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 30,
+            Permission = ZestPermissions.Settings
+        },
+        new()
+        {
+            Id = "shell.settings.widgets",
+            Label = "Widget’lar",
+            Href = "/admin/settings/widgets",
+            NavKey = "settings-widgets",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 40,
+            Permission = ZestPermissions.Settings
+        },
+        new()
+        {
+            Id = "shell.settings.users",
+            Label = "Kullanıcılar",
+            Href = "/admin/settings/users",
+            NavKey = "settings-users",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 50,
+            Permission = ZestPermissions.Users
+        }
+    ];
+}

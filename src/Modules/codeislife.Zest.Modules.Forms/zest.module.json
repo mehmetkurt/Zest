@@ -1,8 +1,29 @@
 {
   "id": "Zest.Forms",
   "name": "Forms",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "Form tanımları + gönderim runtime + Admin builder/inbox filtre + teklif/partner seed + outbound notify (webhook/e-posta; best-effort)"
+  "description": "Form tanımları + gönderim runtime + Admin builder/inbox filtre + teklif/partner seed + outbound notify; Admin menü contribution",
+  "adminMenu": [
+    {
+      "id": "forms.definitions",
+      "label": "Formlar",
+      "href": "/admin/forms",
+      "navKey": "forms",
+      "activeWhen": ["forms-inbox"],
+      "section": "main",
+      "order": 86,
+      "permission": "zest.forms"
+    },
+    {
+      "id": "forms.inbox",
+      "label": "Gönderim kutusu",
+      "href": "/admin/forms/inbox",
+      "navKey": "forms-inbox",
+      "section": "main",
+      "order": 87,
+      "permission": "zest.forms"
+    }
+  ]
 }

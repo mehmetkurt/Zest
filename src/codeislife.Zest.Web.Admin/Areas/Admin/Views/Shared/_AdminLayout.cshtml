@@ -1,4 +1,6 @@
+@using codeislife.Zest.Core.Admin
 @using codeislife.Zest.Core.Auth
+@inject IZestAdminMenuRegistry AdminMenu
 @{
     var nav = (ViewData["Nav"] as string) ?? "dashboard";
     var displayName = User.GetZestDisplayName() ?? User.Identity?.Name ?? "—";
@@ -8,6 +10,7 @@
         : string.Join(" · ", caps.Select(c => c.StartsWith("zest.", StringComparison.Ordinal)
             ? c["zest.".Length..]
             : c));
+    var menuItems = AdminMenu.GetItemsFor(p => User.HasZestPermission(p));
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -26,24 +29,24 @@
             <a class="zest-brand" href="/admin">Zest</a>
             <p class="zest-brand-sub">code is life</p>
             <nav class="zest-nav">
-                <a class="zest-nav-link @(nav == "dashboard" ? "is-active" : null)" href="/admin">Dashboard</a>
-                <a class="zest-nav-link @(nav == "pages" ? "is-active" : null)" href="/admin/pages">Sayfalar</a>
-                <a class="zest-nav-link @(nav == "content-types" ? "is-active" : null)" href="/admin/content-types">İçerik tipleri</a>
-                <a class="zest-nav-link @(nav == "products" ? "is-active" : null)" href="/admin/products">Ürünler</a>
-                <a class="zest-nav-link @(nav == "product-categories" ? "is-active" : null)" href="/admin/productcategories">Kategoriler</a>
-                <a class="zest-nav-link @(nav == "projects" ? "is-active" : null)" href="/admin/projects">Projeler</a>
-                <a class="zest-nav-link @(nav == "articles" ? "is-active" : null)" href="/admin/articles">Yazılar</a>
-                <a class="zest-nav-link @(nav == "panes" ? "is-active" : null)" href="/admin/panes">Pane / region</a>
-                <a class="zest-nav-link @(nav == "media" ? "is-active" : null)" href="/admin/media">Medya</a>
-                <a class="zest-nav-link @(nav == "forms" || nav == "forms-inbox" ? "is-active" : null)" href="/admin/forms">Formlar</a>
-                <a class="zest-nav-link @(nav == "forms-inbox" ? "is-active" : null)" href="/admin/forms/inbox">Gönderim kutusu</a>
-                <a class="zest-nav-link @(nav == "updates" ? "is-active" : null)" href="/admin/updates">Güncelleme</a>
-                <p class="zest-nav-group">Ayarlar</p>
-                <a class="zest-nav-link @(nav == "settings" ? "is-active" : null)" href="/admin/settings">Özet</a>
-                <a class="zest-nav-link @(nav == "settings-site" ? "is-active" : null)" href="/admin/settings/site">Site kimliği</a>
-                <a class="zest-nav-link @(nav == "settings-themes" ? "is-active" : null)" href="/admin/settings/themes">Temalar</a>
-                <a class="zest-nav-link @(nav == "settings-widgets" ? "is-active" : null)" href="/admin/settings/widgets">Widget’lar</a>
-                <a class="zest-nav-link @(nav == "settings-users" ? "is-active" : null)" href="/admin/settings/users">Kullanıcılar</a>
+@{
+    string? lastSection = null;
+    foreach (var item in menuItems)
+    {
+        var section = string.IsNullOrWhiteSpace(item.Section) ? ZestAdminMenuSections.Main : item.Section;
+        if (!string.Equals(lastSection, section, StringComparison.OrdinalIgnoreCase))
+        {
+            var groupLabel = ZestAdminMenuSections.GetGroupLabel(section);
+            if (!string.IsNullOrEmpty(groupLabel))
+            {
+                <p class="zest-nav-group">@groupLabel</p>
+            }
+            lastSection = section;
+        }
+        var active = item.IsActive(nav) ? "is-active" : null;
+                <a class="zest-nav-link @active" href="@item.Href">@item.Label</a>
+    }
+}
             </nav>
             <div class="zest-sidebar-user">
                 <p class="zest-sidebar-user-name">@displayName</p>

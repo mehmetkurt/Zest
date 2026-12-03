@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Admin;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Recipes;
@@ -12,6 +13,7 @@ using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Theme.Default;
 using codeislife.Zest.Theme.Harbor;
 using codeislife.Zest.Theme.UstaYapi;
+using codeislife.Zest.Web.Admin.Admin;
 using codeislife.Zest.Web.Admin.Api;
 using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
@@ -67,6 +69,8 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
     typeof(FormsFeature).Assembly);
+builder.Services.AddZestAdminMenu();
+builder.Services.AddZestAdminMenuContributor<ZestAdminShellMenuContributor>();
 builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(CalloutWidgetStrategy).Assembly,
     typeof(HeroSlideshowWidgetStrategy).Assembly,

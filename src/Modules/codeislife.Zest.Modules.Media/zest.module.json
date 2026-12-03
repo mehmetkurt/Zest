@@ -1,8 +1,19 @@
 {
   "id": "Zest.Media",
   "name": "Media",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "Medya kütüphanesi + disk IBlobStorage + ImageSharp WebP thumb/medium + on-demand regenerate + Admin picker; metadata EF"
+  "description": "Medya kütüphanesi + disk IBlobStorage + ImageSharp WebP thumb/medium + on-demand regenerate + Admin picker; metadata EF; Admin menü contribution",
+  "adminMenu": [
+    {
+      "id": "media.library",
+      "label": "Medya",
+      "href": "/admin/media",
+      "navKey": "media",
+      "section": "main",
+      "order": 85,
+      "permission": "zest.media"
+    }
+  ]
 }

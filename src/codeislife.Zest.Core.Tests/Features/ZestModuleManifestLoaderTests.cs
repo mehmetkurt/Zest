@@ -27,6 +27,34 @@ public sealed class ZestModuleManifestLoaderTests
         Assert.Equal(">=0.1.0", manifest.RequiresZest);
         Assert.Equal(["Zest.Media"], manifest.Dependencies);
         Assert.Equal("test", manifest.Description);
+        Assert.Empty(manifest.AdminMenu);
+    }
+
+    [Fact]
+    public void Parse_reads_adminMenu_contributions()
+    {
+        const string json = """
+            {
+              "id": "Zest.X",
+              "name": "X",
+              "version": "1.0.0",
+              "adminMenu": [
+                {
+                  "id": "x.list",
+                  "label": "Liste",
+                  "href": "/admin/x",
+                  "navKey": "x",
+                  "order": 5,
+                  "permission": "zest.edit"
+                }
+              ]
+            }
+            """;
+
+        var manifest = ZestModuleManifestLoader.Parse(json);
+        Assert.Single(manifest.AdminMenu);
+        Assert.Equal("x.list", manifest.AdminMenu[0].Id);
+        Assert.Equal("zest.edit", manifest.AdminMenu[0].Permission);
     }
 
     [Fact]
