@@ -1,17 +1,15 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/codeislife.Zest.Core/codeislife.Zest.Core.csproj" />
-    <Project Path="src/codeislife.Zest.Domain/codeislife.Zest.Domain.csproj" />
-    <Project Path="src/codeislife.Zest.Infrastructure/codeislife.Zest.Infrastructure.csproj" />
-    <Project Path="src/codeislife.Zest.Web.Admin/codeislife.Zest.Web.Admin.csproj" />
-    <Project Path="src/codeislife.Zest.Web.Public/codeislife.Zest.Web.Public.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/">
+  <Folder Name="/Modules/">
     <Project Path="src/Modules/codeislife.Zest.Modules.Contents/codeislife.Zest.Modules.Contents.csproj" />
-    <Project Path="src/Modules/codeislife.Zest.Modules.Media/codeislife.Zest.Modules.Media.csproj" />
     <Project Path="src/Modules/codeislife.Zest.Modules.Forms/codeislife.Zest.Modules.Forms.csproj" />
+    <Project Path="src/Modules/codeislife.Zest.Modules.Media/codeislife.Zest.Modules.Media.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj" />
   </Folder>
+  <Project Path="src/codeislife.Zest.Core/codeislife.Zest.Core.csproj" />
+  <Project Path="src/codeislife.Zest.Domain/codeislife.Zest.Domain.csproj" />
+  <Project Path="src/codeislife.Zest.Infrastructure/codeislife.Zest.Infrastructure.csproj" />
+  <Project Path="src/codeislife.Zest.Web.Admin/codeislife.Zest.Web.Admin.csproj" />
+  <Project Path="src/codeislife.Zest.Web.Public/codeislife.Zest.Web.Public.csproj" />
 </Solution>
