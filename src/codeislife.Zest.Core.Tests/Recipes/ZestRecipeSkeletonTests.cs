@@ -27,6 +27,8 @@ public sealed class ZestRecipeSkeletonTests
         Assert.Contains(recipe.Manifest.Steps, s =>
             s.Name.Equals("content", StringComparison.OrdinalIgnoreCase)
             && s.EnsureHome);
+
+        Assert.NotNull(catalog.GetRecipe("usta-baseline"));
     }
 
     [Fact]

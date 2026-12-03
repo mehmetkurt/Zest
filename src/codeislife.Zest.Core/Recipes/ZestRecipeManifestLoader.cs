@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace codeislife.Zest.Core.Recipes;
 
@@ -15,7 +14,7 @@ public static class ZestRecipeManifestLoader
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     };
 
     public static ZestRecipeManifest Parse(string json)
@@ -81,6 +80,52 @@ public static class ZestRecipeManifestLoader
                 && string.IsNullOrWhiteSpace(step.ThemeId))
             {
                 throw new InvalidOperationException("Recipe theme step: 'themeId' zorunlu.");
+            }
+
+            if (kind.Equals("panes", StringComparison.OrdinalIgnoreCase))
+            {
+                if (step.Assignments is null || step.Assignments.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        "Recipe panes step: 'assignments' zorunlu (en az bir).");
+                }
+
+                foreach (var assignment in step.Assignments)
+                {
+                    if (string.IsNullOrWhiteSpace(assignment.ZoneId))
+                        throw new InvalidOperationException("Recipe panes: 'zoneId' zorunlu.");
+                    if (string.IsNullOrWhiteSpace(assignment.WidgetType))
+                        throw new InvalidOperationException("Recipe panes: 'widgetType' zorunlu.");
+                }
+            }
+
+            if (kind.Equals("content", StringComparison.OrdinalIgnoreCase))
+            {
+                var hasPages = step.Pages is { Count: > 0 };
+                if (!step.EnsureHome && !hasPages)
+                {
+                    throw new InvalidOperationException(
+                        "Recipe content step: 'ensureHome' veya 'pages' gerekli.");
+                }
+
+                if (step.Pages is not null)
+                {
+                    foreach (var page in step.Pages)
+                    {
+                        if (string.IsNullOrWhiteSpace(page.Slug))
+                            throw new InvalidOperationException("Recipe content page: 'slug' zorunlu.");
+                        if (string.IsNullOrWhiteSpace(page.Title))
+                            throw new InvalidOperationException("Recipe content page: 'title' zorunlu.");
+                        foreach (var widget in page.Widgets)
+                        {
+                            if (string.IsNullOrWhiteSpace(widget.Type))
+                            {
+                                throw new InvalidOperationException(
+                                    "Recipe content widget: 'type' zorunlu.");
+                            }
+                        }
+                    }
+                }
             }
         }
     }

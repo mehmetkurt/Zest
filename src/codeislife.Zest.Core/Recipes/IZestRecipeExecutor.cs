@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Core.Recipes;
 
 /// <summary>
-/// Recipe çalıştırıcı — tema aktivasyonu + opsiyonel içerik seed; kör auto-apply yok.
+/// Recipe çalıştırıcı — tema aktivasyonu + pane/content seed; kör auto-apply yok.
 /// </summary>
 public interface IZestRecipeExecutor
 {
@@ -20,6 +20,10 @@ public sealed class ZestRecipeExecutionResult
     public string? ActiveThemeId { get; init; }
 
     public bool HomeEnsured { get; init; }
+
+    public int PanesEnsured { get; init; }
+
+    public int PagesEnsured { get; init; }
 
     public IReadOnlyList<string> Messages { get; init; } = [];
 
