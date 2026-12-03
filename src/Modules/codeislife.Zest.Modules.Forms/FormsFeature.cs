@@ -4,6 +4,7 @@ using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Modules.Forms.Persistence;
 using codeislife.Zest.Modules.Forms.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace codeislife.Zest.Modules.Forms;
 
@@ -13,8 +14,8 @@ public sealed class FormsFeature : ZestFeatureBase
     public override void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton(this);
-        services.AddSingleton<IFormDefinitionRepository, InMemoryFormDefinitionRepository>();
-        services.AddSingleton<IFormSubmissionRepository, InMemoryFormSubmissionRepository>();
+        services.TryAddSingleton<IFormDefinitionRepository, InMemoryFormDefinitionRepository>();
+        services.TryAddSingleton<IFormSubmissionRepository, InMemoryFormSubmissionRepository>();
         services.AddSingleton<IFormRuntime, FormRuntime>();
     }
 }

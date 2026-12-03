@@ -77,6 +77,37 @@ public sealed class FormDefinition
         UpdatedAtUtc = utcNow ?? DateTimeOffset.UtcNow;
     }
 
+    /// <summary>Kalıcı store’dan aggregate yeniden kurma (EF / mapper).</summary>
+    public static FormDefinition Rehydrate(
+        Guid id,
+        string name,
+        string slug,
+        string? description,
+        bool isPublished,
+        DateTimeOffset createdAtUtc,
+        DateTimeOffset updatedAtUtc,
+        IEnumerable<FormField> fields)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(slug);
+        ArgumentNullException.ThrowIfNull(fields);
+        if (id == Guid.Empty)
+            throw new ArgumentException("Form id is required.", nameof(id));
+
+        var definition = new FormDefinition
+        {
+            Id = id,
+            Name = name.Trim(),
+            Slug = NormalizeSlug(slug),
+            Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+            IsPublished = isPublished,
+            CreatedAtUtc = createdAtUtc,
+            UpdatedAtUtc = updatedAtUtc
+        };
+        definition.ReplaceFields(fields);
+        return definition;
+    }
+
     /// <summary>Gönderim değerlerini alan şemasına göre doğrular; hata sözlüğü döner.</summary>
     public IReadOnlyDictionary<string, string> ValidateSubmission(IReadOnlyDictionary<string, string?> values)
     {

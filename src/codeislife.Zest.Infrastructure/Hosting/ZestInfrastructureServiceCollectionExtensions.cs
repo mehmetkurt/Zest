@@ -3,17 +3,39 @@ using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Infrastructure.Media;
+using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Infrastructure.Updates;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace codeislife.Zest.Infrastructure.Hosting;
 
 public static class ZestInfrastructureServiceCollectionExtensions
 {
-    public static IServiceCollection AddZestInfrastructureStubs(this IServiceCollection services)
+    /// <summary>
+    /// Update pipeline + tema + blob + EF SQLite kalıcılık (Pages/Media/Forms/Ledger).
+    /// </summary>
+    public static IServiceCollection AddZestInfrastructure(
+        this IServiceCollection services,
+        IConfiguration? configuration = null,
+        string? connectionString = null)
     {
-        services.AddSingleton<IMigrationLedger, InMemoryMigrationLedger>();
+        services.AddZestInfrastructureStubs(includeInMemoryLedger: false);
+        services.AddZestPersistence(configuration, connectionString);
+        return services;
+    }
+
+    /// <summary>
+    /// Test / stub yüzeyi — kalıcılık yok. Ledger varsayılan in-memory.
+    /// </summary>
+    public static IServiceCollection AddZestInfrastructureStubs(
+        this IServiceCollection services,
+        bool includeInMemoryLedger = true)
+    {
+        if (includeInMemoryLedger)
+            services.AddSingleton<IMigrationLedger, InMemoryMigrationLedger>();
+
         services.AddSingleton<IBackupService, InMemoryBackupService>();
         services.AddSingleton<IUpdateLock, InMemoryUpdateLock>();
         services.AddSingleton<IUpdateQuarantine, InMemoryUpdateQuarantine>();

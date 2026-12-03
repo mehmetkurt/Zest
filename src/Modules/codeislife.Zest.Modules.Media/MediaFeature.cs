@@ -4,6 +4,7 @@ using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Modules.Media.Persistence;
 using codeislife.Zest.Modules.Media.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace codeislife.Zest.Modules.Media;
 
@@ -13,7 +14,7 @@ public sealed class MediaFeature : ZestFeatureBase
     public override void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton(this);
-        services.AddSingleton<IMediaAssetRepository, InMemoryMediaAssetRepository>();
+        services.TryAddSingleton<IMediaAssetRepository, InMemoryMediaAssetRepository>();
         services.AddSingleton<IMediaLibrary, MediaLibrary>();
         // IBlobStorage host Infrastructure’dan (InMemoryBlobStorage) gelir.
     }

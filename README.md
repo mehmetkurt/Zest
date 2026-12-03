@@ -3,7 +3,7 @@
 **Zest**, **code is life** tarafından geliştirilen modüler CMS iskeletidir.
 
 | Kavram | Değer |
-|--------|--------|
+|--------|-------|
 | Şirket | `code is life` |
 | Ürün / CMS | `Zest` |
 | Root namespace / solution | `codeislife.Zest` |
@@ -31,11 +31,11 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|-----|
 | `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | Stub implementasyonlar (update pipeline, ledger, in-memory blob, theme) |
+| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, in-memory blob, theme |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
-| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms / Update birim testleri |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms / Update / Persistence birim testleri |
 
 ### Modules / Theme sözleşmeleri
 
@@ -50,11 +50,12 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Parça | Durum |
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
-| Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); Admin `/admin/api/pages` + Content `/api/pages/{slug}`; in-memory store |
-| Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + Admin `/admin/media` picker; transform/pipeline yok |
-| Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; advanced builder UI yok |
+| Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish); Admin `/admin/api/pages` + Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
+| Media kütüphanesi | `IBlobStorage` (in-memory) + `IMediaLibrary` + Admin `/admin/media` picker; metadata **EF SQLite**; transform/pipeline yok |
+| Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + `/admin/api/forms`; Public Content `GET/POST /api/forms/{slug}`; **EF SQLite kalıcı**; advanced builder UI yok |
 | Theme (`IZestTheme`, Default theme zones) | `zest.theme.json` + Header/Content/Footer + assets; Public HTML render; marketplace yok |
-| Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(ledger) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
+| Update/Backup pipeline | `IUpdatePipeline`: Preflight → Backup(DB+blob+content) → Lock → Migrate(**EF ledger**) → Verify; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
+| **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/pages|media|forms|updates|features` |
 | Public host | Aktif tema zone render (`/`) + `/_zest/theme` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css` |
@@ -73,6 +74,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     ├── codeislife.Zest.Core.Tests/
     ├── codeislife.Zest.Domain/
     ├── codeislife.Zest.Infrastructure/
+    │   └── Persistence/          # EF DbContext, repos, migrations, ledger
     ├── codeislife.Zest.Web.Admin/
     │   ├── Areas/Admin/          # Razor shell + pages/edit canvas host
     │   ├── ClientApp/            # Tailwind v4 + Vite (admin-core)
@@ -112,6 +114,12 @@ npm run build
 
 Hedef framework: `net11.0` (`Directory.Build.props`).
 
+### Veritabanı (SQLite)
+
+- Connection string: `ConnectionStrings:Zest` (varsayılan `Data Source=zest.db`; host’lar `../../zest.shared.db` paylaşır)
+- Startup: EF `Database.Migrate()` + home/`iletisim` seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
+- Yeni migration: `dotnet ef migrations add <Name> --project src/codeislife.Zest.Infrastructure --output-dir Persistence/Migrations`
+
 ## Belgeler
 
 MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
@@ -120,13 +128,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Content API ≠ Admin API Minimal yüzeyler (`/api` vs `/admin/api`)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Content/Admin Minimal API IN; marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` / `04-admin-frontend` API ayrımı
-- [x] **Module / theme manifest** — bu PR’da dokunulmadı (Contents 0.2.0 aynen)
+- [x] **README durum tablosu** — Persistans DB (EF Core + SQLite) + ledger
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — EF kalıcılık IN
+- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` / `06-update-backup` persistans
+- [ ] **Module / theme manifest** — bu PR’da dokunulmadı
 - [ ] **`Directory.Build.props` / TFM** — framework, Company/Product metadata veya ortak props notu
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — 0.3.0; `#zest-canvas` + `#zest-preview` + SignalR
-- [x] **Breaking API / sözleşme** — `ZestApiSurfaces` + `GetLiveBySlugAsync` / `ListDraftsAsync` (additive)
+- [x] **Breaking API / sözleşme** — `AddZestInfrastructure` + EF repos; Domain `Rehydrate` (additive)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar

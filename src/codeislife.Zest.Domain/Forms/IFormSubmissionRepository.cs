@@ -1,6 +1,6 @@
 namespace codeislife.Zest.Domain.Forms;
 
-/// <summary>Form gönderimi kalıcılık sözleşmesi (EF sonraki faz).</summary>
+/// <summary>Form gönderimi kalıcılık sözleşmesi.</summary>
 public interface IFormSubmissionRepository
 {
     Task<FormSubmission?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
