@@ -8,7 +8,7 @@
     <div class="zest-media-toolbar">
         <p class="zest-lead">
             Medya kütüphanesi — disk blob + ImageSharp WebP thumb/medium + on-demand regenerate + picker.
-            Hero LCP: medium WebP + <code>fetchpriority=high</code>; galeri kartları: thumb; görsellerde alt metin önerilir.
+            Hero LCP: medium WebP + <code>fetchpriority=high</code>; galeri kartları: thumb; alt soft uyarı veya <code>Zest:Media:RequireAlt</code> hard gate.
         </p>
         <form class="zest-media-upload" data-zest-media-upload enctype="multipart/form-data">
             <label class="zest-media-upload-label">
@@ -17,7 +17,7 @@
             </label>
             <input class="zest-media-alt" type="text" name="altText" placeholder="Alt metin (görseller için önerilir)" aria-describedby="zest-media-alt-hint" />
             <p id="zest-media-alt-hint" class="zest-meta" data-media-alt-hint>
-                Görsel yüklerken alt metin boş bırakılırsa uyarı döner; yükleme engellenmez (prod soft kural).
+                Varsayılan: alt boşsa soft uyarı (<code>alt-text-recommended</code>). <code>RequireAlt=true</code> iken görsel upload reddedilir; mevcut varlıklar soft kalır.
             </p>
             <button type="submit" class="zest-btn zest-btn-primary">Yükle</button>
         </form>

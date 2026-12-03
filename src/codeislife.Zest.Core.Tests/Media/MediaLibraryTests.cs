@@ -3,6 +3,7 @@ using codeislife.Zest.Core.Media;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Modules.Media;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -202,6 +203,38 @@ public sealed class MediaLibraryTests
     }
 
     [Fact]
+    public async Task Upload_image_without_alt_soft_by_default()
+    {
+        await using var provider = BuildProvider();
+        var library = provider.GetRequiredService<IMediaLibrary>();
+        await using var upload = new MemoryStream(Encoding.UTF8.GetBytes("soft-alt"));
+        var created = await library.UploadAsync("soft.png", "image/png", upload);
+        Assert.True(created.AltMissing);
+        Assert.Contains(MediaAltRules.MissingAltWarningCode,
+            MediaAltRules.CollectUploadWarnings(created.ContentType, created.AltText));
+    }
+
+    [Fact]
+    public async Task Upload_image_without_alt_hard_rejects_when_RequireAlt()
+    {
+        await using var provider = BuildProvider(requireAlt: true);
+        var library = provider.GetRequiredService<IMediaLibrary>();
+        await using var upload = new MemoryStream(Encoding.UTF8.GetBytes("hard-alt"));
+
+        await Assert.ThrowsAsync<MediaAltRequiredException>(() =>
+            library.UploadAsync("hard.png", "image/png", upload, altText: null));
+
+        await using var ok = new MemoryStream(Encoding.UTF8.GetBytes("ok-alt"));
+        var created = await library.UploadAsync(
+            "ok.png", "image/png", ok, altText: "Atölye görseli");
+        Assert.False(created.AltMissing);
+
+        await using var pdf = new MemoryStream(Encoding.UTF8.GetBytes("%PDF"));
+        var doc = await library.UploadAsync("skip.pdf", "application/pdf", pdf);
+        Assert.False(doc.AltMissing);
+    }
+
+    [Fact]
     public void Media_manifest_is_0_5_0()
     {
         var feature = new MediaFeature();
@@ -209,10 +242,11 @@ public sealed class MediaLibraryTests
         Assert.Equal("Zest.Media", feature.Manifest.Id);
     }
 
-    private static ServiceProvider BuildProvider(bool withImageSharp = false)
+    private static ServiceProvider BuildProvider(bool withImageSharp = false, bool requireAlt = false)
     {
         var services = new ServiceCollection();
         services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
+        services.Configure<ZestMediaOptions>(o => o.RequireAlt = requireAlt);
         if (withImageSharp)
             services.AddSingleton<IMediaTransformPipeline, ImageSharpMediaTransformPipeline>();
         new MediaFeature().ConfigureServices(services);

@@ -47,6 +47,19 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.AddZestDiskBackup(configuration, connectionString: connectionString);
         services.AddZestPersistence(configuration, connectionString);
         services.AddZestFormsNotify(configuration);
+        services.AddZestMediaOptions(configuration);
+        return services;
+    }
+
+    /// <summary>Medya alt hard gate — <c>Zest:Media:RequireAlt</c> (varsayılan soft).</summary>
+    public static IServiceCollection AddZestMediaOptions(
+        this IServiceCollection services,
+        IConfiguration? configuration = null)
+    {
+        if (configuration is not null)
+            services.Configure<ZestMediaOptions>(configuration.GetSection(ZestMediaOptions.SectionName));
+        else
+            services.Configure<ZestMediaOptions>(_ => { });
         return services;
     }
 

@@ -306,7 +306,11 @@ public static class AdminApiEndpoints
             return Results.File(stream, contentType, fileDownloadName: downloadName, enableRangeProcessing: true);
         });
 
-        media.MapPost("", async (HttpRequest request, IMediaLibrary library, CancellationToken cancellationToken) =>
+        media.MapPost("", async (
+            HttpRequest request,
+            IMediaLibrary library,
+            IOptions<ZestMediaOptions> mediaOptions,
+            CancellationToken cancellationToken) =>
         {
             if (!request.HasFormContentType)
                 return Results.BadRequest(new { error = "multipart/form-data bekleniyor." });
@@ -322,6 +326,21 @@ public static class AdminApiEndpoints
             var contentType = string.IsNullOrWhiteSpace(file.ContentType)
                 ? "application/octet-stream"
                 : file.ContentType;
+
+            try
+            {
+                MediaAltRules.EnsureAltOrThrow(contentType, altText, mediaOptions.Value.RequireAlt);
+            }
+            catch (MediaAltRequiredException ex)
+            {
+                return Results.BadRequest(new
+                {
+                    error = ex.Message,
+                    code = MediaAltRules.MissingAltRequiredCode,
+                    requireAlt = true
+                });
+            }
+
             await using var stream = file.OpenReadStream();
             var asset = await library.UploadAsync(
                     file.FileName,
@@ -332,7 +351,9 @@ public static class AdminApiEndpoints
                     cancellationToken)
                 .ConfigureAwait(false);
 
-            var warnings = MediaAltRules.CollectUploadWarnings(contentType, altText);
+            var warnings = mediaOptions.Value.RequireAlt
+                ? Array.Empty<string>()
+                : MediaAltRules.CollectUploadWarnings(contentType, altText);
             return Results.Created(
                 $"{ZestApiSurfaces.AdminPrefix}/media/{asset.Id}",
                 ToMediaApi(asset, warnings));

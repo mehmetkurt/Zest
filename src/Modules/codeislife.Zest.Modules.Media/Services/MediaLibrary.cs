@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Modules.Media.Mapping;
+using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Modules.Media.Services;
 
@@ -8,8 +9,11 @@ namespace codeislife.Zest.Modules.Media.Services;
 public sealed class MediaLibrary(
     IMediaAssetRepository repository,
     IBlobStorage blobs,
-    IMediaTransformPipeline transform) : IMediaLibrary
+    IMediaTransformPipeline transform,
+    IOptions<ZestMediaOptions>? mediaOptions = null) : IMediaLibrary
 {
+    private readonly ZestMediaOptions _mediaOptions = mediaOptions?.Value ?? new ZestMediaOptions();
+
     public async Task<IReadOnlyList<MediaAssetDocument>> ListAsync(CancellationToken cancellationToken = default)
     {
         var assets = await repository.ListAsync(cancellationToken).ConfigureAwait(false);
@@ -36,6 +40,8 @@ public sealed class MediaLibrary(
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
         ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
         ArgumentNullException.ThrowIfNull(content);
+
+        MediaAltRules.EnsureAltOrThrow(contentType, altText, _mediaOptions.RequireAlt);
 
         await using var buffer = new MemoryStream();
         await content.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
