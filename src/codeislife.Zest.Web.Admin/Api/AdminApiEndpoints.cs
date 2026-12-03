@@ -5,7 +5,9 @@ using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Updates;
 using Microsoft.AspNetCore.Builder;
 
@@ -34,7 +36,7 @@ public static class AdminApiEndpoints
 
     private static void MapMe(RouteGroupBuilder api)
     {
-        api.MapGet("/me", (ClaimsPrincipal user) =>
+        api.MapGet("/me", (ClaimsPrincipal user, IZestSiteContext siteContext, IZestCultureContext cultureContext) =>
         {
             var permissions = user.FindAll(ZestClaimTypes.Permission)
                 .Select(c => c.Value)
@@ -42,13 +44,29 @@ public static class AdminApiEndpoints
                 .OrderBy(v => v, StringComparer.Ordinal)
                 .ToArray();
 
+            var site = siteContext.Current;
+            var culture = cultureContext.Current;
+
             return Results.Json(new
             {
                 userName = user.Identity?.Name,
                 displayName = user.GetZestDisplayName(),
                 permissions,
                 canEdit = user.CanEdit(),
-                canPublish = user.CanPublish()
+                canPublish = user.CanPublish(),
+                site = new
+                {
+                    id = site.Id,
+                    name = site.Name,
+                    hostName = site.HostName,
+                    defaultCultureName = site.DefaultCultureName
+                },
+                culture = new
+                {
+                    name = culture.Name,
+                    uiCultureName = cultureContext.UiCultureName,
+                    contentCultureName = cultureContext.ContentCultureName
+                }
             });
         });
     }

@@ -1,7 +1,10 @@
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Localization;
+using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Contents.Persistence;
@@ -19,6 +22,7 @@ builder.Services.AddZestFeaturesFromAssemblies(
 
 var app = builder.Build();
 app.UseZestFeatures();
+app.UseZestSiteAndCulture();
 app.UseZestThemes();
 app.UseStaticFiles();
 
@@ -44,6 +48,39 @@ app.MapGet("/_zest/theme", (IZestThemeRegistry registry) =>
             kind = a.Kind.ToString()
         }),
         themes = registry.Themes.Select(t => t.Manifest.Id)
+    });
+});
+
+// Teşhis — site + culture context (multi-tenant shell / i18n marketplace yok)
+app.MapGet("/_zest/context", (
+    IZestSiteContext siteContext,
+    IZestCultureContext cultureContext,
+    IZestSiteCatalog sites,
+    IZestCultureCatalog cultures) =>
+{
+    var site = siteContext.Current;
+    var culture = cultureContext.Current;
+    return Results.Json(new
+    {
+        site = new
+        {
+            id = site.Id,
+            name = site.Name,
+            hostName = site.HostName,
+            defaultCultureName = site.DefaultCultureName,
+            isDefault = site.IsDefault
+        },
+        culture = new
+        {
+            name = culture.Name,
+            displayName = culture.DisplayName,
+            uiCultureName = cultureContext.UiCultureName,
+            contentCultureName = cultureContext.ContentCultureName,
+            isUiCulture = culture.IsUiCulture,
+            isContentCulture = culture.IsContentCulture
+        },
+        sites = sites.Sites.Select(s => new { id = s.Id, hostName = s.HostName, isDefault = s.IsDefault }),
+        cultures = cultures.Cultures.Select(c => new { name = c.Name, displayName = c.DisplayName })
     });
 });
 
