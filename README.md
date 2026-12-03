@@ -61,7 +61,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Media kütüphanesi | **Disk** `IBlobStorage` (`Zest:BlobStorage:RootPath`) + `IMediaLibrary` + **ImageSharp WebP** thumb/medium + on-demand regenerate + Admin `/admin/media` picker; **alt soft uyarı** + opsiyonel **`Zest:Media:RequireAlt`** hard gate; `thumbUrl`/`mediumUrl`; metadata **EF SQLite**; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Gönderim kutusu** `/admin/forms/inbox?form=` (teklif/partner/iletisim filtre, DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK) + **`partner`** (işbirliği şablonu, markasız); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif` + **`POST /partner`**; quote-form widget coexist; submit yalnızca görünür alanları doğrular; **outbound notify** `Zest:Forms:Notify` (webhook/SMTP, best-effort); **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.4** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override** + trust/project/faq/**testimonial** skin; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
-| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.2.0** (Harbor + home/katalog/urun-ornek/iletisim/kvkk; **product-grid** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
+| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.3.0** (Harbor + home/katalog/urun-ornek/**referanslar**/**icerik**/iletisim/kvkk; **product-grid queryMode** / **project-gallery** / **testimonial** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/**ActiveThemes**/MigrationLedger; EnsureCreated yok |
@@ -84,7 +84,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 ├── codeislife.Zest.slnx
 ├── packages/zest-canvas/
 ├── recipes/
-│   ├── baseline.zest.json        # örnek recipe (Harbor + home seed)
+│   ├── baseline.zest.json        # markasız Harbor baseline 0.3.0 (katalog/proje/yazı stub)
 │   └── usta-baseline.zest.json   # UstaYapi + panes + canvas stubs (manuel run)
 └── src/
     ├── codeislife.Zest.Core/
@@ -202,7 +202,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 | `Zest:Auth:Mode` | Admin | `CookieStub` (dev) → `OpenIdConnect` / `AspNetIdentity` |
 | `Zest:Recipes:RootPath` / `ApplyOnStartup` | Admin + Public | Disk recipe; **ApplyOnStartup boş** (kör auto-apply yok) |
 
-Recipe: `POST /_zest/recipes/baseline/run` (Harbor + product-grid/spec-list canvas) · `usta-baseline` müşteri örneği (zorunlu değil).
+Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog + referanslar/icerik stub’ları) · `usta-baseline` müşteri örneği (zorunlu değil).
 
 ### Admin auth / prod IdP iskeleti
 
@@ -232,21 +232,21 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor + product-grid/spec-list canv
 
 MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
 
-Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox, panes, medya WebP, preview token, SEO checklist): Context `docs/usta-yapi-admin-content-runbook.md` (Phase 5 son).
+Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, settings, WebP/alt, preview, SEO): Context `docs/zest-platform-operator-runbook.md` (Phase 7 madde 12). Müşteri örnekli Phase 5: `docs/usta-yapi-admin-content-runbook.md`.
 
 ## Her geliştirmede güncellenmesi gerekenler
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — AspNetIdentity host wiring (Phase 7 madde 10)
-- [x] **Context `docs/zest-phase-7.md`** — madde 10 checkbox
-- [x] **Context `docs/zest-agent-rules/`** — Identity host
+- [x] **README durum tablosu** — baseline 0.3.0 + platform runbook (Phase 7 madde 12)
+- [x] **Context `docs/zest-phase-7.md`** — madde 11–12
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — markasız operatör runbook
 - [x] **Module / theme / widget manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.6**)
-- [x] **Breaking API / sözleşme** — Identity path additive; CookieStub varsayılan
+- [x] **Breaking API / sözleşme** — baseline additive sayfalar; kör auto-apply yok
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 7** — madde 10 handoff `internal/phase-7-identity-host.md`
+- [x] **Context Phase 7** — madde 12 handoff `internal/phase-7-operator-runbook.md`
 
 ## Notlar
 

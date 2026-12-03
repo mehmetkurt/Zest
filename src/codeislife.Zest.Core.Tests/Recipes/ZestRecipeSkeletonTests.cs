@@ -20,7 +20,7 @@ public sealed class ZestRecipeSkeletonTests
         var recipe = catalog.GetRecipe("baseline");
 
         Assert.NotNull(recipe);
-        Assert.Equal("0.2.0", recipe.Manifest.Version);
+        Assert.Equal("0.3.0", recipe.Manifest.Version);
         Assert.Contains(recipe.Manifest.Steps, s =>
             s.Name.Equals("theme", StringComparison.OrdinalIgnoreCase)
             && s.ThemeId == "Zest.Theme.Harbor");
@@ -31,15 +31,36 @@ public sealed class ZestRecipeSkeletonTests
         Assert.Contains(content.Pages, p => p.Slug == "home");
         Assert.Contains(content.Pages, p => p.Slug == "katalog");
         Assert.Contains(content.Pages, p => p.Slug == "urun-ornek");
+        Assert.Contains(content.Pages, p => p.Slug == "referanslar");
+        Assert.Contains(content.Pages, p => p.Slug == "icerik");
         Assert.Contains(content.Pages, p => p.Slug == "iletisim");
         Assert.Contains(content.Pages, p => p.Slug == "kvkk");
 
         var home = content.Pages.First(p => p.Slug == "home");
         Assert.Contains(home.Widgets, w => w.Type == "product-grid");
         Assert.Contains(home.Widgets, w => w.Type == "hero-slideshow");
+        Assert.Contains(home.Widgets, w => w.Type == "testimonial");
+        Assert.Contains(home.Widgets, w => w.Type == "project-gallery");
+
+        var katalog = content.Pages.First(p => p.Slug == "katalog");
+        Assert.Contains(
+            katalog.Widgets.Select(w => w.ResolveConfigJson()),
+            json => json.Contains("queryMode", StringComparison.OrdinalIgnoreCase)
+                 && json.Contains("sirala", StringComparison.OrdinalIgnoreCase));
 
         var detail = content.Pages.First(p => p.Slug == "urun-ornek");
         Assert.Contains(detail.Widgets, w => w.Type == "spec-list");
+
+        var projects = content.Pages.First(p => p.Slug == "referanslar");
+        Assert.Contains(projects.Widgets, w => w.Type == "project-gallery");
+        Assert.Contains(
+            projects.Widgets.Select(w => w.ResolveConfigJson()),
+            json => json.Contains("/projeler", StringComparison.Ordinal));
+
+        var articles = content.Pages.First(p => p.Slug == "icerik");
+        Assert.Contains(
+            articles.Widgets.Select(w => w.ResolveConfigJson()),
+            json => json.Contains("/yazi", StringComparison.Ordinal));
 
         Assert.DoesNotContain(
             content.Pages.SelectMany(p => p.Widgets).Select(w => w.ResolveConfigJson()),
@@ -67,7 +88,7 @@ public sealed class ZestRecipeSkeletonTests
         Assert.True(result.Succeeded, string.Join("; ", result.Errors));
         Assert.Equal("Zest.Theme.Harbor", result.ActiveThemeId);
         Assert.True(result.HomeEnsured);
-        Assert.True(result.PagesEnsured >= 5);
+        Assert.True(result.PagesEnsured >= 7);
 
         var registry = provider.GetRequiredService<IZestThemeRegistry>();
         Assert.Equal("Zest.Theme.Harbor", registry.ActiveThemeId);

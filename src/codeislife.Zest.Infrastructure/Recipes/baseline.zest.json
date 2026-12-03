@@ -1,8 +1,8 @@
 {
   "name": "baseline",
   "displayName": "Baseline",
-  "version": "0.2.0",
-  "description": "Tema-agnostik Harbor baseline — home/katalog/urun-ornek/iletisim/kvkk canvas stubs (hero/tiles/product-grid/trust/gallery/faq/quote + spec-list); manuel POST /_zest/recipes/baseline/run — kör auto-apply yok; marketplace yok",
+  "version": "0.3.0",
+  "description": "Tema-agnostik Harbor baseline 0.3.0 — home/katalog/urun-ornek/referanslar/icerik/iletisim/kvkk; product-grid queryMode + testimonial; project/article stub’ları /projeler /yazi’ye yönlendirir; manuel POST /_zest/recipes/baseline/run — kör auto-apply yok; marketplace yok",
   "steps": [
     {
       "name": "theme",
@@ -37,7 +37,10 @@
             {
               "type": "product-grid",
               "config": {
-                "heading": "Öne çıkan ürünler"
+                "heading": "Öne çıkan ürünler",
+                "queryMode": true,
+                "sirala": "tarih",
+                "limit": "6"
               }
             },
             {
@@ -46,6 +49,14 @@
             },
             {
               "type": "project-gallery",
+              "config": {
+                "heading": "Referanslar",
+                "queryMode": true,
+                "limit": "4"
+              }
+            },
+            {
+              "type": "testimonial",
               "config": {}
             },
             {
@@ -70,7 +81,7 @@
               "config": {
                 "eyebrow": "Katalog",
                 "headline": "Ürün kataloğu",
-                "support": "Canvas stub — canlı liste /urunler. Breadcrumb: Ana sayfa → Katalog.",
+                "support": "Canvas stub — canlı liste /urunler (q · kategori · sirala). Breadcrumb: Ana sayfa → Katalog.",
                 "ctaPrimaryLabel": "Ürünlere Git",
                 "ctaPrimaryHref": "/urunler",
                 "alt": "Katalog hero"
@@ -79,7 +90,10 @@
             {
               "type": "product-grid",
               "config": {
-                "heading": "Seçili ürünler"
+                "heading": "Canlı katalog",
+                "queryMode": true,
+                "sirala": "ad",
+                "limit": "8"
               }
             },
             {
@@ -91,7 +105,7 @@
             {
               "type": "text",
               "config": {
-                "text": "Canlı ürün listesi ve detay: /urunler · PDF/video alanları ürün kaydında."
+                "text": "Canlı discovery: /urunler?q=…&kategori=…&sirala=ad|sort-order|tarih · PDF/video ürün kaydında."
               }
             }
           ]
@@ -136,6 +150,66 @@
           ]
         },
         {
+          "slug": "referanslar",
+          "title": "Referanslar (canvas stub)",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Projeler",
+                "headline": "Referans kurulumlar",
+                "support": "Canvas stub — canlı liste /projeler. Admin /admin/projects.",
+                "ctaPrimaryLabel": "Projeleri Gör",
+                "ctaPrimaryHref": "/projeler",
+                "alt": "Proje galerisi"
+              }
+            },
+            {
+              "type": "project-gallery",
+              "config": {
+                "heading": "Seçili projeler",
+                "queryMode": true,
+                "limit": "6"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Canlı proje liste/detay: /projeler · /projeler/{slug}. Galeri/PDF alanları proje kaydında."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "icerik",
+          "title": "İçerik (canvas stub)",
+          "widgets": [
+            {
+              "type": "hero-slideshow",
+              "config": {
+                "eyebrow": "Yazılar",
+                "headline": "Haber ve içerik",
+                "support": "Canvas stub — canlı liste /yazi. Admin /admin/articles.",
+                "ctaPrimaryLabel": "Yazılara Git",
+                "ctaPrimaryHref": "/yazi",
+                "alt": "İçerik hero"
+              }
+            },
+            {
+              "type": "text",
+              "config": {
+                "text": "Canlı makale liste/detay: /yazi · /yazi/{slug}. SEO/OG/JSON-LD Article Admin kaydından gelir."
+              }
+            },
+            {
+              "type": "faq",
+              "config": {
+                "heading": "İçerik SSS"
+              }
+            }
+          ]
+        },
+        {
           "slug": "iletisim",
           "title": "İletişim",
           "widgets": [
@@ -148,7 +222,7 @@
             {
               "type": "text",
               "config": {
-                "text": "Teklif formu aşağıda veya /teklif. KVKK aydınlatma: /kvkk."
+                "text": "Teklif formu aşağıda veya /teklif. Partner: /partner. KVKK: /kvkk."
               }
             },
             {
