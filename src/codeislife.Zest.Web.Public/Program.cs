@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
@@ -15,15 +16,40 @@ builder.Services.AddZestFeaturesFromAssemblies(
 
 var app = builder.Build();
 app.UseZestFeatures();
+app.UseZestThemes();
+app.UseStaticFiles();
 
-app.MapGet("/", (IZestTheme theme, IZestFeatureRegistry features) =>
+app.MapGet("/", (
+    IZestTheme theme,
+    IThemePageRenderer renderer,
+    IZestFeatureRegistry features) =>
 {
-    var zones = string.Join(" | ", theme.Manifest.Zones);
-    var featureList = string.Join(", ", features.Features.Select(f =>
-        $"{f.Manifest.Id}:{features.GetState(f.Manifest.Id)}"));
-    return Results.Text(
-        $"Zest Public — code is life\nTheme: {theme.Manifest.Name} ({theme.Manifest.Id})\nZones: {zones}\nFeatures: {featureList}\n",
-        "text/plain");
+    var zones = DefaultThemeZoneContent.Build(theme, features);
+    return Results.Content(renderer.Render(theme, zones), "text/html; charset=utf-8");
+});
+
+app.MapGet("/_zest/theme", (IZestThemeRegistry registry) =>
+{
+    var theme = registry.GetActiveTheme();
+    return Results.Json(new
+    {
+        activeThemeId = registry.ActiveThemeId,
+        id = theme.Manifest.Id,
+        name = theme.Manifest.Name,
+        version = theme.Manifest.Version,
+        zones = theme.Manifest.Zones.Select(z => new
+        {
+            id = z.Id,
+            displayName = z.DisplayName,
+            role = z.Role.ToString()
+        }),
+        assets = theme.Manifest.Assets.Select(a => new
+        {
+            path = a.Path,
+            kind = a.Kind.ToString()
+        }),
+        themes = registry.Themes.Select(t => t.Manifest.Id)
+    });
 });
 
 app.Run();

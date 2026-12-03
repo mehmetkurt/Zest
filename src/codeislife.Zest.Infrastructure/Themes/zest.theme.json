@@ -1,0 +1,15 @@
+{
+  "id": "Zest.Theme.Default",
+  "name": "Default",
+  "version": "0.1.0",
+  "requiresZest": ">=0.1.0",
+  "description": "Varsayılan boş layout — Header / Content / Footer; marketplace yok",
+  "zones": [
+    { "id": "Header", "displayName": "Header", "role": "header" },
+    { "id": "Content", "displayName": "Content", "role": "content" },
+    { "id": "Footer", "displayName": "Footer", "role": "footer" }
+  ],
+  "assets": [
+    { "path": "/themes/default/theme.css", "kind": "css" }
+  ]
+}

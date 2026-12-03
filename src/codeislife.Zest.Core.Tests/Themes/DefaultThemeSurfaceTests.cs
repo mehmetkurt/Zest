@@ -1,0 +1,59 @@
+using codeislife.Zest.Core.Themes;
+using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Themes;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace codeislife.Zest.Core.Tests.Themes;
+
+public sealed class DefaultThemeSurfaceTests
+{
+    [Fact]
+    public void Default_theme_loads_embedded_manifest_with_required_zones()
+    {
+        var theme = new DefaultZestTheme();
+
+        Assert.Equal("Zest.Theme.Default", theme.Manifest.Id);
+        Assert.Equal(["Header", "Content", "Footer"], theme.Manifest.ZoneIds);
+        Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
+        Assert.Contains(theme.Manifest.Assets, a =>
+            a.Kind == ZestThemeAssetKind.Css &&
+            a.Path.Contains("/themes/default/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AddZestThemes_registers_active_default_and_renders_zones()
+    {
+        var services = new ServiceCollection();
+        services.AddZestThemes();
+        using var provider = services.BuildServiceProvider();
+
+        var registry = provider.GetRequiredService<IZestThemeRegistry>();
+        var theme = provider.GetRequiredService<IZestTheme>();
+        var renderer = provider.GetRequiredService<IThemePageRenderer>();
+
+        Assert.Equal("Zest.Theme.Default", registry.ActiveThemeId);
+        Assert.Same(registry.GetActiveTheme(), theme);
+
+        var html = renderer.Render(theme, DefaultThemeZoneContent.Build(theme));
+
+        Assert.Contains("data-theme-id=\"Zest.Theme.Default\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-zone-id=\"Header\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-zone-id=\"Content\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-zone-id=\"Footer\"", html, StringComparison.Ordinal);
+        Assert.Contains("/themes/default/theme.css", html, StringComparison.Ordinal);
+        Assert.Contains("Zest", html, StringComparison.Ordinal);
+        Assert.Contains("code is life", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Registry_rejects_duplicate_theme_registration()
+    {
+        var validator = new PassThroughThemeActivationValidator();
+        var registry = new ZestThemeRegistry(validator);
+        var theme = new DefaultZestTheme();
+        registry.Register(theme);
+
+        Assert.Throws<InvalidOperationException>(() => registry.Register(new DefaultZestTheme()));
+    }
+}
