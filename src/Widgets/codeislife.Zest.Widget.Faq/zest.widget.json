@@ -10,8 +10,24 @@
     "itemsJson": "[\n  {\"question\": \"Türkiye geneli sevkiyat yapıyor musunuz?\", \"answer\": \"Evet. Ürünleri Türkiye geneline sevk ediyoruz; süre ve ücret teklif aşamasında netleşir.\"},\n  {\"question\": \"Özel ölçü üretim mümkün mü?\", \"answer\": \"Evet. Büyükbaş ve küçükbaş ekipmanlarını ölçüye göre imal ediyoruz; ihtiyacınızı teklif formunda belirtin.\"},\n  {\"question\": \"Yerinde montaj hizmetiniz var mı?\", \"answer\": \"Evet. Kurulum ve yerinde montaj desteği sunuyoruz; kapsam projeye göre planlanır.\"},\n  {\"question\": \"Teklif nasıl alınır?\", \"answer\": \"Teklif Al formunu doldurun veya telefon / WhatsApp ile ulaşın. Ürün sayfasından da doğrudan talep açabilirsiniz.\"}\n]"
   },
   "fields": [
-    { "key": "heading", "label": "Başlık", "kind": "text" },
-    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
-    { "key": "itemsJson", "label": "Soru listesi (JSON)", "kind": "textarea" }
+    {
+      "key": "heading",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "lead",
+      "label": "Destek metni",
+      "kind": "textarea"
+    },
+    {
+      "key": "itemsJson",
+      "label": "Soru listesi (JSON)",
+      "kind": "textarea"
+    }
+  ],
+  "allowedParents": [],
+  "allowInAreas": [
+    "content"
   ]
 }

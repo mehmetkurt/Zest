@@ -81,7 +81,9 @@ app.MapGet("/_zest/widgets", (IWidgetStrategyRegistry widgets) =>
             id = s.Manifest.Id,
             version = s.Manifest.Version,
             label = s.Manifest.Label,
-            description = s.Manifest.Description
+            description = s.Manifest.Description,
+            allowedParents = s.Manifest.AllowedParents,
+            allowInAreas = s.Manifest.AllowInAreas
         })
     });
 });

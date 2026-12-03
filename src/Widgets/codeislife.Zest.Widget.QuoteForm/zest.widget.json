@@ -17,15 +17,60 @@
     "successMessage": "Talebiniz alındı. En kısa sürede dönüş yapacağız."
   },
   "fields": [
-    { "key": "formSlug", "label": "Form slug", "kind": "text" },
-    { "key": "heading", "label": "Başlık", "kind": "text" },
-    { "key": "lead", "label": "Destek metni", "kind": "textarea" },
-    { "key": "submitLabel", "label": "Gönder düğmesi", "kind": "text" },
-    { "key": "submitAction", "label": "Form action", "kind": "text" },
-    { "key": "kvkkHref", "label": "KVKK linki", "kind": "text" },
-    { "key": "kvkkLabel", "label": "KVKK etiketi", "kind": "text" },
-    { "key": "productSlug", "label": "Ürün slug (prefıll)", "kind": "text" },
-    { "key": "productTitle", "label": "Ürün adı (prefıll)", "kind": "text" },
-    { "key": "successMessage", "label": "Başarı mesajı", "kind": "textarea" }
+    {
+      "key": "formSlug",
+      "label": "Form slug",
+      "kind": "text"
+    },
+    {
+      "key": "heading",
+      "label": "Başlık",
+      "kind": "text"
+    },
+    {
+      "key": "lead",
+      "label": "Destek metni",
+      "kind": "textarea"
+    },
+    {
+      "key": "submitLabel",
+      "label": "Gönder düğmesi",
+      "kind": "text"
+    },
+    {
+      "key": "submitAction",
+      "label": "Form action",
+      "kind": "text"
+    },
+    {
+      "key": "kvkkHref",
+      "label": "KVKK linki",
+      "kind": "text"
+    },
+    {
+      "key": "kvkkLabel",
+      "label": "KVKK etiketi",
+      "kind": "text"
+    },
+    {
+      "key": "productSlug",
+      "label": "Ürün slug (prefıll)",
+      "kind": "text"
+    },
+    {
+      "key": "productTitle",
+      "label": "Ürün adı (prefıll)",
+      "kind": "text"
+    },
+    {
+      "key": "successMessage",
+      "label": "Başarı mesajı",
+      "kind": "textarea"
+    }
+  ],
+  "allowedParents": [],
+  "allowInAreas": [
+    "content",
+    "pane"
   ]
 }

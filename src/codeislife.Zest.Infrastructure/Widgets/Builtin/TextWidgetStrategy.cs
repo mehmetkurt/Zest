@@ -28,6 +28,14 @@ public sealed class TextWidgetStrategy : TemplatedWidgetRenderingStrategyBase
         Fields =
         [
             new ZestWidgetField { Key = "text", Label = "İçerik", Kind = ZestWidgetFieldKind.Textarea }
+        ],
+        AllowedParents = ["*"],
+        AllowInAreas =
+        [
+            ZestWidgetPlacement.AreaContent,
+            ZestWidgetPlacement.AreaHeader,
+            ZestWidgetPlacement.AreaFooter,
+            ZestWidgetPlacement.AreaPane
         ]
     };
 

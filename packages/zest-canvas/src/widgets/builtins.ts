@@ -299,6 +299,37 @@ const testimonial: WidgetDefinition = {
   preview: (config) => String(config.heading ?? "Referans alıntı"),
 };
 
+const placementByType: Record<
+  string,
+  { allowedParents: string[]; allowInAreas: string[] }
+> = {
+  heading: {
+    allowedParents: ["*"],
+    allowInAreas: ["content", "header", "footer", "pane"],
+  },
+  text: {
+    allowedParents: ["*"],
+    allowInAreas: ["content", "header", "footer", "pane"],
+  },
+  image: {
+    allowedParents: ["*"],
+    allowInAreas: ["content", "header", "footer", "pane"],
+  },
+  callout: {
+    allowedParents: ["*"],
+    allowInAreas: ["content", "pane", "footer"],
+  },
+  "hero-slideshow": { allowedParents: [], allowInAreas: ["content"] },
+  "category-tiles": { allowedParents: [], allowInAreas: ["content"] },
+  "quote-form": { allowedParents: [], allowInAreas: ["content", "pane"] },
+  "trust-counters": { allowedParents: [], allowInAreas: ["content", "footer"] },
+  "project-gallery": { allowedParents: [], allowInAreas: ["content"] },
+  "product-grid": { allowedParents: [], allowInAreas: ["content"] },
+  "spec-list": { allowedParents: [], allowInAreas: ["content"] },
+  faq: { allowedParents: [], allowInAreas: ["content"] },
+  testimonial: { allowedParents: [], allowInAreas: ["content"] },
+};
+
 let registered = false;
 
 /** Builtin + paket tipi kayıtları (idempotent); marketplace yok. */
@@ -319,7 +350,16 @@ export function registerBuiltinWidgets(): void {
     faq,
     testimonial,
   ]) {
-    widgetRegistry.register(def);
+    const placement = placementByType[def.type];
+    widgetRegistry.register(
+      placement
+        ? {
+            ...def,
+            allowedParents: placement.allowedParents,
+            allowInAreas: placement.allowInAreas,
+          }
+        : def,
+    );
   }
   registered = true;
 }

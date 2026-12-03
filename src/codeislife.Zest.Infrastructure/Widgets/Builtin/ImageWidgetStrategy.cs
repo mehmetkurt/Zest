@@ -34,6 +34,14 @@ public sealed class ImageWidgetStrategy : TemplatedWidgetRenderingStrategyBase
         [
             new ZestWidgetField { Key = "alt", Label = "Alt metin", Kind = ZestWidgetFieldKind.Text },
             new ZestWidgetField { Key = "src", Label = "Kaynak", Kind = ZestWidgetFieldKind.Media }
+        ],
+        AllowedParents = ["*"],
+        AllowInAreas =
+        [
+            ZestWidgetPlacement.AreaContent,
+            ZestWidgetPlacement.AreaHeader,
+            ZestWidgetPlacement.AreaFooter,
+            ZestWidgetPlacement.AreaPane
         ]
     };
 
