@@ -124,7 +124,9 @@ internal static class PersistenceMapper
     };
 
     public static FormDefinition ToDomain(FormDefinitionRecord record)
-        => FormDefinition.Rehydrate(
+    {
+        var (fields, steps) = PersistenceJson.DeserializeFormSchema(record.FieldsJson);
+        return FormDefinition.Rehydrate(
             record.Id,
             record.Name,
             record.Slug,
@@ -132,7 +134,9 @@ internal static class PersistenceMapper
             record.IsPublished,
             record.CreatedAtUtc,
             record.UpdatedAtUtc,
-            PersistenceJson.DeserializeFields(record.FieldsJson));
+            fields,
+            steps);
+    }
 
     public static FormDefinitionRecord ToRecord(FormDefinition definition) => new()
     {
@@ -141,7 +145,7 @@ internal static class PersistenceMapper
         Slug = definition.Slug,
         Description = definition.Description,
         IsPublished = definition.IsPublished,
-        FieldsJson = PersistenceJson.SerializeFields(definition.Fields),
+        FieldsJson = PersistenceJson.SerializeFormSchema(definition.Fields, definition.Steps),
         CreatedAtUtc = definition.CreatedAtUtc,
         UpdatedAtUtc = definition.UpdatedAtUtc
     };
@@ -153,7 +157,7 @@ internal static class PersistenceMapper
         record.Slug = definition.Slug;
         record.Description = definition.Description;
         record.IsPublished = definition.IsPublished;
-        record.FieldsJson = PersistenceJson.SerializeFields(definition.Fields);
+        record.FieldsJson = PersistenceJson.SerializeFormSchema(definition.Fields, definition.Steps);
         record.CreatedAtUtc = definition.CreatedAtUtc;
         record.UpdatedAtUtc = definition.UpdatedAtUtc;
     }

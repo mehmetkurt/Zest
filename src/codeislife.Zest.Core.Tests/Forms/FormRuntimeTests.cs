@@ -16,7 +16,7 @@ public sealed class FormRuntimeTests
 
         var list = await runtime.ListDefinitionsAsync();
         Assert.Contains(list, f => f.Slug == "iletisim" && f.IsPublished);
-        Assert.Equal("0.3.0", provider.GetRequiredService<FormsFeature>().Manifest.Version);
+        Assert.Equal("0.4.0", provider.GetRequiredService<FormsFeature>().Manifest.Version);
     }
 
     [Fact]
@@ -45,6 +45,7 @@ public sealed class FormRuntimeTests
 
         Assert.Equal("bulten", created.Slug);
         Assert.Equal(2, created.Fields.Count);
+        Assert.Empty(created.Steps);
 
         var invalid = await runtime.SubmitAsync("bulten", new Dictionary<string, string?>
         {
@@ -146,6 +147,141 @@ public sealed class FormRuntimeTests
     }
 
     [Fact]
+    public async Task Conditional_visibility_skips_required_when_hidden()
+    {
+        await using var provider = BuildProvider();
+        var runtime = provider.GetRequiredService<IFormRuntime>();
+
+        var created = await runtime.CreateDefinitionAsync(
+            "Koşullu",
+            "kosullu",
+            null,
+            [
+                new FormFieldInput
+                {
+                    Key = "need-detail",
+                    Label = "Detay ister misiniz?",
+                    FieldType = FormFieldType.Checkbox,
+                    Required = false,
+                    SortOrder = 1
+                },
+                new FormFieldInput
+                {
+                    Key = "detail",
+                    Label = "Detay",
+                    FieldType = FormFieldType.TextArea,
+                    Required = true,
+                    SortOrder = 2,
+                    VisibleWhenFieldKey = "need-detail",
+                    VisibleWhenEquals = "true"
+                }
+            ]);
+
+        var hiddenOk = await runtime.SubmitAsync("kosullu", new Dictionary<string, string?>
+        {
+            ["need-detail"] = "false"
+        });
+        Assert.True(hiddenOk.Succeeded);
+        Assert.DoesNotContain("detail", hiddenOk.Submission!.Values.Keys);
+
+        var visibleMissing = await runtime.SubmitAsync("kosullu", new Dictionary<string, string?>
+        {
+            ["need-detail"] = "true"
+        });
+        Assert.False(visibleMissing.Succeeded);
+        Assert.True(visibleMissing.Errors.ContainsKey("detail"));
+
+        var visibleOk = await runtime.SubmitAsync("kosullu", new Dictionary<string, string?>
+        {
+            ["need-detail"] = "true",
+            ["detail"] = "Açıklama"
+        });
+        Assert.True(visibleOk.Succeeded);
+        Assert.Equal("Açıklama", visibleOk.Submission!.Values["detail"]);
+
+        Assert.True(await runtime.DeleteDefinitionAsync(created.Id));
+    }
+
+    [Fact]
+    public async Task Multi_step_schema_persists_and_validates_visible_fields()
+    {
+        await using var provider = BuildProvider();
+        var runtime = provider.GetRequiredService<IFormRuntime>();
+
+        var created = await runtime.CreateDefinitionAsync(
+            name: "Başvuru",
+            slug: "basvuru",
+            description: "iki adım",
+            fields:
+            [
+                new FormFieldInput
+                {
+                    Key = "name",
+                    Label = "Ad",
+                    FieldType = FormFieldType.Text,
+                    Required = true,
+                    SortOrder = 1,
+                    StepKey = "kimlik"
+                },
+                new FormFieldInput
+                {
+                    Key = "channel",
+                    Label = "Kanal",
+                    FieldType = FormFieldType.Select,
+                    Required = true,
+                    Options = ["Web", "Telefon"],
+                    SortOrder = 2,
+                    StepKey = "iletisim"
+                },
+                new FormFieldInput
+                {
+                    Key = "phone",
+                    Label = "Telefon",
+                    FieldType = FormFieldType.Text,
+                    Required = true,
+                    SortOrder = 3,
+                    StepKey = "iletisim",
+                    VisibleWhenFieldKey = "channel",
+                    VisibleWhenEquals = "Telefon"
+                }
+            ],
+            publish: true,
+            steps:
+            [
+                new FormStepInput { Key = "kimlik", Title = "Kimlik", SortOrder = 1 },
+                new FormStepInput { Key = "iletisim", Title = "İletişim", SortOrder = 2 }
+            ]);
+
+        Assert.Equal(2, created.Steps.Count);
+        Assert.Contains(created.Fields, f => f.Key == "phone" && f.StepKey == "iletisim");
+
+        var webOk = await runtime.SubmitAsync("basvuru", new Dictionary<string, string?>
+        {
+            ["name"] = "Ayşe",
+            ["channel"] = "Web"
+        });
+        Assert.True(webOk.Succeeded);
+        Assert.DoesNotContain("phone", webOk.Submission!.Values.Keys);
+
+        var phoneMissing = await runtime.SubmitAsync("basvuru", new Dictionary<string, string?>
+        {
+            ["name"] = "Ayşe",
+            ["channel"] = "Telefon"
+        });
+        Assert.False(phoneMissing.Succeeded);
+        Assert.True(phoneMissing.Errors.ContainsKey("phone"));
+
+        var phoneOk = await runtime.SubmitAsync("basvuru", new Dictionary<string, string?>
+        {
+            ["name"] = "Ayşe",
+            ["channel"] = "Telefon",
+            ["phone"] = "555"
+        });
+        Assert.True(phoneOk.Succeeded);
+        Assert.Equal("555", phoneOk.Submission!.Values["phone"]);
+    }
+
+    [Fact]
     public void FormDefinition_rejects_duplicate_field_keys()
     {
         Assert.Throws<ArgumentException>(() => FormDefinition.Create(
@@ -155,6 +291,18 @@ public sealed class FormRuntimeTests
                 FormField.Create("a", "A", FormFieldType.Text),
                 FormField.Create("a", "Again", FormFieldType.Text)
             ]));
+    }
+
+    [Fact]
+    public void FormDefinition_rejects_unknown_step_on_field()
+    {
+        Assert.Throws<ArgumentException>(() => FormDefinition.Create(
+            "Bad steps",
+            fields:
+            [
+                FormField.Create("name", "Ad", FormFieldType.Text, stepKey: "missing")
+            ],
+            steps: [FormStep.Create("one", "Bir")]));
     }
 
     private static ServiceProvider BuildProvider()

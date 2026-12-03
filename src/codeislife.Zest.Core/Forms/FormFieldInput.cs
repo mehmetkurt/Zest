@@ -10,4 +10,7 @@ public sealed class FormFieldInput
     public string? Placeholder { get; init; }
     public IReadOnlyList<string>? Options { get; init; }
     public int SortOrder { get; init; }
+    public string? StepKey { get; init; }
+    public string? VisibleWhenFieldKey { get; init; }
+    public string? VisibleWhenEquals { get; init; }
 }

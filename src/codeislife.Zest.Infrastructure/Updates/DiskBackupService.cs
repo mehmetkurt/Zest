@@ -413,7 +413,7 @@ public sealed class DiskBackupService : IBackupService
         IsPublished = form.IsPublished,
         CreatedAtUtc = form.CreatedAtUtc,
         UpdatedAtUtc = form.UpdatedAtUtc,
-        FieldsJson = PersistenceJson.SerializeFields(form.Fields)
+        FieldsJson = PersistenceJson.SerializeFormSchema(form.Fields, form.Steps)
     };
 
     private static FormSubmissionExportDto ToSubmissionDto(FormSubmission submission) => new()

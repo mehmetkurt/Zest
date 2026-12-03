@@ -366,8 +366,16 @@
     @apply mb-0;
   }
 
+  .zest-forms-builder-hint {
+    @apply -mt-2 mb-0;
+  }
+
   .zest-forms-builder-list {
     @apply flex flex-col gap-3;
+  }
+
+  .zest-forms-builder-step-row {
+    @apply border-dashed;
   }
 
   .zest-forms-builder-row {

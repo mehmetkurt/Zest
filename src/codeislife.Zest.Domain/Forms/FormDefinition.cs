@@ -2,10 +2,11 @@ using codeislife.Zest.Core.Forms;
 
 namespace codeislife.Zest.Domain.Forms;
 
-/// <summary>Form tanımı aggregate — alan şeması; gönderimler ayrı koleksiyon.</summary>
+/// <summary>Form tanımı aggregate — alan şeması, adımlar, koşullu görünürlük; gönderimler ayrı.</summary>
 public sealed class FormDefinition
 {
     private readonly List<FormField> _fields = [];
+    private readonly List<FormStep> _steps = [];
 
     private FormDefinition()
     {
@@ -19,6 +20,7 @@ public sealed class FormDefinition
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
     public IReadOnlyList<FormField> Fields => _fields;
+    public IReadOnlyList<FormStep> Steps => _steps;
 
     public static FormDefinition Create(
         string name,
@@ -26,6 +28,7 @@ public sealed class FormDefinition
         string? description = null,
         IEnumerable<FormField>? fields = null,
         bool publish = true,
+        IEnumerable<FormStep>? steps = null,
         Guid? id = null,
         DateTimeOffset? utcNow = null)
     {
@@ -46,6 +49,7 @@ public sealed class FormDefinition
             UpdatedAtUtc = now
         };
 
+        definition.ReplaceSteps(steps ?? []);
         definition.ReplaceFields(fields ?? []);
         return definition;
     }
@@ -56,6 +60,7 @@ public sealed class FormDefinition
         string? description,
         IEnumerable<FormField> fields,
         bool? publish = null,
+        IEnumerable<FormStep>? steps = null,
         DateTimeOffset? utcNow = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -67,6 +72,7 @@ public sealed class FormDefinition
         if (publish.HasValue)
             IsPublished = publish.Value;
 
+        ReplaceSteps(steps ?? []);
         ReplaceFields(fields);
         UpdatedAtUtc = utcNow ?? DateTimeOffset.UtcNow;
     }
@@ -86,7 +92,8 @@ public sealed class FormDefinition
         bool isPublished,
         DateTimeOffset createdAtUtc,
         DateTimeOffset updatedAtUtc,
-        IEnumerable<FormField> fields)
+        IEnumerable<FormField> fields,
+        IEnumerable<FormStep>? steps = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(slug);
@@ -104,11 +111,30 @@ public sealed class FormDefinition
             CreatedAtUtc = createdAtUtc,
             UpdatedAtUtc = updatedAtUtc
         };
+        definition.ReplaceSteps(steps ?? []);
         definition.ReplaceFields(fields);
         return definition;
     }
 
-    /// <summary>Gönderim değerlerini alan şemasına göre doğrular; hata sözlüğü döner.</summary>
+    /// <summary>Alanın gönderilen değerlere göre görünür olup olmadığını hesaplar.</summary>
+    public bool IsFieldVisible(FormField field, IReadOnlyDictionary<string, string?> values)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        ArgumentNullException.ThrowIfNull(values);
+
+        if (string.IsNullOrWhiteSpace(field.VisibleWhenFieldKey))
+            return true;
+
+        values.TryGetValue(field.VisibleWhenFieldKey, out var raw);
+        var actual = raw?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(field.VisibleWhenEquals))
+            return !string.IsNullOrWhiteSpace(actual) && !IsFalsy(actual);
+
+        return string.Equals(actual, field.VisibleWhenEquals, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Gönderim değerlerini alan şemasına göre doğrular; yalnızca görünür alanlar.</summary>
     public IReadOnlyDictionary<string, string> ValidateSubmission(IReadOnlyDictionary<string, string?> values)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -116,6 +142,9 @@ public sealed class FormDefinition
 
         foreach (var field in _fields.OrderBy(f => f.SortOrder).ThenBy(f => f.Key, StringComparer.Ordinal))
         {
+            if (!IsFieldVisible(field, values))
+                continue;
+
             values.TryGetValue(field.Key, out var raw);
             var value = raw?.Trim() ?? string.Empty;
 
@@ -157,6 +186,9 @@ public sealed class FormDefinition
 
         foreach (var field in _fields)
         {
+            if (!IsFieldVisible(field, values))
+                continue;
+
             values.TryGetValue(field.Key, out var raw);
             var value = raw?.Trim() ?? string.Empty;
 
@@ -173,6 +205,21 @@ public sealed class FormDefinition
         return normalized;
     }
 
+    private void ReplaceSteps(IEnumerable<FormStep> steps)
+    {
+        var list = steps.ToList();
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var step in list)
+        {
+            ArgumentNullException.ThrowIfNull(step);
+            if (!keys.Add(step.Key))
+                throw new ArgumentException($"Duplicate step key '{step.Key}'.", nameof(steps));
+        }
+
+        _steps.Clear();
+        _steps.AddRange(list.OrderBy(s => s.SortOrder).ThenBy(s => s.Key, StringComparer.Ordinal));
+    }
+
     private void ReplaceFields(IEnumerable<FormField> fields)
     {
         var list = fields.ToList();
@@ -185,6 +232,40 @@ public sealed class FormDefinition
             ArgumentNullException.ThrowIfNull(field);
             if (!keys.Add(field.Key))
                 throw new ArgumentException($"Duplicate field key '{field.Key}'.", nameof(fields));
+        }
+
+        var stepKeys = new HashSet<string>(_steps.Select(s => s.Key), StringComparer.OrdinalIgnoreCase);
+        if (stepKeys.Count > 0)
+        {
+            foreach (var field in list)
+            {
+                if (string.IsNullOrWhiteSpace(field.StepKey))
+                    continue;
+                if (!stepKeys.Contains(field.StepKey))
+                    throw new ArgumentException(
+                        $"Field '{field.Key}' references unknown step '{field.StepKey}'.",
+                        nameof(fields));
+            }
+        }
+        else
+        {
+            foreach (var field in list)
+            {
+                if (!string.IsNullOrWhiteSpace(field.StepKey))
+                    throw new ArgumentException(
+                        $"Field '{field.Key}' has step '{field.StepKey}' but form has no steps.",
+                        nameof(fields));
+            }
+        }
+
+        foreach (var field in list)
+        {
+            if (string.IsNullOrWhiteSpace(field.VisibleWhenFieldKey))
+                continue;
+            if (!keys.Contains(field.VisibleWhenFieldKey))
+                throw new ArgumentException(
+                    $"Field '{field.Key}' visibility references unknown field '{field.VisibleWhenFieldKey}'.",
+                    nameof(fields));
         }
 
         _fields.Clear();

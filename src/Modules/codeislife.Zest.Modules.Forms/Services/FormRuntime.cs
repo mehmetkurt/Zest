@@ -4,7 +4,7 @@ using codeislife.Zest.Modules.Forms.Mapping;
 
 namespace codeislife.Zest.Modules.Forms.Services;
 
-/// <summary>Forms runtime — tanım + gönderim; advanced builder UI yok.</summary>
+/// <summary>Forms runtime — tanım + gönderim; koşullu görünürlük + çok adımlı şema.</summary>
 public sealed class FormRuntime(
     IFormDefinitionRepository definitions,
     IFormSubmissionRepository submissions) : IFormRuntime
@@ -52,19 +52,20 @@ public sealed class FormRuntime(
         string? description,
         IReadOnlyList<FormFieldInput> fields,
         bool publish = true,
+        IReadOnlyList<FormStepInput>? steps = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(fields);
         await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
 
-        var domainFields = MapFields(fields);
         var definition = FormDefinition.Create(
             name: name,
             slug: slug,
             description: description,
-            fields: domainFields,
-            publish: publish);
+            fields: MapFields(fields),
+            publish: publish,
+            steps: MapSteps(steps));
 
         await definitions.AddAsync(definition, cancellationToken).ConfigureAwait(false);
         return FormMapper.ToDocument(definition);
@@ -77,6 +78,7 @@ public sealed class FormRuntime(
         string? description,
         IReadOnlyList<FormFieldInput> fields,
         bool? publish = null,
+        IReadOnlyList<FormStepInput>? steps = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -92,7 +94,8 @@ public sealed class FormRuntime(
             slug: slug,
             description: description,
             fields: MapFields(fields),
-            publish: publish);
+            publish: publish,
+            steps: MapSteps(steps));
 
         await definitions.UpdateAsync(definition, cancellationToken).ConfigureAwait(false);
         return FormMapper.ToDocument(definition);
@@ -194,6 +197,16 @@ public sealed class FormRuntime(
 
         return fields
             .Select((field, index) => FormMapper.ToField(field, index + 1))
+            .ToList();
+    }
+
+    private static List<FormStep> MapSteps(IReadOnlyList<FormStepInput>? steps)
+    {
+        if (steps is null || steps.Count == 0)
+            return [];
+
+        return steps
+            .Select((step, index) => FormMapper.ToStep(step, index + 1))
             .ToList();
     }
 }

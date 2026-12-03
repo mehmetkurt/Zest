@@ -8,6 +8,7 @@ public sealed class FormDefinitionDocument
     public required string Slug { get; init; }
     public string? Description { get; init; }
     public required bool IsPublished { get; init; }
+    public IReadOnlyList<FormStepDocument> Steps { get; init; } = [];
     public required IReadOnlyList<FormFieldDocument> Fields { get; init; }
     public required DateTimeOffset CreatedAtUtc { get; init; }
     public required DateTimeOffset UpdatedAtUtc { get; init; }

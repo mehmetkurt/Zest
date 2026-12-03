@@ -56,6 +56,12 @@ public static class ContentApiEndpoints
                 name = definition.Name,
                 slug = definition.Slug,
                 description = definition.Description,
+                steps = definition.Steps.Select(s => new
+                {
+                    key = s.Key,
+                    title = s.Title,
+                    sortOrder = s.SortOrder
+                }),
                 fields = definition.Fields.Select(f => new
                 {
                     key = f.Key,
@@ -64,7 +70,10 @@ public static class ContentApiEndpoints
                     required = f.Required,
                     placeholder = f.Placeholder,
                     options = f.Options,
-                    sortOrder = f.SortOrder
+                    sortOrder = f.SortOrder,
+                    stepKey = f.StepKey,
+                    visibleWhenFieldKey = f.VisibleWhenFieldKey,
+                    visibleWhenEquals = f.VisibleWhenEquals
                 })
             });
         });

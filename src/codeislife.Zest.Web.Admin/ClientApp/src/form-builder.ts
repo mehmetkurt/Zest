@@ -1,3 +1,9 @@
+type FormStepDto = {
+  key: string;
+  title: string;
+  sortOrder: number;
+};
+
 type FormFieldDto = {
   key: string;
   label: string;
@@ -6,6 +12,9 @@ type FormFieldDto = {
   placeholder?: string | null;
   options?: string[];
   sortOrder: number;
+  stepKey?: string | null;
+  visibleWhenFieldKey?: string | null;
+  visibleWhenEquals?: string | null;
 };
 
 type FormDefinitionDto = {
@@ -14,10 +23,17 @@ type FormDefinitionDto = {
   slug: string;
   description?: string | null;
   isPublished: boolean;
+  steps?: FormStepDto[];
   fields: FormFieldDto[];
 };
 
 const FIELD_TYPES = ["Text", "TextArea", "Email", "Number", "Checkbox", "Select"] as const;
+
+type StepDraft = {
+  uid: string;
+  key: string;
+  title: string;
+};
 
 type FieldDraft = {
   uid: string;
@@ -27,10 +43,29 @@ type FieldDraft = {
   required: boolean;
   placeholder: string;
   optionsText: string;
+  stepKey: string;
+  visibleWhenFieldKey: string;
+  visibleWhenEquals: string;
 };
 
 function nextUid(): string {
   return `f-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function toStepDraft(step: FormStepDto): StepDraft {
+  return {
+    uid: nextUid(),
+    key: step.key ?? "",
+    title: step.title ?? ""
+  };
+}
+
+function emptyStepDraft(sortHint: number): StepDraft {
+  return {
+    uid: nextUid(),
+    key: `adim-${sortHint}`,
+    title: `Adım ${sortHint}`
+  };
 }
 
 function toDraft(field: FormFieldDto): FieldDraft {
@@ -41,7 +76,10 @@ function toDraft(field: FormFieldDto): FieldDraft {
     fieldType: field.fieldType || "Text",
     required: Boolean(field.required),
     placeholder: field.placeholder ?? "",
-    optionsText: (field.options ?? []).join(" | ")
+    optionsText: (field.options ?? []).join(" | "),
+    stepKey: field.stepKey ?? "",
+    visibleWhenFieldKey: field.visibleWhenFieldKey ?? "",
+    visibleWhenEquals: field.visibleWhenEquals ?? ""
   };
 }
 
@@ -53,7 +91,10 @@ function emptyDraft(sortHint: number): FieldDraft {
     fieldType: "Text",
     required: false,
     placeholder: "",
-    optionsText: ""
+    optionsText: "",
+    stepKey: "",
+    visibleWhenFieldKey: "",
+    visibleWhenEquals: ""
   };
 }
 
@@ -65,6 +106,14 @@ function parseInitial(raw: string): FormDefinitionDto {
   return parsed;
 }
 
+function readStepsFromDom(list: HTMLElement): StepDraft[] {
+  return Array.from(list.querySelectorAll<HTMLElement>("[data-step-row]")).map((row) => ({
+    uid: row.dataset.uid ?? nextUid(),
+    key: row.querySelector<HTMLInputElement>('[data-step="key"]')?.value.trim() ?? "",
+    title: row.querySelector<HTMLInputElement>('[data-step="title"]')?.value.trim() ?? ""
+  }));
+}
+
 function readDraftsFromDom(list: HTMLElement): FieldDraft[] {
   return Array.from(list.querySelectorAll<HTMLElement>("[data-field-row]")).map((row) => ({
     uid: row.dataset.uid ?? nextUid(),
@@ -73,7 +122,20 @@ function readDraftsFromDom(list: HTMLElement): FieldDraft[] {
     fieldType: row.querySelector<HTMLSelectElement>('[data-field="fieldType"]')?.value ?? "Text",
     required: row.querySelector<HTMLInputElement>('[data-field="required"]')?.checked ?? false,
     placeholder: row.querySelector<HTMLInputElement>('[data-field="placeholder"]')?.value.trim() ?? "",
-    optionsText: row.querySelector<HTMLInputElement>('[data-field="options"]')?.value.trim() ?? ""
+    optionsText: row.querySelector<HTMLInputElement>('[data-field="options"]')?.value.trim() ?? "",
+    stepKey: row.querySelector<HTMLSelectElement>('[data-field="stepKey"]')?.value.trim() ?? "",
+    visibleWhenFieldKey:
+      row.querySelector<HTMLSelectElement>('[data-field="visibleWhenFieldKey"]')?.value.trim() ?? "",
+    visibleWhenEquals:
+      row.querySelector<HTMLInputElement>('[data-field="visibleWhenEquals"]')?.value.trim() ?? ""
+  }));
+}
+
+function stepsToPayload(drafts: StepDraft[]): FormStepDto[] {
+  return drafts.map((draft, index) => ({
+    key: draft.key,
+    title: draft.title,
+    sortOrder: index + 1
   }));
 }
 
@@ -94,12 +156,66 @@ function draftsToPayload(drafts: FieldDraft[]): FormFieldDto[] {
       required: draft.required,
       placeholder: draft.placeholder || null,
       options,
-      sortOrder: index + 1
+      sortOrder: index + 1,
+      stepKey: draft.stepKey || null,
+      visibleWhenFieldKey: draft.visibleWhenFieldKey || null,
+      visibleWhenEquals: draft.visibleWhenEquals || null
     };
   });
 }
 
-function createFieldRow(draft: FieldDraft): HTMLElement {
+function createStepRow(draft: StepDraft): HTMLElement {
+  const row = document.createElement("article");
+  row.className = "zest-forms-builder-row zest-forms-builder-step-row";
+  row.dataset.stepRow = "true";
+  row.dataset.uid = draft.uid;
+  row.innerHTML = `
+    <div class="zest-forms-builder-row-grid">
+      <label class="zest-field">
+        <span>Adım key</span>
+        <input type="text" data-step="key" value="${escapeAttr(draft.key)}" required />
+      </label>
+      <label class="zest-field">
+        <span>Başlık</span>
+        <input type="text" data-step="title" value="${escapeAttr(draft.title)}" required />
+      </label>
+    </div>
+    <div class="zest-forms-builder-row-actions">
+      <button type="button" class="zest-btn" data-action="move-step-up" title="Yukarı">↑</button>
+      <button type="button" class="zest-btn" data-action="move-step-down" title="Aşağı">↓</button>
+      <button type="button" class="zest-btn zest-btn-danger" data-action="remove-step">Kaldır</button>
+    </div>
+  `;
+  return row;
+}
+
+function stepOptionsHtml(steps: StepDraft[], selected: string): string {
+  const options = [`<option value="">(tek / ilk adım)</option>`];
+  for (const step of steps) {
+    if (!step.key) continue;
+    options.push(
+      `<option value="${escapeAttr(step.key)}" ${selected === step.key ? "selected" : ""}>${escapeAttr(
+        step.title || step.key
+      )}</option>`
+    );
+  }
+  return options.join("");
+}
+
+function whenFieldOptionsHtml(fields: FieldDraft[], currentUid: string, selected: string): string {
+  const options = [`<option value="">(her zaman görünür)</option>`];
+  for (const field of fields) {
+    if (field.uid === currentUid || !field.key) continue;
+    options.push(
+      `<option value="${escapeAttr(field.key)}" ${selected === field.key ? "selected" : ""}>${escapeAttr(
+        field.label || field.key
+      )}</option>`
+    );
+  }
+  return options.join("");
+}
+
+function createFieldRow(draft: FieldDraft, steps: StepDraft[], fields: FieldDraft[]): HTMLElement {
   const row = document.createElement("article");
   row.className = "zest-forms-builder-row";
   row.dataset.fieldRow = "true";
@@ -135,6 +251,18 @@ function createFieldRow(draft: FieldDraft): HTMLElement {
       <label class="zest-field zest-forms-builder-options">
         <span>Seçenekler (Select: a | b)</span>
         <input type="text" data-field="options" value="${escapeAttr(draft.optionsText)}" placeholder="Satış | Destek" />
+      </label>
+      <label class="zest-field">
+        <span>Adım</span>
+        <select data-field="stepKey">${stepOptionsHtml(steps, draft.stepKey)}</select>
+      </label>
+      <label class="zest-field">
+        <span>Göster eğer alan</span>
+        <select data-field="visibleWhenFieldKey">${whenFieldOptionsHtml(fields, draft.uid, draft.visibleWhenFieldKey)}</select>
+      </label>
+      <label class="zest-field">
+        <span>Eşitse (boş = dolu/truthy)</span>
+        <input type="text" data-field="visibleWhenEquals" value="${escapeAttr(draft.visibleWhenEquals)}" placeholder="evet / true / Destek" />
       </label>
     </div>
     <div class="zest-forms-builder-row-actions">
@@ -180,6 +308,7 @@ async function saveForm(
     slug: string;
     description: string | null;
     publish: boolean | null;
+    steps: FormStepDto[];
     fields: FormFieldDto[];
   }
 ): Promise<FormDefinitionDto> {
@@ -232,6 +361,7 @@ function mountBuilder(root: HTMLElement): void {
   if (ssr) ssr.hidden = true;
   app.hidden = false;
 
+  const stepDrafts = (initial.steps ?? []).map(toStepDraft);
   const drafts = initial.fields.map(toDraft);
   if (drafts.length === 0) drafts.push(emptyDraft(1));
 
@@ -262,9 +392,16 @@ function mountBuilder(root: HTMLElement): void {
       }
     </div>
     <div class="zest-forms-builder-fields-head">
+      <h3 class="zest-forms-section-title">Adımlar</h3>
+      <button type="button" class="zest-btn" data-action="add-step">Adım ekle</button>
+    </div>
+    <p class="zest-meta zest-forms-builder-hint">Boş bırakılırsa tek adımlı form. Alanlar adım key ile bağlanır.</p>
+    <div class="zest-forms-builder-list" data-step-list></div>
+    <div class="zest-forms-builder-fields-head">
       <h3 class="zest-forms-section-title">Alanlar</h3>
       <button type="button" class="zest-btn" data-action="add-field">Alan ekle</button>
     </div>
+    <p class="zest-meta zest-forms-builder-hint">Koşul: seçilen alan eşleşince (veya dolu/truthy) bu alan görünür; zorunluluk yalnızca görünürken uygulanır.</p>
     <div class="zest-forms-builder-list" data-field-list></div>
     <div class="zest-forms-builder-footer">
       <button type="button" class="zest-btn zest-btn-primary" data-action="save">Kaydet</button>
@@ -272,15 +409,17 @@ function mountBuilder(root: HTMLElement): void {
     </div>
   `;
 
+  const stepList = app.querySelector<HTMLElement>("[data-step-list]");
   const list = app.querySelector<HTMLElement>("[data-field-list]");
   const status = app.querySelector<HTMLElement>("[data-status]");
-  if (!list) return;
+  if (!stepList || !list) return;
 
-  const renderList = (items: FieldDraft[]) => {
-    list.replaceChildren(...items.map(createFieldRow));
+  const renderAll = (steps: StepDraft[], fields: FieldDraft[]) => {
+    stepList.replaceChildren(...steps.map(createStepRow));
+    list.replaceChildren(...fields.map((field) => createFieldRow(field, steps, fields)));
   };
 
-  renderList(drafts);
+  renderAll(stepDrafts, drafts);
 
   app.addEventListener("change", (event) => {
     const target = event.target;
@@ -291,6 +430,19 @@ function mountBuilder(root: HTMLElement): void {
     }
   });
 
+  app.addEventListener("focusout", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    if (
+      target.matches('[data-step="key"]') ||
+      target.matches('[data-step="title"]') ||
+      target.matches('[data-field="key"]') ||
+      target.matches('[data-field="label"]')
+    ) {
+      renderAll(readStepsFromDom(stepList), readDraftsFromDom(list));
+    }
+  });
+
   app.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
@@ -298,11 +450,51 @@ function mountBuilder(root: HTMLElement): void {
     if (!actionBtn) return;
 
     const action = actionBtn.getAttribute("data-action");
+    if (action === "add-step") {
+      const steps = readStepsFromDom(stepList);
+      steps.push(emptyStepDraft(steps.length + 1));
+      renderAll(steps, readDraftsFromDom(list));
+      setStatus(status, "Yeni adım eklendi — alanlara bağlayıp kaydedin.", "info");
+      return;
+    }
+
     if (action === "add-field") {
       const current = readDraftsFromDom(list);
       current.push(emptyDraft(current.length + 1));
-      renderList(current);
+      renderAll(readStepsFromDom(stepList), current);
       setStatus(status, "Yeni alan eklendi — kaydetmeyi unutmayın.", "info");
+      return;
+    }
+
+    const stepRow = actionBtn.closest<HTMLElement>("[data-step-row]");
+    if (stepRow) {
+      const steps = readStepsFromDom(stepList);
+      const index = steps.findIndex((item) => item.uid === stepRow.dataset.uid);
+      if (index < 0) return;
+
+      if (action === "remove-step") {
+        const removed = steps[index];
+        steps.splice(index, 1);
+        const fields = readDraftsFromDom(list).map((field) =>
+          field.stepKey === removed.key ? { ...field, stepKey: "" } : field
+        );
+        renderAll(steps, fields);
+        setStatus(status, "Adım kaldırıldı — kaydetmeyi unutmayın.", "info");
+        return;
+      }
+
+      if (action === "move-step-up" && index > 0) {
+        const [item] = steps.splice(index, 1);
+        steps.splice(index - 1, 0, item);
+        renderAll(steps, readDraftsFromDom(list));
+        return;
+      }
+
+      if (action === "move-step-down" && index < steps.length - 1) {
+        const [item] = steps.splice(index, 1);
+        steps.splice(index + 1, 0, item);
+        renderAll(steps, readDraftsFromDom(list));
+      }
       return;
     }
 
@@ -316,6 +508,7 @@ function mountBuilder(root: HTMLElement): void {
             app.querySelector<HTMLInputElement>('[data-meta="description"]')?.value.trim() || null;
           const publishInput = app.querySelector<HTMLInputElement>('[data-meta="publish"]');
           const publish = canPublish ? Boolean(publishInput?.checked) : null;
+          const steps = stepsToPayload(readStepsFromDom(stepList));
           const fields = draftsToPayload(readDraftsFromDom(list));
 
           if (!name) {
@@ -326,12 +519,25 @@ function mountBuilder(root: HTMLElement): void {
             setStatus(status, "En az bir alan gerekli.", "error");
             return;
           }
+          if (steps.some((s) => !s.key || !s.title)) {
+            setStatus(status, "Her adımın key ve başlığı dolu olmalı.", "error");
+            return;
+          }
           if (fields.some((f) => !f.key || !f.label)) {
             setStatus(status, "Her alanın key ve etiketi dolu olmalı.", "error");
             return;
           }
           if (fields.some((f) => f.fieldType === "Select" && (f.options?.length ?? 0) === 0)) {
             setStatus(status, "Select alanları için en az bir seçenek girin.", "error");
+            return;
+          }
+          if (steps.length === 0 && fields.some((f) => f.stepKey)) {
+            setStatus(status, "Adım yokken alanlara adım bağlanamaz.", "error");
+            return;
+          }
+          const stepKeys = new Set(steps.map((s) => s.key));
+          if (fields.some((f) => f.stepKey && !stepKeys.has(f.stepKey))) {
+            setStatus(status, "Alan bilinmeyen bir adıma bağlı.", "error");
             return;
           }
 
@@ -343,9 +549,10 @@ function mountBuilder(root: HTMLElement): void {
               slug,
               description,
               publish,
+              steps,
               fields
             });
-            renderList(saved.fields.map(toDraft));
+            renderAll((saved.steps ?? []).map(toStepDraft), saved.fields.map(toDraft));
             const nameInput = app.querySelector<HTMLInputElement>('[data-meta="name"]');
             const slugInput = app.querySelector<HTMLInputElement>('[data-meta="slug"]');
             const descInput = app.querySelector<HTMLInputElement>('[data-meta="description"]');
@@ -381,7 +588,7 @@ function mountBuilder(root: HTMLElement): void {
         return;
       }
       current.splice(index, 1);
-      renderList(current);
+      renderAll(readStepsFromDom(stepList), current);
       setStatus(status, "Alan kaldırıldı — kaydetmeyi unutmayın.", "info");
       return;
     }
@@ -389,19 +596,19 @@ function mountBuilder(root: HTMLElement): void {
     if (action === "move-up" && index > 0) {
       const [item] = current.splice(index, 1);
       current.splice(index - 1, 0, item);
-      renderList(current);
+      renderAll(readStepsFromDom(stepList), current);
       return;
     }
 
     if (action === "move-down" && index < current.length - 1) {
       const [item] = current.splice(index, 1);
       current.splice(index + 1, 0, item);
-      renderList(current);
+      renderAll(readStepsFromDom(stepList), current);
     }
   });
 }
 
-/** Admin Forms detail — progressive enhancement (alan ekle/çıkar/kaydet). */
+/** Admin Forms detail — progressive enhancement (adım + koşullu alan + kaydet). */
 export function initFormBuilder(): void {
   document.querySelectorAll<HTMLElement>("[data-zest-form-builder]").forEach(mountBuilder);
 }

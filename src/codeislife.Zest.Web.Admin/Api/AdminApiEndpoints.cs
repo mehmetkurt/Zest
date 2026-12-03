@@ -358,6 +358,9 @@ public static class AdminApiEndpoints
             var fields = (request.Fields is { Count: > 0 } ? request.Fields : DefaultContactFields())
                 .Select(ToFieldInput)
                 .ToList();
+            var steps = (request.Steps ?? [])
+                .Select(ToStepInput)
+                .ToList();
 
             try
             {
@@ -367,6 +370,7 @@ public static class AdminApiEndpoints
                         request.Description,
                         fields,
                         request.Publish,
+                        steps,
                         cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Created($"{ZestApiSurfaces.AdminPrefix}/forms/{created.Id}", ToFormApi(created));
@@ -401,6 +405,7 @@ public static class AdminApiEndpoints
                         request.Description,
                         request.Fields.Select(ToFieldInput).ToList(),
                         request.Publish,
+                        (request.Steps ?? []).Select(ToStepInput).ToList(),
                         cancellationToken)
                     .ConfigureAwait(false);
                 return updated is null ? Results.NotFound() : Results.Json(ToFormApi(updated));
@@ -613,6 +618,12 @@ public static class AdminApiEndpoints
         slug = form.Slug,
         description = form.Description,
         isPublished = form.IsPublished,
+        steps = form.Steps.Select(s => new
+        {
+            key = s.Key,
+            title = s.Title,
+            sortOrder = s.SortOrder
+        }),
         fields = form.Fields.Select(f => new
         {
             key = f.Key,
@@ -621,7 +632,10 @@ public static class AdminApiEndpoints
             required = f.Required,
             placeholder = f.Placeholder,
             options = f.Options,
-            sortOrder = f.SortOrder
+            sortOrder = f.SortOrder,
+            stepKey = f.StepKey,
+            visibleWhenFieldKey = f.VisibleWhenFieldKey,
+            visibleWhenEquals = f.VisibleWhenEquals
         }),
         createdAtUtc = form.CreatedAtUtc,
         updatedAtUtc = form.UpdatedAtUtc
@@ -646,7 +660,17 @@ public static class AdminApiEndpoints
         Required = field.Required,
         Placeholder = field.Placeholder,
         Options = field.Options,
-        SortOrder = field.SortOrder
+        SortOrder = field.SortOrder,
+        StepKey = field.StepKey,
+        VisibleWhenFieldKey = field.VisibleWhenFieldKey,
+        VisibleWhenEquals = field.VisibleWhenEquals
+    };
+
+    private static FormStepInput ToStepInput(FormStepRequest step) => new()
+    {
+        Key = step.Key,
+        Title = step.Title,
+        SortOrder = step.SortOrder
     };
 
     private static List<FormFieldRequest> DefaultContactFields() =>
@@ -719,14 +743,21 @@ public static class AdminApiEndpoints
         string? Slug,
         string? Description,
         bool Publish = true,
-        IReadOnlyList<FormFieldRequest>? Fields = null);
+        IReadOnlyList<FormFieldRequest>? Fields = null,
+        IReadOnlyList<FormStepRequest>? Steps = null);
 
     private sealed record UpdateFormRequest(
         string Name,
         string? Slug,
         string? Description,
         bool? Publish,
-        IReadOnlyList<FormFieldRequest> Fields);
+        IReadOnlyList<FormFieldRequest> Fields,
+        IReadOnlyList<FormStepRequest>? Steps = null);
+
+    private sealed record FormStepRequest(
+        string Key,
+        string Title,
+        int SortOrder = 0);
 
     private sealed record FormFieldRequest(
         string Key,
@@ -735,7 +766,10 @@ public static class AdminApiEndpoints
         bool Required = false,
         string? Placeholder = null,
         IReadOnlyList<string>? Options = null,
-        int SortOrder = 0);
+        int SortOrder = 0,
+        string? StepKey = null,
+        string? VisibleWhenFieldKey = null,
+        string? VisibleWhenEquals = null);
 
     private sealed record RegisterContentTypeRequest(
         string Alias,
