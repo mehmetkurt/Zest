@@ -7,13 +7,17 @@ using codeislife.Zest.Infrastructure.Themes;
 namespace codeislife.Zest.Infrastructure.Contents;
 
 /// <summary>
-/// Live DynamicPage + tema zone’ları — Public HTML uçtan uca.
+/// Live DynamicPage + tema zone’ları + global pane assignment — Public HTML uçtan uca.
 /// </summary>
 public sealed class PublicLivePageRenderer(
     ICanvasHtmlRenderer canvasHtml,
-    IThemePageRenderer themePageRenderer) : IPublicLivePageRenderer
+    IThemePageRenderer themePageRenderer,
+    IPaneRegionAssignmentStore paneAssignments) : IPublicLivePageRenderer
 {
-    public string Render(DynamicPageDocument livePage, IZestTheme theme)
+    public async Task<string> RenderAsync(
+        DynamicPageDocument livePage,
+        IZestTheme theme,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(livePage);
         ArgumentNullException.ThrowIfNull(theme);
@@ -24,7 +28,14 @@ public sealed class PublicLivePageRenderer(
         var liveRows = livePage.LiveRows ?? [];
         var body = canvasHtml.RenderBody(liveRows);
         var contentHtml = WrapContent(livePage, body);
-        var zones = DefaultThemeZoneContent.Build(theme, features: null, contentHtml: contentHtml);
+        var assigned = await paneAssignments
+            .RenderAssignedZonesAsync(theme, cancellationToken)
+            .ConfigureAwait(false);
+        var zones = DefaultThemeZoneContent.Build(
+            theme,
+            features: null,
+            contentHtml: contentHtml,
+            assignedZoneHtml: assigned);
         return themePageRenderer.Render(theme, zones, documentTitle: livePage.Title);
     }
 

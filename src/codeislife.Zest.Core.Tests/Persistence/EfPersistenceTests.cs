@@ -5,6 +5,7 @@ using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
+using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Persistence;
@@ -23,7 +24,7 @@ namespace codeislife.Zest.Core.Tests.Persistence;
 public sealed class EfPersistenceTests
 {
     [Fact]
-    public async Task Pages_media_forms_content_types_and_ledger_survive_new_context()
+    public async Task Pages_media_forms_content_types_panes_and_ledger_survive_new_context()
     {
         await using var harness = await SqliteHarness.CreateAsync();
 
@@ -31,12 +32,14 @@ public sealed class EfPersistenceTests
         var mediaId = Guid.Empty;
         var formId = Guid.Empty;
         var contentTypeId = Guid.Empty;
+        var paneId = Guid.Empty;
 
         {
             var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
             var media = harness.Services.GetRequiredService<IMediaAssetRepository>();
             var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
             var contentTypes = harness.Services.GetRequiredService<IContentTypeRepository>();
+            var panes = harness.Services.GetRequiredService<IPaneAssignmentRepository>();
             var submissions = harness.Services.GetRequiredService<IFormSubmissionRepository>();
             var ledger = harness.Services.GetRequiredService<IMigrationLedger>();
 
@@ -69,6 +72,14 @@ public sealed class EfPersistenceTests
             await contentTypes.AddAsync(contentType);
             contentTypeId = contentType.Id;
 
+            var pane = PaneAssignment.Create(
+                "Sidebar",
+                "text",
+                "{\"text\":\"Kalıcı pane\"}",
+                sortOrder: 1);
+            await panes.AddAsync(pane);
+            paneId = pane.Id;
+
             await ledger.RecordAsync("core.001.baseline", "0.1.0");
         }
 
@@ -78,6 +89,7 @@ public sealed class EfPersistenceTests
             var media = harness.Services.GetRequiredService<IMediaAssetRepository>();
             var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
             var contentTypes = harness.Services.GetRequiredService<IContentTypeRepository>();
+            var panes = harness.Services.GetRequiredService<IPaneAssignmentRepository>();
             var submissions = harness.Services.GetRequiredService<IFormSubmissionRepository>();
             var ledger = harness.Services.GetRequiredService<IMigrationLedger>();
 
@@ -102,6 +114,11 @@ public sealed class EfPersistenceTests
             Assert.Equal(contentTypeId, contentType!.Id);
             Assert.Single(contentType.Fields);
 
+            var pane = await panes.GetByIdAsync(paneId);
+            Assert.NotNull(pane);
+            Assert.Equal("Sidebar", pane!.ZoneId);
+            Assert.Equal("text", pane.WidgetType);
+
             Assert.True(await ledger.HasAsync("core.001.baseline"));
             Assert.Single(await ledger.ListAsync());
         }
@@ -120,6 +137,8 @@ public sealed class EfPersistenceTests
             harness.Services.GetRequiredService<IFormDefinitionRepository>());
         Assert.IsType<Infrastructure.Persistence.Repositories.EfContentTypeRepository>(
             harness.Services.GetRequiredService<IContentTypeRepository>());
+        Assert.IsType<Infrastructure.Persistence.Repositories.EfPaneAssignmentRepository>(
+            harness.Services.GetRequiredService<IPaneAssignmentRepository>());
         Assert.IsType<Infrastructure.Persistence.Repositories.EfMigrationLedger>(
             harness.Services.GetRequiredService<IMigrationLedger>());
     }
@@ -164,13 +183,14 @@ public sealed class EfPersistenceTests
     }
 
     [Fact]
-    public async Task Initializer_migrates_and_seeds_home_contact_and_content_types()
+    public async Task Initializer_migrates_and_seeds_home_contact_content_types_and_panes()
     {
         await using var harness = await SqliteHarness.CreateAsync(runInitializer: true);
 
         var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
         var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
         var contentTypes = harness.Services.GetRequiredService<IContentTypeRepository>();
+        var panes = harness.Services.GetRequiredService<IPaneAssignmentRepository>();
 
         var home = await pages.GetBySlugAsync("home");
         Assert.NotNull(home);
@@ -188,6 +208,11 @@ public sealed class EfPersistenceTests
         var article = await contentTypes.GetByAliasAsync("article");
         Assert.NotNull(article);
         Assert.Equal(3, article!.Fields.Count);
+
+        var sidebar = await panes.ListByZoneAsync("Sidebar");
+        Assert.Single(sidebar);
+        Assert.Equal("text", sidebar[0].WidgetType);
+        Assert.Contains("pane assignment", sidebar[0].ConfigJson, StringComparison.OrdinalIgnoreCase);
     }
 
     private static PageCanvas BuildCanvas(string type, string config)
@@ -226,6 +251,7 @@ public sealed class EfPersistenceTests
             services.AddSingleton<IFormSubmissionRepository, Infrastructure.Persistence.Repositories.EfFormSubmissionRepository>();
             services.AddSingleton<IContentTypeRepository, Infrastructure.Persistence.Repositories.EfContentTypeRepository>();
             services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
+            services.AddSingleton<IPaneAssignmentRepository, Infrastructure.Persistence.Repositories.EfPaneAssignmentRepository>();
             services.AddSingleton<IMigrationLedger, Infrastructure.Persistence.Repositories.EfMigrationLedger>();
 
             if (registerFeatures)

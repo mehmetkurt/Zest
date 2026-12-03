@@ -122,10 +122,11 @@ public sealed class PublicLivePageRendererTests
         var live = await publisher.GetLiveBySlugAsync("kampanya");
         Assert.NotNull(live);
 
-        var html = renderer.Render(live!, theme);
+        var html = await renderer.RenderAsync(live!, theme);
 
         Assert.Contains("data-zone-id=\"Header\"", html, StringComparison.Ordinal);
         Assert.Contains("data-zone-id=\"Content\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-zone-id=\"Sidebar\"", html, StringComparison.Ordinal);
         Assert.Contains("data-zone-id=\"Footer\"", html, StringComparison.Ordinal);
         Assert.Contains("data-page-slug=\"kampanya\"", html, StringComparison.Ordinal);
         Assert.Contains("data-canvas=\"live\"", html, StringComparison.Ordinal);
@@ -137,9 +138,9 @@ public sealed class PublicLivePageRendererTests
     }
 
     [Fact]
-    public void Public_renderer_rejects_non_published_document()
+    public async Task Public_renderer_rejects_non_published_document()
     {
-        using var provider = BuildProvider();
+        await using var provider = BuildProvider();
         var theme = provider.GetRequiredService<IZestTheme>();
         var renderer = provider.GetRequiredService<IPublicLivePageRenderer>();
 
@@ -152,7 +153,7 @@ public sealed class PublicLivePageRendererTests
             LiveRows = null
         };
 
-        Assert.Throws<InvalidOperationException>(() => renderer.Render(draftOnly, theme));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => renderer.RenderAsync(draftOnly, theme));
     }
 
     private static ServiceProvider BuildProvider()

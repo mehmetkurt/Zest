@@ -46,10 +46,14 @@ app.MapGet("/_zest/widgets", (IWidgetStrategyRegistry widgets) =>
     });
 });
 
-// Teşhis — aktif tema manifest
-app.MapGet("/_zest/theme", (IZestThemeRegistry registry) =>
+// Teşhis — aktif tema manifest + pane assignments
+app.MapGet("/_zest/theme", async (
+    IZestThemeRegistry registry,
+    IPaneRegionAssignmentStore panes,
+    CancellationToken cancellationToken) =>
 {
     var theme = registry.GetActiveTheme();
+    var assignments = await panes.ListAsync(cancellationToken).ConfigureAwait(false);
     return Results.Json(new
     {
         activeThemeId = registry.ActiveThemeId,
@@ -66,6 +70,13 @@ app.MapGet("/_zest/theme", (IZestThemeRegistry registry) =>
         {
             path = a.Path,
             kind = a.Kind.ToString()
+        }),
+        paneAssignments = assignments.Select(a => new
+        {
+            id = a.Id,
+            zoneId = a.ZoneId,
+            widgetType = a.WidgetType,
+            sortOrder = a.SortOrder
         }),
         themes = registry.Themes.Select(t => t.Manifest.Id)
     });
@@ -107,22 +118,27 @@ app.MapGet("/_zest/context", (
 // Content API ≠ Admin API — yalnızca yayınlanmış içerik (JSON)
 app.MapZestContentApi();
 
-// Live DynamicPage + tema zone HTML — draft yok
+// Live DynamicPage + tema zone HTML + pane assignment — draft yok
 app.MapGet("/", async (
     IPagePublisher publisher,
     IPublicLivePageRenderer pageRenderer,
     IZestTheme theme,
     IZestFeatureRegistry features,
     IThemePageRenderer themeRenderer,
+    IPaneRegionAssignmentStore panes,
     CancellationToken cancellationToken) =>
 {
     var live = await publisher.GetLiveBySlugAsync(ContentsSeed.HomeSlug, cancellationToken)
         .ConfigureAwait(false);
     if (live is not null)
-        return Results.Content(pageRenderer.Render(live, theme), "text/html; charset=utf-8");
+    {
+        var html = await pageRenderer.RenderAsync(live, theme, cancellationToken).ConfigureAwait(false);
+        return Results.Content(html, "text/html; charset=utf-8");
+    }
 
-    // Seed yoksa tema stub (smoke / boş DB)
-    var zones = DefaultThemeZoneContent.Build(theme, features);
+    // Seed yoksa tema stub (smoke / boş DB) + atanmış pane'ler
+    var assigned = await panes.RenderAssignedZonesAsync(theme, cancellationToken).ConfigureAwait(false);
+    var zones = DefaultThemeZoneContent.Build(theme, features, assignedZoneHtml: assigned);
     return Results.Content(themeRenderer.Render(theme, zones), "text/html; charset=utf-8");
 });
 
@@ -140,7 +156,8 @@ app.MapGet("/{slug}", async (
     if (live is null)
         return Results.NotFound();
 
-    return Results.Content(pageRenderer.Render(live, theme), "text/html; charset=utf-8");
+    var html = await pageRenderer.RenderAsync(live, theme, cancellationToken).ConfigureAwait(false);
+    return Results.Content(html, "text/html; charset=utf-8");
 });
 
 app.Run();

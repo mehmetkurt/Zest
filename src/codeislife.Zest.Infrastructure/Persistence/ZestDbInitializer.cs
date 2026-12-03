@@ -3,6 +3,7 @@ using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
+using codeislife.Zest.Domain.Themes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -11,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace codeislife.Zest.Infrastructure.Persistence;
 
 /// <summary>
-/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes seed.
+/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes/PaneAssignments seed.
 /// Kör update-pipeline / schema auto-update yok.
 /// </summary>
 public sealed class ZestDbInitializer(
@@ -30,9 +31,11 @@ public sealed class ZestDbInitializer(
         var pages = scope.ServiceProvider.GetRequiredService<IDynamicPageRepository>();
         var forms = scope.ServiceProvider.GetRequiredService<IFormDefinitionRepository>();
         var contentTypes = scope.ServiceProvider.GetRequiredService<IContentTypeRepository>();
+        var panes = scope.ServiceProvider.GetRequiredService<IPaneAssignmentRepository>();
         await SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
+        await SeedPaneAssignmentsAsync(panes, cancellationToken).ConfigureAwait(false);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
@@ -155,6 +158,30 @@ public sealed class ZestDbInitializer(
         catch (InvalidOperationException)
         {
             // Yarış / unique alias
+        }
+    }
+
+    internal static async Task SeedPaneAssignmentsAsync(
+        IPaneAssignmentRepository repository,
+        CancellationToken cancellationToken)
+    {
+        var existing = await repository.ListByZoneAsync("Sidebar", cancellationToken).ConfigureAwait(false);
+        if (existing.Count > 0)
+            return;
+
+        var seed = PaneAssignment.Create(
+            zoneId: "Sidebar",
+            widgetType: "text",
+            configJson: "{\"text\":\"Global Sidebar · pane assignment\"}",
+            sortOrder: 0);
+
+        try
+        {
+            await repository.AddAsync(seed, cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Yarış
         }
     }
 }

@@ -7,6 +7,7 @@ using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
+using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
@@ -23,7 +24,7 @@ namespace codeislife.Zest.Infrastructure.Hosting;
 public static class ZestInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Update pipeline + tema + disk blob + disk backup + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/Ledger).
+    /// Update pipeline + tema + pane assignment + disk blob + disk backup + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/ContentTypes/PaneAssignments/Ledger).
     /// </summary>
     public static IServiceCollection AddZestInfrastructure(
         this IServiceCollection services,
@@ -140,7 +141,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Default tema + registry + Public render yüzeyi (marketplace yok).
+    /// Default tema + registry + pane assignment + Public render yüzeyi (marketplace yok).
     /// </summary>
     public static IServiceCollection AddZestThemes(this IServiceCollection services)
     {
@@ -156,6 +157,8 @@ public static class ZestInfrastructureServiceCollectionExtensions
         });
         services.AddSingleton<IZestTheme>(sp => sp.GetRequiredService<IZestThemeRegistry>().GetActiveTheme());
         services.AddSingleton<IThemePageRenderer, DefaultThemePageRenderer>();
+        services.AddSingleton<IPaneAssignmentRepository, InMemoryPaneAssignmentRepository>();
+        services.AddSingleton<IPaneRegionAssignmentStore, PaneRegionAssignmentStore>();
         services.AddZestWidgets();
         services.AddSingleton<IPublicLivePageRenderer, PublicLivePageRenderer>();
         return services;
