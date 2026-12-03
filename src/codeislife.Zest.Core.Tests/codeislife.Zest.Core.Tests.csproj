@@ -24,5 +24,7 @@
     <ProjectReference Include="..\Themes\codeislife.Zest.Theme.Harbor\codeislife.Zest.Theme.Harbor.csproj" />
     <ProjectReference Include="..\Themes\codeislife.Zest.Theme.UstaYapi\codeislife.Zest.Theme.UstaYapi.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Callout\codeislife.Zest.Widget.Callout.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Hero\codeislife.Zest.Widget.Hero.csproj" />
+    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.CategoryTiles\codeislife.Zest.Widget.CategoryTiles.csproj" />
   </ItemGroup>
 </Project>

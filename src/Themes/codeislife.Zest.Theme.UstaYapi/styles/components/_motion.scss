@@ -1,7 +1,41 @@
-// Intentional motion budget (2–3): FAB entrance + hover lift + sticky header polish.
+// Intentional motion budget: FAB entrance, hero kenburn + CTA fade-in, tile reveal.
 // Continuous pulse / glow stacks avoided.
 
 @keyframes usta-fab-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes usta-hero-kenburn {
+  from {
+    transform: scale(1.04);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes usta-hero-cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes usta-tile-reveal {
   from {
     opacity: 0;
     transform: translateY(0.65rem);
@@ -23,8 +57,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .zest-zone--header,
-  .zest-floating-contact__slot {
+  .zest-floating-contact__slot,
+  .zest-widget-hero__media,
+  .zest-widget-hero__content,
+  .zest-widget-category-tiles__item,
+  .zest-widget-category-tiles__link {
     transition: none !important;
     animation: none !important;
+    transform: none !important;
   }
 }

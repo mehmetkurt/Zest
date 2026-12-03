@@ -78,13 +78,15 @@ jobs:
             src/Themes/codeislife.Zest.Theme.Default/codeislife.Zest.Theme.Default.csproj
             src/Themes/codeislife.Zest.Theme.Harbor/codeislife.Zest.Theme.Harbor.csproj
             src/Widgets/codeislife.Zest.Widget.Callout/codeislife.Zest.Widget.Callout.csproj
+            src/Widgets/codeislife.Zest.Widget.Hero/codeislife.Zest.Widget.Hero.csproj
+            src/Widgets/codeislife.Zest.Widget.CategoryTiles/codeislife.Zest.Widget.CategoryTiles.csproj
           )
           for proj in "${projects[@]}"; do
             dotnet pack "$proj" -c Release --no-restore -o artifacts/nuget -p:ContinuousIntegrationBuild=true
           done
 
       - name: List packages
-        run: ls -la artifacts/nuget && test "$(ls -1 artifacts/nuget/*.nupkg | wc -l)" -eq 9
+        run: ls -la artifacts/nuget && test "$(ls -1 artifacts/nuget/*.nupkg | wc -l)" -eq 11
 
       - name: Upload nupkg artifacts
         uses: actions/upload-artifact@v4

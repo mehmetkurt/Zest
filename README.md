@@ -36,7 +36,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
 | `Theme.Default` / `Theme.Harbor` / `Theme.UstaYapi` | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + müşteri UstaYapi) |
-| `Widget.Callout` (örnek) | Widget paketi + `zest.widget.json` + `IWidgetRenderingStrategy` |
+| `Widget.Callout` (örnek) / `Widget.Hero` / `Widget.CategoryTiles` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
 | `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
 
 ### Modules / Theme / Widget sözleşmeleri
@@ -70,8 +70,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Pane/region** (`/admin/panes`); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama, jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|panes|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default|harbor|ustayapi/theme.css`; draft yok |
-| Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image strategy arkasında; örnek `codeislife.Zest.Widget.Callout`; marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.7.0** — autosave + revision + palette + drawer + registry (**callout coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image; paketler `Callout` + **`Hero` (`hero-slideshow`, CTA zorunlu)** + **`CategoryTiles` (Büyükbaş/Küçükbaş)**; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.8.0** — autosave + revision + palette + drawer + registry (**callout / hero-slideshow / category-tiles coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -106,7 +106,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     │   ├── codeislife.Zest.Theme.Harbor/    # örnek ikinci tema
     │   └── codeislife.Zest.Theme.UstaYapi/  # müşteri teması — Galvaniz skin + FloatingContact
     └── Widgets/
-        └── codeislife.Zest.Widget.Callout/   # örnek paket + zest.widget.json
+        ├── codeislife.Zest.Widget.Callout/        # örnek paket
+        ├── codeislife.Zest.Widget.Hero/           # hero-slideshow (CTA zorunlu)
+        └── codeislife.Zest.Widget.CategoryTiles/  # category-tiles mozaik
 ```
 
 > Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz (`/Modules/`, `/Themes/`, `/Widgets/`, `/tests/` solution-folder OK).
@@ -207,14 +209,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — `Theme.UstaYapi` **0.2.0** Galvaniz atölye skin (accent `#C8102E` kilit)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — UstaYapi Public skin IN; widget set / Usta recipe OUT
-- [x] **Context `docs/zest-agent-rules/`** — `03-themes` UstaYapi **0.2.0** skin/token notu
-- [x] **Module / theme / widget manifest** — `Themes/codeislife.Zest.Theme.UstaYapi/zest.theme.json` **0.2.0**
+- [x] **README durum tablosu** — `Widget.Hero` + `Widget.CategoryTiles`; canvas **0.8.0**
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — hero/category-tiles IN; product CT/detail + Usta recipe OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02-modules` / `03-themes` / `05-canvas` widget notları
+- [x] **Module / theme / widget manifest** — `hero-slideshow` / `category-tiles` `zest.widget.json` **0.1.0**
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (0.7.0)
-- [x] **Breaking API / sözleşme** — yok (skin CSS + manifest bump; zones aynı)
-- [x] **Solution hijyeni** — `/Themes/` folder; `/src/` solution-folder yok
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.8.0** (hero + category-tiles coexist)
+- [x] **Breaking API / sözleşme** — yok (yeni paketler + FE registry)
+- [x] **Solution hijyeni** — `/Widgets/` folder; `/src/` solution-folder yok
 
 ## Notlar
 

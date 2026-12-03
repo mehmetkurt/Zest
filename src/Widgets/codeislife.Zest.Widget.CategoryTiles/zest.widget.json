@@ -1,0 +1,15 @@
+{
+  "id": "category-tiles",
+  "version": "0.1.0",
+  "label": "Kategori karoları",
+  "description": "Büyükbaş / Küçükbaş odaklı kategori mozaiği",
+  "requiresZest": ">=0.1.0",
+  "defaultConfig": {
+    "heading": "Kategoriler",
+    "tilesJson": "[\n  {\"title\": \"Büyükbaş\", \"href\": \"/urunler/buyukbas\", \"imageSrc\": \"\", \"imageAlt\": \"Büyükbaş ekipman\"},\n  {\"title\": \"Küçükbaş\", \"href\": \"/urunler/kucukbas\", \"imageSrc\": \"\", \"imageAlt\": \"Küçükbaş ekipman\"}\n]"
+  },
+  "fields": [
+    { "key": "heading", "label": "Başlık", "kind": "text" },
+    { "key": "tilesJson", "label": "Karo listesi (JSON)", "kind": "textarea" }
+  ]
+}

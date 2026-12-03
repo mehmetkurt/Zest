@@ -18,6 +18,8 @@ using codeislife.Zest.Theme.Harbor;
 using codeislife.Zest.Theme.UstaYapi;
 using codeislife.Zest.Web.Public.Api;
 using codeislife.Zest.Widget.Callout;
+using codeislife.Zest.Widget.CategoryTiles;
+using codeislife.Zest.Widget.Hero;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,7 +37,10 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
     typeof(FormsFeature).Assembly);
-builder.Services.AddZestWidgetStrategiesFromAssemblies(typeof(CalloutWidgetStrategy).Assembly);
+builder.Services.AddZestWidgetStrategiesFromAssemblies(
+    typeof(CalloutWidgetStrategy).Assembly,
+    typeof(HeroSlideshowWidgetStrategy).Assembly,
+    typeof(CategoryTilesWidgetStrategy).Assembly);
 
 var app = builder.Build();
 app.UseZestFeatures();
