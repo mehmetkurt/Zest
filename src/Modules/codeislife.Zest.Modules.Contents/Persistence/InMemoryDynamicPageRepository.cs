@@ -3,19 +3,10 @@ using codeislife.Zest.Domain.Contents;
 
 namespace codeislife.Zest.Modules.Contents.Persistence;
 
-/// <summary>In-memory DynamicPage store — EF sonraki faz.</summary>
+/// <summary>In-memory DynamicPage store — test / persistence yokken fallback.</summary>
 public sealed class InMemoryDynamicPageRepository : IDynamicPageRepository
 {
     private readonly ConcurrentDictionary<Guid, DynamicPage> _pages = new();
-    private int _seedGate;
-
-    public async Task EnsureSeedAsync(CancellationToken cancellationToken = default)
-    {
-        if (Interlocked.Exchange(ref _seedGate, 1) == 1)
-            return;
-
-        await ContentsSeed.EnsureAsync(this, cancellationToken).ConfigureAwait(false);
-    }
 
     public Task<DynamicPage?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {

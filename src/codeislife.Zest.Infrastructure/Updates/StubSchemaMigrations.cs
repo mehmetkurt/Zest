@@ -2,7 +2,10 @@ using codeislife.Zest.Core.Updates;
 
 namespace codeislife.Zest.Infrastructure.Updates;
 
-/// <summary>MVP baseline migration — gerçek EF/SQL sonraki faz.</summary>
+/// <summary>
+/// Update-pipeline baseline kaydı — şema EF migrations ile uygulanır;
+/// bu stub ledger’a idempotent kayıt düşer (EnsureCreated yok).
+/// </summary>
 public sealed class CoreBaselineMigration : ISchemaMigration
 {
     public string Id => "core.001.baseline";
@@ -21,7 +24,7 @@ public sealed class CoreBaselineMigration : ISchemaMigration
     }
 }
 
-/// <summary>MVP update surface migration — ledger + backup sözleşmesi.</summary>
+/// <summary>Update-pipeline surface kaydı — ledger + backup sözleşmesi.</summary>
 public sealed class CoreUpdateSurfaceMigration : ISchemaMigration
 {
     public string Id => "core.002.update-surface";

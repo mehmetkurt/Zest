@@ -1,6 +1,6 @@
 namespace codeislife.Zest.Domain.Contents;
 
-/// <summary>DynamicPage aggregate kalıcılık sözleşmesi (EF sonraki faz).</summary>
+/// <summary>DynamicPage aggregate kalıcılık sözleşmesi.</summary>
 public interface IDynamicPageRepository
 {
     Task<DynamicPage?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);

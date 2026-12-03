@@ -1,6 +1,6 @@
 namespace codeislife.Zest.Domain.Media;
 
-/// <summary>MediaAsset kalıcılık sözleşmesi (EF sonraki faz).</summary>
+/// <summary>MediaAsset kalıcılık sözleşmesi.</summary>
 public interface IMediaAssetRepository
 {
     Task<MediaAsset?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);

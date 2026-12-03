@@ -79,9 +79,7 @@ public sealed class PagePublisher(IDynamicPageRepository repository) : IPagePubl
     }
 
     private Task EnsureSeedAsync(CancellationToken cancellationToken)
-        => repository is InMemoryDynamicPageRepository memory
-            ? memory.EnsureSeedAsync(cancellationToken)
-            : Task.CompletedTask;
+        => ContentsSeed.EnsureAsync(repository, cancellationToken);
 
     private async Task<DynamicPage> GetRequiredAsync(Guid pageId, CancellationToken cancellationToken)
     {

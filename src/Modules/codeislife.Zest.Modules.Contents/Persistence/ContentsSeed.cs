@@ -2,8 +2,8 @@ using codeislife.Zest.Domain.Contents;
 
 namespace codeislife.Zest.Modules.Contents.Persistence;
 
-/// <summary>In-memory demo sayfa — Content API <c>/api/pages/home</c> smoke.</summary>
-internal static class ContentsSeed
+/// <summary>Demo sayfa — Content API <c>/api/pages/home</c> smoke (in-memory veya EF).</summary>
+public static class ContentsSeed
 {
     public const string HomeSlug = "home";
 

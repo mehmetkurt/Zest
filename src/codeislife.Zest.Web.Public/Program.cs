@@ -9,7 +9,7 @@ using codeislife.Zest.Web.Public.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddZestInfrastructureStubs();
+builder.Services.AddZestInfrastructure(builder.Configuration);
 builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,

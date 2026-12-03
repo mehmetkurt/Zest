@@ -58,4 +58,37 @@ public sealed class MediaAsset
         AltText = string.IsNullOrWhiteSpace(altText) ? null : altText.Trim();
         UpdatedAtUtc = utcNow ?? DateTimeOffset.UtcNow;
     }
+
+    /// <summary>Kalıcı store’dan aggregate yeniden kurma (EF / mapper).</summary>
+    public static MediaAsset Rehydrate(
+        Guid id,
+        string fileName,
+        string contentType,
+        long sizeBytes,
+        string blobPath,
+        string? title,
+        string? altText,
+        DateTimeOffset createdAtUtc,
+        DateTimeOffset updatedAtUtc)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(blobPath);
+        ArgumentOutOfRangeException.ThrowIfNegative(sizeBytes);
+        if (id == Guid.Empty)
+            throw new ArgumentException("Media asset id is required.", nameof(id));
+
+        return new MediaAsset
+        {
+            Id = id,
+            FileName = Path.GetFileName(fileName.Trim()),
+            ContentType = contentType.Trim(),
+            SizeBytes = sizeBytes,
+            BlobPath = blobPath.Trim(),
+            Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim(),
+            AltText = string.IsNullOrWhiteSpace(altText) ? null : altText.Trim(),
+            CreatedAtUtc = createdAtUtc,
+            UpdatedAtUtc = updatedAtUtc
+        };
+    }
 }

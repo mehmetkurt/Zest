@@ -4,6 +4,13 @@
     <ProjectReference Include="..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+</ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="Themes\zest.theme.json" />
   </ItemGroup>
 </Project>

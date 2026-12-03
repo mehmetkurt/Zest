@@ -1,0 +1,191 @@
+using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Updates;
+using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Domain.Forms;
+using codeislife.Zest.Domain.Media;
+using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Persistence;
+using codeislife.Zest.Modules.Contents;
+using codeislife.Zest.Modules.Forms;
+using codeislife.Zest.Modules.Media;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Xunit;
+
+namespace codeislife.Zest.Core.Tests.Persistence;
+
+public sealed class EfPersistenceTests
+{
+    [Fact]
+    public async Task Pages_media_forms_and_ledger_survive_new_context()
+    {
+        await using var harness = await SqliteHarness.CreateAsync();
+
+        var pageId = Guid.Empty;
+        var mediaId = Guid.Empty;
+        var formId = Guid.Empty;
+
+        {
+            var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
+            var media = harness.Services.GetRequiredService<IMediaAssetRepository>();
+            var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
+            var submissions = harness.Services.GetRequiredService<IFormSubmissionRepository>();
+            var ledger = harness.Services.GetRequiredService<IMigrationLedger>();
+
+            var page = DynamicPage.Create("Kalıcı", "kalici");
+            page.SaveDraft("Kalıcı", "kalici", BuildCanvas("heading", "{\"t\":1}"));
+            page.Publish("v1");
+            await pages.AddAsync(page);
+            pageId = page.Id;
+
+            var asset = MediaAsset.Create("logo.png", "image/png", 12, title: "Logo");
+            await media.AddAsync(asset);
+            mediaId = asset.Id;
+
+            var form = FormDefinition.Create(
+                "Demo",
+                "demo",
+                fields: [FormField.Create("name", "Ad", FormFieldType.Text, required: true)]);
+            await forms.AddAsync(form);
+            formId = form.Id;
+
+            await submissions.AddAsync(FormSubmission.Create(
+                form.Id,
+                form.Slug,
+                new Dictionary<string, string> { ["name"] = "Zest" }));
+
+            await ledger.RecordAsync("core.001.baseline", "0.1.0");
+        }
+
+        // Yeni factory scope — aynı SQLite dosyası
+        {
+            var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
+            var media = harness.Services.GetRequiredService<IMediaAssetRepository>();
+            var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
+            var submissions = harness.Services.GetRequiredService<IFormSubmissionRepository>();
+            var ledger = harness.Services.GetRequiredService<IMigrationLedger>();
+
+            var page = await pages.GetByIdAsync(pageId);
+            Assert.NotNull(page);
+            Assert.Equal("kalici", page!.Slug);
+            Assert.NotNull(page.Live);
+            Assert.Single(page.Revisions);
+
+            Assert.NotNull(await media.GetByIdAsync(mediaId));
+
+            var form = await forms.GetBySlugAsync("demo");
+            Assert.NotNull(form);
+            Assert.Equal(formId, form!.Id);
+
+            var list = await submissions.ListByFormIdAsync(formId);
+            Assert.Single(list);
+            Assert.Equal("Zest", list[0].Values["name"]);
+
+            Assert.True(await ledger.HasAsync("core.001.baseline"));
+            Assert.Single(await ledger.ListAsync());
+        }
+    }
+
+    [Fact]
+    public async Task Feature_tryadd_keeps_ef_repositories_when_persistence_registered_first()
+    {
+        await using var harness = await SqliteHarness.CreateAsync(registerFeatures: true);
+
+        Assert.IsType<Infrastructure.Persistence.Repositories.EfDynamicPageRepository>(
+            harness.Services.GetRequiredService<IDynamicPageRepository>());
+        Assert.IsType<Infrastructure.Persistence.Repositories.EfMediaAssetRepository>(
+            harness.Services.GetRequiredService<IMediaAssetRepository>());
+        Assert.IsType<Infrastructure.Persistence.Repositories.EfFormDefinitionRepository>(
+            harness.Services.GetRequiredService<IFormDefinitionRepository>());
+        Assert.IsType<Infrastructure.Persistence.Repositories.EfMigrationLedger>(
+            harness.Services.GetRequiredService<IMigrationLedger>());
+    }
+
+    [Fact]
+    public async Task Initializer_migrates_and_seeds_home_and_contact()
+    {
+        await using var harness = await SqliteHarness.CreateAsync(runInitializer: true);
+
+        var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
+        var forms = harness.Services.GetRequiredService<IFormDefinitionRepository>();
+
+        var home = await pages.GetBySlugAsync("home");
+        Assert.NotNull(home);
+        Assert.NotNull(home!.Live);
+
+        var contact = await forms.GetBySlugAsync("iletisim");
+        Assert.NotNull(contact);
+        Assert.True(contact!.IsPublished);
+    }
+
+    private static PageCanvas BuildCanvas(string type, string config)
+    {
+        var canvas = new PageCanvas();
+        var row = new PageRow();
+        var cell = new PageCell { Span = 12 };
+        cell.Widgets.Add(new PageWidget { Type = type, ConfigJson = config });
+        row.Cells.Add(cell);
+        canvas.Rows.Add(row);
+        return canvas;
+    }
+
+    private sealed class SqliteHarness : IAsyncDisposable
+    {
+        private readonly SqliteConnection _keepAlive;
+        public required ServiceProvider Services { get; init; }
+
+        private SqliteHarness(SqliteConnection keepAlive) => _keepAlive = keepAlive;
+
+        public static async Task<SqliteHarness> CreateAsync(
+            bool registerFeatures = false,
+            bool runInitializer = false)
+        {
+            var keepAlive = new SqliteConnection("Data Source=:memory:");
+            await keepAlive.OpenAsync();
+
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddZestInfrastructureStubs(includeInMemoryLedger: false);
+            services.AddDbContextFactory<ZestDbContext>(options =>
+                options.UseSqlite(keepAlive));
+            services.AddSingleton<IDynamicPageRepository, Infrastructure.Persistence.Repositories.EfDynamicPageRepository>();
+            services.AddSingleton<IMediaAssetRepository, Infrastructure.Persistence.Repositories.EfMediaAssetRepository>();
+            services.AddSingleton<IFormDefinitionRepository, Infrastructure.Persistence.Repositories.EfFormDefinitionRepository>();
+            services.AddSingleton<IFormSubmissionRepository, Infrastructure.Persistence.Repositories.EfFormSubmissionRepository>();
+            services.AddSingleton<IMigrationLedger, Infrastructure.Persistence.Repositories.EfMigrationLedger>();
+
+            if (registerFeatures)
+            {
+                new ContentsFeature().ConfigureServices(services);
+                new MediaFeature().ConfigureServices(services);
+                new FormsFeature().ConfigureServices(services);
+            }
+
+            var provider = services.BuildServiceProvider();
+            var factory = provider.GetRequiredService<IDbContextFactory<ZestDbContext>>();
+            await using (var db = await factory.CreateDbContextAsync())
+            {
+                await db.Database.MigrateAsync();
+            }
+
+            if (runInitializer)
+            {
+                var initializer = new ZestDbInitializer(
+                    provider.GetRequiredService<IServiceScopeFactory>(),
+                    provider.GetRequiredService<ILogger<ZestDbInitializer>>());
+                await initializer.StartAsync(CancellationToken.None);
+            }
+
+            return new SqliteHarness(keepAlive) { Services = provider };
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await Services.DisposeAsync();
+            await _keepAlive.DisposeAsync();
+        }
+    }
+}

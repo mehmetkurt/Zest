@@ -52,6 +52,48 @@ public sealed class DynamicPage
         };
     }
 
+    /// <summary>Kalıcı store’dan aggregate yeniden kurma (EF / mapper).</summary>
+    public static DynamicPage Rehydrate(
+        Guid id,
+        string title,
+        string slug,
+        PagePublicationStatus status,
+        PageCanvas draft,
+        PageCanvas? live,
+        DateTimeOffset createdAtUtc,
+        DateTimeOffset updatedAtUtc,
+        DateTimeOffset? publishedAtUtc,
+        int latestRevisionNumber,
+        bool draftDirtySincePublish,
+        IEnumerable<PageRevision>? revisions = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentException.ThrowIfNullOrWhiteSpace(slug);
+        ArgumentNullException.ThrowIfNull(draft);
+        if (id == Guid.Empty)
+            throw new ArgumentException("Page id is required.", nameof(id));
+
+        var page = new DynamicPage
+        {
+            Id = id,
+            Title = title.Trim(),
+            Slug = NormalizeSlug(slug),
+            Status = status,
+            Draft = draft.Clone(),
+            Live = live?.Clone(),
+            CreatedAtUtc = createdAtUtc,
+            UpdatedAtUtc = updatedAtUtc,
+            PublishedAtUtc = publishedAtUtc,
+            LatestRevisionNumber = latestRevisionNumber,
+            _draftDirtySincePublish = draftDirtySincePublish
+        };
+
+        if (revisions is not null)
+            page._revisions.AddRange(revisions.OrderBy(r => r.Number));
+
+        return page;
+    }
+
     /// <summary>Draft kaydı — canlıyı değiştirmez; Status’u Published yapmaz.</summary>
     public void SaveDraft(string title, string slug, PageCanvas canvas, DateTimeOffset? utcNow = null)
     {
