@@ -19,5 +19,6 @@
     <ProjectReference Include="..\codeislife.Zest.Infrastructure\codeislife.Zest.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Contents\codeislife.Zest.Modules.Contents.csproj" />
     <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Media\codeislife.Zest.Modules.Media.csproj" />
+    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Forms\codeislife.Zest.Modules.Forms.csproj" />
   </ItemGroup>
 </Project>

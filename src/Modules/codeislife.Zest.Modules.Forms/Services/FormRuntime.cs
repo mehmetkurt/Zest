@@ -1,0 +1,199 @@
+using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Domain.Forms;
+using codeislife.Zest.Modules.Forms.Mapping;
+
+namespace codeislife.Zest.Modules.Forms.Services;
+
+/// <summary>Forms runtime — tanım + gönderim; advanced builder UI yok.</summary>
+public sealed class FormRuntime(
+    IFormDefinitionRepository definitions,
+    IFormSubmissionRepository submissions) : IFormRuntime
+{
+    private int _seedGate;
+
+    public async Task<IReadOnlyList<FormDefinitionDocument>> ListDefinitionsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var items = await definitions.ListAsync(cancellationToken).ConfigureAwait(false);
+        return items.Select(FormMapper.ToDocument).ToList();
+    }
+
+    public async Task<FormDefinitionDocument?> GetDefinitionAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var item = await definitions.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+        return item is null ? null : FormMapper.ToDocument(item);
+    }
+
+    public async Task<FormDefinitionDocument?> GetDefinitionBySlugAsync(
+        string slug,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slug);
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var item = await definitions.GetBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+        return item is null ? null : FormMapper.ToDocument(item);
+    }
+
+    public async Task<FormDefinitionDocument?> GetPublishedDefinitionBySlugAsync(
+        string slug,
+        CancellationToken cancellationToken = default)
+    {
+        var document = await GetDefinitionBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+        return document is { IsPublished: true } ? document : null;
+    }
+
+    public async Task<FormDefinitionDocument> CreateDefinitionAsync(
+        string name,
+        string? slug,
+        string? description,
+        IReadOnlyList<FormFieldInput> fields,
+        bool publish = true,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(fields);
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+
+        var domainFields = MapFields(fields);
+        var definition = FormDefinition.Create(
+            name: name,
+            slug: slug,
+            description: description,
+            fields: domainFields,
+            publish: publish);
+
+        await definitions.AddAsync(definition, cancellationToken).ConfigureAwait(false);
+        return FormMapper.ToDocument(definition);
+    }
+
+    public async Task<FormDefinitionDocument?> UpdateDefinitionAsync(
+        Guid id,
+        string name,
+        string? slug,
+        string? description,
+        IReadOnlyList<FormFieldInput> fields,
+        bool? publish = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(fields);
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+
+        var definition = await definitions.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+        if (definition is null)
+            return null;
+
+        definition.Update(
+            name: name,
+            slug: slug,
+            description: description,
+            fields: MapFields(fields),
+            publish: publish);
+
+        await definitions.UpdateAsync(definition, cancellationToken).ConfigureAwait(false);
+        return FormMapper.ToDocument(definition);
+    }
+
+    public async Task<bool> DeleteDefinitionAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var definition = await definitions.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+        if (definition is null)
+            return false;
+
+        await submissions.DeleteByFormIdAsync(id, cancellationToken).ConfigureAwait(false);
+        await definitions.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<FormSubmissionResult> SubmitAsync(
+        string slug,
+        IReadOnlyDictionary<string, string?> values,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slug);
+        ArgumentNullException.ThrowIfNull(values);
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+
+        var definition = await definitions.GetBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+        if (definition is null || !definition.IsPublished)
+        {
+            return FormSubmissionResult.Failure(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["form"] = "Form bulunamadı veya yayınlanmamış."
+            });
+        }
+
+        var errors = definition.ValidateSubmission(values);
+        if (errors.Count > 0)
+            return FormSubmissionResult.Failure(errors);
+
+        var normalized = definition.NormalizeSubmissionValues(values);
+        var submission = FormSubmission.Create(definition.Id, definition.Slug, normalized);
+        await submissions.AddAsync(submission, cancellationToken).ConfigureAwait(false);
+        return FormSubmissionResult.Success(FormMapper.ToDocument(submission));
+    }
+
+    public async Task<IReadOnlyList<FormSubmissionDocument>> ListSubmissionsAsync(
+        Guid formId,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var items = await submissions.ListByFormIdAsync(formId, cancellationToken).ConfigureAwait(false);
+        return items.Select(FormMapper.ToDocument).ToList();
+    }
+
+    public async Task<FormSubmissionDocument?> GetSubmissionAsync(
+        Guid submissionId,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var item = await submissions.GetByIdAsync(submissionId, cancellationToken).ConfigureAwait(false);
+        return item is null ? null : FormMapper.ToDocument(item);
+    }
+
+    private async Task EnsureSeedAsync(CancellationToken cancellationToken)
+    {
+        if (Interlocked.Exchange(ref _seedGate, 1) == 1)
+            return;
+
+        var existing = await definitions.GetBySlugAsync("iletisim", cancellationToken).ConfigureAwait(false);
+        if (existing is not null)
+            return;
+
+        var seed = FormDefinition.Create(
+            name: "İletişim",
+            slug: "iletisim",
+            description: "Varsayılan iletişim formu (seed).",
+            fields:
+            [
+                FormField.Create("name", "Ad Soyad", FormFieldType.Text, required: true, sortOrder: 1),
+                FormField.Create("email", "E-posta", FormFieldType.Email, required: true, sortOrder: 2),
+                FormField.Create("message", "Mesaj", FormFieldType.TextArea, required: true, sortOrder: 3)
+            ],
+            publish: true);
+
+        try
+        {
+            await definitions.AddAsync(seed, cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Yarış: başka çağrı seed’ledi.
+        }
+    }
+
+    private static List<FormField> MapFields(IReadOnlyList<FormFieldInput> fields)
+    {
+        if (fields.Count == 0)
+            throw new ArgumentException("At least one field is required.", nameof(fields));
+
+        return fields
+            .Select((field, index) => FormMapper.ToField(field, index + 1))
+            .ToList();
+    }
+}
