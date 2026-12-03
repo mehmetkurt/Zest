@@ -5,4 +5,5 @@ public sealed record ZestAdminUser(
     string UserName,
     string DisplayName,
     string Password,
-    IReadOnlyList<string> Permissions);
+    IReadOnlyList<string> Permissions,
+    bool IsEnabled = true);

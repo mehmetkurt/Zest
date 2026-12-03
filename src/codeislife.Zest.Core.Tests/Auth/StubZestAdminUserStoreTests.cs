@@ -180,6 +180,41 @@ public sealed class StubZestAdminUserStoreTests
     }
 
     [Fact]
+    public void Disable_user_rejects_credentials_and_preserves_record()
+    {
+        var store = new StubZestAdminUserStore();
+        Assert.True(store.SetUserEnabled("media", false));
+        Assert.False(store.FindByUserName("media")!.IsEnabled);
+        Assert.False(store.ValidateCredentials("media", "media", out var user));
+        Assert.Null(user);
+
+        Assert.True(store.SetUserEnabled("media", true));
+        Assert.True(store.ValidateCredentials("media", "media", out user));
+        Assert.NotNull(user);
+    }
+
+    [Fact]
+    public void Cannot_disable_last_enabled_users_manager()
+    {
+        var store = new StubZestAdminUserStore();
+        var ex = Assert.Throws<InvalidOperationException>(() => store.SetUserEnabled("admin", false));
+        Assert.Contains("Son etkin kullanıcı yöneticisi", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Password_reset_via_update_keeps_enabled_flag()
+    {
+        var store = new StubZestAdminUserStore();
+        Assert.True(store.SetUserEnabled("media", false));
+        Assert.True(store.UpdateUser("media", new ZestAdminUserUpdateInput { Password = "media-reset" }));
+        Assert.False(store.FindByUserName("media")!.IsEnabled);
+        Assert.False(store.ValidateCredentials("media", "media-reset", out _));
+
+        Assert.True(store.SetUserEnabled("media", true));
+        Assert.True(store.ValidateCredentials("media", "media-reset", out _));
+    }
+
+    [Fact]
     public void Principal_admin_can_manage_settings_and_users()
     {
         Assert.True(_store.ValidateCredentials("admin", "admin", out var user));

@@ -21,6 +21,10 @@
             Yazma kapalı. Yetkiler IdP claim → <code>Zest:Auth:ClaimMappings</code> → <code>zest_permission</code>.
         </p>
     }
+    @if (!string.IsNullOrWhiteSpace(Model.HygieneNote))
+    {
+        <p class="zest-meta">@Model.HygieneNote</p>
+    }
 
     @if (TempData["Message"] is string message)
     {
@@ -96,6 +100,7 @@
                             <tr>
                                 <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="user">Kullanıcı</button></th>
                                 <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="display">Görünen ad</button></th>
+                                <th><button type="button" class="zest-dt-sort" data-zest-dt-sort="status">Durum</button></th>
                                 <th>Yetkiler</th>
                                 @if (Model.CanMutate)
                                 {
@@ -108,11 +113,14 @@
                         {
                             var permLabel = string.Join(" · ", user.Permissions.Select(p =>
                                 p.StartsWith("zest.", StringComparison.Ordinal) ? p["zest.".Length..] : p));
+                            var status = user.IsEnabled ? "açık" : "kapalı";
                             <tr data-zest-dt-row
                                 data-user="@user.UserName"
-                                data-display="@user.DisplayName">
+                                data-display="@user.DisplayName"
+                                data-status="@status">
                                 <td data-zest-dt-col="user"><code>@user.UserName</code></td>
                                 <td data-zest-dt-col="display">@user.DisplayName</td>
+                                <td data-zest-dt-col="status" data-value="@status">@status</td>
                                 <td>
                                     <span class="zest-meta" title="@string.Join(", ", user.Permissions)">
                                         @(string.IsNullOrEmpty(permLabel) ? "—" : permLabel)
@@ -131,7 +139,7 @@
                                                     <input type="text" name="displayName" value="@user.DisplayName" required />
                                                 </label>
                                                 <label class="zest-field">
-                                                    <span>Yeni şifre (boş = aynı)</span>
+                                                    <span>Şifre sıfırla (boş = aynı)</span>
                                                     <input type="password" name="password" autocomplete="new-password" />
                                                 </label>
                                                 <fieldset class="zest-field">
@@ -149,6 +157,14 @@
                                                     </div>
                                                 </fieldset>
                                                 <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+                                            </form>
+                                            <form method="post" asp-area="Admin" asp-controller="Users" asp-action="SetEnabled">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="userName" value="@user.UserName" />
+                                                <input type="hidden" name="enabled" value="@(user.IsEnabled ? "false" : "true")" />
+                                                <button type="submit" class="zest-btn">
+                                                    @(user.IsEnabled ? "Kapat" : "Aç")
+                                                </button>
                                             </form>
                                             <form method="post" asp-area="Admin" asp-controller="Users" asp-action="Delete" class="zest-user-delete-form"
                                                   onsubmit="return confirm('Silinsin mi: @user.UserName ?');">

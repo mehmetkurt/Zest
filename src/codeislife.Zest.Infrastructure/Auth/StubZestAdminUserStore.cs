@@ -50,6 +50,12 @@ public sealed class StubZestAdminUserStore : IZestAdminUserStore
         if (user is null)
             return false;
 
+        if (!user.IsEnabled)
+        {
+            user = null;
+            return false;
+        }
+
         if (!string.Equals(user.Password, password, StringComparison.Ordinal))
         {
             user = null;
@@ -109,7 +115,8 @@ public sealed class StubZestAdminUserStore : IZestAdminUserStore
                 "Son kullanıcı yöneticisinin zest.users yetkisi kaldırılamaz.");
         }
 
-        var updated = new ZestAdminUser(existing.UserName, displayName, password, permissions);
+        var updated = new ZestAdminUser(
+            existing.UserName, displayName, password, permissions, existing.IsEnabled);
         return _users.TryUpdate(key, updated, existing);
     }
 
@@ -128,8 +135,29 @@ public sealed class StubZestAdminUserStore : IZestAdminUserStore
         return _users.TryRemove(key, out _);
     }
 
+    public bool SetUserEnabled(string userName, bool enabled)
+    {
+        var key = NormalizeUserName(userName);
+        if (!_users.TryGetValue(key, out var existing))
+            return false;
+
+        if (!enabled
+            && HasUsersCapability(existing.Permissions)
+            && CountEnabledUsersManagers() <= 1)
+        {
+            throw new InvalidOperationException(
+                "Son etkin kullanıcı yöneticisi kapatılamaz.");
+        }
+
+        var updated = existing with { IsEnabled = enabled };
+        return _users.TryUpdate(key, updated, existing);
+    }
+
     private int CountUsersManagers() =>
         _users.Values.Count(u => HasUsersCapability(u.Permissions));
+
+    private int CountEnabledUsersManagers() =>
+        _users.Values.Count(u => u.IsEnabled && HasUsersCapability(u.Permissions));
 
     private static bool HasUsersCapability(IReadOnlyList<string> permissions) =>
         permissions.Any(p => string.Equals(p, ZestPermissions.Users, StringComparison.Ordinal));

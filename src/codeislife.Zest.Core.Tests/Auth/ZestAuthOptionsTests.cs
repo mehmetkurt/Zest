@@ -98,4 +98,27 @@ public sealed class ZestAuthOptionsTests
         Assert.Equal(1, (int)ZestAuthMode.OpenIdConnect);
         Assert.Equal(2, (int)ZestAuthMode.AspNetIdentity);
     }
+
+    [Fact]
+    public void AspNetIdentity_hygiene_defaults_and_seed_resolution()
+    {
+        var identity = new ZestAspNetIdentityOptions();
+        Assert.Equal(8, identity.PasswordRequiredLength);
+        Assert.True(identity.PasswordRequireDigit);
+        Assert.True(identity.PasswordRequireLowercase);
+        Assert.True(identity.PasswordRequireUppercase);
+        Assert.True(identity.PasswordRequireNonAlphanumeric);
+        Assert.True(identity.LockoutAllowedForNewUsers);
+        Assert.Equal(5, identity.LockoutMaxFailedAccessAttempts);
+        Assert.Equal(15, identity.LockoutDefaultMinutes);
+        Assert.False(identity.UseMigrations);
+        Assert.Equal(ZestAspNetIdentityOptions.DefaultSeedAdminPassword, identity.ResolveSeedAdminPassword());
+        Assert.Equal(ZestAspNetIdentityOptions.DefaultSeedEditorPassword, identity.ResolveSeedEditorPassword());
+        Assert.True(identity.UsesDefaultSeedPasswords());
+
+        identity.SeedAdminPassword = " ProdAdmin9! ";
+        identity.SeedEditorPassword = "ProdEditor9!";
+        Assert.Equal("ProdAdmin9!", identity.ResolveSeedAdminPassword());
+        Assert.False(identity.UsesDefaultSeedPasswords());
+    }
 }

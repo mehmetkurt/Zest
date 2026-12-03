@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Admin;
+using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Recipes;
@@ -52,6 +53,18 @@ builder.Services.AddSingleton<IPreviewDraftTokenService>(sp =>
         Console.Error.WriteLine(
             "[Zest] UYARI: Zest:PreviewToken:SigningKey hâlâ geliştirme varsayılanı. " +
             "Prod/staging’de güçlü bir anahtar ayarlayın (deploy Mehmet onayıyla).");
+    }
+
+    var authOpts = builder.Configuration
+        .GetSection(ZestAuthOptions.SectionName)
+        .Get<ZestAuthOptions>() ?? new ZestAuthOptions();
+    if (!builder.Environment.IsDevelopment()
+        && authOpts.Mode == ZestAuthMode.AspNetIdentity
+        && authOpts.AspNetIdentity.UsesDefaultSeedPasswords())
+    {
+        Console.Error.WriteLine(
+            "[Zest] UYARI: AspNetIdentity seed şifreleri hâlâ Admin123!/Editor123!. " +
+            "Zest:Auth:AspNetIdentity:SeedAdminPassword / SeedEditorPassword ayarlayın.");
     }
 }
 

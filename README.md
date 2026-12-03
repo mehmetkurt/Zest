@@ -66,7 +66,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/**ActiveThemes**/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
-| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti; **AspNetIdentity** gerçek `AddIdentity` + EF SQLite (`ZestIdentity`, `HostWiringComplete=true`) + seed `admin`/`editor`; `ClaimMappings`; canlı IdP CookieStub’ta gerekmez; Staff≠Audience OUT |
+| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** `AddIdentity`+EF + password/lockout/seed hygiene + Users disable/reset; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
@@ -214,11 +214,11 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog +
   - `zest.settings` — temalar + widget enable/disable · `zest.users` — kullanıcı list/davet/yetki
 - Policy’ler: `ZestCanEdit` / `ZestCanPublish` / `ZestCanManageMedia` / `ZestCanManageForms` / `ZestCanManageContentTypes` / `ZestCanManagePanes` / `ZestCanRunUpdates` / `ZestCanManageSettings` / `ZestCanManageUsers`
 - Stub hesaplar (CookieStub): `editor` (yüzeyler, publish/updates/settings/users yok), `publisher` (+publish), `admin` (tümü), `media` (yalnız medya — 403 smoke)
-- Kullanıcı yönetimi: `/admin/settings/users` + `/admin/api/users` — CookieStub CRUD; OIDC’de IdP birincil (yazma kapalı); AspNetIdentity’de UserManager CRUD
+- Kullanıcı yönetimi: `/admin/settings/users` + `/admin/api/users` — CookieStub/Identity CRUD + disable (`POST .../enabled`) + şifre reset (Update); OIDC’de IdP birincil (yazma kapalı)
 - `GET /admin/api/me` — `authMode` + capability bayrakları + site/culture
 - **OpenID Connect bağlama:** `Mode=OpenIdConnect` + `OpenIdConnect:Authority` + `ClientId` (+ opsiyonel `ClientSecret`); login GET → OIDC challenge; `ClaimMappings` ile role/group → `zest_*` permission; IdP zaten `zest_permission` basıyorsa passthrough
-- **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` → `AddZestAspNetIdentityStore` (`ZestIdentityDbContext` / `ZestIdentity` SQLite); seed `admin`/`Admin123!` · `editor`/`Editor123!` + `zest_permission`; `false` → startup hata (yarı-kimlik yok); CookieStub varsayılan
-- **OUT:** canlı IdP zorunluluğu (CookieStub), Staff≠Audience full product, deploy/staging
+- **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` → `AddZestAspNetIdentityStore`; password min 8+karmaşıklık · lockout 5×/15dk · seed `Admin123!`/`Editor123!` (non-Dev uyarı + `Seed*Password`) · `UseMigrations` (yoksa EnsureCreated uyarısı); Users Aç/Kapat; CookieStub varsayılan
+- **OUT:** canlı IdP zorunluluğu (CookieStub), MFA marketplace, Staff≠Audience full product, deploy/staging
 
 ### Site + culture context (iskelet)
 
@@ -238,15 +238,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — OIDC ClaimMappings teşhis (Phase 8 madde 9)
-- [x] **Context `docs/zest-phase-8.md`** — madde 9
-- [x] **Context `docs/zest-platform-operator-runbook.md`** — Auth/OIDC ClaimMappings
+- [x] **README durum tablosu** — AspNetIdentity prod hygiene (Phase 8 madde 10)
+- [x] **Context `docs/zest-phase-8.md`** — madde 10
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — Identity password/lockout/seed/migrate
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.6**)
-- [x] **Breaking API / sözleşme** — additive `/admin/settings/auth` + probe API; CookieStub varsayılan; canlı IdP OUT zorunluluğu yok
+- [x] **Breaking API / sözleşme** — additive Identity password/lockout/seed options + Users disable; CookieStub varsayılan
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 8** — handoff `internal/phase-8-oidc-claim-mappings.md`
+- [x] **Context Phase 8** — handoff `internal/phase-8-identity-hygiene.md`
 
 ## Notlar
 

@@ -75,6 +75,13 @@
         </label>
     </div>
 
+    <h2 class="zest-forms-section-title">AspNetIdentity hygiene</h2>
+    <p class="zest-meta">
+        Password min 8 + karmaşıklık · lockout 5×/15dk · seed <code>Admin123!</code>/<code>Editor123!</code>
+        (non-Dev uyarısı) · <code>UseMigrations</code> (yoksa EnsureCreated) · Users disable/reset.
+        CookieStub varsayılan kalır. MFA / social OUT.
+    </p>
+
     <h2 class="zest-forms-section-title">ClaimMappings (aktif)</h2>
     <p class="zest-meta">
         Kaynak: <code>Zest:Auth:ClaimMappings</code> (appsettings). OnTokenValidated +

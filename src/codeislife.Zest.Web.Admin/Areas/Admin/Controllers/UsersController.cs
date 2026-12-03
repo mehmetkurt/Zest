@@ -44,10 +44,14 @@ public sealed class UsersController(
                 {
                     UserName = u.UserName,
                     DisplayName = u.DisplayName,
-                    Permissions = u.Permissions
+                    Permissions = u.Permissions,
+                    IsEnabled = u.IsEnabled
                 })
                 .ToList(),
-            AllPermissions = ZestPermissions.All
+            AllPermissions = ZestPermissions.All,
+            HygieneNote = mode == ZestAuthMode.AspNetIdentity
+                ? "Identity: password/lockout appsettings; seed Admin123!/Editor123! non-Dev’de değiştirin; disable=lockout; reset=Update şifre."
+                : null
         };
         return View(model);
     }
@@ -141,6 +145,34 @@ public sealed class UsersController(
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost("set-enabled")]
+    [ValidateAntiForgeryToken]
+    public IActionResult SetEnabled(string userName, bool enabled)
+    {
+        if (!EnsureLocalUserMutable())
+            return RedirectToAction(nameof(Index));
+
+        if (string.Equals(User.Identity?.Name, userName, StringComparison.OrdinalIgnoreCase) && !enabled)
+        {
+            TempData["Error"] = "Oturumdaki kullanıcı kapatılamaz.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            var ok = users.SetUserEnabled(userName, enabled);
+            TempData[ok ? "Message" : "Error"] = ok
+                ? (enabled ? $"Kullanıcı açıldı: {userName}" : $"Kullanıcı kapatıldı: {userName}")
+                : $"Kullanıcı bulunamadı: {userName}";
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private bool EnsureLocalUserMutable()
     {
         if (authOptions.Value.Mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity)
@@ -159,6 +191,7 @@ public sealed class UsersAdminViewModel
     public required string ModeNotice { get; init; }
     public required IReadOnlyList<UserAdminRow> Users { get; init; }
     public required IReadOnlyList<string> AllPermissions { get; init; }
+    public string? HygieneNote { get; init; }
 }
 
 /// <summary>Kullanıcı satırı (şifre yok).</summary>
@@ -167,4 +200,5 @@ public sealed class UserAdminRow
     public required string UserName { get; init; }
     public required string DisplayName { get; init; }
     public required IReadOnlyList<string> Permissions { get; init; }
+    public required bool IsEnabled { get; init; }
 }
