@@ -976,6 +976,293 @@ a.zest-catalog-quote-cta:hover {
     transform: none;
   }
 }
+/* Trust counters — real content slots; no star ratings */
+.zest-widget-trust-counters {
+  margin: 0 0 var(--zest-space-6);
+  padding: var(--zest-space-5) var(--zest-space-4);
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-md);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--zest-steel) 92%, var(--zest-accent)) 0%, var(--zest-charcoal) 100%);
+  color: var(--zest-paper);
+}
+
+.zest-widget-trust-counters__header {
+  margin-bottom: var(--zest-space-4);
+}
+
+.zest-widget-trust-counters__heading {
+  margin: 0 0 var(--zest-space-2);
+  font-family: var(--zest-font);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--zest-paper);
+}
+
+.zest-widget-trust-counters__heading::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.5rem;
+  background: var(--zest-accent);
+  border-radius: 1px;
+}
+
+.zest-widget-trust-counters__lead {
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--zest-paper) 78%, var(--zest-metal));
+}
+
+.zest-widget-trust-counters__grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--zest-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .zest-widget-trust-counters__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.zest-widget-trust-counters__item {
+  padding: var(--zest-space-3) 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--zest-metal) 35%, transparent);
+  animation: usta-trust-reveal 480ms ease both;
+  animation-delay: calc(var(--zest-trust-i, 0) * 70ms);
+}
+
+.zest-widget-trust-counters__value {
+  margin: 0 0 0.35rem;
+  font-family: var(--zest-font);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  color: var(--zest-paper);
+}
+
+.zest-widget-trust-counters__label {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--zest-paper) 88%, var(--zest-accent));
+}
+
+.zest-widget-trust-counters__hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--zest-paper) 65%, var(--zest-metal));
+}
+
+/* Project gallery — real install photo slots */
+.zest-widget-project-gallery {
+  margin: 0 0 var(--zest-space-6);
+}
+
+.zest-widget-project-gallery__header {
+  margin-bottom: var(--zest-space-4);
+}
+
+.zest-widget-project-gallery__heading {
+  margin: 0 0 var(--zest-space-2);
+  font-family: var(--zest-font);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--zest-steel);
+}
+
+.zest-widget-project-gallery__heading::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.5rem;
+  background: var(--zest-accent);
+  border-radius: 1px;
+}
+
+.zest-widget-project-gallery__lead {
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--zest-ink) 88%, var(--zest-muted));
+}
+
+.zest-widget-project-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--zest-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .zest-widget-project-gallery__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.zest-widget-project-gallery__item {
+  animation: usta-gallery-reveal 500ms ease both;
+  animation-delay: calc(var(--zest-gallery-i, 0) * 80ms);
+}
+
+.zest-widget-project-gallery__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-white);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+a.zest-widget-project-gallery__card:hover {
+  border-color: color-mix(in srgb, var(--zest-accent) 55%, var(--zest-line));
+  transform: translateY(-2px);
+}
+
+.zest-widget-project-gallery__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  background: var(--zest-surface);
+}
+
+.zest-widget-project-gallery__media--empty {
+  background: linear-gradient(155deg, var(--zest-steel) 0%, color-mix(in srgb, var(--zest-metal) 40%, var(--zest-shell)) 100%);
+}
+
+.zest-widget-project-gallery__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: var(--zest-space-3) var(--zest-space-4) var(--zest-space-4);
+}
+
+.zest-widget-project-gallery__title {
+  font-family: var(--zest-font);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--zest-steel);
+}
+
+.zest-widget-project-gallery__caption {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--zest-muted);
+}
+
+/* FAQ accordion — sevkiyat / özel ölçü (native details) */
+.zest-widget-faq {
+  margin: 0 0 var(--zest-space-6);
+}
+
+.zest-widget-faq__header {
+  margin-bottom: var(--zest-space-4);
+}
+
+.zest-widget-faq__heading {
+  margin: 0 0 var(--zest-space-2);
+  font-family: var(--zest-font);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--zest-steel);
+}
+
+.zest-widget-faq__heading::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-top: 0.5rem;
+  background: var(--zest-accent);
+  border-radius: 1px;
+}
+
+.zest-widget-faq__lead {
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--zest-ink) 88%, var(--zest-muted));
+}
+
+.zest-widget-faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-2);
+}
+
+.zest-widget-faq__item {
+  border: 1px solid var(--zest-line);
+  border-radius: var(--zest-radius-sm);
+  background: var(--zest-white);
+  animation: usta-faq-reveal 420ms ease both;
+  animation-delay: calc(var(--zest-faq-i, 0) * 55ms);
+}
+
+.zest-widget-faq__question {
+  cursor: pointer;
+  list-style: none;
+  padding: var(--zest-space-3) var(--zest-space-4);
+  font-family: var(--zest-font);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--zest-steel);
+}
+
+.zest-widget-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.zest-widget-faq__question::after {
+  content: "+";
+  float: right;
+  color: var(--zest-accent);
+  font-weight: 700;
+}
+
+.zest-widget-faq__item[open] > .zest-widget-faq__question::after {
+  content: "–";
+}
+
+.zest-widget-faq__question:focus-visible {
+  outline: 2px solid var(--zest-accent);
+  outline-offset: 2px;
+}
+
+.zest-widget-faq__answer {
+  padding: 0 var(--zest-space-4) var(--zest-space-4);
+}
+
+.zest-widget-faq__answer p {
+  margin: 0;
+  max-width: 42rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--zest-ink) 92%, var(--zest-muted));
+}
+
 @keyframes usta-fab-in {
   from {
     opacity: 0;
@@ -1024,6 +1311,36 @@ a.zest-catalog-quote-cta:hover {
     transform: translateY(0);
   }
 }
+@keyframes usta-trust-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.55rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes usta-gallery-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes usta-faq-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 .zest-floating-contact__slot {
   animation: usta-fab-in 420ms ease both;
 }
@@ -1039,7 +1356,11 @@ a.zest-catalog-quote-cta:hover {
   .zest-widget-hero__content,
   .zest-widget-category-tiles__item,
   .zest-widget-category-tiles__link,
-  .zest-widget-quote-form {
+  .zest-widget-quote-form,
+  .zest-widget-trust-counters__item,
+  .zest-widget-project-gallery__item,
+  .zest-widget-project-gallery__card,
+  .zest-widget-faq__item {
     transition: none !important;
     animation: none !important;
     transform: none !important;

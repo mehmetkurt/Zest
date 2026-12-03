@@ -36,7 +36,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
 | `Theme.Default` / `Theme.Harbor` / `Theme.UstaYapi` | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + müşteri UstaYapi) |
-| `Widget.Callout` (örnek) / `Widget.Hero` / `Widget.CategoryTiles` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
+| `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `Faq` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
 | `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
 
 ### Modules / Theme / Widget sözleşmeleri
@@ -70,8 +70,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler** (`/admin/products`, `/admin/productcategories`); **Pane/region** (`/admin/panes`); **Formlar + Teklif kutusu** (`/admin/forms`, `/admin/forms/inbox`); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable** (arama/filtre/sıralama/sayfalama, jQuery DT değil); `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog** `/urunler` + `/urunler/{slug}` + **`/teklif`** + **`/kvkk`** + `/_zest/theme` + `/_zest/recipes` + `/_zest/widgets` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`, `/api/products*`) + `/themes/default|harbor|ustayapi/theme.css`; FloatingContact tel+WA; draft yok |
-| Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image; paketler `Callout` + **`Hero` (`hero-slideshow`, CTA → `/teklif`)** + **`CategoryTiles`** + **`QuoteForm` (`quote-form`)**; marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.8.0** — autosave + revision + palette + drawer + registry (**callout / hero-slideshow / category-tiles / quote-form coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
+| Widget paketleri | `IWidgetRenderingStrategy` + `IWidgetStrategyRegistry`; builtin heading/text/image; paketler `Callout` + **`Hero`** + **`CategoryTiles`** + **`QuoteForm`** + **`TrustCounters` (`trust-counters`)** + **`ProjectGallery` (`project-gallery`)** + **`Faq` (`faq`)**; sahte yıldız yok; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.9.0** — autosave + revision + palette + drawer + registry (**callout / hero / category-tiles / quote-form / trust-counters / project-gallery / faq coexist**) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -109,7 +109,10 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
         ├── codeislife.Zest.Widget.Callout/        # örnek paket
         ├── codeislife.Zest.Widget.Hero/           # hero-slideshow (CTA zorunlu → /teklif)
         ├── codeislife.Zest.Widget.CategoryTiles/  # category-tiles mozaik
-        └── codeislife.Zest.Widget.QuoteForm/      # quote-form (ürün prefıll + KVKK)
+        ├── codeislife.Zest.Widget.QuoteForm/      # quote-form (ürün prefıll + KVKK)
+        ├── codeislife.Zest.Widget.TrustCounters/  # trust-counters (gerçek yuvalar)
+        ├── codeislife.Zest.Widget.ProjectGallery/ # project-gallery
+        └── codeislife.Zest.Widget.Faq/            # faq (sevkiyat/özel ölçü)
 ```
 
 > Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz (`/Modules/`, `/Themes/`, `/Widgets/`, `/tests/` solution-folder OK).
@@ -210,14 +213,14 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — quote-form widget + teklif seed + Admin inbox + `/teklif`/`/kvkk`
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — quote-form IN; cart / Usta recipe / marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `02` / `04` / `05` quote-form notları
-- [x] **Module / theme / widget manifest** — Forms **0.5.0**; `Widget.QuoteForm` `quote-form` **0.1.0**; CI pack **12**
+- [x] **README durum tablosu** — trust-counters / project-gallery / faq widget’ları + Usta skin
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — trust/project/faq IN; cart / Usta recipe / marketplace OUT
+- [x] **Context `docs/zest-agent-rules/`** — `02` / `03` / `05` trust/project/faq notları
+- [x] **Module / theme / widget manifest** — `TrustCounters` / `ProjectGallery` / `Faq` **0.1.0**; CI pack **15**
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.8.0** + `quote-form` FE registry
-- [x] **Breaking API / sözleşme** — yok (`/teklif` HTML + teklif seed + zorunlu checkbox = onay)
-- [x] **Solution hijyeni** — `/src/` solution-folder yok; `/Widgets/` + QuoteForm projesi
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.0** + trust/project/faq FE registry
+- [x] **Breaking API / sözleşme** — yok (yeni widget tip id’leri coexist)
+- [x] **Solution hijyeni** — `/src/` solution-folder yok; `/Widgets/` + Trust/Project/Faq projeleri
 
 ## Notlar
 

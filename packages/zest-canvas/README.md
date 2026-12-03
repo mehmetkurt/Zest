@@ -29,6 +29,12 @@ Admin Razor host:
 
 React yalnızca bu düğümlerde hydrate olur; Admin shell SPA değildir.
 
+## v0.9.0 (Trust + project gallery + FAQ)
+
+- **Registry** — `trust-counters` + `project-gallery` + `faq` (sahte yıldız yok; sevkiyat/özel ölçü SSS)
+- **Korunan:** callout / hero-slideshow / category-tiles / quote-form coexist, autosave, revision, palette, drawer, undo/redo, media picker, PreviewHub
+- **Yok:** widget marketplace
+
 ## v0.8.0 (Hero + category tiles)
 
 - **Registry** — `hero-slideshow` + `category-tiles` (`Widget.Hero` / `Widget.CategoryTiles` tip id eşleşmesi)

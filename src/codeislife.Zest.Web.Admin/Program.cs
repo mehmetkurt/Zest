@@ -17,8 +17,11 @@ using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
 using codeislife.Zest.Widget.Callout;
 using codeislife.Zest.Widget.CategoryTiles;
+using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
+using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
+using codeislife.Zest.Widget.TrustCounters;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -51,7 +54,10 @@ builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(CalloutWidgetStrategy).Assembly,
     typeof(HeroSlideshowWidgetStrategy).Assembly,
     typeof(CategoryTilesWidgetStrategy).Assembly,
-    typeof(QuoteFormWidgetStrategy).Assembly);
+    typeof(QuoteFormWidgetStrategy).Assembly,
+    typeof(TrustCountersWidgetStrategy).Assembly,
+    typeof(ProjectGalleryWidgetStrategy).Assembly,
+    typeof(FaqWidgetStrategy).Assembly);
 builder.Services.AddZestAdminAuth(builder.Configuration);
 
 var app = builder.Build();
