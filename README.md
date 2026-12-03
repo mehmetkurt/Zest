@@ -68,7 +68,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti; **AspNetIdentity** gerçek `AddIdentity` + EF SQLite (`ZestIdentity`, `HostWiringComplete=true`) + seed `admin`/`editor`; `ClaimMappings`; canlı IdP CookieStub’ta gerekmez; Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / `adminMenu` + shell contributor; `parentId` nested + `icon`; Dashboard kısayolları registry’den); Sayfalar/CT/ürün/kategori/proje/yazı/pane/medya/form/inbox/ayarlar yüzeyleri; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
+| Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry); katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/ürün/kategori/proje/yazı/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.6** — autosave + revision + palette + **pattern inserter** (hero+tiles / katalog+CTA / FAQ+quote → draft) + drawer + registry (**testimonial** coexist) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
@@ -238,15 +238,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — katalog Admin ↔ şema alan tutarlılığı (Phase 8 madde 4)
-- [x] **Context `docs/zest-phase-8.md`** — madde 4
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — `ZestCatalogFieldKeys` tek kaynak
+- [x] **README durum tablosu** — katalog editör DX (Phase 8 madde 5: media picker + JSON builders + body lite)
+- [x] **Context `docs/zest-phase-8.md`** — madde 5
+- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — catalog-editor
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.6**)
-- [x] **Breaking API / sözleşme** — additive Admin bind (`image`/`galleryJson`/`og-image`); media picker DX madde 5
+- [x] **Breaking API / sözleşme** — additive shell `initMediaPicker` + `catalog-editor`; full WYSIWYG OUT
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 8** — handoff `internal/phase-8-catalog-field-align.md`
+- [x] **Context Phase 8** — handoff `internal/phase-8-catalog-editor-dx.md`
 
 ## Notlar
 

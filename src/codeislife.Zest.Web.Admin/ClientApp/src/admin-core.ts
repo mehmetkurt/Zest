@@ -1,11 +1,12 @@
 import "../styles/admin.scss";
+import { initCatalogEditors } from "./catalog-editor";
 import { initDataTables } from "./datatable";
 import { initFormBuilder } from "./form-builder";
-import { initMediaLibrary } from "./media-picker";
+import { initMediaLibrary, initMediaPicker } from "./media-picker";
 
 /**
  * Zest Admin shell entry (progressive enhancement).
- * SCSS design catalog + DataTable + media-picker + form-builder.
+ * SCSS design catalog + DataTable + media-picker + catalog-editor + form-builder.
  */
 const root = document.querySelector(".zest-admin");
 if (root) {
@@ -13,7 +14,9 @@ if (root) {
 }
 
 initDataTables();
+initMediaPicker();
 initMediaLibrary();
+initCatalogEditors();
 initFormBuilder();
 
 export {};
