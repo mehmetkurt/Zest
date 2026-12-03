@@ -15,6 +15,7 @@ using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Theme.Default;
 using codeislife.Zest.Theme.Harbor;
+using codeislife.Zest.Theme.UstaYapi;
 using codeislife.Zest.Web.Public.Api;
 using codeislife.Zest.Widget.Callout;
 
@@ -23,7 +24,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddZestInfrastructure(builder.Configuration);
 builder.Services.AddZestThemesFromAssemblies(
     typeof(DefaultZestTheme).Assembly,
-    typeof(HarborZestTheme).Assembly);
+    typeof(HarborZestTheme).Assembly,
+    typeof(UstaYapiZestTheme).Assembly);
 builder.Services.Configure<ZestRecipeOptions>(options =>
 {
     options.RootPath ??= Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "recipes"));

@@ -7,6 +7,7 @@
   <Folder Name="/Themes/">
     <Project Path="src/Themes/codeislife.Zest.Theme.Default/codeislife.Zest.Theme.Default.csproj" />
     <Project Path="src/Themes/codeislife.Zest.Theme.Harbor/codeislife.Zest.Theme.Harbor.csproj" />
+    <Project Path="src/Themes/codeislife.Zest.Theme.UstaYapi/codeislife.Zest.Theme.UstaYapi.csproj" />
   </Folder>
   <Folder Name="/Widgets/">
     <Project Path="src/Widgets/codeislife.Zest.Widget.Callout/codeislife.Zest.Widget.Callout.csproj" />
