@@ -28,7 +28,7 @@ public sealed class UsersController(
         var model = new UsersAdminViewModel
         {
             AuthMode = mode,
-            CanMutate = mode == ZestAuthMode.CookieStub,
+            CanMutate = mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity,
             ModeNotice = mode switch
             {
                 ZestAuthMode.CookieStub =>
@@ -36,7 +36,7 @@ public sealed class UsersController(
                 ZestAuthMode.OpenIdConnect =>
                     "OpenIdConnect: kullanıcılar IdP’de yönetilir. Bu liste teşhis/store stub’ıdır; yazma kapalı.",
                 ZestAuthMode.AspNetIdentity =>
-                    "AspNetIdentity: gerçek UserManager + store host wiring birincildir (HostWiringComplete). Stub liste teşhistir.",
+                    "AspNetIdentity: UserManager + EF store (HostWiringComplete). Seed admin/editor; CRUD bu yüzeyden.",
                 _ => "Bilinmeyen auth modu."
             },
             Users = users.ListUsers()
@@ -60,7 +60,7 @@ public sealed class UsersController(
         string password,
         string[]? permissions)
     {
-        if (!EnsureCookieStubMutable())
+        if (!EnsureLocalUserMutable())
             return RedirectToAction(nameof(Index));
 
         try
@@ -90,7 +90,7 @@ public sealed class UsersController(
         string? password,
         string[]? permissions)
     {
-        if (!EnsureCookieStubMutable())
+        if (!EnsureLocalUserMutable())
             return RedirectToAction(nameof(Index));
 
         try
@@ -117,7 +117,7 @@ public sealed class UsersController(
     [ValidateAntiForgeryToken]
     public IActionResult Delete(string userName)
     {
-        if (!EnsureCookieStubMutable())
+        if (!EnsureLocalUserMutable())
             return RedirectToAction(nameof(Index));
 
         if (string.Equals(User.Identity?.Name, userName, StringComparison.OrdinalIgnoreCase))
@@ -141,12 +141,12 @@ public sealed class UsersController(
         return RedirectToAction(nameof(Index));
     }
 
-    private bool EnsureCookieStubMutable()
+    private bool EnsureLocalUserMutable()
     {
-        if (authOptions.Value.Mode == ZestAuthMode.CookieStub)
+        if (authOptions.Value.Mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity)
             return true;
 
-        TempData["Error"] = "Bu auth modunda kullanıcı yazma kapalı — IdP / Identity birincildir.";
+        TempData["Error"] = "Bu auth modunda kullanıcı yazma kapalı — IdP birincildir.";
         return false;
     }
 }

@@ -66,9 +66,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/**ActiveThemes**/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
-| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); yapılandırılabilir **OpenIdConnect** / **AspNetIdentity** iskeleti + `ClaimMappings`; canlı IdP credential CookieStub’ta gerekmez; Staff≠Audience full product OUT |
+| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti; **AspNetIdentity** gerçek `AddIdentity` + EF SQLite (`ZestIdentity`, `HostWiringComplete=true`) + seed `admin`/`editor`; `ClaimMappings`; canlı IdP CookieStub’ta gerekmez; Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler/Projeler/Yazılar** (`/admin/products`, `/admin/productcategories`, **`/admin/projects`**, **`/admin/articles`**); **Pane/region** (`/admin/panes`); **Formlar + Gönderim kutusu** (`/admin/forms`, `/admin/forms/inbox?form=`); **Ayarlar** (`/admin/settings` — **site kimliği** `/admin/settings/site` brand/Organization/chrome + temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** + **`IZestSiteSettingsStore`/EF** overlay + widget enable/disable + **Kullanıcılar** CookieStub CRUD / OIDC·Identity teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable**; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
+| Admin host | Razor Area `/admin` layout + dashboard; **Sayfalar CRUD** (`/admin/pages`); ContentType stub (`/admin/content-types`); **Ürünler/Kategoriler/Projeler/Yazılar** (`/admin/products`, `/admin/productcategories`, **`/admin/projects`**, **`/admin/articles`**); **Pane/region** (`/admin/panes`); **Formlar + Gönderim kutusu** (`/admin/forms`, `/admin/forms/inbox?form=`); **Ayarlar** (`/admin/settings` — **site kimliği** `/admin/settings/site` brand/Organization/chrome + temalar `IZestThemeRegistry.SetActive` → **`IActiveThemeStore`/EF** + **`IZestSiteSettingsStore`/EF** overlay + widget enable/disable + **Kullanıcılar** CookieStub/Identity CRUD · OIDC teşhis); login; **SCSS renk kataloğu** + Tailwind utility + **DataTable**; `#zest-canvas` React island; PreviewHub (**imzalı kısa ömürlü** draft token; `Zest:PreviewToken`); `/admin/api/me|pages|content-types|catalog|panes|media|forms|updates|features|settings|users` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.6** — autosave + revision + palette + **pattern inserter** (hero+tiles / katalog+CTA / FAQ+quote → draft) + drawer + registry (**testimonial** coexist) + undo/redo + media picker + DnD + PreviewHub; marketplace yok |
@@ -214,10 +214,10 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor + product-grid/spec-list canv
   - `zest.settings` — temalar + widget enable/disable · `zest.users` — kullanıcı list/davet/yetki
 - Policy’ler: `ZestCanEdit` / `ZestCanPublish` / `ZestCanManageMedia` / `ZestCanManageForms` / `ZestCanManageContentTypes` / `ZestCanManagePanes` / `ZestCanRunUpdates` / `ZestCanManageSettings` / `ZestCanManageUsers`
 - Stub hesaplar (CookieStub): `editor` (yüzeyler, publish/updates/settings/users yok), `publisher` (+publish), `admin` (tümü), `media` (yalnız medya — 403 smoke)
-- Kullanıcı yönetimi: `/admin/settings/users` + `/admin/api/users` — CookieStub CRUD; OIDC’de IdP birincil (yazma kapalı); AspNetIdentity’de host UserManager wiring birincil
+- Kullanıcı yönetimi: `/admin/settings/users` + `/admin/api/users` — CookieStub CRUD; OIDC’de IdP birincil (yazma kapalı); AspNetIdentity’de UserManager CRUD
 - `GET /admin/api/me` — `authMode` + capability bayrakları + site/culture
 - **OpenID Connect bağlama:** `Mode=OpenIdConnect` + `OpenIdConnect:Authority` + `ClientId` (+ opsiyonel `ClientSecret`); login GET → OIDC challenge; `ClaimMappings` ile role/group → `zest_*` permission; IdP zaten `zest_permission` basıyorsa passthrough
-- **ASP.NET Identity iskeleti:** `Mode=AspNetIdentity` options bağlanır; gerçek `AddIdentity` + store host tamamlayınca `AspNetIdentity:HostWiringComplete=true`; aksi halde startup net hata (kör yarı-kimlik yok)
+- **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` → `AddZestAspNetIdentityStore` (`ZestIdentityDbContext` / `ZestIdentity` SQLite); seed `admin`/`Admin123!` · `editor`/`Editor123!` + `zest_permission`; `false` → startup hata (yarı-kimlik yok); CookieStub varsayılan
 - **OUT:** canlı IdP zorunluluğu (CookieStub), Staff≠Audience full product, deploy/staging
 
 ### Site + culture context (iskelet)
@@ -238,15 +238,15 @@ Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — canvas pattern inserter (Phase 7 madde 9)
-- [x] **Context `docs/zest-phase-7.md`** — madde 9 checkbox
-- [x] **Context `docs/zest-agent-rules/`** — canvas patterns
-- [x] **Module / theme / widget manifest** — dokunulmadı (canvas FE)
+- [x] **README durum tablosu** — AspNetIdentity host wiring (Phase 7 madde 10)
+- [x] **Context `docs/zest-phase-7.md`** — madde 10 checkbox
+- [x] **Context `docs/zest-agent-rules/`** — Identity host
+- [x] **Module / theme / widget manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.6** (pattern inserter)
-- [x] **Breaking API / sözleşme** — pattern inserter additive; marketplace yok
+- [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.6**)
+- [x] **Breaking API / sözleşme** — Identity path additive; CookieStub varsayılan
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 7** — madde 9 handoff `internal/phase-7-canvas-patterns.md`
+- [x] **Context Phase 7** — madde 10 handoff `internal/phase-7-identity-host.md`
 
 ## Notlar
 

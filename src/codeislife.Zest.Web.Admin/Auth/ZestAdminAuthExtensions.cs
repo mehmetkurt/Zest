@@ -1,10 +1,12 @@
 using System.Security.Claims;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Infrastructure.Auth;
+using codeislife.Zest.Infrastructure.Auth.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
@@ -54,7 +56,7 @@ public static class ZestAdminAuthExtensions
         {
             ZestAuthMode.CookieStub => AddCookieStubAuth(services),
             ZestAuthMode.OpenIdConnect => AddOpenIdConnectAuth(services, authOptions),
-            ZestAuthMode.AspNetIdentity => AddAspNetIdentitySkeletonAuth(services, authOptions),
+            ZestAuthMode.AspNetIdentity => AddAspNetIdentityHostAuth(services, configuration, authOptions),
             _ => throw new InvalidOperationException($"Desteklenmeyen Zest:Auth:Mode: {authOptions.Mode}")
         };
     }
@@ -135,20 +137,17 @@ public static class ZestAdminAuthExtensions
         return services;
     }
 
-    private static IServiceCollection AddAspNetIdentitySkeletonAuth(
+    private static IServiceCollection AddAspNetIdentityHostAuth(
         IServiceCollection services,
+        IConfiguration configuration,
         ZestAuthOptions authOptions)
     {
-        // HostWiringComplete Validate() ile zorunlu; burada cookie tabanlı Identity Application
-        // scheme iskeleti + capability policy. Gerçek AddIdentity + store host kaydı beklenir.
-        _ = authOptions;
+        // Validate() HostWiringComplete=true zorunlu; burada gerçek AddIdentity + EF store.
+        services.AddZestAspNetIdentityStore(configuration, authOptions.AspNetIdentity);
 
-        services.AddSingleton<IZestAdminUserStore, StubZestAdminUserStore>();
+        services.ConfigureApplicationCookie(ConfigureAdminCookie);
 
-        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-            .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, ConfigureAdminCookie);
-
-        AddCapabilityAuthorization(services, CookieAuthenticationDefaults.AuthenticationScheme);
+        AddCapabilityAuthorization(services, IdentityConstants.ApplicationScheme);
         return services;
     }
 
