@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
@@ -22,6 +23,7 @@ builder.Services.AddZestAdminAuth();
 
 var app = builder.Build();
 app.UseZestFeatures();
+app.UseZestSiteAndCulture();
 
 if (!app.Environment.IsDevelopment())
 {

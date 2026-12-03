@@ -6,6 +6,7 @@ using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
+using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
 using codeislife.Zest.Infrastructure.Updates;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +17,7 @@ namespace codeislife.Zest.Infrastructure.Hosting;
 public static class ZestInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Update pipeline + tema + blob + EF SQLite kalıcılık (Pages/Media/Forms/Ledger).
+    /// Update pipeline + tema + blob + site/culture context + EF SQLite kalıcılık (Pages/Media/Forms/Ledger).
     /// </summary>
     public static IServiceCollection AddZestInfrastructure(
         this IServiceCollection services,
@@ -54,6 +55,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.AddSingleton<IUpdatePipeline, UpdatePipeline>();
         services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
         services.AddSingleton<IMediaTransformPipeline, ImageSharpMediaTransformPipeline>();
+        services.AddZestSiteAndCulture();
         services.AddZestThemes();
         return services;
     }

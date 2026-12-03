@@ -29,13 +29,13 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Proje | Rol |
 |-------|-----|
-| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms / Auth sözleşmeleri |
+| `codeislife.Zest.Core` | Feature / Theme / Canvas / Contents / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, in-memory blob, theme |
+| `codeislife.Zest.Infrastructure` | EF Core SQLite kalıcılık, update pipeline, ledger, in-memory blob, theme, site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` |
-| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms / Update / Persistence birim testleri |
+| `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / Media / Forms / Update / Persistence / Site+Culture birim testleri |
 
 ### Modules / Theme sözleşmeleri
 
@@ -58,8 +58,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Persistans DB** | EF Core + SQLite (`AddZestPersistence` / `AddZestInfrastructure`); `Migrate` + seed; Pages/Media/Forms/MigrationLedger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim); Content `MapZestContentApi` → `/api/*` (yalnızca live); marketplace yok |
 | **Admin auth / yetki** | Cookie stub (`AddZestAdminAuth`); `zest.edit` ≠ `zest.publish`; seed `editor` / `publisher` / `admin`; prod IdP yok |
+| **i18n / multi-site iskelet** | `IZestCultureContext` + `IZestSiteContext` (`AddZestSiteAndCulture` / `UseZestSiteAndCulture`); UI ≠ content kültür; hostname→site stub (`default` + `demo.localhost`); tam tenant shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` layout + dashboard; login; Tailwind v4 + Vite; `#zest-canvas` React island; PreviewHub; `/admin/api/me|pages|media|forms|updates|features` |
-| Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
+| Public host | Live DynamicPage + tema zones (`/` → `home`, `/{slug}`) + `/_zest/theme` + `/_zest/context` + Content API (`/api/pages/{slug}`, `/api/forms/{slug}`) + `/themes/default/theme.css`; draft yok |
 | `packages/zest-canvas` | React 19 island **0.4.0** — widget registry + undo/redo + Admin media picker + DnD + PreviewHub; marketplace yok |
 
 ## Ağaç
@@ -126,7 +127,15 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Cookie scheme `ZestAdminCookie` · login `/admin/account/login`
 - Capability: `zest.edit` (draft/CRUD) ≠ `zest.publish` (publish/unpublish)
 - Stub hesaplar: `editor`/`editor` (edit), `publisher`/`publisher` + `admin`/`admin` (edit+publish)
-- `GET /admin/api/me` — oturum + yetkiler; prod IdP / Identity zorunlu değil
+- `GET /admin/api/me` — oturum + yetkiler + site/culture context; prod IdP / Identity zorunlu değil
+
+### Site + culture context (iskelet)
+
+- DI: `AddZestSiteAndCulture` (Infrastructure stubs ile birlikte) · middleware: `UseZestSiteAndCulture`
+- Kültür: `tr-TR` (varsayılan) + `en-US`; çözümleme sırası `?culture=` → `Accept-Language` → site varsayılanı
+- Site: `default` (catch-all) + `demo` (`demo.localhost`); `?site=` / `X-Zest-Site` override
+- Teşhis: Public `GET /_zest/context`; Admin `GET /admin/api/me` site/culture alanları
+- **OUT:** Orchard Shell / çok müşteri tek DB, içerik association runtime, UI resource marketplace
 
 ## Belgeler
 
@@ -136,13 +145,13 @@ MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` git
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Forms builder UI (alan ekle/çıkar/kaydet)
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — Forms builder UI IN
-- [x] **Context `docs/zest-agent-rules/`** — `02-modules` / `04-admin-frontend` Forms builder
-- [x] **Module / theme manifest** — `Zest.Forms` **0.3.0**
-- [x] **`Directory.Build.props` / TFM** — ImageSharp 3.x NU190x `NoWarn` notu (önceki)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — media `thumbUrl` (0.4.0 yüzey; bu PR’da dokunulmadı)
-- [x] **Breaking API / sözleşme** — yok (Admin Forms detail builder + `PUT /admin/api/forms/{id}` mevcut yüzeyi kullanır)
+- [x] **README durum tablosu** — i18n / multi-site iskelet (culture + site context)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — site/culture iskelet IN; full tenant/i18n runtime OUT
+- [x] **Context `docs/zest-agent-rules/`** — `01-architecture` site/culture
+- [x] **Module / theme manifest** — dokunulmadı (Forms 0.3.0)
+- [x] **`Directory.Build.props` / TFM** — dokunulmadı
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı
+- [x] **Breaking API / sözleşme** — `GET /admin/api/me` yanıtına `site`/`culture` eklendi (geriye uyumlu genişleme)
 - [x] **Solution hijyeni** — disk `/src/` taşıması yok; yeni solution-folder eklenmedi
 
 ## Notlar
