@@ -102,6 +102,15 @@
         }
       ]
     },
+    "spec-list": {
+      "heading": "Teknik özellikler",
+      "lead": "",
+      "specs": [
+        { "label": "Ölçü", "value": "Özel üretim" },
+        { "label": "Malzeme", "value": "Galvaniz / paslanmaz" },
+        { "label": "Sevkiyat", "value": "Türkiye geneli" }
+      ]
+    },
     "product-grid": {
       "heading": "Ürünler",
       "lead": "Seçili ürünler — tüm katalog için Tümü’ne gidin.",

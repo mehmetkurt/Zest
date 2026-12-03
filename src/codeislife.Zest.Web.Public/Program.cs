@@ -30,6 +30,7 @@ using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
 using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.ProjectGallery;
+using codeislife.Zest.Widget.SpecList;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.TrustCounters;
 
@@ -57,7 +58,8 @@ builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(TrustCountersWidgetStrategy).Assembly,
     typeof(ProjectGalleryWidgetStrategy).Assembly,
     typeof(FaqWidgetStrategy).Assembly,
-    typeof(ProductGridWidgetStrategy).Assembly);
+    typeof(ProductGridWidgetStrategy).Assembly,
+    typeof(SpecListWidgetStrategy).Assembly);
 
 var app = builder.Build();
 app.UseZestFeatures();

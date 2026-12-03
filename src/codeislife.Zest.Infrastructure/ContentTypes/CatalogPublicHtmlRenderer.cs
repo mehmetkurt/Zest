@@ -196,11 +196,11 @@ public sealed class CatalogPublicHtmlRenderer(
 
         if (specs.Count > 0)
         {
-            sb.Append("  <section class=\"zest-catalog-specs\" aria-label=\"Teknik özellikler\">\n");
-            sb.Append("    <h2>Teknik özellikler</h2>\n    <dl>\n");
+            sb.Append("  <section class=\"zest-catalog-specs\" data-catalog-hook=\"specs\" aria-label=\"Teknik özellikler\">\n");
+            sb.Append("    <h2>Teknik özellikler</h2>\n    <dl class=\"zest-catalog-specs__list\">\n");
             foreach (var spec in specs)
             {
-                sb.Append("      <div><dt>");
+                sb.Append("      <div class=\"zest-catalog-specs__row\"><dt>");
                 sb.Append(Encode(spec.Label));
                 sb.Append("</dt><dd>");
                 sb.Append(Encode(spec.Value));
@@ -212,50 +212,46 @@ public sealed class CatalogPublicHtmlRenderer(
 
         if (!string.IsNullOrWhiteSpace(body))
         {
-            sb.Append("  <section class=\"zest-catalog-body\">\n    <p>");
+            sb.Append("  <section class=\"zest-catalog-body\" data-catalog-hook=\"body\">\n    <p>");
             sb.Append(Encode(body));
             sb.Append("</p>\n  </section>\n");
         }
 
-        if (!string.IsNullOrWhiteSpace(pdfUrl) || !string.IsNullOrWhiteSpace(videoUrl))
-        {
-            sb.Append("  <section class=\"zest-catalog-media-hooks\" aria-label=\"Medya\">\n");
-            if (!string.IsNullOrWhiteSpace(pdfUrl))
-            {
-                sb.Append("    <a class=\"zest-catalog-pdf\" href=\"");
-                sb.Append(Encode(pdfUrl));
-                sb.Append("\" rel=\"noopener\" target=\"_blank\">PDF katalog</a>\n");
-            }
-
-            if (!string.IsNullOrWhiteSpace(videoUrl))
-            {
-                sb.Append("    <a class=\"zest-catalog-video\" href=\"");
-                sb.Append(Encode(videoUrl));
-                sb.Append("\" rel=\"noopener\" target=\"_blank\">Ürün videosu</a>\n");
-            }
-
-            sb.Append("  </section>\n");
-        }
+        AppendMediaHooks(sb, pdfUrl, videoUrl);
 
         if (related.Count > 0)
         {
-            sb.Append("  <section class=\"zest-catalog-related\" aria-label=\"İlgili ürünler\">\n");
+            sb.Append("  <section class=\"zest-catalog-related\" data-catalog-hook=\"related\" aria-label=\"İlgili ürünler\">\n");
             sb.Append("    <h2>İlgili ürünler</h2>\n    <ul class=\"zest-catalog-grid zest-catalog-grid--related\">\n");
             foreach (var item in related)
             {
-                sb.Append("      <li class=\"zest-catalog-card\"><a href=\"/urunler/");
+                sb.Append("      <li class=\"zest-catalog-card zest-catalog-card--related\">\n");
+                sb.Append("        <a class=\"zest-catalog-card-link\" href=\"/urunler/");
                 sb.Append(Encode(item.Slug));
-                sb.Append("\">");
+                sb.Append("\">\n");
+                AppendCatalogImage(sb, item, compact: true);
+                sb.Append("          <h3 class=\"zest-catalog-card-title\">");
                 sb.Append(Encode(item.Title));
-                sb.Append("</a></li>\n");
+                sb.Append("</h3>\n");
+                var relatedSummary = Get(item, ZestCatalogFieldKeys.Summary);
+                if (!string.IsNullOrWhiteSpace(relatedSummary))
+                {
+                    sb.Append("          <p class=\"zest-catalog-card-summary\">");
+                    sb.Append(Encode(relatedSummary));
+                    sb.Append("</p>\n");
+                }
+
+                sb.Append("        </a>\n");
+                AppendPriceOrQuote(sb, item, compact: true);
+                sb.Append("      </li>\n");
             }
 
             sb.Append("    </ul>\n  </section>\n");
         }
 
-        sb.Append("              <p class=\"zest-catalog-quote-note\"><a class=\"zest-catalog-quote-cta\" href=\"/teklif?urun=");
+        sb.Append("              <p class=\"zest-catalog-quote-note\" data-catalog-hook=\"quote\"><a class=\"zest-catalog-quote-cta\" href=\"/teklif?urun=");
         sb.Append(Encode(product.Slug));
-        sb.Append("\">Teklif Al</a> — ürün bilgisi forma taşınır. FloatingContact (tel+WA) ayrı kalır.</p>\n");
+        sb.Append("\">Teklif Al</a> — ürün bilgisi forma taşınır.</p>\n");
         sb.Append("            </main>\n");
 
         return await WrapThemeAsync(theme, sb.ToString(), documentTitle, seo, cancellationToken)
@@ -303,6 +299,107 @@ public sealed class CatalogPublicHtmlRenderer(
             contentHtml: contentHtml,
             assignedZoneHtml: assigned);
         return themePageRenderer.Render(theme, zones, documentTitle: documentTitle, seo: seo);
+    }
+
+    private static void AppendMediaHooks(StringBuilder sb, string? pdfUrl, string? videoUrl)
+    {
+        if (string.IsNullOrWhiteSpace(pdfUrl) && string.IsNullOrWhiteSpace(videoUrl))
+            return;
+
+        sb.Append("  <section class=\"zest-catalog-media-hooks\" data-catalog-hook=\"media\" aria-label=\"Doküman ve video\">\n");
+        if (!string.IsNullOrWhiteSpace(pdfUrl))
+        {
+            sb.Append("    <p class=\"zest-catalog-pdf-wrap\">");
+            sb.Append("<a class=\"zest-catalog-pdf\" data-catalog-hook=\"pdf\" href=\"");
+            sb.Append(Encode(pdfUrl));
+            sb.Append("\" rel=\"noopener\" target=\"_blank\" download>PDF katalog</a></p>\n");
+        }
+
+        if (!string.IsNullOrWhiteSpace(videoUrl))
+        {
+            var embedSrc = TryBuildVideoEmbedSrc(videoUrl);
+            if (!string.IsNullOrWhiteSpace(embedSrc))
+            {
+                sb.Append("    <div class=\"zest-catalog-video-embed\" data-catalog-hook=\"video-embed\">\n");
+                sb.Append("      <iframe class=\"zest-catalog-video-frame\" src=\"");
+                sb.Append(Encode(embedSrc));
+                sb.Append("\" title=\"Ürün videosu\" width=\"640\" height=\"360\" loading=\"lazy\" ");
+                sb.Append("allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" ");
+                sb.Append("allowfullscreen referrerpolicy=\"strict-origin-when-cross-origin\"></iframe>\n");
+                sb.Append("    </div>\n");
+            }
+            else
+            {
+                sb.Append("    <p class=\"zest-catalog-video-wrap\">");
+                sb.Append("<a class=\"zest-catalog-video\" data-catalog-hook=\"video-link\" href=\"");
+                sb.Append(Encode(videoUrl));
+                sb.Append("\" rel=\"noopener\" target=\"_blank\">Ürün videosu</a></p>\n");
+            }
+        }
+
+        sb.Append("  </section>\n");
+    }
+
+    /// <summary>
+    /// YouTube / Vimeo URL → güvenli embed src; bilinmeyen sağlayıcıda <c>null</c> (link fallback).
+    /// </summary>
+    public static string? TryBuildVideoEmbedSrc(string? videoUrl)
+    {
+        if (string.IsNullOrWhiteSpace(videoUrl))
+            return null;
+
+        if (!Uri.TryCreate(videoUrl.Trim(), UriKind.Absolute, out var uri))
+            return null;
+
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        var host = uri.Host.Trim().ToLowerInvariant();
+        if (host is "youtu.be")
+        {
+            var id = uri.AbsolutePath.Trim('/');
+            return string.IsNullOrWhiteSpace(id) ? null : "https://www.youtube-nocookie.com/embed/" + id;
+        }
+
+        if (host is "www.youtube.com" or "youtube.com" or "m.youtube.com")
+        {
+            var id = TryGetQueryValue(uri.Query, "v");
+            if (string.IsNullOrWhiteSpace(id)
+                && uri.AbsolutePath.StartsWith("/embed/", StringComparison.OrdinalIgnoreCase))
+                id = uri.AbsolutePath["/embed/".Length..].Trim('/');
+            if (string.IsNullOrWhiteSpace(id)
+                && uri.AbsolutePath.StartsWith("/shorts/", StringComparison.OrdinalIgnoreCase))
+                id = uri.AbsolutePath["/shorts/".Length..].Trim('/');
+            return string.IsNullOrWhiteSpace(id) ? null : "https://www.youtube-nocookie.com/embed/" + id;
+        }
+
+        if (host is "vimeo.com" or "www.vimeo.com" or "player.vimeo.com")
+        {
+            var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var id = segments.LastOrDefault(s => s.All(char.IsDigit));
+            return string.IsNullOrWhiteSpace(id) ? null : "https://player.vimeo.com/video/" + id;
+        }
+
+        return null;
+    }
+
+    private static string? TryGetQueryValue(string query, string key)
+    {
+        if (string.IsNullOrEmpty(query))
+            return null;
+
+        var trimmed = query.StartsWith('?') ? query[1..] : query;
+        foreach (var part in trimmed.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var idx = part.IndexOf('=');
+            var name = idx < 0 ? part : part[..idx];
+            if (!string.Equals(Uri.UnescapeDataString(name), key, StringComparison.OrdinalIgnoreCase))
+                continue;
+            return idx < 0 ? string.Empty : Uri.UnescapeDataString(part[(idx + 1)..]);
+        }
+
+        return null;
     }
 
     private static void AppendCatalogImage(StringBuilder sb, CatalogEntryDocument product, bool compact)

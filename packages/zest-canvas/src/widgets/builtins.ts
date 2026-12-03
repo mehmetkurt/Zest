@@ -193,6 +193,28 @@ const projectGallery: WidgetDefinition = {
   preview: (config) => String(config.heading ?? "Proje galerisi"),
 };
 
+/** Paket `codeislife.Zest.Widget.SpecList` — teknik özellik label/value. */
+const specList: WidgetDefinition = {
+  type: "spec-list",
+  label: "Özellik listesi",
+  description: "Teknik özellik satırları (label + value) — ürün detay canvas; sepet yok",
+  defaultConfig: {
+    heading: "Teknik özellikler",
+    lead: "",
+    specsJson: `[
+  {"label": "Ölçü", "value": "Özel üretim"},
+  {"label": "Malzeme", "value": "Galvaniz / paslanmaz"},
+  {"label": "Sevkiyat", "value": "Türkiye geneli"}
+]`,
+  },
+  fields: [
+    { key: "heading", label: "Başlık", kind: "text" },
+    { key: "lead", label: "Destek metni", kind: "textarea" },
+    { key: "specsJson", label: "Özellik listesi (JSON)", kind: "textarea" },
+  ],
+  preview: (config) => String(config.heading ?? "Teknik özellikler"),
+};
+
 /** Paket `codeislife.Zest.Widget.ProductGrid` — seçili katalog ürün kartları. */
 const productGrid: WidgetDefinition = {
   type: "product-grid",
@@ -257,6 +279,7 @@ export function registerBuiltinWidgets(): void {
     trustCounters,
     projectGallery,
     productGrid,
+    specList,
     faq,
   ]) {
     widgetRegistry.register(def);

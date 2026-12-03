@@ -3,6 +3,7 @@ using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.ProductGrid;
 using codeislife.Zest.Widget.QuoteForm;
+using codeislife.Zest.Widget.SpecList;
 using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Settings;
@@ -23,6 +24,16 @@ public sealed class ZestSettingsTests
         Assert.True(settings.GetWidgetArray("quote-form", "fields").Count >= 5);
         Assert.Equal("Ürünler", settings.GetWidgetString("product-grid", "heading"));
         Assert.Equal(2, settings.GetWidgetArray("product-grid", "products").Count);
+        Assert.Equal("Teknik özellikler", settings.GetWidgetString("spec-list", "heading"));
+        Assert.Equal(3, settings.GetWidgetArray("spec-list", "specs").Count);
+    }
+
+    [Fact]
+    public void Spec_list_defaults_come_from_settings()
+    {
+        var html = new SpecListWidgetStrategy().RenderHtml(null);
+        Assert.Contains(">Ölçü</dt>", html, StringComparison.Ordinal);
+        Assert.Contains("zest-widget-spec-list", html, StringComparison.Ordinal);
     }
 
     [Fact]

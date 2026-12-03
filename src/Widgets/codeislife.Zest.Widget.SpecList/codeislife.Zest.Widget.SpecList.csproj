@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest spec-list widget — label/value technical specs for product detail canvas (no cart).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="zest.widget.json" />
+    <EmbeddedResource Include="templates/widgets/spec-list.html" LogicalName="zest.widget.templates.spec-list.html" />
+    <EmbeddedResource Include="templates/widgets/spec-list.item.html" LogicalName="zest.widget.templates.spec-list.item.html" />
+    <EmbeddedResource Include="templates/widgets/spec-list.lead.html" LogicalName="zest.widget.templates.spec-list.lead.html" />
+  </ItemGroup>
+</Project>

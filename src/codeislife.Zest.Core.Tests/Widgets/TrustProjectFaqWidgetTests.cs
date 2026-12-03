@@ -7,6 +7,7 @@ using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Faq;
 using codeislife.Zest.Widget.Hero;
 using codeislife.Zest.Widget.ProductGrid;
+using codeislife.Zest.Widget.SpecList;
 using codeislife.Zest.Widget.ProjectGallery;
 using codeislife.Zest.Widget.QuoteForm;
 using codeislife.Zest.Widget.TrustCounters;
@@ -50,7 +51,7 @@ public sealed class TrustProjectFaqWidgetTests
         Assert.Contains("trust-counters", registry.Types);
         Assert.Contains("project-gallery", registry.Types);
         Assert.Contains("faq", registry.Types);
-        Assert.Equal(11, registry.Strategies.Count);
+        Assert.Equal(12, registry.Strategies.Count);
     }
 
     [Fact]
@@ -208,7 +209,8 @@ public sealed class TrustProjectFaqWidgetTests
             typeof(TrustCountersWidgetStrategy).Assembly,
             typeof(ProjectGalleryWidgetStrategy).Assembly,
             typeof(FaqWidgetStrategy).Assembly,
-            typeof(ProductGridWidgetStrategy).Assembly);
+            typeof(ProductGridWidgetStrategy).Assembly,
+            typeof(SpecListWidgetStrategy).Assembly);
         return services.BuildServiceProvider();
     }
 }
