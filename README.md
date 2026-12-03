@@ -210,18 +210,21 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
 
+Operatör **Admin içerik runbook** (recipe manuel apply, katalog CT, form inbox, panes, medya WebP, preview token, SEO checklist): Context `docs/usta-yapi-admin-content-runbook.md` (Phase 5 son).
+
 ## Her geliştirmede güncellenmesi gerekenler
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Public perf/a11y MVP + Theme.UstaYapi **0.2.1** + Admin DataTable klavye
-- [x] **Context `docs/zest-mvp.md` IN/OUT** — M11/M12 kısmi IN; JSON-LD/Lighthouse OUT; marketplace OUT
-- [x] **Context `docs/zest-agent-rules/`** — `01` / `03` / `04` perf-a11y notları
-- [x] **Module / theme / widget manifest** — `Theme.UstaYapi` **0.2.1** (+ font asset); CI pack **15**
+- [x] **README durum tablosu** — dokunulmadı (kod yok; yalnız Belgeler işaretçisi)
+- [x] **Context `docs/zest-mvp.md` IN/OUT** — Admin içerik runbook (M10) IN; Phase 5 11/11
+- [x] **Context `docs/zest-agent-rules/`** — dokunulmadı
+- [x] **Module / theme / widget manifest** — dokunulmadı
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı (**0.9.0**)
-- [x] **Breaking API / sözleşme** — yok (HTML/CSS a11y; renderer skip-link + font preconnect)
+- [x] **Breaking API / sözleşme** — yok (docs-only)
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
+- [x] **Context Admin runbook** — `docs/usta-yapi-admin-content-runbook.md` + gaps M10 IN
 
 ## Notlar
 
