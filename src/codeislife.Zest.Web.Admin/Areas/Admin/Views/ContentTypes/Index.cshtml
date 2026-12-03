@@ -1,0 +1,94 @@
+@model IReadOnlyList<codeislife.Zest.Core.ContentTypes.ContentTypeDocument>
+@{
+    ViewData["Title"] = "İçerik tipleri";
+    ViewData["Nav"] = "content-types";
+}
+
+<section class="zest-forms zest-content-types">
+    <p class="zest-lead">
+        ContentType registry iskeleti (EF + JSON katalog). Canvas Row/Cell/Widget birincil kalır —
+        full CPT / Umbraco document type / marketplace yok.
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="ContentTypes" asp-action="Register">
+        @Html.AntiForgeryToken()
+        <h2 class="zest-forms-section-title">Yeni tip kaydet</h2>
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>Alias</span>
+                <input type="text" name="alias" required placeholder="product" />
+            </label>
+            <label class="zest-field">
+                <span>Ad</span>
+                <input type="text" name="name" required placeholder="Ürün" />
+            </label>
+            <label class="zest-field zest-field-wide">
+                <span>Açıklama</span>
+                <input type="text" name="description" placeholder="Opsiyonel" />
+            </label>
+            <label class="zest-field zest-field-check">
+                <input type="checkbox" name="usesCanvas" value="true" />
+                <span>Canvas kullanır (DynamicPage gövde)</span>
+            </label>
+        </div>
+        <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
+    </form>
+
+    <div class="zest-forms-list-wrap">
+        <h2 class="zest-forms-section-title">Kayıtlı tipler</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="zest-forms-empty">Henüz içerik tipi yok.</p>
+        }
+        else
+        {
+            <ul class="zest-forms-list">
+                @foreach (var type in Model)
+                {
+                    <li class="zest-forms-card">
+                        <div class="zest-forms-card-main">
+                            <span class="zest-forms-card-title">@type.Name</span>
+                            <span class="zest-forms-card-meta">
+                                <code>@type.Alias</code>
+                                · @(type.UsesCanvas ? "canvas" : "katalog")
+                                · @(type.IsSystem ? "sistem" : "özel")
+                                · @type.Fields.Count alan
+                            </span>
+                            @if (!string.IsNullOrWhiteSpace(type.Description))
+                            {
+                                <p class="zest-meta">@type.Description</p>
+                            }
+                            @if (type.Fields.Count > 0)
+                            {
+                                <ul class="zest-forms-fields">
+                                    @foreach (var field in type.Fields)
+                                    {
+                                        <li>
+                                            <code>@field.Key</code>
+                                            — @field.Label
+                                            (@field.FieldKind@(field.Required ? ", zorunlu" : null))
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <p class="zest-meta">
+        API: <code>GET /admin/api/content-types</code> ·
+        <code>POST /admin/api/content-types</code> (edit)
+    </p>
+</section>

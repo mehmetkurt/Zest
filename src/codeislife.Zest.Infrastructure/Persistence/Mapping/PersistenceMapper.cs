@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Infrastructure.Persistence.Entities;
@@ -173,4 +174,42 @@ internal static class PersistenceMapper
         ValuesJson = PersistenceJson.SerializeValues(submission.Values),
         SubmittedAtUtc = submission.SubmittedAtUtc
     };
+
+    public static ContentTypeDefinition ToDomain(ContentTypeRecord record)
+        => ContentTypeDefinition.Rehydrate(
+            record.Id,
+            record.Alias,
+            record.Name,
+            record.Description,
+            record.UsesCanvas,
+            record.IsSystem,
+            record.CreatedAtUtc,
+            record.UpdatedAtUtc,
+            PersistenceJson.DeserializeContentTypeCatalog(record.CatalogJson));
+
+    public static ContentTypeRecord ToRecord(ContentTypeDefinition definition) => new()
+    {
+        Id = definition.Id,
+        Alias = definition.Alias,
+        Name = definition.Name,
+        Description = definition.Description,
+        UsesCanvas = definition.UsesCanvas,
+        IsSystem = definition.IsSystem,
+        CatalogJson = PersistenceJson.SerializeContentTypeCatalog(definition.Fields),
+        CreatedAtUtc = definition.CreatedAtUtc,
+        UpdatedAtUtc = definition.UpdatedAtUtc
+    };
+
+    public static void CopyToRecord(ContentTypeDefinition definition, ContentTypeRecord record)
+    {
+        record.Id = definition.Id;
+        record.Alias = definition.Alias;
+        record.Name = definition.Name;
+        record.Description = definition.Description;
+        record.UsesCanvas = definition.UsesCanvas;
+        record.IsSystem = definition.IsSystem;
+        record.CatalogJson = PersistenceJson.SerializeContentTypeCatalog(definition.Fields);
+        record.CreatedAtUtc = definition.CreatedAtUtc;
+        record.UpdatedAtUtc = definition.UpdatedAtUtc;
+    }
 }

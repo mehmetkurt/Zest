@@ -1,5 +1,7 @@
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace codeislife.Zest.Infrastructure.Persistence;
 
 /// <summary>
-/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms seed.
+/// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes seed.
 /// Kör update-pipeline / schema auto-update yok.
 /// </summary>
 public sealed class ZestDbInitializer(
@@ -27,8 +29,10 @@ public sealed class ZestDbInitializer(
 
         var pages = scope.ServiceProvider.GetRequiredService<IDynamicPageRepository>();
         var forms = scope.ServiceProvider.GetRequiredService<IFormDefinitionRepository>();
+        var contentTypes = scope.ServiceProvider.GetRequiredService<IContentTypeRepository>();
         await SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
+        await SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
@@ -98,6 +102,59 @@ public sealed class ZestDbInitializer(
         catch (InvalidOperationException)
         {
             // Yarış / unique slug
+        }
+    }
+
+    internal static async Task SeedContentTypesAsync(
+        IContentTypeRepository repository,
+        CancellationToken cancellationToken)
+    {
+        await EnsureContentTypeAsync(
+                repository,
+                ContentTypeDefinition.Create(
+                    alias: "page",
+                    name: "Sayfa",
+                    description: "Canvas-first DynamicPage (Row/Cell/Widget). Full CPT değil.",
+                    usesCanvas: true,
+                    isSystem: true,
+                    fields: []),
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        await EnsureContentTypeAsync(
+                repository,
+                ContentTypeDefinition.Create(
+                    alias: "article",
+                    name: "Makale",
+                    description: "Yapılandırılmış içerik iskeleti (JSON katalog alanları).",
+                    usesCanvas: false,
+                    isSystem: true,
+                    fields:
+                    [
+                        ContentTypeField.Create("title", "Başlık", ContentTypeFieldKind.Text, required: true, sortOrder: 1),
+                        ContentTypeField.Create("summary", "Özet", ContentTypeFieldKind.Text, required: false, sortOrder: 2),
+                        ContentTypeField.Create("body", "Gövde", ContentTypeFieldKind.RichText, required: true, sortOrder: 3)
+                    ]),
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private static async Task EnsureContentTypeAsync(
+        IContentTypeRepository repository,
+        ContentTypeDefinition seed,
+        CancellationToken cancellationToken)
+    {
+        var existing = await repository.GetByAliasAsync(seed.Alias, cancellationToken).ConfigureAwait(false);
+        if (existing is not null)
+            return;
+
+        try
+        {
+            await repository.AddAsync(seed, cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Yarış / unique alias
         }
     }
 }
