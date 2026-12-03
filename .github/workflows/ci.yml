@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: "Also pack NuGet packages (no publish)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Restore / Build / Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore
+        run: dotnet restore codeislife.Zest.slnx
+
+      - name: Build
+        run: dotnet build codeislife.Zest.slnx -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test
+          src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj
+          -c Release --no-build --verbosity normal
+
+  pack:
+    name: NuGet pack (no publish)
+    needs: build-test
+    # PR/push: always pack dry-run. Manual dispatch: honor input (default on).
+    if: >
+      github.event_name != 'workflow_dispatch'
+      || inputs.pack == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore
+        run: dotnet restore codeislife.Zest.slnx
+
+      - name: Pack packable projects
+        # Hosts + tests IsPackable=false — solution pack uyarısı yerine açık hedefler.
+        run: |
+          set -euo pipefail
+          projects=(
+            src/codeislife.Zest.Core/codeislife.Zest.Core.csproj
+            src/codeislife.Zest.Domain/codeislife.Zest.Domain.csproj
+            src/codeislife.Zest.Infrastructure/codeislife.Zest.Infrastructure.csproj
+            src/Modules/codeislife.Zest.Modules.Contents/codeislife.Zest.Modules.Contents.csproj
+            src/Modules/codeislife.Zest.Modules.Media/codeislife.Zest.Modules.Media.csproj
+            src/Modules/codeislife.Zest.Modules.Forms/codeislife.Zest.Modules.Forms.csproj
+            src/Themes/codeislife.Zest.Theme.Default/codeislife.Zest.Theme.Default.csproj
+            src/Themes/codeislife.Zest.Theme.Harbor/codeislife.Zest.Theme.Harbor.csproj
+            src/Widgets/codeislife.Zest.Widget.Callout/codeislife.Zest.Widget.Callout.csproj
+          )
+          for proj in "${projects[@]}"; do
+            dotnet pack "$proj" -c Release --no-restore -o artifacts/nuget -p:ContinuousIntegrationBuild=true
+          done
+
+      - name: List packages
+        run: ls -la artifacts/nuget && test "$(ls -1 artifacts/nuget/*.nupkg | wc -l)" -eq 9
+
+      - name: Upload nupkg artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zest-nuget-packages
+          path: artifacts/nuget/*.nupkg
+          if-no-files-found: error
+          retention-days: 14
+
+      # No nuget push / feed publish / prod deploy.
+      # Admin kör auto-update yok — paket dağıtımı manuel.

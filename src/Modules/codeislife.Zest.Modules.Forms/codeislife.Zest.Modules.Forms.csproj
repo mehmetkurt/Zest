@@ -1,4 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest Forms Feature package (definitions + submissions runtime).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
     <ProjectReference Include="..\..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />

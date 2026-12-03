@@ -1,4 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest CMS domain entities (DynamicPage, Media, Forms, ContentTypes).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
   </ItemGroup>
