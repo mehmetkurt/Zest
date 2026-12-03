@@ -43,6 +43,19 @@ public sealed class OverlayZestSettings(IZestSettings baseline, IZestSiteSetting
         return baseline.GetHeaderNav(includeDisabled);
     }
 
+    public IReadOnlyList<ZestChromeNavItem> GetFooterNav(bool includeDisabled = false)
+    {
+        var overlayNav = store.GetOverlay()?.FooterNav;
+        if (overlayNav is not null)
+        {
+            return includeDisabled
+                ? overlayNav
+                : overlayNav.Where(n => n.Enabled).ToList();
+        }
+
+        return baseline.GetFooterNav(includeDisabled);
+    }
+
     public ZestDisclosureBandSettings GetDisclosureBand()
         => store.GetOverlay()?.DisclosureBand ?? baseline.GetDisclosureBand();
 

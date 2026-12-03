@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace codeislife.Zest.Core.Settings;
 
 /// <summary>
-/// Global <c>zest.settings.json</c> — widget varsayılanları + Public chrome (Header IA nav, KVKK band).
+/// Global <c>zest.settings.json</c> — widget varsayılanları + Public chrome (Header/Footer IA nav, KVKK band).
 /// Temada iş mantığı yok; yalnız veri. Override: gömülü Core → (ileride host dosyası).
 /// </summary>
 public interface IZestSettings
@@ -25,6 +25,9 @@ public interface IZestSettings
 
     /// <summary>Header IA nav — yalnızca <c>enabled</c> öğeler (veya tümü <paramref name="includeDisabled"/>).</summary>
     IReadOnlyList<ZestChromeNavItem> GetHeaderNav(bool includeDisabled = false);
+
+    /// <summary>Footer legal/nav — yalnızca <c>enabled</c> öğeler (veya tümü <paramref name="includeDisabled"/>).</summary>
+    IReadOnlyList<ZestChromeNavItem> GetFooterNav(bool includeDisabled = false);
 
     /// <summary>KVKK / çerez-aydınlatma bandı ayarları.</summary>
     ZestDisclosureBandSettings GetDisclosureBand();

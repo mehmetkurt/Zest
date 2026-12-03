@@ -129,7 +129,61 @@
             </table>
         </div>
 
+        <h2 class="zest-forms-section-title">Footer nav</h2>
+        <p class="zest-meta">Legal / yardımcı linkler (<code>chrome.footerNav</code>). Kapalı öğeler Public’te basılmaz.</p>
+        <div class="zest-forms-list-wrap">
+            <table class="zest-dt-table">
+                <thead>
+                    <tr>
+                        <th>Etiket</th>
+                        <th>Href</th>
+                        <th>Açık</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.FooterNav)
+                {
+                    <tr>
+                        <td><input type="text" name="footerNavLabel" value="@item.Label" /></td>
+                        <td><input type="text" name="footerNavHref" value="@item.Href" /></td>
+                        <td>
+                            <select name="footerNavEnabled">
+                                @if (item.Enabled)
+                                {
+                                    <option value="true" selected>Açık</option>
+                                    <option value="false">Kapalı</option>
+                                }
+                                else
+                                {
+                                    <option value="true">Açık</option>
+                                    <option value="false" selected>Kapalı</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                }
+                @for (var i = 0; i < 2; i++)
+                {
+                    <tr>
+                        <td><input type="text" name="footerNavLabel" placeholder="Yeni öğe" /></td>
+                        <td><input type="text" name="footerNavHref" placeholder="/…" /></td>
+                        <td>
+                            <select name="footerNavEnabled">
+                                <option value="true" selected>Açık</option>
+                                <option value="false">Kapalı</option>
+                            </select>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
         <h2 class="zest-forms-section-title">KVKK / disclosure band</h2>
+        <p class="zest-meta">
+            Bilgilendirme bandı (dismiss edilebilir). Form KVKK checkbox’ı ile karıştırma:
+            band ≠ açık onay; zorunlu onay form alanında kalır.
+        </p>
         <div class="zest-forms-grid">
             <label class="zest-field zest-field-check">
                 <input type="checkbox" name="disclosureEnabled" value="true" checked="@Model.DisclosureEnabled" />

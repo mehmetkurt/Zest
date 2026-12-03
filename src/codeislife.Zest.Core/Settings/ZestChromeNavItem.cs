@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Core.Settings;
 
 /// <summary>
-/// Public Header IA nav öğesi — <c>zest.settings.json</c> <c>chrome.headerNav</c>.
+/// Public chrome nav öğesi — <c>chrome.headerNav</c> / <c>chrome.footerNav</c>.
 /// Tema-agnostik; müşteri markası/kategori adları config’te (hardcode değil).
 /// </summary>
 public sealed class ZestChromeNavItem

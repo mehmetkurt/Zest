@@ -3,6 +3,7 @@ namespace codeislife.Zest.Core.Settings;
 /// <summary>
 /// Public hafif KVKK / çerez-aydınlatma bandı — <c>chrome.disclosureBand</c>.
 /// Tam hukuki metin müşteri sorumluluğu; band yalnızca link + kısa not.
+/// Banner ≠ form checkbox: band bilgilendirme + dismiss; açık onay (KVKK) form alanında kalır.
 /// </summary>
 public sealed class ZestDisclosureBandSettings
 {

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Themes;
 
-/// <summary>Phase 6 · Header IA + KVKK disclosure — config-driven chrome (tema-agnostik).</summary>
+/// <summary>Phase 6–8 · Header/Footer IA + KVKK disclosure — config-driven chrome (tema-agnostik).</summary>
 public sealed class ChromeHeaderNavTests
 {
     [Fact]
@@ -120,5 +120,47 @@ public sealed class ChromeHeaderNavTests
         Assert.True(band.Enabled);
         Assert.Equal("/kvkk", band.LinkHref);
         Assert.Contains("kişisel veri", band.Text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Embedded_settings_expose_footer_nav()
+    {
+        var settings = ZestSettingsLoader.LoadEmbedded();
+        var footer = settings.GetFooterNav();
+        Assert.Contains(footer, n => n.Href == "/kvkk" && n.Label.Contains("KVKK", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(footer, n => n.Href == "/teklif");
+    }
+
+    [Fact]
+    public void Footer_zone_renders_enabled_nav_from_settings()
+    {
+        var settings = ZestSettingsLoader.Parse("""
+            {
+              "version": "test",
+              "chrome": {
+                "brand": "Demo CMS",
+                "footerNav": [
+                  { "label": "Gizlilik", "href": "/gizlilik", "enabled": true },
+                  { "label": "Kapalı Footer", "href": "/kapali-footer", "enabled": false },
+                  { "label": "Teklif", "href": "/teklif", "enabled": true }
+                ]
+              },
+              "widgets": {}
+            }
+            """);
+
+        var theme = new DefaultZestTheme();
+        var zones = DefaultThemeZoneContent.Build(theme, settings: settings);
+        var footer = zones["Footer"];
+
+        Assert.Contains("data-chrome-footer=\"true\"", footer, StringComparison.Ordinal);
+        Assert.Contains("data-chrome-footer-nav=\"true\"", footer, StringComparison.Ordinal);
+        Assert.Contains("Demo CMS", footer, StringComparison.Ordinal);
+        Assert.Contains("href=\"/gizlilik\"", footer, StringComparison.Ordinal);
+        Assert.Contains(">Gizlilik</a>", footer, StringComparison.Ordinal);
+        Assert.Contains("href=\"/teklif\"", footer, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kapalı Footer", footer, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/kapali-footer\"", footer, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/kvkk\"", footer, StringComparison.Ordinal);
     }
 }
