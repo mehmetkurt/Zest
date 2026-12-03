@@ -12,6 +12,7 @@ using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Web.Admin.Api;
 
@@ -40,16 +41,22 @@ public static class AdminApiEndpoints
 
     private static void MapMe(RouteGroupBuilder api)
     {
-        api.MapGet("/me", (ClaimsPrincipal user, IZestSiteContext siteContext, IZestCultureContext cultureContext) =>
+        api.MapGet("/me", (
+            ClaimsPrincipal user,
+            IZestSiteContext siteContext,
+            IZestCultureContext cultureContext,
+            IOptions<ZestAuthOptions> authOptions) =>
         {
             var permissions = user.GetZestPermissions();
             var site = siteContext.Current;
             var culture = cultureContext.Current;
+            var mode = authOptions.Value.Mode;
 
             return Results.Json(new
             {
                 userName = user.Identity?.Name,
                 displayName = user.GetZestDisplayName(),
+                authMode = mode.ToString(),
                 permissions,
                 canEdit = user.CanEdit(),
                 canPublish = user.CanPublish(),

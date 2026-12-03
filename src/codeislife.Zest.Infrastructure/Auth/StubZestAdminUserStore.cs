@@ -3,7 +3,8 @@ using codeislife.Zest.Core.Auth;
 namespace codeislife.Zest.Infrastructure.Auth;
 
 /// <summary>
-/// In-memory admin kullanıcı stub'ı — cookie auth için; prod IdP / Identity sonra.
+/// In-memory admin kullanıcı stub'ı — CookieStub varsayılan path.
+/// Prod IdP (OIDC) / ASP.NET Identity: <c>Zest:Auth:Mode</c> + ClaimMappings; canlı credential CookieStub'ta gerekmez.
 /// Seed: <c>editor</c> (edit+yüzeyler, publish/updates yok), <c>publisher</c> (+publish),
 /// <c>admin</c> (tümü), <c>media</c> (yalnız <c>zest.media</c> — 403 smoke).
 /// </summary>

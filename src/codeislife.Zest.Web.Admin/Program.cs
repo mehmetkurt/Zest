@@ -43,7 +43,7 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(MediaFeature).Assembly,
     typeof(FormsFeature).Assembly);
 builder.Services.AddZestWidgetStrategiesFromAssemblies(typeof(CalloutWidgetStrategy).Assembly);
-builder.Services.AddZestAdminAuth();
+builder.Services.AddZestAdminAuth(builder.Configuration);
 
 var app = builder.Build();
 app.UseZestFeatures();

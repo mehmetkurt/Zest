@@ -10,4 +10,7 @@
     <ProjectReference Include="..\Themes\codeislife.Zest.Theme.Harbor\codeislife.Zest.Theme.Harbor.csproj" />
     <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Callout\codeislife.Zest.Widget.Callout.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.0" />
+  </ItemGroup>
 </Project>
