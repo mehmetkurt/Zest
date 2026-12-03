@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
@@ -13,8 +14,20 @@ public static class ZestInfrastructureServiceCollectionExtensions
     public static IServiceCollection AddZestInfrastructureStubs(this IServiceCollection services)
     {
         services.AddSingleton<IMigrationLedger, InMemoryMigrationLedger>();
-        services.AddSingleton<IUpdatePreflight, PassThroughUpdatePreflight>();
-        services.AddSingleton<IBackupService, NoOpBackupService>();
+        services.AddSingleton<IBackupService, InMemoryBackupService>();
+        services.AddSingleton<IUpdateLock, InMemoryUpdateLock>();
+        services.AddSingleton<IUpdateQuarantine, InMemoryUpdateQuarantine>();
+        services.AddSingleton<ISchemaMigration, CoreBaselineMigration>();
+        services.AddSingleton<ISchemaMigration, CoreUpdateSurfaceMigration>();
+        services.AddSingleton<IUpdateVerifier, LedgerAwareUpdateVerifier>();
+        services.AddSingleton<IUpdatePreflight>(sp =>
+        {
+            var features = sp.GetService<IZestFeatureRegistry>();
+            var themeValidator = sp.GetService<IThemeActivationValidator>();
+            var themes = sp.GetService<IZestThemeRegistry>();
+            return new FeatureAwareUpdatePreflight(features, themeValidator, themes);
+        });
+        services.AddSingleton<IUpdatePipeline, UpdatePipeline>();
         services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
         services.AddZestThemes();
         return services;

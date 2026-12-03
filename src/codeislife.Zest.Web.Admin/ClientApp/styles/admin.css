@@ -297,4 +297,28 @@
   .zest-flash-error {
     @apply border border-red-200 bg-red-50 text-red-800;
   }
+
+  .zest-updates-status {
+    @apply mb-4 grid gap-3 sm:grid-cols-3;
+  }
+
+  .zest-updates-status dt {
+    @apply text-xs font-semibold uppercase tracking-wide text-zest-muted;
+  }
+
+  .zest-updates-status dd {
+    @apply text-sm text-zest-ink;
+  }
+
+  .zest-updates-actions {
+    @apply mt-3 inline-flex gap-2;
+  }
+
+  .zest-updates-steps {
+    @apply mt-3 list-decimal space-y-2 pl-5 text-sm;
+  }
+
+  .zest-updates-steps .is-fail {
+    @apply text-red-800;
+  }
 }
