@@ -6,12 +6,14 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
-/// Installation options + disk marker state. Wizard / gate / restart OUT (Faz 0).
+/// Installation options + disk marker state + Preconfigured bootstrap.
+/// Wizard / gate / UI yazma OUT.
 /// </summary>
 public static class ZestInstallationServiceCollectionExtensions
 {
     /// <summary>
-    /// <c>Zest:Installation</c> bind + <see cref="IZestInstallationState"/> (disk).
+    /// <c>Zest:Installation</c> bind + <see cref="IZestInstallationState"/> (disk)
+    /// + <see cref="ZestPreconfiguredInstallationBootstrap"/>.
     /// </summary>
     public static IServiceCollection AddZestInstallation(
         this IServiceCollection services,
@@ -23,6 +25,8 @@ public static class ZestInstallationServiceCollectionExtensions
             services.Configure<ZestInstallationOptions>(_ => { });
 
         services.TryAddSingleton<IZestInstallationState, FileZestInstallationState>();
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestPreconfiguredInstallationBootstrap>());
         return services;
     }
 }
