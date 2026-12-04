@@ -26,6 +26,7 @@ public static class ZestInstallationServiceCollectionExtensions
         services.TryAddSingleton<IZestInstallationState, FileZestInstallationState>();
         services.TryAddSingleton<IZestInstallationConfigWriter, FileZestInstallationConfigWriter>();
         services.TryAddSingleton<IZestInstallationConnectionProbe, ZestInstallationConnectionProbe>();
+        services.TryAddSingleton<ZestInstallationConfigExporter>();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestPreconfiguredInstallationBootstrap>());
         services.TryAddEnumerable(

@@ -6,14 +6,33 @@
 
 <section class="zest-forms zest-settings-installation">
     <p class="zest-lead">
-        Installation teşhis (salt okuma) — Persistence + IdentityStore + marker.
-        First-run yazma: <a href="/admin/setup">/admin/setup</a> wizard. Completed sonrası bu sayfa salt okuma kalır.
+        Installation teşhis — Persistence + IdentityStore + marker.
+        First-run yazma: <a href="/admin/setup">/admin/setup</a>.
+        @if (Model.AllowReconfigure)
+        {
+            <text>AllowReconfigure açık — wizard yeniden yazılabilir (dikkatli).</text>
+        }
+        else
+        {
+            <text>Completed sonrası salt okuma (AllowReconfigure=false).</text>
+        }
     </p>
     <p class="zest-meta"><a href="/admin/settings">← Ayarlar</a> · <a href="/admin/settings/auth">Auth</a></p>
 
     <p class="zest-flash zest-flash-warn" role="status">
         Durum: <code>@Model.WizardStatus</code> — @Model.Note
     </p>
+
+    @if (Model.AllowReconfigure && Model.Installed)
+    {
+        <div class="zest-flash zest-flash-error" role="alert">
+            <p>
+                <strong>Reconfigure açık</strong> — locked seçimleri
+                <a href="/admin/setup">/admin/setup</a> wizard’ında yeniden yazabilirsiniz.
+                Provider değiştirince otomatik data migration tooling <strong>yok</strong> (Sqlite→Postgres/Mongo taşınmaz).
+            </p>
+        </div>
+    }
 
     <h2 class="zest-forms-section-title">Installation (Zest:Installation)</h2>
     <div class="zest-forms-grid">
@@ -94,6 +113,9 @@
             </li>
         }
     </ul>
+    <p class="zest-meta">
+        Provider değişimi = yeni kurulum varsayımı. Otomatik Sqlite→Postgres/Mongo taşıma <strong>yok</strong>.
+    </p>
 
     <h2 class="zest-forms-section-title">Recipe</h2>
     <div class="zest-forms-grid">
@@ -111,7 +133,20 @@
         Preconfigured: <code>Zest:Recipes:ApplyOnStartup</code> bilinçli liste (kör değil).
     </p>
 
+    <h2 class="zest-forms-section-title">Config export</h2>
     <p class="zest-meta">
-        API: <code>GET /admin/api/settings/installation</code>
+        Overlay + marker + seçiciler JSON (CS / seed / SetupSecret maskeli).
+    </p>
+    <p class="zest-login-actions">
+        <a class="zest-btn zest-btn-primary" href="/admin/api/settings/installation/export">Export JSON indir</a>
+        @if (Model.AllowReconfigure)
+        {
+            <a class="zest-btn" href="/admin/setup">Yeniden yapılandır (setup)</a>
+        }
+    </p>
+
+    <p class="zest-meta">
+        API: <code>GET /admin/api/settings/installation</code> ·
+        <code>GET /admin/api/settings/installation/export</code>
     </p>
 </section>

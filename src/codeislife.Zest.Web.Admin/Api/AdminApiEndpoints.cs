@@ -15,6 +15,7 @@ using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Core.Widgets;
+using codeislife.Zest.Infrastructure.Installation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Options;
 
@@ -888,6 +889,9 @@ public static class AdminApiEndpoints
                 identityStoreChoices = new[] { "Relational", "Mongo" },
                 persistenceProviderChoices = new[] { "Sqlite", "PostgreSql", "MongoDb" },
                 wizardUrl = "/admin/setup",
+                exportUrl = "/admin/api/settings/installation/export",
+                dataMigrationNote =
+                    "Provider değişiminde otomatik data migration tooling yok; yeni kurulum varsayımı.",
                 marker = marker is null
                     ? null
                     : new
@@ -903,6 +907,15 @@ public static class AdminApiEndpoints
                         source = marker.Source
                     }
             });
+        });
+
+        settings.MapGet("/installation/export", async (
+            ZestInstallationConfigExporter exporter,
+            CancellationToken cancellationToken) =>
+        {
+            var document = await exporter.ExportAsync(cancellationToken).ConfigureAwait(false);
+            var json = exporter.Serialize(document);
+            return Results.Text(json, "application/json; charset=utf-8");
         });
 
         // SetupSecret ile anonim yazma: grup auth’undan ayrı; içeride zest.settings VEYA secret.
@@ -942,13 +955,22 @@ public static class AdminApiEndpoints
 
             try
             {
+                var previousProvider = existing?.PersistenceProvider;
                 var marker = await writer.WritePendingRestartAsync(body, cancellationToken)
                     .ConfigureAwait(false);
+                var providerWarning = ZestInstallationSecretMasker.ProviderChangeWarning(
+                    previousProvider,
+                    marker.PersistenceProvider);
                 return Results.Json(new
                 {
                     ok = true,
                     restartRequired = true,
+                    reconfigure = existing?.IsCompleted == true && install.AllowReconfigure,
                     note = "appsettings.Installation.json yazıldı. Process’i yeniden başlatın (self-restart yok).",
+                    providerChangeWarning = providerWarning,
+                    dataMigrationNote = providerWarning is null
+                        ? null
+                        : "Otomatik Sqlite→Postgres/Mongo taşıma yok.",
                     overlayPath = writer.OverlayPath,
                     statePath = installationState.ResolvedPath,
                     marker = new
