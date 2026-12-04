@@ -1,11 +1,23 @@
+using codeislife.Zest.Core.ContentTypes;
+using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Persistence;
+using codeislife.Zest.Core.Settings;
+using codeislife.Zest.Core.Themes;
+using codeislife.Zest.Core.Updates;
+using codeislife.Zest.Domain.Contents;
+using codeislife.Zest.Domain.ContentTypes;
+using codeislife.Zest.Domain.Forms;
+using codeislife.Zest.Domain.Media;
+using codeislife.Zest.Domain.Themes;
+using codeislife.Zest.Infrastructure.ContentTypes;
+using codeislife.Zest.Infrastructure.Forms;
+using codeislife.Zest.Infrastructure.Persistence.Mongo;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace codeislife.Zest.Infrastructure.Persistence;
 
 /// <summary>
-/// MongoDB document store iskelet — Phase 9 madde 6’da Domain interface impl.
-/// Bugün kayıt denemesi fail-fast.
+/// MongoDB document CMS store — Domain interfaces; EF <see cref="ZestDbContext"/> yok.
 /// </summary>
 public sealed class MongoPersistenceRegistrar : IZestPersistenceRegistrar
 {
@@ -16,8 +28,27 @@ public sealed class MongoPersistenceRegistrar : IZestPersistenceRegistrar
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(context);
 
-        throw new NotSupportedException(
-            "Zest persistence provider 'MongoDb' is not wired yet (Phase 9 item 6). " +
-            "Use Provider=Sqlite for local/dev, or wait for the Mongo registrar.");
+        var cs = context.ConnectionString;
+        services.AddSingleton(_ => new ZestMongoContext(cs));
+
+        services.AddSingleton<IDynamicPageRepository, MongoDynamicPageRepository>();
+        services.AddSingleton<IMediaAssetRepository, MongoMediaAssetRepository>();
+        services.AddSingleton<IFormDefinitionRepository, MongoFormDefinitionRepository>();
+        services.AddSingleton<IFormSubmissionRepository, MongoFormSubmissionRepository>();
+        services.AddSingleton<IContentTypeRepository, MongoContentTypeRepository>();
+        services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
+        services.AddSingleton<ICatalogEntryRepository, MongoCatalogEntryRepository>();
+        services.AddSingleton<ICatalogStore, CatalogStore>();
+        services.AddSingleton<CatalogPublicHtmlRenderer>();
+        services.AddSingleton<ProjectPublicHtmlRenderer>();
+        services.AddSingleton<ArticlePublicHtmlRenderer>();
+        services.AddSingleton<QuoteFormPublicHtmlRenderer>();
+        services.AddSingleton<SecondaryFormPublicHtmlRenderer>();
+        services.AddSingleton<IPaneAssignmentRepository, MongoPaneAssignmentRepository>();
+        services.AddSingleton<IActiveThemeStore, MongoActiveThemeStore>();
+        services.AddSingleton<IZestSiteSettingsStore, MongoZestSiteSettingsStore>();
+        services.AddSingleton<IZestFormsNotifySettingsStore, MongoZestFormsNotifySettingsStore>();
+        services.AddSingleton<IMigrationLedger, MongoMigrationLedger>();
+        services.AddHostedService<MongoZestInitializer>();
     }
 }
