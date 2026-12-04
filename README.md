@@ -66,7 +66,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | Pluggable (`Zest:Persistence:Provider` = `Sqlite` \| `PostgreSql` \| `MongoDb`; `IZestPersistenceRegistrar`); **Sqlite + PostgreSQL** (EF `Migrate` + seed; ayrı migration set’leri) + **MongoDB** document CMS (`MongoPersistenceRegistrar` / `ZestMongoContext`, EF yok); Pages/Media/Forms/CT/Catalog/Panes/ActiveThemes/SiteSettings/FormsNotify/Ledger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
-| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** + **`IdentityStore`** seçici (`Relational` = EF Sqlite/Postgres · `Mongo` = custom document store) + password/lockout/seed hygiene + Users disable/reset; **Installation** (`Zest:Installation` + overlay + gate + probe); self-restart/full wizard UI OUT; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
+| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** + **`IdentityStore`** seçici (`Relational` = EF Sqlite/Postgres · `Mongo` = custom document store) + password/lockout/seed hygiene + Users disable/reset; **Installation** (`Zest:Installation` + overlay + gate + probe + wizard `/admin/setup`); recipe execute/self-restart OUT; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | Culture + association + **Admin siteler** (`/admin/settings/sites`); UI ≠ content; hostname→site stub (`default`/`demo`); Orchard Shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
@@ -241,7 +241,7 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog +
 - `GET /admin/api/me` — `authMode` + capability bayrakları + site/culture
 - **OpenID Connect bağlama:** `Mode=OpenIdConnect` + `OpenIdConnect:Authority` + `ClientId` (+ opsiyonel `ClientSecret`); login GET → OIDC challenge; `ClaimMappings` ile role/group → `zest_*` permission; IdP zaten `zest_permission` basıyorsa passthrough
 - **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` + `IdentityStore` seçici → `Relational`: `AddZestAspNetIdentityStore` (EF Sqlite/PostgreSQL) · `Mongo`: `AddZestMongoAdminUserStore` (document); password/seed hygiene; Users Aç/Kapat; CookieStub varsayılan
-- **Installation (Faz 0–4):** overlay + Preconfigured + gate + connection probe (`POST …/installation/probe`); full wizard UI **OUT**
+- **Installation (Faz 0–5):** overlay + Preconfigured + gate + probe + **wizard UI** `/admin/setup` (Provider→CS→Auth→şifre→Recipe checkbox); teşhis `/admin/settings/installation` salt okuma; recipe execute **OUT** (Faz 6)
 - **OUT:** canlı IdP zorunluluğu (CookieStub), MFA marketplace, Staff≠Audience full product, deploy/staging
 
 ### Site + culture context (iskelet)
@@ -264,10 +264,10 @@ Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 +
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Installation Faz 4 (connection probe)
-- [x] **Context `docs/zest-installation-roadmap.md`** — Faz 0–4
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — probe
-- [x] **Context `docs/zest-platform-operator-runbook.md`** — §0.1 probe
+- [x] **README durum tablosu** — Installation Faz 5 (wizard UI)
+- [x] **Context `docs/zest-installation-roadmap.md`** — Faz 0–5
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — wizard UI
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — §0.1 wizard
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)

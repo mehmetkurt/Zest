@@ -73,6 +73,24 @@ public sealed class FileZestInstallationConfigWriter : IZestInstallationConfigWr
             ? "Data Source=zest.db"
             : request.ConnectionString.Trim();
 
+        var authNode = new JsonObject
+        {
+            ["Mode"] = authMode.ToString(),
+            ["IdentityStore"] = identityStore.ToString()
+        };
+
+        if (authMode == ZestAuthMode.AspNetIdentity)
+        {
+            var identityNode = new JsonObject
+            {
+                ["HostWiringComplete"] = true
+            };
+            if (!string.IsNullOrWhiteSpace(request.SeedAdminPassword))
+                identityNode["SeedAdminPassword"] = request.SeedAdminPassword.Trim();
+
+            authNode["AspNetIdentity"] = identityNode;
+        }
+
         var root = new JsonObject
         {
             ["ConnectionStrings"] = new JsonObject
@@ -86,11 +104,7 @@ public sealed class FileZestInstallationConfigWriter : IZestInstallationConfigWr
                     ["Provider"] = provider.ToString(),
                     ["ConnectionStringName"] = csName
                 },
-                ["Auth"] = new JsonObject
-                {
-                    ["Mode"] = authMode.ToString(),
-                    ["IdentityStore"] = identityStore.ToString()
-                }
+                ["Auth"] = authNode
             }
         };
 
@@ -116,6 +130,15 @@ public sealed class FileZestInstallationConfigWriter : IZestInstallationConfigWr
             throw;
         }
 
+        string? pendingRecipe = null;
+        if (request.ApplyRecipe)
+        {
+            var recipe = string.IsNullOrWhiteSpace(request.RecipeName)
+                ? "baseline"
+                : request.RecipeName.Trim();
+            pendingRecipe = recipe;
+        }
+
         var marker = new ZestInstallationMarker
         {
             Version = 1,
@@ -125,6 +148,7 @@ public sealed class FileZestInstallationConfigWriter : IZestInstallationConfigWr
             IdentityStore = identityStore.ToString(),
             AuthMode = authMode.ToString(),
             RecipeApplied = null,
+            PendingRecipe = pendingRecipe,
             Source = ZestInstallationSource.Wizard
         };
 

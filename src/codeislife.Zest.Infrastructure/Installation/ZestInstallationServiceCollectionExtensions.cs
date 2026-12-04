@@ -7,7 +7,7 @@ namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
 /// Installation options + disk marker + overlay writer + Preconfigured/restart hosted services.
-/// Wizard UI / gate / self-restart OUT.
+/// Recipe execute / self-restart OUT (Faz 6+).
 /// </summary>
 public static class ZestInstallationServiceCollectionExtensions
 {
