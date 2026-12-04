@@ -6,6 +6,7 @@ using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Installation;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Persistence;
@@ -846,21 +847,46 @@ public static class AdminApiEndpoints
             });
         });
 
-        settings.MapGet("/installation", (
+        settings.MapGet("/installation", async (
             IOptions<ZestAuthOptions> authOptions,
-            IOptions<ZestPersistenceOptions> persistenceOptions) =>
+            IOptions<ZestPersistenceOptions> persistenceOptions,
+            IOptions<ZestInstallationOptions> installationOptions,
+            IZestInstallationState installationState,
+            CancellationToken cancellationToken) =>
         {
             var auth = authOptions.Value;
             var persistence = persistenceOptions.Value;
+            var install = installationOptions.Value;
+            var marker = await installationState.ReadAsync(cancellationToken).ConfigureAwait(false);
+            var installed = marker?.IsCompleted == true;
             return Results.Json(new
             {
                 wizardStatus = "stub",
-                note = "Installation wizard sonra yazacak; bugün salt okuma seçici iskeleti.",
+                note = "Installation sözleşme + marker teşhisi (salt okuma). Wizard yazma / gate / restart sonraki faz.",
+                mode = install.Mode.ToString(),
+                installed,
+                source = marker?.Source,
+                allowReconfigure = install.AllowReconfigure,
+                statePath = installationState.ResolvedPath,
+                hasSetupSecret = !string.IsNullOrWhiteSpace(install.SetupSecret),
                 persistenceProvider = persistence.Provider.ToString(),
                 authMode = auth.Mode.ToString(),
                 identityStore = auth.IdentityStore.ToString(),
                 identityStoreChoices = new[] { "Relational", "Mongo" },
-                persistenceProviderChoices = new[] { "Sqlite", "PostgreSql", "MongoDb" }
+                persistenceProviderChoices = new[] { "Sqlite", "PostgreSql", "MongoDb" },
+                marker = marker is null
+                    ? null
+                    : new
+                    {
+                        version = marker.Version,
+                        status = marker.Status,
+                        completedUtc = marker.CompletedUtc,
+                        persistenceProvider = marker.PersistenceProvider,
+                        identityStore = marker.IdentityStore,
+                        authMode = marker.AuthMode,
+                        recipeApplied = marker.RecipeApplied,
+                        source = marker.Source
+                    }
             });
         });
 

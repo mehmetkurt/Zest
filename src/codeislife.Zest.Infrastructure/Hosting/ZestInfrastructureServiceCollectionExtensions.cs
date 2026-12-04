@@ -15,6 +15,7 @@ using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Canvas;
 using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.Forms;
+using codeislife.Zest.Infrastructure.Installation;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Recipes;
@@ -35,7 +36,7 @@ namespace codeislife.Zest.Infrastructure.Hosting;
 public static class ZestInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Update pipeline + tema + pane assignment + aktif tema store + disk blob + disk backup + site/culture context + pluggable persistence (<c>Zest:Persistence:Provider</c>; bugün Sqlite).
+    /// Update pipeline + tema + pane assignment + aktif tema store + disk blob + disk backup + site/culture context + pluggable persistence (<c>Zest:Persistence:Provider</c>; bugün Sqlite) + installation marker state.
     /// </summary>
     public static IServiceCollection AddZestInfrastructure(
         this IServiceCollection services,
@@ -51,6 +52,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.AddZestPersistence(configuration, connectionString);
         services.AddZestFormsNotify(configuration);
         services.AddZestMediaOptions(configuration);
+        services.AddZestInstallation(configuration);
         return services;
     }
 

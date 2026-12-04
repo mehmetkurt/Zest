@@ -40,3 +40,7 @@ zest-blobs/
 
 ## Local disk backups
 zest-backups/
+
+## Installation marker (runtime; config değil)
+zest-installation.json
+**/zest-installation.json
