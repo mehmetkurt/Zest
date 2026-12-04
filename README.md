@@ -66,7 +66,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | Pluggable (`Zest:Persistence:Provider` = `Sqlite` \| `PostgreSql` \| `MongoDb`; `IZestPersistenceRegistrar`); **Sqlite + PostgreSQL** (EF `Migrate` + seed; ayrı migration set’leri) + **MongoDB** document CMS (`MongoPersistenceRegistrar` / `ZestMongoContext`, EF yok); Pages/Media/Forms/CT/Catalog/Panes/ActiveThemes/SiteSettings/FormsNotify/Ledger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
-| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** `AddIdentity`+EF (**Sqlite veya PostgreSQL**; `Provider` / `Zest:Persistence` miras) + password/lockout/seed hygiene + Users disable/reset; Mongo Identity OUT; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
+| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** + **`IdentityStore`** seçici (`Relational` = EF Sqlite/Postgres · `Mongo` = custom document store) + password/lockout/seed hygiene + Users disable/reset; kurulum seçici iskeleti `/admin/settings/installation`; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | Culture + association + **Admin siteler** (`/admin/settings/sites`); UI ≠ content; hostname→site stub (`default`/`demo`); Orchard Shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
@@ -172,7 +172,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Registrar: `EfSqlitePersistenceRegistrar` · `EfPostgreSqlPersistenceRegistrar` (Npgsql) · `MongoPersistenceRegistrar` (MongoDB.Driver; Domain repos; EF `ZestDbContext` yok)
 - Startup: EF `Database.Migrate()` + seed (`ZestDbInitializer`) **veya** Mongo indexes + aynı seed (`MongoZestInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Migrations: Sqlite → `Persistence/Migrations`; Postgres → `Persistence/Migrations/PostgreSql` (`ZEST_EF_PROVIDER=PostgreSql dotnet ef migrations add … --context ZestDbContext --output-dir Persistence/Migrations/PostgreSql`); Mongo schema = indexes + ledger (EF migrate yok)
-- AspNetIdentity: Sqlite/PostgreSQL; **Mongo Identity hâlâ OUT** (Phase 9 madde 7 — A relational Identity + Mongo CMS / B custom Mongo user store)
+- AspNetIdentity: `Zest:Auth:IdentityStore` = `Relational` (EF Sqlite/Postgres; CMS Mongo iken Identity Sqlite’a düşer) · `Mongo` (custom `IZestAdminUserStore` + `adminUsers` collection)
 
 ### Medya blob (disk) + prod kurallar
 
@@ -198,8 +198,9 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 | Anahtar | Host | Not |
 |---------|------|-----|
-| `Zest:Persistence:Provider` | Admin + Public | `Sqlite` (dev) · `PostgreSql` · `MongoDb` (CMS first-class; Identity ayrı madde) |
-| `ConnectionStrings:Zest` | Admin + Public | Paylaşılan SQLite (`../../zest.shared.db`) |
+| `Zest:Persistence:Provider` | Admin + Public | `Sqlite` (dev) · `PostgreSql` · `MongoDb` (CMS first-class) |
+| `Zest:Auth:IdentityStore` | Admin | `Relational` (EF Identity) · `Mongo` (document store); Mode=AspNetIdentity |
+| `ConnectionStrings:Zest` | Admin + Public | Paylaşılan SQLite (`../../zest.shared.db`) veya mongodb:// |
 | `Zest:BlobStorage:RootPath` | Admin + Public | Disk medya kökü |
 | `Zest:Backup:RootPath` | Admin | Update pipeline backup |
 | `Zest:PreviewToken:SigningKey` | Admin | **Prod’da değiştir**; varsayılan non-Development’da startup uyarısı |
@@ -224,7 +225,7 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog +
 - Kullanıcı yönetimi: `/admin/settings/users` + `/admin/api/users` — CookieStub/Identity CRUD + disable (`POST .../enabled`) + şifre reset (Update); OIDC’de IdP birincil (yazma kapalı)
 - `GET /admin/api/me` — `authMode` + capability bayrakları + site/culture
 - **OpenID Connect bağlama:** `Mode=OpenIdConnect` + `OpenIdConnect:Authority` + `ClientId` (+ opsiyonel `ClientSecret`); login GET → OIDC challenge; `ClaimMappings` ile role/group → `zest_*` permission; IdP zaten `zest_permission` basıyorsa passthrough
-- **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` → `AddZestAspNetIdentityStore` (EF **Sqlite** veya **PostgreSQL**; `Provider` / `Zest:Persistence` miras; Mongo OUT); password min 8+karmaşıklık · lockout 5×/15dk · seed `Admin123!`/`Editor123!` (non-Dev uyarı + `Seed*Password`) · `UseMigrations` (yoksa EnsureCreated uyarısı); Users Aç/Kapat; CookieStub varsayılan
+- **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` + `IdentityStore` seçici → `Relational`: `AddZestAspNetIdentityStore` (EF Sqlite/PostgreSQL) · `Mongo`: `AddZestMongoAdminUserStore` (document); password/seed hygiene; Users Aç/Kapat; kurulum iskeleti `/admin/settings/installation`; CookieStub varsayılan
 - **OUT:** canlı IdP zorunluluğu (CookieStub), MFA marketplace, Staff≠Audience full product, deploy/staging
 
 ### Site + culture context (iskelet)

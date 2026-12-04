@@ -105,6 +105,18 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
         },
         new()
         {
+            Id = "shell.settings.installation",
+            Label = "Kurulum",
+            Href = "/admin/settings/installation",
+            NavKey = "settings-installation",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 45,
+            Permission = ZestPermissions.Settings,
+            ParentId = "shell.settings",
+            Icon = "settings"
+        },
+        new()
+        {
             Id = "shell.settings.users",
             Label = "Kullanıcılar",
             Href = "/admin/settings/users",

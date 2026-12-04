@@ -12,6 +12,13 @@ public sealed class ZestAuthOptions
     /// <summary>Kimlik modu (varsayılan cookie stub).</summary>
     public ZestAuthMode Mode { get; set; } = ZestAuthMode.CookieStub;
 
+    /// <summary>
+    /// AspNetIdentity store seçici — <see cref="ZestIdentityStoreKind.Relational"/> (EF)
+    /// veya <see cref="ZestIdentityStoreKind.Mongo"/> (document). Varsayılan Relational.
+    /// Installation wizard daha sonra bu anahtarı yazacak; bugün appsettings / teşhis UI.
+    /// </summary>
+    public ZestIdentityStoreKind IdentityStore { get; set; } = ZestIdentityStoreKind.Relational;
+
     /// <summary>OpenID Connect IdP ayarları.</summary>
     public ZestOpenIdConnectOptions OpenIdConnect { get; set; } = new();
 

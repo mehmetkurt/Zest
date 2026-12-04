@@ -142,11 +142,23 @@ public static class ZestAdminAuthExtensions
         IConfiguration configuration,
         ZestAuthOptions authOptions)
     {
-        // Validate() HostWiringComplete=true zorunlu; burada gerçek AddIdentity + EF store.
-        services.AddZestAspNetIdentityStore(configuration, authOptions.AspNetIdentity);
+        // Validate() HostWiringComplete=true zorunlu; IdentityStore ile A/B path.
+        services.AddZestIdentityStore(
+            configuration,
+            authOptions.AspNetIdentity,
+            authOptions.IdentityStore);
 
+        if (authOptions.IdentityStore == ZestIdentityStoreKind.Mongo)
+        {
+            // Path B — document store + cookie (SignInManager yok).
+            services.AddAuthentication(CookieScheme)
+                .AddCookie(CookieScheme, ConfigureAdminCookie);
+            AddCapabilityAuthorization(services, CookieScheme);
+            return services;
+        }
+
+        // Path A — EF Identity + ApplicationScheme cookie.
         services.ConfigureApplicationCookie(ConfigureAdminCookie);
-
         AddCapabilityAuthorization(services, IdentityConstants.ApplicationScheme);
         return services;
     }
@@ -234,7 +246,15 @@ public static class ZestAdminAuthExtensions
 
         if (mode == ZestAuthMode.AspNetIdentity)
         {
-            await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme)
+            var identityStore = httpContext.RequestServices.GetService<IOptions<ZestAuthOptions>>()
+                ?.Value.IdentityStore ?? ZestIdentityStoreKind.Relational;
+            if (identityStore == ZestIdentityStoreKind.Mongo)
+            {
+                await httpContext.SignOutAsync(CookieScheme).ConfigureAwait(false);
+                return;
+            }
+
+            await httpContext.SignOutAsync(IdentityConstants.ApplicationScheme)
                 .ConfigureAwait(false);
             return;
         }

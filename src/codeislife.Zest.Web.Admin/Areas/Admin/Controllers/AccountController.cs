@@ -68,7 +68,9 @@ public sealed class AccountController(
             return View();
         }
 
-        if (_auth.Mode == ZestAuthMode.AspNetIdentity)
+        // Path A (Relational): SignInManager. Path B (Mongo): IZestAdminUserStore + cookie.
+        if (_auth.Mode == ZestAuthMode.AspNetIdentity
+            && _auth.IdentityStore == ZestIdentityStoreKind.Relational)
         {
             var identitySignIn = HttpContext.RequestServices
                 .GetService<SignInManager<ZestIdentityUser>>();
@@ -105,7 +107,8 @@ public sealed class AccountController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        if (_auth.Mode == ZestAuthMode.AspNetIdentity)
+        if (_auth.Mode == ZestAuthMode.AspNetIdentity
+            && _auth.IdentityStore == ZestIdentityStoreKind.Relational)
         {
             var identitySignIn = HttpContext.RequestServices
                 .GetService<SignInManager<ZestIdentityUser>>();

@@ -1,0 +1,69 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsInstallationViewModel
+@{
+    ViewData["Title"] = "Kurulum";
+    ViewData["Nav"] = "settings-installation";
+}
+
+<section class="zest-forms zest-settings-installation">
+    <p class="zest-lead">
+        Installation wizard iskeleti — Persistence + IdentityStore seçici (salt okuma).
+        Yazma / adım adım kurulum sonra; bugün appsettings teşhisi.
+    </p>
+    <p class="zest-meta"><a href="/admin/settings">← Ayarlar</a> · <a href="/admin/settings/auth">Auth</a></p>
+
+    <p class="zest-flash zest-flash-warn" role="status">
+        Durum: <code>@Model.WizardStatus</code> — @Model.Note
+    </p>
+
+    <h2 class="zest-forms-section-title">Seçiciler (aktif config)</h2>
+    <div class="zest-forms-grid">
+        <label class="zest-field">
+            <span>Zest:Persistence:Provider</span>
+            <input type="text" readonly value="@Model.PersistenceProvider" />
+        </label>
+        <label class="zest-field">
+            <span>Zest:Auth:Mode</span>
+            <input type="text" readonly value="@Model.AuthMode" />
+        </label>
+        <label class="zest-field">
+            <span>Zest:Auth:IdentityStore</span>
+            <input type="text" readonly value="@Model.IdentityStore" />
+        </label>
+    </div>
+
+    <h2 class="zest-forms-section-title">IdentityStore seçenekleri</h2>
+    <ul class="zest-meta">
+        @foreach (var choice in Model.IdentityStoreChoices)
+        {
+            <li>
+                <code>@choice</code>
+                @if (string.Equals(choice, Model.IdentityStore, StringComparison.OrdinalIgnoreCase))
+                {
+                    <span> ← aktif</span>
+                }
+            </li>
+        }
+    </ul>
+    <p class="zest-meta">
+        <strong>Relational</strong> — CMS Mongo/Postgres/Sqlite + Identity EF Sqlite/Postgres (Path A).<br />
+        <strong>Mongo</strong> — custom <code>IZestAdminUserStore</code> document (Path B; AspNetIdentity Mode + cookie).
+    </p>
+
+    <h2 class="zest-forms-section-title">Persistence Provider seçenekleri</h2>
+    <ul class="zest-meta">
+        @foreach (var choice in Model.PersistenceProviderChoices)
+        {
+            <li>
+                <code>@choice</code>
+                @if (string.Equals(choice, Model.PersistenceProvider, StringComparison.OrdinalIgnoreCase))
+                {
+                    <span> ← aktif</span>
+                }
+            </li>
+        }
+    </ul>
+
+    <p class="zest-meta">
+        API: <code>GET /admin/api/settings/installation</code>
+    </p>
+</section>

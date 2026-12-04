@@ -2,6 +2,7 @@ using System.Security.Claims;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
+using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
@@ -253,6 +254,27 @@ public sealed class SettingsController(
         return View(BuildAuthViewModel());
     }
 
+    /// <summary>Installation wizard stub — Persistence + IdentityStore seçici (salt okuma).</summary>
+    [HttpGet("installation")]
+    public IActionResult Installation(
+        [FromServices] IOptions<ZestPersistenceOptions> persistenceOptions)
+    {
+        ViewData["Title"] = "Kurulum";
+        ViewData["Nav"] = "settings-installation";
+        var auth = authOptions.Value;
+        var persistence = persistenceOptions.Value;
+        return View(new SettingsInstallationViewModel
+        {
+            WizardStatus = "stub",
+            PersistenceProvider = persistence.Provider.ToString(),
+            AuthMode = auth.Mode.ToString(),
+            IdentityStore = auth.IdentityStore.ToString(),
+            IdentityStoreChoices = ["Relational", "Mongo"],
+            PersistenceProviderChoices = ["Sqlite", "PostgreSql", "MongoDb"],
+            Note = "Installation wizard daha sonra bu seçimleri yazacak. Bugün appsettings / teşhis iskeleti."
+        });
+    }
+
     [HttpPost("auth/probe")]
     [ValidateAntiForgeryToken]
     public IActionResult AuthProbe(string? claimType, string? claimValue)
@@ -296,6 +318,7 @@ public sealed class SettingsController(
         return new SettingsAuthViewModel
         {
             Mode = auth.Mode,
+            IdentityStore = auth.IdentityStore,
             UsersWritable = auth.Mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity,
             UsersWritePolicy = auth.Mode switch
             {
@@ -303,8 +326,10 @@ public sealed class SettingsController(
                     "CookieStub: /admin/settings/users yazılabilir (store CRUD).",
                 ZestAuthMode.OpenIdConnect =>
                     "OpenIdConnect: Users yazma kapalı — IdP birincil; Admin liste teşhis stub.",
+                ZestAuthMode.AspNetIdentity when auth.IdentityStore == ZestIdentityStoreKind.Mongo =>
+                    "AspNetIdentity + IdentityStore=Mongo: Users yazılabilir (Mongo document store).",
                 ZestAuthMode.AspNetIdentity =>
-                    "AspNetIdentity: Users yazılabilir (UserManager + EF; HostWiringComplete).",
+                    "AspNetIdentity + IdentityStore=Relational: Users yazılabilir (UserManager + EF).",
                 _ => "Bilinmeyen mod."
             },
             Authority = oidc.Authority,
@@ -611,10 +636,23 @@ public sealed class SettingsSiteViewModel
     public required string FloatingMailtoAria { get; init; }
 }
 
+/// <summary>Ayarlar → Installation wizard stub view modeli.</summary>
+public sealed class SettingsInstallationViewModel
+{
+    public required string WizardStatus { get; init; }
+    public required string PersistenceProvider { get; init; }
+    public required string AuthMode { get; init; }
+    public required string IdentityStore { get; init; }
+    public required IReadOnlyList<string> IdentityStoreChoices { get; init; }
+    public required IReadOnlyList<string> PersistenceProviderChoices { get; init; }
+    public required string Note { get; init; }
+}
+
 /// <summary>Ayarlar → Auth / OIDC teşhis view modeli.</summary>
 public sealed class SettingsAuthViewModel
 {
     public required ZestAuthMode Mode { get; init; }
+    public required ZestIdentityStoreKind IdentityStore { get; init; }
     public required bool UsersWritable { get; init; }
     public required string UsersWritePolicy { get; init; }
     public required string Authority { get; init; }
