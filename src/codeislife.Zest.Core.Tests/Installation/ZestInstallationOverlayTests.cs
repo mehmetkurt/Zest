@@ -1,0 +1,196 @@
+using codeislife.Zest.Core.Installation;
+using codeislife.Zest.Core.Persistence;
+using codeislife.Zest.Infrastructure.Installation;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Xunit;
+
+namespace codeislife.Zest.Core.Tests.Installation;
+
+public sealed class ZestInstallationOverlayTests
+{
+    [Fact]
+    public void Paths_resolve_overlay_and_marker_under_data_dir()
+    {
+        using var dir = new TempDir();
+        var options = new ZestInstallationOptions
+        {
+            DataDir = "data",
+            StatePath = "zest-installation.json",
+            OverlayFileName = "appsettings.Installation.json"
+        };
+
+        var marker = ZestInstallationPaths.ResolveMarkerPath(options, dir.Path);
+        var overlay = ZestInstallationPaths.ResolveOverlayPath(options, dir.Path);
+
+        Assert.Equal(Path.GetFullPath(Path.Combine(dir.Path, "data", "zest-installation.json")), marker);
+        Assert.Equal(
+            Path.GetFullPath(Path.Combine(dir.Path, "data", "appsettings.Installation.json")),
+            overlay);
+    }
+
+    [Fact]
+    public async Task Writer_creates_overlay_and_pending_restart_marker()
+    {
+        using var dir = new TempDir();
+        var markerPath = Path.Combine(dir.Path, "zest-installation.json");
+        var overlayPath = Path.Combine(dir.Path, "appsettings.Installation.json");
+        var state = new FileZestInstallationState(markerPath);
+        var writer = new FileZestInstallationConfigWriter(state, overlayPath);
+
+        var marker = await writer.WritePendingRestartAsync(new ZestInstallationWriteRequest
+        {
+            PersistenceProvider = "PostgreSql",
+            ConnectionString = "Host=localhost;Database=zest;Username=zest;Password=zest",
+            AuthMode = "AspNetIdentity",
+            IdentityStore = "Relational",
+            IdentityConnectionString = "Host=localhost;Database=zest_id;Username=zest;Password=zest"
+        });
+
+        Assert.Equal(ZestInstallationStatuses.PendingRestart, marker.Status);
+        Assert.Equal(ZestInstallationSource.Wizard, marker.Source);
+        Assert.False(marker.IsCompleted);
+        Assert.True(File.Exists(overlayPath));
+
+        var config = new ConfigurationBuilder()
+            .AddJsonFile(overlayPath, optional: false)
+            .Build();
+        Assert.Equal("PostgreSql", config["Zest:Persistence:Provider"]);
+        Assert.Equal(
+            "Host=localhost;Database=zest;Username=zest;Password=zest",
+            config["ConnectionStrings:Zest"]);
+        Assert.Equal("AspNetIdentity", config["Zest:Auth:Mode"]);
+        Assert.Equal("Relational", config["Zest:Auth:IdentityStore"]);
+        Assert.False(string.IsNullOrWhiteSpace(config["ConnectionStrings:ZestIdentity"]));
+    }
+
+    [Fact]
+    public async Task Writer_rejects_postgres_without_connection_string()
+    {
+        using var dir = new TempDir();
+        var state = new FileZestInstallationState(Path.Combine(dir.Path, "m.json"));
+        var writer = new FileZestInstallationConfigWriter(state, Path.Combine(dir.Path, "o.json"));
+
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            writer.WritePendingRestartAsync(new ZestInstallationWriteRequest
+            {
+                PersistenceProvider = "MongoDb",
+                AuthMode = "CookieStub"
+            }));
+        Assert.Contains("ConnectionString", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AddJsonFile_overlay_optional_loads_when_present()
+    {
+        using var dir = new TempDir();
+        var dataDir = Path.Combine(dir.Path, "zest-data");
+        Directory.CreateDirectory(dataDir);
+        var overlay = Path.Combine(dataDir, "appsettings.Installation.json");
+        File.WriteAllText(overlay, """
+            {
+              "Zest": {
+                "Persistence": { "Provider": "Sqlite", "ConnectionStringName": "Zest" }
+              },
+              "ConnectionStrings": { "Zest": "Data Source=from-overlay.db" }
+            }
+            """);
+
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Zest:Persistence:Provider"] = "PostgreSql"
+            })
+            .AddZestInstallationOverlay(dir.Path, dataDir: dataDir)
+            .Build();
+
+        Assert.Equal("Sqlite", config["Zest:Persistence:Provider"]);
+        Assert.Equal("Data Source=from-overlay.db", config["ConnectionStrings:Zest"]);
+    }
+
+    [Fact]
+    public async Task Restart_completer_promotes_pending_restart_to_completed()
+    {
+        using var dir = new TempDir();
+        var markerPath = Path.Combine(dir.Path, "zest-installation.json");
+        var state = new FileZestInstallationState(markerPath);
+        await state.WriteAsync(new ZestInstallationMarker
+        {
+            Status = ZestInstallationStatuses.PendingRestart,
+            Source = ZestInstallationSource.Wizard,
+            PersistenceProvider = "Sqlite"
+        });
+
+        var services = new ServiceCollection();
+        services.AddSingleton<IZestInstallationState>(state);
+        services.Configure<ZestPersistenceOptions>(o =>
+        {
+            o.Provider = ZestPersistenceProvider.Sqlite;
+            o.ConnectionStringName = "Zest";
+        });
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Zest"] = "Data Source=:memory:"
+            })
+            .Build());
+        services.AddLogging();
+        services.AddSingleton<ZestInstallationRestartCompleter>();
+
+        await using var provider = services.BuildServiceProvider();
+        var completer = provider.GetRequiredService<ZestInstallationRestartCompleter>();
+        await completer.StartAsync(CancellationToken.None);
+
+        var marker = await state.ReadAsync();
+        Assert.NotNull(marker);
+        Assert.Equal(ZestInstallationStatuses.Completed, marker.Status);
+        Assert.True(marker.IsCompleted);
+        Assert.Equal(ZestInstallationSource.Wizard, marker.Source);
+    }
+
+    [Fact]
+    public void Dual_host_share_data_dir_and_overlay_name()
+    {
+        var admin = LoadHostJson("Web.Admin");
+        var pub = LoadHostJson("Web.Public");
+        Assert.Equal(admin["Zest:Installation:DataDir"], pub["Zest:Installation:DataDir"]);
+        Assert.Equal(
+            admin["Zest:Installation:OverlayFileName"],
+            pub["Zest:Installation:OverlayFileName"]);
+        Assert.Equal("appsettings.Installation.json", admin["Zest:Installation:OverlayFileName"]);
+    }
+
+    private static IConfiguration LoadHostJson(string hostFolder)
+    {
+        var path = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "..", "..", "..", "..",
+            $"codeislife.Zest.{hostFolder}",
+            "appsettings.json"));
+        Assert.True(File.Exists(path), $"Missing host appsettings: {path}");
+        return new ConfigurationBuilder().AddJsonFile(path).Build();
+    }
+
+    private sealed class TempDir : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(),
+            "zest-overlay-" + Guid.NewGuid().ToString("N"));
+
+        public TempDir() => Directory.CreateDirectory(Path);
+
+        public void Dispose()
+        {
+            try
+            {
+                if (Directory.Exists(Path))
+                    Directory.Delete(Path, recursive: true);
+            }
+            catch
+            {
+                // best-effort
+            }
+        }
+    }
+}

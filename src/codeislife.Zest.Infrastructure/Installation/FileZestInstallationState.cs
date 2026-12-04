@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
-/// Disk tabanlı <see cref="IZestInstallationState"/> — ContentRoot + <c>Zest:Installation:StatePath</c>.
+/// Disk tabanlı <see cref="IZestInstallationState"/> — DataDir + <c>StatePath</c> (D6).
 /// </summary>
 public sealed class FileZestInstallationState : IZestInstallationState
 {
@@ -30,14 +30,9 @@ public sealed class FileZestInstallationState : IZestInstallationState
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(environment);
-
-        var configured = string.IsNullOrWhiteSpace(options.Value.StatePath)
-            ? "zest-installation.json"
-            : options.Value.StatePath.Trim();
-
-        _resolvedPath = Path.IsPathRooted(configured)
-            ? Path.GetFullPath(configured)
-            : Path.GetFullPath(Path.Combine(environment.ContentRootPath, configured));
+        _resolvedPath = ZestInstallationPaths.ResolveMarkerPath(
+            options.Value,
+            environment.ContentRootPath);
     }
 
     /// <summary>Test ctor — sabit path.</summary>

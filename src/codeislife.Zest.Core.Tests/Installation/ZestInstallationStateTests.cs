@@ -45,6 +45,8 @@ public sealed class ZestInstallationStateTests
 
         Assert.Equal(ZestInstallationMode.Interactive, options.Mode);
         Assert.Equal("zest-installation.json", options.StatePath);
+        Assert.Equal(ZestInstallationOptions.DefaultDataDir, options.DataDir);
+        Assert.Equal(ZestInstallationOptions.DefaultOverlayFileName, options.OverlayFileName);
         Assert.False(options.AllowReconfigure);
         Assert.True(string.IsNullOrEmpty(options.SetupSecret));
     }
@@ -106,12 +108,14 @@ public sealed class ZestInstallationStateTests
     }
 
     [Fact]
-    public async Task AddZestInstallation_resolves_state_against_content_root()
+    public async Task AddZestInstallation_resolves_state_against_data_dir()
     {
         using var dir = new TempDir();
+        var dataDir = Path.Combine(dir.Path, "shared-data");
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
+                ["Zest:Installation:DataDir"] = dataDir,
                 ["Zest:Installation:StatePath"] = "zest-installation.json"
             })
             .Build();
@@ -123,7 +127,7 @@ public sealed class ZestInstallationStateTests
         using var provider = services.BuildServiceProvider();
         var state = provider.GetRequiredService<IZestInstallationState>();
         Assert.Equal(
-            Path.GetFullPath(Path.Combine(dir.Path, "zest-installation.json")),
+            Path.GetFullPath(Path.Combine(dataDir, "zest-installation.json")),
             state.ResolvedPath);
 
         await state.WriteAsync(new ZestInstallationMarker

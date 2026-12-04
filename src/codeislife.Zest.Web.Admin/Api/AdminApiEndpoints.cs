@@ -852,6 +852,7 @@ public static class AdminApiEndpoints
             IOptions<ZestPersistenceOptions> persistenceOptions,
             IOptions<ZestInstallationOptions> installationOptions,
             IZestInstallationState installationState,
+            IZestInstallationConfigWriter installationWriter,
             CancellationToken cancellationToken) =>
         {
             var auth = authOptions.Value;
@@ -859,15 +860,25 @@ public static class AdminApiEndpoints
             var install = installationOptions.Value;
             var marker = await installationState.ReadAsync(cancellationToken).ConfigureAwait(false);
             var installed = marker?.IsCompleted == true;
+            var pendingRestart = string.Equals(
+                marker?.Status,
+                ZestInstallationStatuses.PendingRestart,
+                StringComparison.OrdinalIgnoreCase);
             return Results.Json(new
             {
-                wizardStatus = "stub",
-                note = "Installation sözleşme + marker teşhisi (salt okuma). Wizard yazma / gate / restart sonraki faz.",
+                wizardStatus = pendingRestart ? "pending-restart" : (installed ? "completed" : "stub"),
+                note = pendingRestart
+                    ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok). Restart sonrası marker completed."
+                    : "Installation overlay POST desteklenir; full wizard UI / gate sonraki faz.",
                 mode = install.Mode.ToString(),
                 installed,
+                pendingRestart,
+                restartRequired = pendingRestart,
                 source = marker?.Source,
                 allowReconfigure = install.AllowReconfigure,
                 statePath = installationState.ResolvedPath,
+                overlayPath = installationWriter.OverlayPath,
+                dataDir = install.DataDir,
                 hasSetupSecret = !string.IsNullOrWhiteSpace(install.SetupSecret),
                 persistenceProvider = persistence.Provider.ToString(),
                 authMode = auth.Mode.ToString(),
@@ -889,6 +900,69 @@ public static class AdminApiEndpoints
                     }
             });
         });
+
+        // SetupSecret ile anonim yazma: grup auth’undan ayrı; içeride zest.settings VEYA secret.
+        api.MapPost("/settings/installation", async (
+            HttpRequest http,
+            ZestInstallationWriteRequest? body,
+            IOptions<ZestInstallationOptions> installationOptions,
+            IZestInstallationState installationState,
+            IZestInstallationConfigWriter writer,
+            CancellationToken cancellationToken) =>
+        {
+            var install = installationOptions.Value;
+            var hasSettings = http.HttpContext.User.CanManageSettings();
+            var headerSecret = http.Headers["X-Zest-Setup-Secret"].FirstOrDefault();
+            var secretOk = !string.IsNullOrWhiteSpace(install.SetupSecret)
+                && !string.IsNullOrWhiteSpace(headerSecret)
+                && string.Equals(headerSecret, install.SetupSecret, StringComparison.Ordinal);
+
+            if (!hasSettings && !secretOk)
+            {
+                return Results.Json(
+                    new { error = "zest.settings yetkisi veya X-Zest-Setup-Secret gerekli." },
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            if (body is null)
+                return Results.BadRequest(new { error = "İstek gövdesi gerekli." });
+
+            var existing = await installationState.ReadAsync(cancellationToken).ConfigureAwait(false);
+            if (existing?.IsCompleted == true && !install.AllowReconfigure)
+            {
+                return Results.Conflict(new
+                {
+                    error = "Kurulum tamamlanmış; AllowReconfigure=false. Yeniden yapılandırma kapalı."
+                });
+            }
+
+            try
+            {
+                var marker = await writer.WritePendingRestartAsync(body, cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Json(new
+                {
+                    ok = true,
+                    restartRequired = true,
+                    note = "appsettings.Installation.json yazıldı. Process’i yeniden başlatın (self-restart yok).",
+                    overlayPath = writer.OverlayPath,
+                    statePath = installationState.ResolvedPath,
+                    marker = new
+                    {
+                        version = marker.Version,
+                        status = marker.Status,
+                        persistenceProvider = marker.PersistenceProvider,
+                        identityStore = marker.IdentityStore,
+                        authMode = marker.AuthMode,
+                        source = marker.Source
+                    }
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        }).AllowAnonymous();
 
         settings.MapPost("/auth/probe", (
             AuthClaimProbeRequest? request,
