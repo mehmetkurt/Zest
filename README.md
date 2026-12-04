@@ -66,7 +66,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | Pluggable (`Zest:Persistence:Provider` = `Sqlite` \| `PostgreSql` \| `MongoDb`; `IZestPersistenceRegistrar`); **Sqlite + PostgreSQL wired** (EF `Migrate` + seed; ayrı migration set’leri); Mongo iskelet (fail-fast); Pages/Media/Forms/CT/Catalog/Panes/ActiveThemes/SiteSettings/FormsNotify/Ledger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
-| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** `AddIdentity`+EF + password/lockout/seed hygiene + Users disable/reset; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
+| **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** `AddIdentity`+EF (**Sqlite veya PostgreSQL**; `Provider` / `Zest:Persistence` miras) + password/lockout/seed hygiene + Users disable/reset; Mongo Identity OUT; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | Culture + association + **Admin siteler** (`/admin/settings/sites`); UI ≠ content; hostname→site stub (`default`/`demo`); Orchard Shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
@@ -203,6 +203,8 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 | `Zest:PreviewToken:SigningKey` | Admin | **Prod’da değiştir**; varsayılan non-Development’da startup uyarısı |
 | `Zest:PreviewToken:LifetimeMinutes` | Admin | Varsayılan 30 |
 | `Zest:Auth:Mode` | Admin | `CookieStub` (dev) → `OpenIdConnect` / `AspNetIdentity` |
+| `Zest:Auth:AspNetIdentity:Provider` | Admin | Opsiyonel `Sqlite`/`PostgreSql`; boşsa `Zest:Persistence:Provider` |
+| `ConnectionStrings:ZestIdentity` | Admin | Identity EF (Sqlite dosya veya Postgres CS) |
 | `Zest:Recipes:RootPath` / `ApplyOnStartup` | Admin + Public | Disk recipe; **ApplyOnStartup boş** (kör auto-apply yok) |
 
 Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog + referanslar/icerik stub’ları) · `usta-baseline` müşteri örneği (zorunlu değil).
@@ -220,7 +222,7 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog +
 - Kullanıcı yönetimi: `/admin/settings/users` + `/admin/api/users` — CookieStub/Identity CRUD + disable (`POST .../enabled`) + şifre reset (Update); OIDC’de IdP birincil (yazma kapalı)
 - `GET /admin/api/me` — `authMode` + capability bayrakları + site/culture
 - **OpenID Connect bağlama:** `Mode=OpenIdConnect` + `OpenIdConnect:Authority` + `ClientId` (+ opsiyonel `ClientSecret`); login GET → OIDC challenge; `ClaimMappings` ile role/group → `zest_*` permission; IdP zaten `zest_permission` basıyorsa passthrough
-- **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` → `AddZestAspNetIdentityStore`; password min 8+karmaşıklık · lockout 5×/15dk · seed `Admin123!`/`Editor123!` (non-Dev uyarı + `Seed*Password`) · `UseMigrations` (yoksa EnsureCreated uyarısı); Users Aç/Kapat; CookieStub varsayılan
+- **ASP.NET Identity host:** `Mode=AspNetIdentity` + `HostWiringComplete=true` → `AddZestAspNetIdentityStore` (EF **Sqlite** veya **PostgreSQL**; `Provider` / `Zest:Persistence` miras; Mongo OUT); password min 8+karmaşıklık · lockout 5×/15dk · seed `Admin123!`/`Editor123!` (non-Dev uyarı + `Seed*Password`) · `UseMigrations` (yoksa EnsureCreated uyarısı); Users Aç/Kapat; CookieStub varsayılan
 - **OUT:** canlı IdP zorunluluğu (CookieStub), MFA marketplace, Staff≠Audience full product, deploy/staging
 
 ### Site + culture context (iskelet)
@@ -243,15 +245,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Phase 9 madde 3: EF PostgreSQL first-class
-- [x] **Context `docs/zest-phase-9.md`** — madde 3
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Sqlite+Postgres persistence
+- [x] **README durum tablosu** — Phase 9 madde 4: Identity PostgreSQL
+- [x] **Context `docs/zest-phase-9.md`** — madde 4
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Identity Sqlite/Postgres
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)
-- [x] **Breaking API / sözleşme** — additive Npgsql path; Sqlite varsayılan korunur
+- [x] **Breaking API / sözleşme** — additive Identity Provider; Sqlite varsayılan
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 9** — handoff `internal/phase-9-ef-postgres.md`
+- [x] **Context Phase 9** — handoff `internal/phase-9-identity-postgres.md`
 
 ## Notlar
 

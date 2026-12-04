@@ -1,7 +1,9 @@
 using codeislife.Zest.Core.Auth;
+using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Infrastructure.Auth;
 using codeislife.Zest.Infrastructure.Auth.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -163,5 +165,91 @@ public sealed class ZestAspNetIdentityHostTests
         using var provider = services.BuildServiceProvider();
         Assert.IsType<StubZestAdminUserStore>(provider.GetRequiredService<IZestAdminUserStore>());
         Assert.Null(provider.GetService<UserManager<ZestIdentityUser>>());
+    }
+
+    [Fact]
+    public void AddZestAspNetIdentityStore_postgresql_registers_npgsql()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:ZestIdentity"] =
+                    "Host=127.0.0.1;Database=zest_identity;Username=zest;Password=zest",
+                ["Zest:Auth:AspNetIdentity:Provider"] = "PostgreSql"
+            })
+            .Build();
+
+        var identityOptions = new ZestAspNetIdentityOptions
+        {
+            HostWiringComplete = true,
+            Provider = ZestPersistenceProvider.PostgreSql,
+            ConnectionStringName = "ZestIdentity"
+        };
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(config);
+        services.AddZestAspNetIdentityStore(config, identityOptions);
+        services.AddAuthentication().AddCookie();
+        services.AddHttpContextAccessor();
+
+        using var sp = services.BuildServiceProvider();
+        using var scope = sp.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ZestIdentityDbContext>();
+        Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", db.Database.ProviderName);
+    }
+
+    [Fact]
+    public void ResolveProvider_inherits_zest_persistence_when_identity_provider_unset()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Zest:Persistence:Provider"] = "PostgreSql"
+            })
+            .Build();
+
+        var resolved = ZestIdentityServiceCollectionExtensions.ResolveProvider(
+            config,
+            new ZestAspNetIdentityOptions());
+        Assert.Equal(ZestPersistenceProvider.PostgreSql, resolved);
+    }
+
+    [Fact]
+    public void AddZestAspNetIdentityStore_mongodb_fail_fast()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:ZestIdentity"] = "mongodb://localhost/zest"
+            })
+            .Build();
+
+        var identityOptions = new ZestAspNetIdentityOptions
+        {
+            HostWiringComplete = true,
+            Provider = ZestPersistenceProvider.MongoDb
+        };
+
+        var services = new ServiceCollection();
+        var ex = Assert.Throws<NotSupportedException>(
+            () => services.AddZestAspNetIdentityStore(config, identityOptions));
+        Assert.Contains("MongoDb", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AddZestAspNetIdentityStore_postgres_missing_connection_string_fails()
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        var identityOptions = new ZestAspNetIdentityOptions
+        {
+            HostWiringComplete = true,
+            Provider = ZestPersistenceProvider.PostgreSql
+        };
+
+        var services = new ServiceCollection();
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => services.AddZestAspNetIdentityStore(config, identityOptions));
+        Assert.Contains("connection string", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 }

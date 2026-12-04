@@ -1,9 +1,12 @@
+using codeislife.Zest.Core.Persistence;
+
 namespace codeislife.Zest.Core.Auth;
 
 /// <summary>
 /// ASP.NET Identity host ayarları (<c>Zest:Auth:AspNetIdentity</c>).
 /// Mode <see cref="ZestAuthMode.AspNetIdentity"/> + <see cref="HostWiringComplete"/> = gerçek
-/// <c>AddIdentity</c> + EF SQLite store (<c>ZestIdentityDbContext</c>). CookieStub varsayılan kalır.
+/// <c>AddIdentity</c> + EF store (<c>ZestIdentityDbContext</c>; Sqlite veya PostgreSQL).
+/// CookieStub varsayılan kalır. Mongo Identity OUT (Phase 9 madde 7).
 /// </summary>
 public sealed class ZestAspNetIdentityOptions
 {
@@ -13,7 +16,16 @@ public sealed class ZestAspNetIdentityOptions
     /// <summary>E-posta onayı zorunlu mu (IdentityOptions.SignIn).</summary>
     public bool RequireConfirmedAccount { get; set; }
 
-    /// <summary>Identity kullanıcı tabloları için connection string adı (ayrı SQLite dosyası önerilir).</summary>
+    /// <summary>
+    /// Identity EF provider. Boşsa <c>Zest:Persistence:Provider</c> miras alınır; o da yoksa Sqlite.
+    /// Yalnız <see cref="ZestPersistenceProvider.Sqlite"/> ve <see cref="ZestPersistenceProvider.PostgreSql"/>.
+    /// </summary>
+    public ZestPersistenceProvider? Provider { get; set; }
+
+    /// <summary>
+    /// Identity connection string adı (varsayılan <c>ZestIdentity</c>).
+    /// Postgres’te ayrı DB veya aynı sunucu/farklı database önerilir; CMS <c>Zest</c> ile paylaşılabilir.
+    /// </summary>
     public string ConnectionStringName { get; set; } = "ZestIdentity";
 
     /// <summary>

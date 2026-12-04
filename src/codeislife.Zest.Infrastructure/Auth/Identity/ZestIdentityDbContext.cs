@@ -3,7 +3,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace codeislife.Zest.Infrastructure.Auth.Identity;
 
-/// <summary>Identity EF store — CMS <c>ZestDbContext</c>’ten ayrı SQLite (yarı-kimlik yok).</summary>
+/// <summary>
+/// Identity EF store — CMS <c>ZestDbContext</c>’ten ayrı bağlantı (Sqlite veya PostgreSQL).
+/// Yarı-kimlik yok; Mongo Identity OUT.
+/// </summary>
 public sealed class ZestIdentityDbContext(DbContextOptions<ZestIdentityDbContext> options)
     : IdentityDbContext<ZestIdentityUser>(options)
 {
