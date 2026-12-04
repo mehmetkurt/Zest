@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.Media;
@@ -125,6 +126,52 @@ public sealed class DiskBackupServiceTests
         Assert.Contains("bulunamadı", result.Error ?? string.Empty, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task Logical_provider_backup_writes_json_and_roundtrips()
+    {
+        using var roots = new TempRoots();
+        await using var harness = await DiskBackupHarness.CreateAsync(
+            roots,
+            backupProviderOverride: "PostgreSql");
+
+        var disk = Assert.IsType<DiskBackupService>(harness.Services.GetRequiredService<IBackupService>());
+        Assert.Equal(ZestPersistenceProvider.PostgreSql, disk.PersistenceProvider);
+
+        var pages = harness.Services.GetRequiredService<IDynamicPageRepository>();
+        var media = harness.Services.GetRequiredService<IMediaAssetRepository>();
+        var blobs = harness.Services.GetRequiredService<IBlobStorage>();
+
+        var page = DynamicPage.Create("Logical", "logical-page");
+        page.SaveDraft("Logical", "logical-page", BuildCanvas("text", "{\"body\":\"pg\"}"));
+        await pages.AddAsync(page);
+
+        var asset = MediaAsset.Create("pg.txt", "text/plain", 2, title: "PG");
+        await media.AddAsync(asset);
+        await using (var write = new MemoryStream("pg"u8.ToArray()))
+            await blobs.WriteAsync(asset.BlobPath, write);
+
+        var created = await disk.CreateBackupAsync();
+        Assert.True(created.Succeeded, created.Error);
+        var dbArtifact = created.Artifacts.Single(a => a.Kind == "database");
+        Assert.EndsWith("logical-export.json", dbArtifact.Location, StringComparison.Ordinal);
+        Assert.True(File.Exists(dbArtifact.Location));
+        Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(dbArtifact.Location)!, "provider.json")));
+
+        page.SaveDraft("MutatedLogical", "logical-page", BuildCanvas("text", "{\"body\":\"x\"}"));
+        await pages.UpdateAsync(page);
+        await media.DeleteAsync(asset.Id);
+        await blobs.DeleteAsync(asset.BlobPath);
+
+        var restored = await disk.RestoreAsync(created.Location!);
+        Assert.True(restored.Succeeded, restored.Error);
+
+        var pageAfter = await pages.GetByIdAsync(page.Id);
+        Assert.NotNull(pageAfter);
+        Assert.Equal("Logical", pageAfter!.Title);
+        Assert.NotNull(await media.GetByIdAsync(asset.Id));
+        Assert.True(await blobs.ExistsAsync(asset.BlobPath));
+    }
+
     private static PageCanvas BuildCanvas(string type, string config)
     {
         var canvas = new PageCanvas();
@@ -170,16 +217,23 @@ public sealed class DiskBackupServiceTests
     {
         public required ServiceProvider Services { get; init; }
 
-        public static async Task<DiskBackupHarness> CreateAsync(TempRoots roots)
+        public static async Task<DiskBackupHarness> CreateAsync(
+            TempRoots roots,
+            string? backupProviderOverride = null)
         {
             var connectionString = $"Data Source={roots.DbPath}";
+            var values = new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Zest"] = connectionString,
+                ["Zest:BlobStorage:RootPath"] = roots.BlobRoot,
+                ["Zest:Backup:RootPath"] = roots.BackupRoot,
+                ["Zest:Persistence:Provider"] = "Sqlite"
+            };
+            if (!string.IsNullOrWhiteSpace(backupProviderOverride))
+                values["Zest:Backup:Provider"] = backupProviderOverride;
+
             var config = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:Zest"] = connectionString,
-                    ["Zest:BlobStorage:RootPath"] = roots.BlobRoot,
-                    ["Zest:Backup:RootPath"] = roots.BackupRoot
-                })
+                .AddInMemoryCollection(values)
                 .Build();
 
             var services = new ServiceCollection();

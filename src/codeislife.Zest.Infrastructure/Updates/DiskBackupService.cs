@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Core.Updates;
+using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
 using codeislife.Zest.Domain.Forms;
@@ -8,18 +10,20 @@ using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Infrastructure.Media;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Persistence.Json;
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Infrastructure.Updates;
 
 /// <summary>
-/// Dosya tabanlı yedek — SQLite DB + disk blob + içerik export (yalnızca SQL yetmez).
-/// Restore gerçek dosya geri yükler. Kör auto-update yok.
+/// Dosya tabanlı yedek — provider-aware DB + disk blob + içerik export (yalnızca SQL yetmez).
+/// Sqlite: dosya <c>BackupDatabase</c>; Postgres/Mongo: logical JSON. Restore gerçek. Kör auto-update yok.
 /// </summary>
 public sealed class DiskBackupService : IBackupService
 {
+    public const string SqliteArtifactName = "zest.db";
+    public const string LogicalArtifactName = "logical-export.json";
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -29,12 +33,14 @@ public sealed class DiskBackupService : IBackupService
 
     private readonly string _backupRoot;
     private readonly string _blobRoot;
-    private readonly string _connectionString;
+    private readonly ZestPersistenceProvider _provider;
+    private readonly IZestDatabaseBackupStrategy _databaseStrategy;
     private readonly IDynamicPageRepository? _pages;
     private readonly IMediaAssetRepository? _media;
     private readonly IFormDefinitionRepository? _forms;
     private readonly IFormSubmissionRepository? _submissions;
     private readonly IContentTypeRepository? _contentTypes;
+    private string? _pendingContentExportPath;
 
     public DiskBackupService(
         IOptions<ZestBackupOptions> backupOptions,
@@ -59,16 +65,21 @@ public sealed class DiskBackupService : IBackupService
             : blobOptions.Value.RootPath.Trim();
         _blobRoot = Path.GetFullPath(blobConfigured);
 
-        _connectionString = ResolveConnectionString(backupOptions.Value, configuration);
+        var connectionString = ResolveConnectionString(backupOptions.Value, configuration);
+        _provider = ResolveProvider(backupOptions.Value, configuration);
         _pages = pages;
         _media = media;
         _forms = forms;
         _submissions = submissions;
         _contentTypes = contentTypes;
+        _databaseStrategy = CreateStrategy(_provider, connectionString);
     }
 
     /// <summary>Çözülmüş yedek kök dizini (test / teşhis).</summary>
     public string BackupRootPath => _backupRoot;
+
+    /// <summary>Aktif DB backup provider (test / teşhis).</summary>
+    public ZestPersistenceProvider PersistenceProvider => _provider;
 
     public async Task<BackupResult> CreateBackupAsync(CancellationToken cancellationToken = default)
     {
@@ -79,8 +90,8 @@ public sealed class DiskBackupService : IBackupService
         var databaseDir = Path.Combine(location, "database");
         var blobDir = Path.Combine(location, "blob");
         var contentDir = Path.Combine(location, "content");
-        var databasePath = Path.Combine(databaseDir, "zest.db");
         var contentPath = Path.Combine(contentDir, "content-export.json");
+        var databasePath = Path.Combine(databaseDir, _databaseStrategy.ArtifactFileName);
 
         try
         {
@@ -88,10 +99,15 @@ public sealed class DiskBackupService : IBackupService
             Directory.CreateDirectory(blobDir);
             Directory.CreateDirectory(contentDir);
 
-            await BackupDatabaseAsync(databasePath, cancellationToken).ConfigureAwait(false);
-            var blobBytes = await CopyDirectoryAsync(_blobRoot, blobDir, cancellationToken)
-                .ConfigureAwait(false);
+            // Content first — logical strategy copies it into database/.
             var contentBytes = await WriteContentExportAsync(contentPath, cancellationToken)
+                .ConfigureAwait(false);
+            _pendingContentExportPath = contentPath;
+
+            await _databaseStrategy.BackupAsync(databasePath, cancellationToken).ConfigureAwait(false);
+            _pendingContentExportPath = null;
+
+            var blobBytes = await CopyDirectoryAsync(_blobRoot, blobDir, cancellationToken)
                 .ConfigureAwait(false);
 
             var dbInfo = new FileInfo(databasePath);
@@ -102,12 +118,14 @@ public sealed class DiskBackupService : IBackupService
                 new("content", contentPath, contentBytes)
             };
 
-            await WriteManifestAsync(location, id, artifacts, cancellationToken).ConfigureAwait(false);
+            await WriteManifestAsync(location, id, _provider, artifacts, cancellationToken)
+                .ConfigureAwait(false);
 
             return new BackupResult(true, location, artifacts, null);
         }
         catch (Exception ex)
         {
+            _pendingContentExportPath = null;
             TryDeleteDirectory(location);
             return new BackupResult(false, location, [], $"Backup başarısız: {ex.Message}");
         }
@@ -124,11 +142,14 @@ public sealed class DiskBackupService : IBackupService
             return new BackupResult(false, root, [], $"Backup bulunamadı: {root}");
         }
 
-        var databasePath = Path.Combine(root, "database", "zest.db");
-        var blobDir = Path.Combine(root, "blob");
+        var sqlitePath = Path.Combine(root, "database", SqliteArtifactName);
+        var logicalPath = Path.Combine(root, "database", LogicalArtifactName);
         var contentPath = Path.Combine(root, "content", "content-export.json");
+        var blobDir = Path.Combine(root, "blob");
 
-        if (!File.Exists(databasePath) || !Directory.Exists(blobDir) || !File.Exists(contentPath))
+        var hasSqlite = File.Exists(sqlitePath);
+        var hasLogical = File.Exists(logicalPath);
+        if ((!hasSqlite && !hasLogical) || !Directory.Exists(blobDir) || !File.Exists(contentPath))
         {
             return new BackupResult(
                 false,
@@ -139,15 +160,26 @@ public sealed class DiskBackupService : IBackupService
 
         try
         {
-            await RestoreDatabaseAsync(databasePath, cancellationToken).ConfigureAwait(false);
+            if (hasSqlite && _provider == ZestPersistenceProvider.Sqlite)
+            {
+                await _databaseStrategy.RestoreAsync(sqlitePath, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                var importPath = hasLogical ? logicalPath : contentPath;
+                await _databaseStrategy.RestoreAsync(importPath, cancellationToken).ConfigureAwait(false);
+                await RestoreLogicalContentAsync(importPath, cancellationToken).ConfigureAwait(false);
+            }
+
             var blobBytes = await RestoreBlobDirectoryAsync(blobDir, cancellationToken)
                 .ConfigureAwait(false);
 
-            var dbInfo = new FileInfo(databasePath);
+            var dbPath = hasSqlite ? sqlitePath : logicalPath;
+            var dbInfo = new FileInfo(dbPath);
             var contentInfo = new FileInfo(contentPath);
             var artifacts = new BackupArtifact[]
             {
-                new("database", databasePath, dbInfo.Length),
+                new("database", dbPath, dbInfo.Length),
                 new("blob", blobDir, blobBytes),
                 new("content", contentPath, contentInfo.Length)
             };
@@ -160,44 +192,160 @@ public sealed class DiskBackupService : IBackupService
         }
     }
 
-    private async Task BackupDatabaseAsync(string destDbPath, CancellationToken cancellationToken)
-    {
-        await using var source = new SqliteConnection(_connectionString);
-        await source.OpenAsync(cancellationToken).ConfigureAwait(false);
-
-        // WAL checkpoint — tutarlı anlık görüntü
-        await using (var cmd = source.CreateCommand())
+    private IZestDatabaseBackupStrategy CreateStrategy(
+        ZestPersistenceProvider provider,
+        string connectionString) =>
+        provider switch
         {
-            cmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
-            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            ZestPersistenceProvider.Sqlite => new SqliteFileDatabaseBackupStrategy(connectionString),
+            ZestPersistenceProvider.PostgreSql or ZestPersistenceProvider.MongoDb =>
+                new LogicalJsonDatabaseBackupStrategy(
+                    provider,
+                    ct =>
+                    {
+                        if (string.IsNullOrWhiteSpace(_pendingContentExportPath))
+                            return Task.FromException<string>(
+                                new InvalidOperationException("Content export path not prepared."));
+                        return Task.FromResult(_pendingContentExportPath);
+                    }),
+            _ => throw new NotSupportedException($"Unknown backup provider '{provider}'.")
+        };
+
+    private async Task RestoreLogicalContentAsync(string exportPath, CancellationToken cancellationToken)
+    {
+        await using var stream = new FileStream(
+            exportPath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.Read,
+            bufferSize: 64 * 1024,
+            options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+        var export = await JsonSerializer.DeserializeAsync<ContentExportDto>(stream, JsonOptions, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Logical export JSON boş veya geçersiz.");
+
+        if (_media is not null)
+        {
+            foreach (var existing in await _media.ListAsync(cancellationToken).ConfigureAwait(false))
+                await _media.DeleteAsync(existing.Id, cancellationToken).ConfigureAwait(false);
+
+            foreach (var dto in export.Media)
+            {
+                var asset = MediaAsset.Rehydrate(
+                    dto.Id,
+                    dto.FileName,
+                    dto.ContentType,
+                    dto.SizeBytes,
+                    dto.BlobPath,
+                    dto.Title,
+                    dto.AltText,
+                    dto.CreatedAtUtc,
+                    dto.UpdatedAtUtc);
+                await _media.AddAsync(asset, cancellationToken).ConfigureAwait(false);
+            }
         }
 
-        await using var dest = new SqliteConnection(
-            new SqliteConnectionStringBuilder { DataSource = destDbPath }.ConnectionString);
-        await dest.OpenAsync(cancellationToken).ConfigureAwait(false);
-        source.BackupDatabase(dest);
-    }
-
-    private async Task RestoreDatabaseAsync(string sourceDbPath, CancellationToken cancellationToken)
-    {
-        // Açık havuz bağlantılarını kapat — restore sonrası bayat cache olmasın.
-        SqliteConnection.ClearAllPools();
-
-        await using var source = new SqliteConnection(
-            new SqliteConnectionStringBuilder { DataSource = sourceDbPath }.ConnectionString);
-        await source.OpenAsync(cancellationToken).ConfigureAwait(false);
-
-        await using var dest = new SqliteConnection(_connectionString);
-        await dest.OpenAsync(cancellationToken).ConfigureAwait(false);
-        source.BackupDatabase(dest);
-
-        await using (var cmd = dest.CreateCommand())
+        if (_forms is not null)
         {
-            cmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
-            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var existing in await _forms.ListAsync(cancellationToken).ConfigureAwait(false))
+            {
+                if (_submissions is not null)
+                    await _submissions.DeleteByFormIdAsync(existing.Id, cancellationToken).ConfigureAwait(false);
+                await _forms.DeleteAsync(existing.Id, cancellationToken).ConfigureAwait(false);
+            }
+
+            foreach (var dto in export.Forms)
+            {
+                var (fields, steps) = PersistenceJson.DeserializeFormSchema(dto.FieldsJson);
+                var form = FormDefinition.Rehydrate(
+                    dto.Id,
+                    dto.Name,
+                    dto.Slug,
+                    dto.Description,
+                    dto.IsPublished,
+                    dto.CreatedAtUtc,
+                    dto.UpdatedAtUtc,
+                    fields,
+                    steps);
+                await _forms.AddAsync(form, cancellationToken).ConfigureAwait(false);
+            }
+
+            if (_submissions is not null)
+            {
+                foreach (var dto in export.FormSubmissions)
+                {
+                    var submission = FormSubmission.Create(
+                        dto.FormId,
+                        dto.FormSlug,
+                        PersistenceJson.DeserializeValues(dto.ValuesJson),
+                        id: dto.Id,
+                        utcNow: dto.SubmittedAtUtc);
+                    await _submissions.AddAsync(submission, cancellationToken).ConfigureAwait(false);
+                }
+            }
         }
 
-        SqliteConnection.ClearAllPools();
+        if (_contentTypes is not null)
+        {
+            foreach (var existing in await _contentTypes.ListAsync(cancellationToken).ConfigureAwait(false))
+                await _contentTypes.DeleteAsync(existing.Id, cancellationToken).ConfigureAwait(false);
+
+            foreach (var dto in export.ContentTypes)
+            {
+                var type = ContentTypeDefinition.Rehydrate(
+                    dto.Id,
+                    dto.Alias,
+                    dto.Name,
+                    dto.Description,
+                    dto.UsesCanvas,
+                    dto.IsSystem,
+                    dto.CreatedAtUtc,
+                    dto.UpdatedAtUtc,
+                    PersistenceJson.DeserializeContentTypeCatalog(dto.CatalogJson));
+                await _contentTypes.AddAsync(type, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        if (_pages is not null)
+        {
+            foreach (var dto in export.Pages)
+            {
+                if (!Enum.TryParse<PagePublicationStatus>(dto.Status, ignoreCase: true, out var status))
+                    status = PagePublicationStatus.Draft;
+
+                var revisions = dto.Revisions.Select(r => new PageRevision
+                {
+                    Id = r.Id,
+                    PageId = dto.Id,
+                    Number = r.Number,
+                    Title = r.Title,
+                    Slug = r.Slug,
+                    Snapshot = PersistenceJson.DeserializeCanvas(r.SnapshotJson),
+                    CreatedAtUtc = r.CreatedAtUtc,
+                    Note = r.Note
+                }).ToList();
+
+                var page = DynamicPage.Rehydrate(
+                    id: dto.Id,
+                    title: dto.Title,
+                    slug: dto.Slug,
+                    status: status,
+                    draft: PersistenceJson.DeserializeCanvas(dto.DraftJson),
+                    live: dto.LiveJson is null ? null : PersistenceJson.DeserializeCanvas(dto.LiveJson),
+                    createdAtUtc: dto.CreatedAtUtc,
+                    updatedAtUtc: dto.UpdatedAtUtc,
+                    publishedAtUtc: dto.PublishedAtUtc,
+                    latestRevisionNumber: dto.LatestRevisionNumber,
+                    draftDirtySincePublish: false,
+                    revisions: revisions);
+
+                var existing = await _pages.GetByIdAsync(dto.Id, cancellationToken).ConfigureAwait(false);
+                if (existing is null)
+                    await _pages.AddAsync(page, cancellationToken).ConfigureAwait(false);
+                else
+                    await _pages.UpdateAsync(page, cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
     private async Task<long> RestoreBlobDirectoryAsync(string backupBlobDir, CancellationToken cancellationToken)
@@ -212,10 +360,6 @@ public sealed class DiskBackupService : IBackupService
                 else
                     File.Delete(entry);
             }
-        }
-        else
-        {
-            Directory.CreateDirectory(_blobRoot);
         }
 
         return await CopyDirectoryAsync(backupBlobDir, _blobRoot, cancellationToken)
@@ -284,12 +428,14 @@ public sealed class DiskBackupService : IBackupService
     private static async Task WriteManifestAsync(
         string location,
         string id,
+        ZestPersistenceProvider provider,
         IReadOnlyList<BackupArtifact> artifacts,
         CancellationToken cancellationToken)
     {
         var manifest = new
         {
             id,
+            provider = provider.ToString(),
             createdAtUtc = DateTimeOffset.UtcNow,
             artifacts = artifacts.Select(a => new { a.Kind, a.Location, a.SizeBytes })
         };
@@ -352,6 +498,18 @@ public sealed class DiskBackupService : IBackupService
         }
 
         return total;
+    }
+
+    private static ZestPersistenceProvider ResolveProvider(
+        ZestBackupOptions options,
+        IConfiguration? configuration)
+    {
+        if (options.Provider is { } explicitProvider)
+            return explicitProvider;
+
+        var persistence = configuration?.GetSection(ZestPersistenceOptions.SectionName)
+            .Get<ZestPersistenceOptions>();
+        return persistence?.Provider ?? ZestPersistenceProvider.Sqlite;
     }
 
     private static string ResolveConnectionString(ZestBackupOptions options, IConfiguration? configuration)
