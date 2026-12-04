@@ -53,6 +53,7 @@ public sealed class ZestInstallationRestartCompleter(
             IdentityStore = auth?.IdentityStore.ToString() ?? existing.IdentityStore,
             AuthMode = auth?.Mode.ToString() ?? existing.AuthMode,
             RecipeApplied = existing.RecipeApplied,
+            PendingRecipe = existing.PendingRecipe,
             Source = string.IsNullOrWhiteSpace(existing.Source)
                 ? ZestInstallationSource.Wizard
                 : existing.Source

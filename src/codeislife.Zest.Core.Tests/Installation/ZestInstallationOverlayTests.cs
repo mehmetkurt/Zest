@@ -66,6 +66,55 @@ public sealed class ZestInstallationOverlayTests
     }
 
     [Fact]
+    public async Task Writer_aspnetidentity_seed_and_pending_recipe()
+    {
+        using var dir = new TempDir();
+        var markerPath = Path.Combine(dir.Path, "zest-installation.json");
+        var overlayPath = Path.Combine(dir.Path, "appsettings.Installation.json");
+        var state = new FileZestInstallationState(markerPath);
+        var writer = new FileZestInstallationConfigWriter(state, overlayPath);
+
+        var marker = await writer.WritePendingRestartAsync(new ZestInstallationWriteRequest
+        {
+            PersistenceProvider = "Sqlite",
+            ConnectionString = "Data Source=wizard.db",
+            AuthMode = "AspNetIdentity",
+            IdentityStore = "Mongo",
+            SeedAdminPassword = "WizardPass9!",
+            ApplyRecipe = true,
+            RecipeName = "baseline"
+        });
+
+        Assert.Equal("baseline", marker.PendingRecipe);
+        Assert.Null(marker.RecipeApplied);
+
+        var config = new ConfigurationBuilder()
+            .AddJsonFile(overlayPath, optional: false)
+            .Build();
+        Assert.True(bool.Parse(config["Zest:Auth:AspNetIdentity:HostWiringComplete"]!));
+        Assert.Equal("WizardPass9!", config["Zest:Auth:AspNetIdentity:SeedAdminPassword"]);
+        Assert.DoesNotContain("WizardPass9!", await File.ReadAllTextAsync(markerPath));
+    }
+
+    [Fact]
+    public async Task Writer_recipe_unchecked_leaves_pending_null()
+    {
+        using var dir = new TempDir();
+        var state = new FileZestInstallationState(Path.Combine(dir.Path, "m.json"));
+        var writer = new FileZestInstallationConfigWriter(state, Path.Combine(dir.Path, "o.json"));
+
+        var marker = await writer.WritePendingRestartAsync(new ZestInstallationWriteRequest
+        {
+            PersistenceProvider = "Sqlite",
+            AuthMode = "CookieStub",
+            ApplyRecipe = false,
+            RecipeName = "baseline"
+        });
+
+        Assert.Null(marker.PendingRecipe);
+    }
+
+    [Fact]
     public async Task Writer_rejects_postgres_without_connection_string()
     {
         using var dir = new TempDir();

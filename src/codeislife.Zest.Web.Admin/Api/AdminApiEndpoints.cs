@@ -869,7 +869,9 @@ public static class AdminApiEndpoints
                 wizardStatus = pendingRestart ? "pending-restart" : (installed ? "completed" : "stub"),
                 note = pendingRestart
                     ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok). Restart sonrası marker completed."
-                    : "Installation overlay POST desteklenir; full wizard UI / gate sonraki faz.",
+                    : installed
+                        ? "Kurulum tamam — teşhis salt okuma. Wizard: /admin/setup."
+                        : "First-run wizard /admin/setup; overlay POST + probe hazır; recipe execute Faz 6.",
                 mode = install.Mode.ToString(),
                 installed,
                 pendingRestart,
@@ -885,6 +887,7 @@ public static class AdminApiEndpoints
                 identityStore = auth.IdentityStore.ToString(),
                 identityStoreChoices = new[] { "Relational", "Mongo" },
                 persistenceProviderChoices = new[] { "Sqlite", "PostgreSql", "MongoDb" },
+                wizardUrl = "/admin/setup",
                 marker = marker is null
                     ? null
                     : new
@@ -896,6 +899,7 @@ public static class AdminApiEndpoints
                         identityStore = marker.IdentityStore,
                         authMode = marker.AuthMode,
                         recipeApplied = marker.RecipeApplied,
+                        pendingRecipe = marker.PendingRecipe,
                         source = marker.Source
                     }
             });
@@ -954,6 +958,7 @@ public static class AdminApiEndpoints
                         persistenceProvider = marker.PersistenceProvider,
                         identityStore = marker.IdentityStore,
                         authMode = marker.AuthMode,
+                        pendingRecipe = marker.PendingRecipe,
                         source = marker.Source
                     }
                 });

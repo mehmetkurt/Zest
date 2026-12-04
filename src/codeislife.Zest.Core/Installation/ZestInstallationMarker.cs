@@ -27,8 +27,14 @@ public sealed class ZestInstallationMarker
     /// <summary>Kayıt anındaki Auth Mode adı.</summary>
     public string? AuthMode { get; set; }
 
-    /// <summary>Uygulanan recipe id (yoksa null / boş).</summary>
+    /// <summary>Uygulanan recipe id (yoksa null / boş). Execute = Faz 6.</summary>
     public string? RecipeApplied { get; set; }
+
+    /// <summary>
+    /// Wizard’da seçilen ama henüz çalıştırılmayan recipe id (Faz 5 UI → Faz 6 kanca).
+    /// Secret değildir.
+    /// </summary>
+    public string? PendingRecipe { get; set; }
 
     /// <summary>
     /// Kaynak: <see cref="ZestInstallationSource.Wizard"/> veya

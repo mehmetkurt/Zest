@@ -7,8 +7,9 @@ using Microsoft.Extensions.Options;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// First-run setup iskeleti (<c>/admin/setup</c>) — D1 anonim + opsiyonel SetupSecret; D5.
-/// Full wizard adımları Faz 5; burada gate + overlay yazma iskeleti.
+/// First-run wizard (<c>/admin/setup</c>) — D1 anonim + SetupSecret; D5.
+/// Adımlar: Provider → CS → Auth/IdentityStore → (ops.) admin şifre → Recipe.
+/// Recipe execute OUT (Faz 6); teşhis <c>/admin/settings/installation</c>.
 /// </summary>
 [Area("Admin")]
 [Route("admin/setup")]
@@ -20,10 +21,10 @@ public sealed class SetupController(
     IZestInstallationConfigWriter installationWriter,
     IZestInstallationConnectionProbe connectionProbe) : Controller
 {
-    /// <summary>Setup iskelet sayfası.</summary>
+    /// <summary>Wizard GET.</summary>
     [HttpGet("")]
     [HttpGet("index")]
-    public async Task<IActionResult> Index(string? setupSecret = null, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Index(string? setupSecret = null, int step = 1, CancellationToken cancellationToken = default)
     {
         var model = await BuildModelAsync(setupSecret, cancellationToken).ConfigureAwait(false);
         if (model.SecretRequired && !model.SecretAccepted)
@@ -32,10 +33,11 @@ public sealed class SetupController(
             return View(model);
         }
 
+        model.Step = ClampStep(step, model.AuthMode);
         return View(model);
     }
 
-    /// <summary>Overlay yazar → pending-restart (self-restart yok).</summary>
+    /// <summary>Wizard POST — next/back/probe/save.</summary>
     [HttpPost("")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(SetupFormModel form, CancellationToken cancellationToken)
@@ -49,12 +51,73 @@ public sealed class SetupController(
             return View(denied);
         }
 
+        var action = (form.WizardAction ?? "next").Trim().ToLowerInvariant();
+        if (action is "probe")
+            return await ProbeCoreAsync(form, cancellationToken).ConfigureAwait(false);
+
+        if (action is "back")
+        {
+            var back = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
+            back.Step = ZestInstallationWizardSteps.Previous(form.Step, form.AuthMode);
+            back.Message = null;
+            back.Error = null;
+            return View(back);
+        }
+
+        if (action is "next")
+        {
+            var next = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
+            if (!ValidateStep(form, out var stepError))
+            {
+                next.Error = stepError;
+                next.Step = ClampStep(form.Step, form.AuthMode);
+                return View(next);
+            }
+
+            next.Step = ZestInstallationWizardSteps.Next(form.Step, form.AuthMode);
+            next.Message = null;
+            next.Error = null;
+            return View(next);
+        }
+
+        // save
         if (await installationState.IsInstalledAsync(cancellationToken).ConfigureAwait(false)
             && !install.AllowReconfigure)
         {
             var done = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
             done.Error = "Kurulum tamamlanmış; AllowReconfigure=false.";
+            done.Step = ZestInstallationWizardSteps.Last;
             return View(done);
+        }
+
+        var providerCheck = new SetupFormModel
+        {
+            PersistenceProvider = form.PersistenceProvider,
+            ConnectionString = form.ConnectionString,
+            AuthMode = form.AuthMode,
+            Step = ZestInstallationWizardSteps.Provider
+        };
+        var connectionCheck = new SetupFormModel
+        {
+            PersistenceProvider = form.PersistenceProvider,
+            ConnectionString = form.ConnectionString,
+            AuthMode = form.AuthMode,
+            Step = ZestInstallationWizardSteps.Connection
+        };
+        if (!ValidateStep(providerCheck, out var providerError))
+        {
+            var invalid = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
+            invalid.Error = providerError;
+            invalid.Step = ZestInstallationWizardSteps.Provider;
+            return View(invalid);
+        }
+
+        if (!ValidateStep(connectionCheck, out var csError))
+        {
+            var invalid = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
+            invalid.Error = csError;
+            invalid.Step = ZestInstallationWizardSteps.Connection;
+            return View(invalid);
         }
 
         try
@@ -66,38 +129,46 @@ public sealed class SetupController(
                     ConnectionString = form.ConnectionString,
                     AuthMode = form.AuthMode,
                     IdentityStore = form.IdentityStore,
-                    IdentityConnectionString = form.IdentityConnectionString
+                    IdentityConnectionString = form.IdentityConnectionString,
+                    SeedAdminPassword = form.SeedAdminPassword,
+                    ApplyRecipe = form.ApplyRecipe,
+                    RecipeName = form.RecipeName
                 },
                 cancellationToken).ConfigureAwait(false);
 
-            var model = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
+            var model = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
             model.PendingRestart = true;
+            model.Installed = false;
             model.WizardStatus = ZestInstallationStatuses.PendingRestart;
             model.Source = marker.Source;
+            model.PendingRecipe = marker.PendingRecipe;
+            model.Step = ZestInstallationWizardSteps.Last;
+            model.Writable = false;
             model.Note = "Overlay yazıldı — Admin (ve Public) process’ini yeniden başlatın. Self-restart yok.";
-            model.Message = "Kurulum kaydedildi; restart gerekli.";
-            model.PersistenceProvider = marker.PersistenceProvider ?? form.PersistenceProvider ?? "";
-            model.AuthMode = marker.AuthMode ?? form.AuthMode ?? "";
-            model.IdentityStore = marker.IdentityStore ?? form.IdentityStore ?? "";
+            model.Message = marker.PendingRecipe is null
+                ? "Kurulum kaydedildi; restart gerekli. Recipe seçilmedi (Faz 6 execute OUT)."
+                : $"Kurulum kaydedildi; restart gerekli. Pending recipe: {marker.PendingRecipe} (execute Faz 6).";
             return View(model);
         }
         catch (InvalidOperationException ex)
         {
-            var model = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
+            var model = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
             model.Error = ex.Message;
-            model.PersistenceProvider = form.PersistenceProvider ?? model.PersistenceProvider;
-            model.ConnectionString = form.ConnectionString ?? "";
-            model.AuthMode = form.AuthMode ?? model.AuthMode;
-            model.IdentityStore = form.IdentityStore ?? model.IdentityStore;
-            model.IdentityConnectionString = form.IdentityConnectionString ?? "";
+            model.Step = ZestInstallationWizardSteps.Last;
             return View(model);
         }
     }
 
-    /// <summary>Provider/CS probe (Faz 4) — sonuç aynı setup sayfasında.</summary>
+    /// <summary>Provider/CS probe (Faz 4) — sonuç wizard adımında.</summary>
     [HttpPost("probe")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Probe(SetupFormModel form, CancellationToken cancellationToken)
+    public Task<IActionResult> Probe(SetupFormModel form, CancellationToken cancellationToken)
+    {
+        form.WizardAction = "probe";
+        return Index(form, cancellationToken);
+    }
+
+    private async Task<IActionResult> ProbeCoreAsync(SetupFormModel form, CancellationToken cancellationToken)
     {
         var install = installationOptions.Value;
         if (!string.IsNullOrWhiteSpace(install.SetupSecret) && !AcceptSecret(form.SetupSecret))
@@ -118,12 +189,10 @@ public sealed class SetupController(
             },
             cancellationToken).ConfigureAwait(false);
 
-        var model = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
-        model.PersistenceProvider = form.PersistenceProvider ?? model.PersistenceProvider;
-        model.ConnectionString = form.ConnectionString ?? "";
-        model.AuthMode = form.AuthMode ?? model.AuthMode;
-        model.IdentityStore = form.IdentityStore ?? model.IdentityStore;
-        model.IdentityConnectionString = form.IdentityConnectionString ?? "";
+        var model = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
+        model.Step = ClampStep(
+            form.Step <= 0 ? ZestInstallationWizardSteps.Connection : form.Step,
+            form.AuthMode);
         model.Probe = probe;
         model.Message = probe.Ok ? "Probe OK." : "Probe başarısız — ayrıntılara bakın.";
         if (!probe.Ok)
@@ -143,6 +212,7 @@ public sealed class SetupController(
             StringComparison.OrdinalIgnoreCase);
         var secretRequired = !string.IsNullOrWhiteSpace(install.SetupSecret);
         var secretAccepted = AcceptSecret(setupSecret);
+        var writable = (!installed && !pending) || install.AllowReconfigure;
 
         return new SetupViewModel
         {
@@ -153,6 +223,7 @@ public sealed class SetupController(
                 ? ZestInstallationStatuses.PendingRestart
                 : (installed ? ZestInstallationStatuses.Completed : "not-installed"),
             Source = marker?.Source,
+            PendingRecipe = marker?.PendingRecipe,
             SecretRequired = secretRequired,
             SecretAccepted = !secretRequired || secretAccepted,
             SetupSecret = setupSecret,
@@ -163,17 +234,85 @@ public sealed class SetupController(
             IdentityStore = "Relational",
             ConnectionString = "",
             IdentityConnectionString = "",
+            SeedAdminPassword = "",
+            ApplyRecipe = false,
+            RecipeName = "baseline",
             PersistenceProviderChoices = ["Sqlite", "PostgreSql", "MongoDb"],
             AuthModeChoices = ["CookieStub", "OpenIdConnect", "AspNetIdentity"],
             IdentityStoreChoices = ["Relational", "Mongo"],
+            RecipeChoices = ["baseline", "usta-baseline"],
             GateActive = ZestInstallationGateEvaluator.IsGateActive(
                 install.Mode,
                 ZestInstallationEnv.IsCompletedFromEnvironment(),
                 installed),
+            Writable = writable,
+            Step = ZestInstallationWizardSteps.First,
             Note = installed
-                ? "Kurulum tamam — /admin normal. Bu sayfa first-run iskeleti."
-                : "First-run gate: Persistence + Auth seçip kaydedin; ardından process restart."
+                ? "Kurulum tamam — salt okuma. Teşhis: /admin/settings/installation."
+                : pending
+                    ? "pending-restart — process’i yeniden başlatın; wizard yazma kapalı."
+                    : "First-run wizard: Provider → CS → Auth → (ops.) şifre → Recipe."
         };
+    }
+
+    private async Task<SetupViewModel> BuildModelFromFormAsync(SetupFormModel form, CancellationToken cancellationToken)
+    {
+        var model = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
+        model.PersistenceProvider = form.PersistenceProvider ?? model.PersistenceProvider;
+        model.ConnectionString = form.ConnectionString ?? "";
+        model.AuthMode = form.AuthMode ?? model.AuthMode;
+        model.IdentityStore = form.IdentityStore ?? model.IdentityStore;
+        model.IdentityConnectionString = form.IdentityConnectionString ?? "";
+        model.SeedAdminPassword = form.SeedAdminPassword ?? "";
+        model.ApplyRecipe = form.ApplyRecipe;
+        model.RecipeName = string.IsNullOrWhiteSpace(form.RecipeName) ? "baseline" : form.RecipeName.Trim();
+        model.Step = ClampStep(form.Step, model.AuthMode);
+        model.SetupSecret = form.SetupSecret;
+        return model;
+    }
+
+    private static bool ValidateStep(SetupFormModel form, out string? error)
+    {
+        error = null;
+        var step = form.Step <= 0 ? ZestInstallationWizardSteps.First : form.Step;
+        if (step == ZestInstallationWizardSteps.Provider
+            && string.IsNullOrWhiteSpace(form.PersistenceProvider))
+        {
+            error = "Persistence Provider seçin (Sqlite|PostgreSql|MongoDb).";
+            return false;
+        }
+
+        if (step == ZestInstallationWizardSteps.Connection)
+        {
+            var provider = form.PersistenceProvider?.Trim() ?? "";
+            if (!provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrWhiteSpace(form.ConnectionString))
+            {
+                error = $"{provider} için ConnectionString zorunlu.";
+                return false;
+            }
+        }
+
+        if (step == ZestInstallationWizardSteps.Auth
+            && string.IsNullOrWhiteSpace(form.AuthMode))
+        {
+            error = "Auth Mode seçin.";
+            return false;
+        }
+
+        return true;
+    }
+
+    private static int ClampStep(int step, string? authMode)
+    {
+        if (step < ZestInstallationWizardSteps.First)
+            return ZestInstallationWizardSteps.First;
+        if (step > ZestInstallationWizardSteps.Last)
+            return ZestInstallationWizardSteps.Last;
+        if (step == ZestInstallationWizardSteps.AdminPassword
+            && !ZestInstallationWizardSteps.IsAspNetIdentity(authMode))
+            return ZestInstallationWizardSteps.Recipe;
+        return step;
     }
 
     private bool AcceptSecret(string? provided)
@@ -187,7 +326,7 @@ public sealed class SetupController(
     }
 }
 
-/// <summary>Setup form POST modeli.</summary>
+/// <summary>Setup wizard form POST modeli.</summary>
 public sealed class SetupFormModel
 {
     public string? SetupSecret { get; set; }
@@ -196,9 +335,15 @@ public sealed class SetupFormModel
     public string? AuthMode { get; set; }
     public string? IdentityStore { get; set; }
     public string? IdentityConnectionString { get; set; }
+    public string? SeedAdminPassword { get; set; }
+    public bool ApplyRecipe { get; set; }
+    public string? RecipeName { get; set; }
+    public int Step { get; set; } = ZestInstallationWizardSteps.First;
+    /// <summary><c>next</c> · <c>back</c> · <c>probe</c> · <c>save</c></summary>
+    public string? WizardAction { get; set; }
 }
 
-/// <summary>Setup iskelet view modeli.</summary>
+/// <summary>Setup wizard view modeli.</summary>
 public sealed class SetupViewModel
 {
     public required string Mode { get; init; }
@@ -206,6 +351,7 @@ public sealed class SetupViewModel
     public required bool PendingRestart { get; set; }
     public required string WizardStatus { get; set; }
     public string? Source { get; set; }
+    public string? PendingRecipe { get; set; }
     public required bool SecretRequired { get; init; }
     public required bool SecretAccepted { get; init; }
     public string? SetupSecret { get; set; }
@@ -216,10 +362,16 @@ public sealed class SetupViewModel
     public required string IdentityStore { get; set; }
     public string ConnectionString { get; set; } = "";
     public string IdentityConnectionString { get; set; } = "";
+    public string SeedAdminPassword { get; set; } = "";
+    public bool ApplyRecipe { get; set; }
+    public string RecipeName { get; set; } = "baseline";
     public required IReadOnlyList<string> PersistenceProviderChoices { get; init; }
     public required IReadOnlyList<string> AuthModeChoices { get; init; }
     public required IReadOnlyList<string> IdentityStoreChoices { get; init; }
+    public required IReadOnlyList<string> RecipeChoices { get; init; }
     public required bool GateActive { get; init; }
+    public required bool Writable { get; set; }
+    public int Step { get; set; } = ZestInstallationWizardSteps.First;
     public required string Note { get; set; }
     public string? Message { get; set; }
     public string? Error { get; set; }

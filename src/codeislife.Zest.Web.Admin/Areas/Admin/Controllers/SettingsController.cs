@@ -292,7 +292,9 @@ public sealed class SettingsController(
             PersistenceProviderChoices = ["Sqlite", "PostgreSql", "MongoDb"],
             Note = pendingRestart
                 ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok)."
-                : "POST /admin/api/settings/installation overlay yazar; full wizard UI / gate sonraki faz."
+                : installed
+                    ? "Kurulum tamam — salt okuma teşhis. Yeniden yazma: AllowReconfigure veya /admin/setup."
+                    : "First-run wizard: /admin/setup · API POST /admin/api/settings/installation overlay yazar."
         });
     }
 

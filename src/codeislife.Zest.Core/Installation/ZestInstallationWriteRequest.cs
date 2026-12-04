@@ -26,4 +26,18 @@ public sealed class ZestInstallationWriteRequest
 
     /// <summary>Varsayılan <c>ZestIdentity</c>.</summary>
     public string? IdentityConnectionStringName { get; set; }
+
+    /// <summary>
+    /// Opsiyonel AspNetIdentity seed admin şifresi (overlay’e yazılır; marker’a yazılmaz).
+    /// </summary>
+    public string? SeedAdminPassword { get; set; }
+
+    /// <summary>
+    /// Wizard recipe checkbox — <c>true</c> ise <see cref="RecipeName"/> marker
+    /// <c>PendingRecipe</c> olur; execute Faz 6 (bu istekte çalıştırılmaz).
+    /// </summary>
+    public bool ApplyRecipe { get; set; }
+
+    /// <summary>Seçilen recipe id (ör. <c>baseline</c>). Varsayılan unchecked.</summary>
+    public string? RecipeName { get; set; }
 }
