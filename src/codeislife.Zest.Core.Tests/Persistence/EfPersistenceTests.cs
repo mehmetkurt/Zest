@@ -247,7 +247,7 @@ public sealed class EfPersistenceTests
             services.AddLogging();
             services.AddZestInfrastructureStubs(includeInMemoryLedger: false);
             services.AddDbContextFactory<ZestDbContext>(options =>
-                options.UseSqlite(keepAlive));
+                options.UseZestSqlite(keepAlive));
             services.AddSingleton<IDynamicPageRepository, Infrastructure.Persistence.Repositories.EfDynamicPageRepository>();
             services.AddSingleton<IMediaAssetRepository, Infrastructure.Persistence.Repositories.EfMediaAssetRepository>();
             services.AddSingleton<IFormDefinitionRepository, Infrastructure.Persistence.Repositories.EfFormDefinitionRepository>();

@@ -31,7 +31,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|-----|
 | `codeislife.Zest.Core` | Feature / Theme / Widget / Canvas / Contents / ContentTypes / Seo / Update / Media / Forms / Auth / Localization / Sites sözleşmeleri |
 | `codeislife.Zest.Domain` | Domain varlıkları (`DynamicPage`, `ContentTypeDefinition`, `MediaAsset`, `FormDefinition`/`FormSubmission`, Row/Cell/Widget, `PageRevision`) |
-| `codeislife.Zest.Infrastructure` | Pluggable persistence (`Zest:Persistence:Provider` + `IZestPersistenceRegistrar`; bugün EF SQLite), ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme registry, recipe executor, widget strategies, **Public SEO** (OG/Twitter/canonical + sitemap/robots + **JSON-LD** Organization/Product/BreadcrumbList + breadcrumb chrome), site/culture context |
+| `codeislife.Zest.Infrastructure` | Pluggable persistence (`Zest:Persistence:Provider` + `IZestPersistenceRegistrar`; EF **SQLite** + **PostgreSQL**/Npgsql; Mongo iskelet), ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme registry, recipe executor, widget strategies, **Public SEO** (OG/Twitter/canonical + sitemap/robots + **JSON-LD** Organization/Product/BreadcrumbList + breadcrumb chrome), site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` (`adminMenu` contribution) |
@@ -64,7 +64,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.3.0** (Harbor + home/katalog/urun-ornek/**referanslar**/**icerik**/iletisim/kvkk; **product-grid queryMode** / **project-gallery** / **testimonial** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
-| **Persistans DB** | Pluggable (`Zest:Persistence:Provider` = `Sqlite` \| `PostgreSql` \| `MongoDb`; `IZestPersistenceRegistrar`); **bugün yalnız Sqlite wired** (EF + `Migrate` + seed); Postgres/Mongo registrar iskelet (fail-fast); Pages/Media/Forms/CT/Catalog/Panes/ActiveThemes/SiteSettings/FormsNotify/Ledger; EnsureCreated yok |
+| **Persistans DB** | Pluggable (`Zest:Persistence:Provider` = `Sqlite` \| `PostgreSql` \| `MongoDb`; `IZestPersistenceRegistrar`); **Sqlite + PostgreSQL wired** (EF `Migrate` + seed; ayrı migration set’leri); Mongo iskelet (fail-fast); Pages/Media/Forms/CT/Catalog/Panes/ActiveThemes/SiteSettings/FormsNotify/Ledger; EnsureCreated yok |
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** `AddIdentity`+EF + password/lockout/seed hygiene + Users disable/reset; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | Culture + association + **Admin siteler** (`/admin/settings/sites`); UI ≠ content; hostname→site stub (`default`/`demo`); Orchard Shell / i18n marketplace yok |
@@ -167,11 +167,11 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 ### Veritabanı (pluggable persistence)
 
-- Seçim: `Zest:Persistence:Provider` (`Sqlite` varsayılan/dev · `PostgreSql` · `MongoDb`) + `ConnectionStringName` (varsayılan `Zest`)
-- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=zest.db`; host’lar `../../zest.shared.db` paylaşır)
-- Registrar: `IZestPersistenceRegistrar` — bugün `EfSqlitePersistenceRegistrar`; Postgres/Mongo iskelet (**fail-fast** until Phase 9 items 3/6)
-- Startup (Sqlite): EF `Database.Migrate()` + home/`iletisim` + ContentType/catalog/pane seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
-- Yeni migration (EF): `dotnet ef migrations add <Name> --project src/codeislife.Zest.Infrastructure --startup-project src/codeislife.Zest.Infrastructure --output-dir Persistence/Migrations`
+- Seçim: `Zest:Persistence:Provider` (`Sqlite` varsayılan/dev · `PostgreSql` first-class · `MongoDb` iskelet) + `ConnectionStringName` (varsayılan `Zest`)
+- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=zest.db`; host’lar `../../zest.shared.db` paylaşır; Postgres örn. `Host=…;Database=zest;Username=…;Password=…`)
+- Registrar: `EfSqlitePersistenceRegistrar` · `EfPostgreSqlPersistenceRegistrar` (Npgsql); Mongo **fail-fast** (Phase 9 madde 6)
+- Startup: EF `Database.Migrate()` + seed (`ZestDbInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
+- Migrations: Sqlite → `Persistence/Migrations`; Postgres → `Persistence/Migrations/PostgreSql` (`ZEST_EF_PROVIDER=PostgreSql dotnet ef migrations add … --context ZestDbContext --output-dir Persistence/Migrations/PostgreSql`)
 
 ### Medya blob (disk) + prod kurallar
 
@@ -196,7 +196,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 | Anahtar | Host | Not |
 |---------|------|-----|
-| `Zest:Persistence:Provider` | Admin + Public | `Sqlite` (dev) · `PostgreSql` · `MongoDb` — yalnız Sqlite wired |
+| `Zest:Persistence:Provider` | Admin + Public | `Sqlite` (dev) · `PostgreSql` (first-class) · `MongoDb` (iskelet) |
 | `ConnectionStrings:Zest` | Admin + Public | Paylaşılan SQLite (`../../zest.shared.db`) |
 | `Zest:BlobStorage:RootPath` | Admin + Public | Disk medya kökü |
 | `Zest:Backup:RootPath` | Admin | Update pipeline backup |
@@ -243,15 +243,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Phase 9 madde 2: `Zest:Persistence` + registrar
-- [x] **Context `docs/zest-phase-9.md`** — madde 2
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — pluggable persistence notu
+- [x] **README durum tablosu** — Phase 9 madde 3: EF PostgreSQL first-class
+- [x] **Context `docs/zest-phase-9.md`** — madde 3
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Sqlite+Postgres persistence
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)
-- [x] **Breaking API / sözleşme** — additive options/registrar; Sqlite varsayılan korunur
+- [x] **Breaking API / sözleşme** — additive Npgsql path; Sqlite varsayılan korunur
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 9** — handoff `internal/phase-9-persistence-registrar.md`
+- [x] **Context Phase 9** — handoff `internal/phase-9-ef-postgres.md`
 
 ## Notlar
 
