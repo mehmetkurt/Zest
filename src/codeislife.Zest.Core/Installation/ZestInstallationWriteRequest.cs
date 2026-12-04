@@ -34,7 +34,8 @@ public sealed class ZestInstallationWriteRequest
 
     /// <summary>
     /// Wizard recipe checkbox — <c>true</c> ise <see cref="RecipeName"/> marker
-    /// <c>PendingRecipe</c> olur; execute Faz 6 (bu istekte çalıştırılmaz).
+    /// <c>PendingRecipe</c> olur; restart sonrası hook
+    /// <see cref="codeislife.Zest.Core.Recipes.IZestRecipeExecutor"/> ile bir kez uygular (D4: varsayılan false).
     /// </summary>
     public bool ApplyRecipe { get; set; }
 

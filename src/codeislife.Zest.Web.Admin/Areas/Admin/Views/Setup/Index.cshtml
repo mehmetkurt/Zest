@@ -51,7 +51,7 @@
                     <p>pending-restart — Admin ve Public process’ini yeniden başlatın (self-restart yok).</p>
                     @if (!string.IsNullOrEmpty(Model.PendingRecipe))
                     {
-                        <p class="zest-meta">Pending recipe: <code>@Model.PendingRecipe</code> (execute Faz 6).</p>
+                        <p class="zest-meta">Pending recipe: <code>@Model.PendingRecipe</code> — restart sonrası bir kez uygulanır.</p>
                     }
                 </div>
             }
@@ -198,7 +198,7 @@
                     {
                         <label class="zest-field zest-field-check">
                             <input type="checkbox" name="ApplyRecipe" value="true" @(Model.ApplyRecipe ? "checked" : null) />
-                            <span>Recipe uygula (varsayılan işaretsiz — execute Faz 6)</span>
+                            <span>Recipe uygula (varsayılan işaretsiz; restart sonrası bir kez)</span>
                         </label>
                         <label class="zest-field">
                             <span>Recipe</span>

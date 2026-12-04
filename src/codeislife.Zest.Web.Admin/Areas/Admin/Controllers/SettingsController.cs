@@ -281,6 +281,8 @@ public sealed class SettingsController(
             Mode = install.Mode.ToString(),
             Installed = installed,
             Source = marker?.Source,
+            RecipeApplied = marker?.RecipeApplied,
+            PendingRecipe = marker?.PendingRecipe,
             AllowReconfigure = install.AllowReconfigure,
             StatePath = installationState.ResolvedPath,
             OverlayPath = installationWriter.OverlayPath,
@@ -291,7 +293,7 @@ public sealed class SettingsController(
             IdentityStoreChoices = ["Relational", "Mongo"],
             PersistenceProviderChoices = ["Sqlite", "PostgreSql", "MongoDb"],
             Note = pendingRestart
-                ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok)."
+                ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok). PendingRecipe restart sonrası uygulanır."
                 : installed
                     ? "Kurulum tamam — salt okuma teşhis. Yeniden yazma: AllowReconfigure veya /admin/setup."
                     : "First-run wizard: /admin/setup · API POST /admin/api/settings/installation overlay yazar."
@@ -666,6 +668,8 @@ public sealed class SettingsInstallationViewModel
     public required string Mode { get; init; }
     public required bool Installed { get; init; }
     public string? Source { get; init; }
+    public string? RecipeApplied { get; init; }
+    public string? PendingRecipe { get; init; }
     public required bool AllowReconfigure { get; init; }
     public required string StatePath { get; init; }
     public required string OverlayPath { get; init; }
