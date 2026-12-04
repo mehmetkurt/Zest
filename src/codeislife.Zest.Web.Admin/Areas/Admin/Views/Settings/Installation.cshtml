@@ -6,14 +6,38 @@
 
 <section class="zest-forms zest-settings-installation">
     <p class="zest-lead">
-        Installation wizard iskeleti — Persistence + IdentityStore seçici (salt okuma).
-        Yazma / adım adım kurulum sonra; bugün appsettings teşhisi.
+        Installation sözleşme + durum modeli — Persistence + IdentityStore seçici (salt okuma).
+        Wizard yazma / gate / restart sonraki faz; bugün appsettings + marker teşhisi.
     </p>
     <p class="zest-meta"><a href="/admin/settings">← Ayarlar</a> · <a href="/admin/settings/auth">Auth</a></p>
 
     <p class="zest-flash zest-flash-warn" role="status">
         Durum: <code>@Model.WizardStatus</code> — @Model.Note
     </p>
+
+    <h2 class="zest-forms-section-title">Installation (Zest:Installation)</h2>
+    <div class="zest-forms-grid">
+        <label class="zest-field">
+            <span>Mode</span>
+            <input type="text" readonly value="@Model.Mode" />
+        </label>
+        <label class="zest-field">
+            <span>Installed</span>
+            <input type="text" readonly value="@(Model.Installed ? "true" : "false")" />
+        </label>
+        <label class="zest-field">
+            <span>Source (marker)</span>
+            <input type="text" readonly value="@(Model.Source ?? "—")" />
+        </label>
+        <label class="zest-field">
+            <span>AllowReconfigure</span>
+            <input type="text" readonly value="@(Model.AllowReconfigure ? "true" : "false")" />
+        </label>
+        <label class="zest-field">
+            <span>StatePath</span>
+            <input type="text" readonly value="@Model.StatePath" />
+        </label>
+    </div>
 
     <h2 class="zest-forms-section-title">Seçiciler (aktif config)</h2>
     <div class="zest-forms-grid">

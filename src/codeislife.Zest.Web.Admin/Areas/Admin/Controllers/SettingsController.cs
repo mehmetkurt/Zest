@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Installation;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Core.Settings;
@@ -32,6 +33,8 @@ public sealed class SettingsController(
     IZestFormsNotifySettings formsNotifySettings,
     IZestFormsNotifySettingsStore formsNotifyStore,
     IOptions<ZestAuthOptions> authOptions,
+    IOptions<ZestInstallationOptions> installationOptions,
+    IZestInstallationState installationState,
     IZestPermissionClaimMapper permissionMapper) : Controller
 {
     [HttpGet("")]
@@ -256,22 +259,31 @@ public sealed class SettingsController(
 
     /// <summary>Installation wizard stub — Persistence + IdentityStore seçici (salt okuma).</summary>
     [HttpGet("installation")]
-    public IActionResult Installation(
-        [FromServices] IOptions<ZestPersistenceOptions> persistenceOptions)
+    public async Task<IActionResult> Installation(
+        [FromServices] IOptions<ZestPersistenceOptions> persistenceOptions,
+        CancellationToken cancellationToken)
     {
         ViewData["Title"] = "Kurulum";
         ViewData["Nav"] = "settings-installation";
         var auth = authOptions.Value;
         var persistence = persistenceOptions.Value;
+        var install = installationOptions.Value;
+        var marker = await installationState.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var installed = marker?.IsCompleted == true;
         return View(new SettingsInstallationViewModel
         {
             WizardStatus = "stub",
+            Mode = install.Mode.ToString(),
+            Installed = installed,
+            Source = marker?.Source,
+            AllowReconfigure = install.AllowReconfigure,
+            StatePath = installationState.ResolvedPath,
             PersistenceProvider = persistence.Provider.ToString(),
             AuthMode = auth.Mode.ToString(),
             IdentityStore = auth.IdentityStore.ToString(),
             IdentityStoreChoices = ["Relational", "Mongo"],
             PersistenceProviderChoices = ["Sqlite", "PostgreSql", "MongoDb"],
-            Note = "Installation wizard daha sonra bu seçimleri yazacak. Bugün appsettings / teşhis iskeleti."
+            Note = "Installation sözleşme + marker teşhisi (salt okuma). Wizard yazma / gate / restart sonraki faz."
         });
     }
 
@@ -640,6 +652,11 @@ public sealed class SettingsSiteViewModel
 public sealed class SettingsInstallationViewModel
 {
     public required string WizardStatus { get; init; }
+    public required string Mode { get; init; }
+    public required bool Installed { get; init; }
+    public string? Source { get; init; }
+    public required bool AllowReconfigure { get; init; }
+    public required string StatePath { get; init; }
     public required string PersistenceProvider { get; init; }
     public required string AuthMode { get; init; }
     public required string IdentityStore { get; init; }

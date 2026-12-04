@@ -15,7 +15,7 @@ public sealed class ZestAuthOptions
     /// <summary>
     /// AspNetIdentity store seçici — <see cref="ZestIdentityStoreKind.Relational"/> (EF)
     /// veya <see cref="ZestIdentityStoreKind.Mongo"/> (document). Varsayılan Relational.
-    /// Installation wizard daha sonra bu anahtarı yazacak; bugün appsettings / teşhis UI.
+    /// Installation wizard (sonraki faz) bu anahtarı yazacak; bugün appsettings / teşhis UI.
     /// </summary>
     public ZestIdentityStoreKind IdentityStore { get; set; } = ZestIdentityStoreKind.Relational;
 
