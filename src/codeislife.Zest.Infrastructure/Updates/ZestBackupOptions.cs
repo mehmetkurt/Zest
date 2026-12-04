@@ -1,3 +1,5 @@
+using codeislife.Zest.Core.Persistence;
+
 namespace codeislife.Zest.Infrastructure.Updates;
 
 /// <summary>Dosya tabanlı yedek kök dizini — yapılandırılabilir yerel path.</summary>
@@ -9,8 +11,14 @@ public sealed class ZestBackupOptions
     public string RootPath { get; set; } = "zest-backups";
 
     /// <summary>
-    /// Opsiyonel SQLite connection string.
-    /// Boşsa <c>ConnectionStrings:Zest</c> / varsayılan <c>Data Source=zest.db</c> kullanılır.
+    /// Opsiyonel connection string.
+    /// Boşsa <c>ConnectionStrings:Zest</c> / varsayılan Sqlite kullanılır.
     /// </summary>
     public string? ConnectionString { get; set; }
+
+    /// <summary>
+    /// Backup DB stratejisi override. Boşsa <c>Zest:Persistence:Provider</c> miras.
+    /// Sqlite → dosya; PostgreSql/MongoDb → logical JSON.
+    /// </summary>
+    public ZestPersistenceProvider? Provider { get; set; }
 }

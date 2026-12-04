@@ -184,12 +184,13 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Ürün PDF/video Public kancaları katalog detayda (`data-catalog-hook`)
 - Stub/test: `InMemoryBlobStorage` (`AddZestInfrastructureStubs`)
 
-### Disk backup
+### Disk backup (provider-aware)
 
 - Host varsayılanı: `DiskBackupService` (`AddZestDiskBackup` / `AddZestInfrastructure`)
-- Yapılandırma: `Zest:Backup:RootPath` (varsayılan `zest-backups`; host’lar `../../zest-backups` paylaşır)
-- Artifact’lar: `database/zest.db` + `blob/` (disk kopya) + `content/content-export.json` (pages/media/forms/content-types)
-- Restore: SQLite `BackupDatabase` + blob dizin geri yükleme; pipeline failure yolunda otomatik
+- Yapılandırma: `Zest:Backup:RootPath` (+ opsiyonel `Zest:Backup:Provider`; boşsa `Zest:Persistence:Provider`)
+- Sqlite: `database/zest.db` (`BackupDatabase`) + `blob/` + `content/content-export.json`
+- PostgreSql/Mongo: `database/logical-export.json` (+ `provider.json`) + blob + content; restore logical import
+- Restore: provider stratejisi + blob; pipeline failure yolunda otomatik
 - Stub/test: `InMemoryBackupService` (`AddZestInfrastructureStubs`)
 
 ### Host ayar özeti (prod checklist · deploy yok)
@@ -245,15 +246,15 @@ Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, s
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Phase 9 madde 4: Identity PostgreSQL
-- [x] **Context `docs/zest-phase-9.md`** — madde 4
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Identity Sqlite/Postgres
+- [x] **README durum tablosu** — Phase 9 madde 5: provider-aware backup
+- [x] **Context `docs/zest-phase-9.md`** — madde 5
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — backup provider-aware
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)
-- [x] **Breaking API / sözleşme** — additive Identity Provider; Sqlite varsayılan
+- [x] **Breaking API / sözleşme** — additive backup strategies; Sqlite yolu korunur
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Phase 9** — handoff `internal/phase-9-identity-postgres.md`
+- [x] **Context Phase 9** — handoff `internal/phase-9-provider-backup.md`
 
 ## Notlar
 
