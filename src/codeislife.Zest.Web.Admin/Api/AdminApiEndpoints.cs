@@ -871,7 +871,7 @@ public static class AdminApiEndpoints
                     ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok). Restart sonrası marker completed."
                     : installed
                         ? "Kurulum tamam — teşhis salt okuma. Wizard: /admin/setup."
-                        : "First-run wizard /admin/setup; overlay POST + probe hazır; recipe execute Faz 6.",
+                        : "First-run wizard /admin/setup; overlay POST + probe; PendingRecipe → recipe hook.",
                 mode = install.Mode.ToString(),
                 installed,
                 pendingRestart,

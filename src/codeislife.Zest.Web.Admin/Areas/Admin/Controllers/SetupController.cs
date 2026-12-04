@@ -9,7 +9,7 @@ namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 /// <summary>
 /// First-run wizard (<c>/admin/setup</c>) — D1 anonim + SetupSecret; D5.
 /// Adımlar: Provider → CS → Auth/IdentityStore → (ops.) admin şifre → Recipe.
-/// Recipe execute OUT (Faz 6); teşhis <c>/admin/settings/installation</c>.
+/// PendingRecipe → restart hook; teşhis <c>/admin/settings/installation</c>.
 /// </summary>
 [Area("Admin")]
 [Route("admin/setup")]
@@ -146,8 +146,8 @@ public sealed class SetupController(
             model.Writable = false;
             model.Note = "Overlay yazıldı — Admin (ve Public) process’ini yeniden başlatın. Self-restart yok.";
             model.Message = marker.PendingRecipe is null
-                ? "Kurulum kaydedildi; restart gerekli. Recipe seçilmedi (Faz 6 execute OUT)."
-                : $"Kurulum kaydedildi; restart gerekli. Pending recipe: {marker.PendingRecipe} (execute Faz 6).";
+                ? "Kurulum kaydedildi; restart gerekli. Recipe seçilmedi."
+                : $"Kurulum kaydedildi; restart sonrası recipe bir kez uygulanır: {marker.PendingRecipe}.";
             return View(model);
         }
         catch (InvalidOperationException ex)

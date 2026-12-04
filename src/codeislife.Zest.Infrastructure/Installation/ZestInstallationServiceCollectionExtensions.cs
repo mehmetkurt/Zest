@@ -6,13 +6,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
-/// Installation options + disk marker + overlay writer + Preconfigured/restart hosted services.
-/// Recipe execute / self-restart OUT (Faz 6+).
+/// Installation options + disk marker + overlay writer + Preconfigured/restart/recipe hosted services.
+/// Self-restart / marketplace OUT.
 /// </summary>
 public static class ZestInstallationServiceCollectionExtensions
 {
     /// <summary>
-    /// <c>Zest:Installation</c> bind + state + config writer + bootstrap/restart completer.
+    /// <c>Zest:Installation</c> bind + state + config writer + bootstrap/restart/pending-recipe.
     /// </summary>
     public static IServiceCollection AddZestInstallation(
         this IServiceCollection services,
@@ -30,6 +30,9 @@ public static class ZestInstallationServiceCollectionExtensions
             ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestPreconfiguredInstallationBootstrap>());
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestInstallationRestartCompleter>());
+        // RestartCompleter’dan sonra: completed + PendingRecipe → IZestRecipeExecutor bir kez.
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestInstallationPendingRecipeHook>());
         return services;
     }
 }
