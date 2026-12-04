@@ -44,6 +44,8 @@ public sealed class ZestInstallationGateTests
     [InlineData("/admin/account/logout", true)]
     [InlineData("/admin/account/denied", true)]
     [InlineData("/admin/api/settings/installation", true)]
+    [InlineData("/admin/api/settings/installation/probe", true)]
+    [InlineData("/admin/setup/probe", true)]
     [InlineData("/admin/error", true)]
     [InlineData("/admin", false)]
     [InlineData("/admin/dashboard", false)]

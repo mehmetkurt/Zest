@@ -115,8 +115,23 @@
                         <span>Identity ConnectionString (opsiyonel)</span>
                         <input type="text" name="IdentityConnectionString" value="@Model.IdentityConnectionString" />
                     </label>
-                    <button type="submit" class="zest-btn zest-btn-primary">Kaydet ve restart bekle</button>
+                    <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+                        <button type="submit" class="zest-btn zest-btn-primary">Kaydet ve restart bekle</button>
+                        <button type="submit" class="zest-btn" formaction="/admin/setup/probe" formmethod="post">Bağlantıyı dene (probe)</button>
+                    </div>
                 </form>
+                @if (Model.Probe is not null)
+                {
+                    <div class="zest-flash @(Model.Probe.Ok ? "zest-flash-warn" : "zest-flash-error")" role="status" style="margin-top:1rem;">
+                        <p><strong>Probe</strong> ok=@Model.Probe.Ok</p>
+                        <p>Persistence: @(Model.Probe.PersistenceOk) — @Model.Probe.PersistenceMessage</p>
+                        @if (Model.Probe.IdentityChecked)
+                        {
+                            <p>Identity: @Model.Probe.IdentityOk — @Model.Probe.IdentityMessage (looksLikeMongo=@Model.Probe.IdentityLooksLikeMongo)</p>
+                        }
+                        <p class="zest-meta">API: <code>POST /admin/api/settings/installation/probe</code></p>
+                    </div>
+                }
             }
             else
             {
