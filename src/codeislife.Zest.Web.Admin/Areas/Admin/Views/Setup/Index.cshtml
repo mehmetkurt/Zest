@@ -1,0 +1,134 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SetupViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kurulum — Zest Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
+</head>
+<body class="zest-admin zest-login-page">
+    <main class="zest-login" style="max-width: 36rem;">
+        <div class="zest-login-card">
+            <p class="zest-login-brand">Zest</p>
+            <p class="zest-login-sub">code is life · First-run kurulum</p>
+
+            <p class="zest-meta">
+                Mode: <code>@Model.Mode</code>
+                · Durum: <code>@Model.WizardStatus</code>
+                · Gate: <code>@(Model.GateActive ? "aktif" : "kapalı")</code>
+            </p>
+            <p class="zest-meta">@Model.Note</p>
+
+            @if (!string.IsNullOrEmpty(Model.Message))
+            {
+                <div class="zest-flash zest-flash-warn" role="status"><p>@Model.Message</p></div>
+            }
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <div class="zest-flash zest-flash-error" role="alert"><p>@Model.Error</p></div>
+            }
+            @if (Model.PendingRestart)
+            {
+                <div class="zest-flash zest-flash-warn" role="status">
+                    <p>pending-restart — Admin ve Public process’ini yeniden başlatın (self-restart yok).</p>
+                </div>
+            }
+
+            @if (Model.SecretRequired && !Model.SecretAccepted)
+            {
+                <form method="get" asp-area="Admin" asp-controller="Setup" asp-action="Index" class="zest-login-form">
+                    <label class="zest-field">
+                        <span>SetupSecret</span>
+                        <input type="password" name="setupSecret" required autofocus autocomplete="off" />
+                    </label>
+                    <button type="submit" class="zest-btn zest-btn-primary">Devam</button>
+                </form>
+            }
+            else if (!Model.Installed || Model.PendingRestart)
+            {
+                <form method="post" asp-area="Admin" asp-controller="Setup" asp-action="Index" class="zest-login-form">
+                    @Html.AntiForgeryToken()
+                    @if (Model.SecretRequired)
+                    {
+                        <input type="hidden" name="SetupSecret" value="@Model.SetupSecret" />
+                    }
+                    <label class="zest-field">
+                        <span>Persistence Provider</span>
+                        <select name="PersistenceProvider">
+                            @foreach (var choice in Model.PersistenceProviderChoices)
+                            {
+                                if (string.Equals(choice, Model.PersistenceProvider, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="@choice" selected>@choice</option>
+                                }
+                                else
+                                {
+                                    <option value="@choice">@choice</option>
+                                }
+                            }
+                        </select>
+                    </label>
+                    <label class="zest-field">
+                        <span>ConnectionString (Zest)</span>
+                        <input type="text" name="ConnectionString" value="@Model.ConnectionString" placeholder="Sqlite için boş bırakılabilir" />
+                    </label>
+                    <label class="zest-field">
+                        <span>Auth Mode</span>
+                        <select name="AuthMode">
+                            @foreach (var choice in Model.AuthModeChoices)
+                            {
+                                if (string.Equals(choice, Model.AuthMode, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="@choice" selected>@choice</option>
+                                }
+                                else
+                                {
+                                    <option value="@choice">@choice</option>
+                                }
+                            }
+                        </select>
+                    </label>
+                    <label class="zest-field">
+                        <span>IdentityStore</span>
+                        <select name="IdentityStore">
+                            @foreach (var choice in Model.IdentityStoreChoices)
+                            {
+                                if (string.Equals(choice, Model.IdentityStore, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="@choice" selected>@choice</option>
+                                }
+                                else
+                                {
+                                    <option value="@choice">@choice</option>
+                                }
+                            }
+                        </select>
+                    </label>
+                    <label class="zest-field">
+                        <span>Identity ConnectionString (opsiyonel)</span>
+                        <input type="text" name="IdentityConnectionString" value="@Model.IdentityConnectionString" />
+                    </label>
+                    <button type="submit" class="zest-btn zest-btn-primary">Kaydet ve restart bekle</button>
+                </form>
+            }
+            else
+            {
+                <p class="zest-meta"><a href="/admin">← Admin’e dön</a></p>
+            }
+
+            <p class="zest-meta" style="margin-top:1rem;">
+                Overlay: <code>@Model.OverlayPath</code><br />
+                Marker: <code>@Model.StatePath</code><br />
+                Teşhis (gate kapalıyken): <a href="/admin/settings/installation">/admin/settings/installation</a>
+            </p>
+        </div>
+    </main>
+</body>
+</html>
