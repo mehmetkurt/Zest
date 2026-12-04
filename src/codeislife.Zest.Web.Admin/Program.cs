@@ -19,6 +19,7 @@ using codeislife.Zest.Web.Admin.Admin;
 using codeislife.Zest.Web.Admin.Api;
 using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
+using codeislife.Zest.Web.Admin.Installation;
 using codeislife.Zest.Widget.Callout;
 using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Faq;
@@ -114,6 +115,7 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseZestFirstRunGate();
 
 app.MapGet("/", () => Results.Redirect("/admin"));
 
