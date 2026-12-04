@@ -4,9 +4,9 @@ namespace codeislife.Zest.Core.Auth;
 
 /// <summary>
 /// ASP.NET Identity host ayarları (<c>Zest:Auth:AspNetIdentity</c>).
-/// Mode <see cref="ZestAuthMode.AspNetIdentity"/> + <see cref="HostWiringComplete"/> = gerçek
-/// <c>AddIdentity</c> + EF store (<c>ZestIdentityDbContext</c>; Sqlite veya PostgreSQL).
-/// CookieStub varsayılan kalır. Mongo Identity OUT (Phase 9 madde 7).
+/// Mode <see cref="ZestAuthMode.AspNetIdentity"/> + <see cref="HostWiringComplete"/> =
+/// store seçici (<c>Zest:Auth:IdentityStore</c>): Relational → <c>AddIdentity</c>+EF;
+/// Mongo → custom <see cref="IZestAdminUserStore"/>. CookieStub varsayılan kalır.
 /// </summary>
 public sealed class ZestAspNetIdentityOptions
 {
@@ -17,7 +17,8 @@ public sealed class ZestAspNetIdentityOptions
     public bool RequireConfirmedAccount { get; set; }
 
     /// <summary>
-    /// Identity EF provider. Boşsa <c>Zest:Persistence:Provider</c> miras alınır; o da yoksa Sqlite.
+    /// Relational Identity EF provider. Boşsa <c>Zest:Persistence:Provider</c> miras alınır;
+    /// Persistence=Mongo iken Relational path Sqlite’a düşer (CMS Mongo + Identity EF Path A).
     /// Yalnız <see cref="ZestPersistenceProvider.Sqlite"/> ve <see cref="ZestPersistenceProvider.PostgreSql"/>.
     /// </summary>
     public ZestPersistenceProvider? Provider { get; set; }

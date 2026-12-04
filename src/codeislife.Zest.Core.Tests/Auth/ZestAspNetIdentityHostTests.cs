@@ -216,12 +216,28 @@ public sealed class ZestAspNetIdentityHostTests
     }
 
     [Fact]
-    public void AddZestAspNetIdentityStore_mongodb_fail_fast()
+    public void ResolveRelationalProvider_coerces_mongo_persistence_to_sqlite_for_path_a()
     {
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:ZestIdentity"] = "mongodb://localhost/zest"
+                ["Zest:Persistence:Provider"] = "MongoDb"
+            })
+            .Build();
+
+        var resolved = ZestIdentityServiceCollectionExtensions.ResolveRelationalProvider(
+            config,
+            new ZestAspNetIdentityOptions());
+        Assert.Equal(ZestPersistenceProvider.Sqlite, resolved);
+    }
+
+    [Fact]
+    public void AddZestAspNetIdentityStore_explicit_mongodb_provider_fails_with_guidance()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:ZestIdentity"] = "Data Source=:memory:"
             })
             .Build();
 
@@ -232,9 +248,44 @@ public sealed class ZestAspNetIdentityHostTests
         };
 
         var services = new ServiceCollection();
-        var ex = Assert.Throws<NotSupportedException>(
+        var ex = Assert.Throws<InvalidOperationException>(
             () => services.AddZestAspNetIdentityStore(config, identityOptions));
-        Assert.Contains("MongoDb", ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("IdentityStore=Mongo", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AddZestIdentityStore_mongo_registers_document_admin_store()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Zest"] = "mongodb://localhost:27017/zest_identity_di",
+                ["Zest:Auth:IdentityStore"] = "Mongo"
+            })
+            .Build();
+
+        var identityOptions = new ZestAspNetIdentityOptions { HostWiringComplete = true };
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddZestIdentityStore(config, identityOptions, ZestIdentityStoreKind.Mongo);
+
+        using var provider = services.BuildServiceProvider();
+        Assert.IsType<codeislife.Zest.Infrastructure.Auth.Identity.Mongo.MongoZestAdminUserStore>(
+            provider.GetRequiredService<IZestAdminUserStore>());
+        Assert.Null(provider.GetService<UserManager<ZestIdentityUser>>());
+        Assert.Null(provider.GetService<ZestIdentityDbContext>());
+    }
+
+    [Fact]
+    public void Auth_options_default_identity_store_is_relational()
+    {
+        var options = new ZestAuthOptions
+        {
+            Mode = ZestAuthMode.AspNetIdentity,
+            AspNetIdentity = new ZestAspNetIdentityOptions { HostWiringComplete = true }
+        };
+        options.Validate();
+        Assert.Equal(ZestIdentityStoreKind.Relational, options.IdentityStore);
     }
 
     [Fact]

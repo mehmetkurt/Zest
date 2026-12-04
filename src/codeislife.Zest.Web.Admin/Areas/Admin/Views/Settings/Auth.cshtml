@@ -27,11 +27,19 @@
             <span>Mode</span>
             <input type="text" readonly value="@Model.Mode" />
         </label>
+        <label class="zest-field">
+            <span>IdentityStore</span>
+            <input type="text" readonly value="@Model.IdentityStore" />
+        </label>
         <label class="zest-field zest-field-wide">
             <span>Users yazma politikası</span>
             <input type="text" readonly value="@Model.UsersWritePolicy" />
         </label>
     </div>
+    <p class="zest-meta">
+        <code>Zest:Auth:IdentityStore</code> — <strong>Relational</strong> (EF Identity Sqlite/Postgres; CMS Mongo ile Path A)
+        · <strong>Mongo</strong> (custom document store; Path B). Seçici kurulum: <a href="/admin/settings/installation">Kurulum iskeleti</a>.
+    </p>
     @if (!Model.UsersWritable)
     {
         <p class="zest-flash zest-flash-warn" role="status">
@@ -78,7 +86,8 @@
     <h2 class="zest-forms-section-title">AspNetIdentity hygiene</h2>
     <p class="zest-meta">
         Password min 8 + karmaşıklık · lockout 5×/15dk · seed <code>Admin123!</code>/<code>Editor123!</code>
-        (non-Dev uyarısı) · <code>UseMigrations</code> (yoksa EnsureCreated) · Users disable/reset.
+        (non-Dev uyarısı) · Relational: <code>UseMigrations</code> (yoksa EnsureCreated) ·
+        Mongo: indexes + document seed · Users disable/reset.
         CookieStub varsayılan kalır. MFA / social OUT.
     </p>
 

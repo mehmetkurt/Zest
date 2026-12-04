@@ -8,6 +8,7 @@ using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Sites;
 using codeislife.Zest.Core.Themes;
@@ -816,6 +817,7 @@ public static class AdminApiEndpoints
             return Results.Json(new
             {
                 mode = auth.Mode.ToString(),
+                identityStore = auth.IdentityStore.ToString(),
                 usersWritable = auth.Mode is ZestAuthMode.CookieStub or ZestAuthMode.AspNetIdentity,
                 openIdConnect = new
                 {
@@ -827,6 +829,12 @@ public static class AdminApiEndpoints
                     nameClaimType = oidc.NameClaimType,
                     scopes = oidc.Scopes
                 },
+                aspNetIdentity = new
+                {
+                    hostWiringComplete = auth.AspNetIdentity.HostWiringComplete,
+                    provider = auth.AspNetIdentity.Provider?.ToString(),
+                    connectionStringName = auth.AspNetIdentity.ConnectionStringName
+                },
                 claimMappings = auth.ClaimMappings.Select(r => new
                 {
                     sourceClaimType = r.SourceClaimType,
@@ -835,6 +843,24 @@ public static class AdminApiEndpoints
                 }),
                 exampleMappingCount = ZestClaimMappingExamples.RecommendedRoleMappings.Count,
                 probeNote = "POST /admin/settings/auth/probe (Razor) veya unit smoke; API dry-run yok."
+            });
+        });
+
+        settings.MapGet("/installation", (
+            IOptions<ZestAuthOptions> authOptions,
+            IOptions<ZestPersistenceOptions> persistenceOptions) =>
+        {
+            var auth = authOptions.Value;
+            var persistence = persistenceOptions.Value;
+            return Results.Json(new
+            {
+                wizardStatus = "stub",
+                note = "Installation wizard sonra yazacak; bugün salt okuma seçici iskeleti.",
+                persistenceProvider = persistence.Provider.ToString(),
+                authMode = auth.Mode.ToString(),
+                identityStore = auth.IdentityStore.ToString(),
+                identityStoreChoices = new[] { "Relational", "Mongo" },
+                persistenceProviderChoices = new[] { "Sqlite", "PostgreSql", "MongoDb" }
             });
         });
 
