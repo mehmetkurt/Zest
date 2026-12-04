@@ -91,15 +91,23 @@ public sealed class ZestPersistenceRegistrarTests
     }
 
     [Fact]
-    public void AddZestPersistence_mongodb_still_fail_fast()
+    public void AddZestPersistence_mongodb_registers_document_stores_without_ef()
     {
         var config = BuildConfig(
             ("Zest:Persistence:Provider", "MongoDb"),
-            ("ConnectionStrings:Zest", "mongodb://localhost:27017/zest"));
+            ("ConnectionStrings:Zest", "mongodb://localhost:27017/zest_registrar_di"));
 
         var services = new ServiceCollection();
-        var ex = Assert.Throws<NotSupportedException>(() => services.AddZestPersistence(config));
-        Assert.Contains("MongoDb", ex.Message, StringComparison.OrdinalIgnoreCase);
+        services.AddLogging();
+        services.AddZestPersistence(config);
+
+        using var provider = services.BuildServiceProvider();
+        Assert.Equal(
+            ZestPersistenceProvider.MongoDb,
+            provider.GetRequiredService<ZestPersistenceOptions>().Provider);
+        Assert.NotNull(provider.GetService<IDynamicPageRepository>());
+        Assert.NotNull(provider.GetService<codeislife.Zest.Infrastructure.Persistence.Mongo.ZestMongoContext>());
+        Assert.Null(provider.GetService<IDbContextFactory<ZestDbContext>>());
     }
 
     [Fact]
