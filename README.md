@@ -250,15 +250,16 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog +
 
 MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
 
-Operatör **platform runbook** (markasız; recipe, katalog/proje/yazı, inbox, settings, WebP/alt, preview, SEO): Context `docs/zest-platform-operator-runbook.md` (Phase 7 madde 12). Müşteri örnekli Phase 5: `docs/usta-yapi-admin-content-runbook.md`.
+Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 + recipe/katalog/inbox/settings/WebP/SEO): Context `docs/zest-platform-operator-runbook.md` (**Phase 9 COMPLETE**). Müşteri örnekli Phase 5: `docs/usta-yapi-admin-content-runbook.md`.
 
 ## Her geliştirmede güncellenmesi gerekenler
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Phase 9 madde 5: provider-aware backup
-- [x] **Context `docs/zest-phase-9.md`** — madde 5
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — backup provider-aware
+- [x] **README durum tablosu** — Phase 9 COMPLETE (pluggable persistence + IdentityStore + smoke)
+- [x] **Context `docs/zest-phase-9.md`** — Must 1–9 done; Nice 10 deferred
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — persistence + IdentityStore
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — §0.1 Provider / backup / Identity
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)
