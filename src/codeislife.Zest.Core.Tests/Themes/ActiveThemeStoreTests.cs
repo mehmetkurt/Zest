@@ -134,7 +134,8 @@ public sealed class ActiveThemeStoreTests
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddZestThemes();
-            services.AddDbContextFactory<ZestDbContext>(options => options.UseSqlite(keepAlive));
+            services.AddDbContextFactory<ZestDbContext>(options =>
+                options.UseZestSqlite(keepAlive));
             services.AddSingleton<IActiveThemeStore, EfActiveThemeStore>();
 
             var provider = services.BuildServiceProvider();

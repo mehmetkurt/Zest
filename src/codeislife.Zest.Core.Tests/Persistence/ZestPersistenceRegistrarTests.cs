@@ -1,6 +1,9 @@
 using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -45,18 +48,58 @@ public sealed class ZestPersistenceRegistrarTests
         Assert.Equal(ZestPersistenceProvider.Sqlite, provider.GetRequiredService<ZestPersistenceOptions>().Provider);
     }
 
-    [Theory]
-    [InlineData("PostgreSql")]
-    [InlineData("MongoDb")]
-    public void AddZestPersistence_unsupported_providers_fail_fast(string providerName)
+    [Fact]
+    public void AddZestPersistence_postgresql_registers_ef_stores_and_npgsql()
     {
         var config = BuildConfig(
-            ("Zest:Persistence:Provider", providerName),
-            ("ConnectionStrings:Zest", "Host=localhost;Database=zest;Username=zest;Password=zest"));
+            ("Zest:Persistence:Provider", "PostgreSql"),
+            ("ConnectionStrings:Zest", "Host=127.0.0.1;Database=zest;Username=zest;Password=zest"));
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddZestPersistence(config);
+
+        using var provider = services.BuildServiceProvider();
+        Assert.Equal(
+            ZestPersistenceProvider.PostgreSql,
+            provider.GetRequiredService<ZestPersistenceOptions>().Provider);
+        Assert.NotNull(provider.GetService<IDynamicPageRepository>());
+
+        var factory = provider.GetRequiredService<IDbContextFactory<ZestDbContext>>();
+        using var db = factory.CreateDbContext();
+        Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", db.Database.ProviderName);
+
+        var migrations = db.GetService<IMigrationsAssembly>().Migrations;
+        Assert.Contains(migrations.Keys, id => id.Contains("InitialPostgreSql", StringComparison.Ordinal));
+        Assert.DoesNotContain(migrations.Keys, id => id.Contains("InitialCreate", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AddZestPersistence_sqlite_excludes_postgresql_migrations()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddZestPersistence(configuration: null, connectionString: "Data Source=:memory:");
+
+        using var provider = services.BuildServiceProvider();
+        var factory = provider.GetRequiredService<IDbContextFactory<ZestDbContext>>();
+        using var db = factory.CreateDbContext();
+
+        var migrations = db.GetService<IMigrationsAssembly>().Migrations;
+        Assert.Contains(migrations.Keys, id => id.Contains("InitialCreate", StringComparison.Ordinal));
+        Assert.DoesNotContain(migrations.Keys, id => id.Contains("InitialPostgreSql", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AddZestPersistence_mongodb_still_fail_fast()
+    {
+        var config = BuildConfig(
+            ("Zest:Persistence:Provider", "MongoDb"),
+            ("ConnectionStrings:Zest", "mongodb://localhost:27017/zest"));
 
         var services = new ServiceCollection();
         var ex = Assert.Throws<NotSupportedException>(() => services.AddZestPersistence(config));
-        Assert.Contains(providerName, ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("MongoDb", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

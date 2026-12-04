@@ -11,8 +11,8 @@ public static class ZestPersistenceServiceCollectionExtensions
 
     /// <summary>
     /// Pluggable CMS kalıcılık — <c>Zest:Persistence:Provider</c> ile seçilir.
-    /// Bugün yalnız <see cref="ZestPersistenceProvider.Sqlite"/> çalışır; Postgres/Mongo registrar iskelet (fail-fast).
-    /// Feature in-memory kayıtlarının üzerine yazar (host’ta Features’tan önce çağır).
+    /// Wired: <see cref="ZestPersistenceProvider.Sqlite"/> (dev) · <see cref="ZestPersistenceProvider.PostgreSql"/> (first-class).
+    /// Mongo registrar iskelet (fail-fast). Feature in-memory üzerine yazar (host’ta Features’tan önce çağır).
     /// </summary>
     public static IServiceCollection AddZestPersistence(
         this IServiceCollection services,

@@ -116,7 +116,8 @@ public sealed class ContentTypeRegistryTests
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddZestInfrastructureStubs(includeInMemoryLedger: false);
-            services.AddDbContextFactory<ZestDbContext>(options => options.UseSqlite(keepAlive));
+            services.AddDbContextFactory<ZestDbContext>(options =>
+                options.UseZestSqlite(keepAlive));
             services.AddSingleton<IContentTypeRepository, EfContentTypeRepository>();
             services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
             services.AddSingleton<ICatalogEntryRepository, EfCatalogEntryRepository>();

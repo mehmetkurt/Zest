@@ -4,8 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Infrastructure.Persistence;
 
 /// <summary>
-/// EF Core + PostgreSQL iskelet — Phase 9 madde 3’te <c>UseNpgsql</c> + migrations.
-/// Bugün kayıt denemesi fail-fast.
+/// EF Core + PostgreSQL — relational first-class.
+/// Migrations: <c>Persistence/Migrations/PostgreSql</c> (Sqlite set filtered out).
 /// </summary>
 public sealed class EfPostgreSqlPersistenceRegistrar : IZestPersistenceRegistrar
 {
@@ -16,8 +16,8 @@ public sealed class EfPostgreSqlPersistenceRegistrar : IZestPersistenceRegistrar
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(context);
 
-        throw new NotSupportedException(
-            "Zest persistence provider 'PostgreSql' is not wired yet (Phase 9 item 3). " +
-            "Use Provider=Sqlite for local/dev, or wait for the Npgsql registrar.");
+        var cs = context.ConnectionString;
+        services.AddDbContextFactory<ZestDbContext>(options => options.UseZestNpgsql(cs));
+        ZestPersistenceStoreRegistration.AddEfCmsStores(services);
     }
 }
