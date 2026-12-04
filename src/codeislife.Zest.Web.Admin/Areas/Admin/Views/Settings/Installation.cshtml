@@ -37,6 +37,14 @@
             <span>StatePath</span>
             <input type="text" readonly value="@Model.StatePath" />
         </label>
+        <label class="zest-field">
+            <span>OverlayPath</span>
+            <input type="text" readonly value="@Model.OverlayPath" />
+        </label>
+        <label class="zest-field">
+            <span>PendingRestart</span>
+            <input type="text" readonly value="@(Model.PendingRestart ? "true" : "false")" />
+        </label>
     </div>
 
     <h2 class="zest-forms-section-title">Seçiciler (aktif config)</h2>

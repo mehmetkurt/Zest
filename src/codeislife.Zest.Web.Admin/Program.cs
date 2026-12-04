@@ -6,6 +6,7 @@ using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Installation;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Contents.Recipes;
@@ -31,6 +32,7 @@ using codeislife.Zest.Widget.TrustCounters;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddZestInstallationOverlay();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();

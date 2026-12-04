@@ -70,10 +70,13 @@ public sealed class DualProviderSmokeTests
         Assert.Equal(admin["ConnectionStrings:Zest"], pub["ConnectionStrings:Zest"]);
         Assert.Contains("zest.shared.db", admin["ConnectionStrings:Zest"]!, StringComparison.OrdinalIgnoreCase);
 
-        // Installation Faz 1 — dual-host Mode/StatePath hizası (shared-CS ile birlikte).
+        // Installation — dual-host Mode/DataDir/StatePath/Overlay hizası (D6 shared data).
         Assert.Equal(admin["Zest:Installation:Mode"], pub["Zest:Installation:Mode"]);
+        Assert.Equal(admin["Zest:Installation:DataDir"], pub["Zest:Installation:DataDir"]);
         Assert.Equal(admin["Zest:Installation:StatePath"], pub["Zest:Installation:StatePath"]);
+        Assert.Equal(admin["Zest:Installation:OverlayFileName"], pub["Zest:Installation:OverlayFileName"]);
         Assert.False(string.IsNullOrWhiteSpace(admin["Zest:Installation:Mode"]));
+        Assert.Contains("zest-data", admin["Zest:Installation:DataDir"]!, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

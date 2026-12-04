@@ -35,6 +35,7 @@ public sealed class SettingsController(
     IOptions<ZestAuthOptions> authOptions,
     IOptions<ZestInstallationOptions> installationOptions,
     IZestInstallationState installationState,
+    IZestInstallationConfigWriter installationWriter,
     IZestPermissionClaimMapper permissionMapper) : Controller
 {
     [HttpGet("")]
@@ -270,20 +271,28 @@ public sealed class SettingsController(
         var install = installationOptions.Value;
         var marker = await installationState.ReadAsync(cancellationToken).ConfigureAwait(false);
         var installed = marker?.IsCompleted == true;
+        var pendingRestart = string.Equals(
+            marker?.Status,
+            ZestInstallationStatuses.PendingRestart,
+            StringComparison.OrdinalIgnoreCase);
         return View(new SettingsInstallationViewModel
         {
-            WizardStatus = "stub",
+            WizardStatus = pendingRestart ? "pending-restart" : (installed ? "completed" : "stub"),
             Mode = install.Mode.ToString(),
             Installed = installed,
             Source = marker?.Source,
             AllowReconfigure = install.AllowReconfigure,
             StatePath = installationState.ResolvedPath,
+            OverlayPath = installationWriter.OverlayPath,
+            PendingRestart = pendingRestart,
             PersistenceProvider = persistence.Provider.ToString(),
             AuthMode = auth.Mode.ToString(),
             IdentityStore = auth.IdentityStore.ToString(),
             IdentityStoreChoices = ["Relational", "Mongo"],
             PersistenceProviderChoices = ["Sqlite", "PostgreSql", "MongoDb"],
-            Note = "Installation sözleşme + marker teşhisi (salt okuma). Wizard yazma / gate / restart sonraki faz."
+            Note = pendingRestart
+                ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok)."
+                : "POST /admin/api/settings/installation overlay yazar; full wizard UI / gate sonraki faz."
         });
     }
 
@@ -657,6 +666,8 @@ public sealed class SettingsInstallationViewModel
     public string? Source { get; init; }
     public required bool AllowReconfigure { get; init; }
     public required string StatePath { get; init; }
+    public required string OverlayPath { get; init; }
+    public required bool PendingRestart { get; init; }
     public required string PersistenceProvider { get; init; }
     public required string AuthMode { get; init; }
     public required string IdentityStore { get; init; }

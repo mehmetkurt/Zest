@@ -41,6 +41,9 @@ zest-blobs/
 ## Local disk backups
 zest-backups/
 
-## Installation marker (runtime; config değil)
+## Installation marker + overlay (runtime; config değil)
 zest-installation.json
 **/zest-installation.json
+appsettings.Installation.json
+**/appsettings.Installation.json
+zest-data/

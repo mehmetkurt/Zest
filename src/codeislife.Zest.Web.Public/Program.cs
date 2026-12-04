@@ -13,6 +13,7 @@ using codeislife.Zest.Domain.Forms;
 using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Hosting;
+using codeislife.Zest.Infrastructure.Installation;
 using codeislife.Zest.Infrastructure.Seo;
 using codeislife.Zest.Infrastructure.Sites;
 using codeislife.Zest.Infrastructure.Themes;
@@ -37,6 +38,7 @@ using codeislife.Zest.Widget.Testimonial;
 using codeislife.Zest.Widget.TrustCounters;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddZestInstallationOverlay();
 
 builder.Services.AddZestInfrastructure(builder.Configuration);
 builder.Services.AddZestThemesFromAssemblies(
