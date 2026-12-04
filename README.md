@@ -173,6 +173,14 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - Startup: EF `Database.Migrate()` + seed (`ZestDbInitializer`) **veya** Mongo indexes + aynı seed (`MongoZestInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Migrations: Sqlite → `Persistence/Migrations`; Postgres → `Persistence/Migrations/PostgreSql` (`ZEST_EF_PROVIDER=PostgreSql dotnet ef migrations add … --context ZestDbContext --output-dir Persistence/Migrations/PostgreSql`); Mongo schema = indexes + ledger (EF migrate yok)
 - AspNetIdentity: `Zest:Auth:IdentityStore` = `Relational` (EF Sqlite/Postgres; CMS Mongo iken Identity Sqlite’a düşer) · `Mongo` (custom `IZestAdminUserStore` + `adminUsers` collection)
+- Smoke: Sqlite (`EfPersistenceTests`) · Postgres embedded (`PostgresPersistenceTests`) · Mongo EphemeralMongo (`MongoPersistenceTests`) · registrar/shared-CS (`DualProviderSmokeTests`)
+
+### Admin + Public shared connection-string politikası
+
+- **Aynı ad:** her iki host `ConnectionStrings:Zest` + `Zest:Persistence:Provider` / `ConnectionStringName` paylaşır (appsettings’te Sqlite → `../../zest.shared.db`).
+- **Aynı sunucu/DB:** Postgres ve Mongo’da Admin ile Public **aynı** connection string’i kullanmalı; aksi halde draft/live ayrışır.
+- **Identity ayrı:** `ConnectionStrings:ZestIdentity` yalnız Admin; CMS Mongo + `IdentityStore=Relational` iken Identity Sqlite/Postgres dosya/DB’si CMS’ten bağımsız kalabilir.
+- **Blob/Backup kökleri** de host’lar arasında paylaşılır (`../../zest-blobs`, `../../zest-backups`).
 
 ### Medya blob (disk) + prod kurallar
 
