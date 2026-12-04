@@ -964,6 +964,36 @@ public static class AdminApiEndpoints
             }
         }).AllowAnonymous();
 
+        api.MapPost("/settings/installation/probe", async (
+            HttpRequest http,
+            ZestInstallationProbeRequest? body,
+            IOptions<ZestInstallationOptions> installationOptions,
+            IZestInstallationConnectionProbe probe,
+            CancellationToken cancellationToken) =>
+        {
+            var install = installationOptions.Value;
+            var hasSettings = http.HttpContext.User.CanManageSettings();
+            var headerSecret = http.Headers["X-Zest-Setup-Secret"].FirstOrDefault();
+            var secretOk = !string.IsNullOrWhiteSpace(install.SetupSecret)
+                && !string.IsNullOrWhiteSpace(headerSecret)
+                && string.Equals(headerSecret, install.SetupSecret, StringComparison.Ordinal);
+            // First-run: SetupSecret boşsa anonim probe (gate / setup UI).
+            var anonymousSetup = string.IsNullOrWhiteSpace(install.SetupSecret);
+
+            if (!hasSettings && !secretOk && !anonymousSetup)
+            {
+                return Results.Json(
+                    new { error = "zest.settings yetkisi veya X-Zest-Setup-Secret gerekli." },
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            if (body is null)
+                return Results.BadRequest(new { error = "İstek gövdesi gerekli." });
+
+            var result = await probe.ProbeAsync(body, cancellationToken).ConfigureAwait(false);
+            return Results.Json(result);
+        }).AllowAnonymous();
+
         settings.MapPost("/auth/probe", (
             AuthClaimProbeRequest? request,
             IOptions<ZestAuthOptions> authOptions,

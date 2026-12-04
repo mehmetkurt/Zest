@@ -46,6 +46,7 @@ public static class ZestInstallationGateEvaluator
                || p.Equals("/admin/account/logout", StringComparison.OrdinalIgnoreCase)
                || p.Equals("/admin/account/denied", StringComparison.OrdinalIgnoreCase)
                || p.Equals("/admin/api/settings/installation", StringComparison.OrdinalIgnoreCase)
+               || p.Equals("/admin/api/settings/installation/probe", StringComparison.OrdinalIgnoreCase)
                || p.Equals("/admin/error", StringComparison.OrdinalIgnoreCase);
     }
 }

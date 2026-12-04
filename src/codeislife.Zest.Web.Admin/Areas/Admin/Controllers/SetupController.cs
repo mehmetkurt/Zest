@@ -17,7 +17,8 @@ public sealed class SetupController(
     IOptions<ZestInstallationOptions> installationOptions,
     IOptions<ZestPersistenceOptions> persistenceOptions,
     IZestInstallationState installationState,
-    IZestInstallationConfigWriter installationWriter) : Controller
+    IZestInstallationConfigWriter installationWriter,
+    IZestInstallationConnectionProbe connectionProbe) : Controller
 {
     /// <summary>Setup iskelet sayfası.</summary>
     [HttpGet("")]
@@ -91,6 +92,43 @@ public sealed class SetupController(
             model.IdentityConnectionString = form.IdentityConnectionString ?? "";
             return View(model);
         }
+    }
+
+    /// <summary>Provider/CS probe (Faz 4) — sonuç aynı setup sayfasında.</summary>
+    [HttpPost("probe")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Probe(SetupFormModel form, CancellationToken cancellationToken)
+    {
+        var install = installationOptions.Value;
+        if (!string.IsNullOrWhiteSpace(install.SetupSecret) && !AcceptSecret(form.SetupSecret))
+        {
+            var denied = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
+            denied.Error = "SetupSecret geçersiz.";
+            return View("Index", denied);
+        }
+
+        var probe = await connectionProbe.ProbeAsync(
+            new ZestInstallationProbeRequest
+            {
+                PersistenceProvider = form.PersistenceProvider,
+                ConnectionString = form.ConnectionString,
+                AuthMode = form.AuthMode,
+                IdentityStore = form.IdentityStore,
+                IdentityConnectionString = form.IdentityConnectionString
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        var model = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
+        model.PersistenceProvider = form.PersistenceProvider ?? model.PersistenceProvider;
+        model.ConnectionString = form.ConnectionString ?? "";
+        model.AuthMode = form.AuthMode ?? model.AuthMode;
+        model.IdentityStore = form.IdentityStore ?? model.IdentityStore;
+        model.IdentityConnectionString = form.IdentityConnectionString ?? "";
+        model.Probe = probe;
+        model.Message = probe.Ok ? "Probe OK." : "Probe başarısız — ayrıntılara bakın.";
+        if (!probe.Ok)
+            model.Error = string.Join(" · ", probe.Errors);
+        return View("Index", model);
     }
 
     private async Task<SetupViewModel> BuildModelAsync(string? setupSecret, CancellationToken cancellationToken)
@@ -185,4 +223,5 @@ public sealed class SetupViewModel
     public required string Note { get; set; }
     public string? Message { get; set; }
     public string? Error { get; set; }
+    public ZestInstallationProbeResult? Probe { get; set; }
 }
