@@ -1,17 +1,4 @@
-using codeislife.Zest.Core.ContentTypes;
-using codeislife.Zest.Core.Forms;
-using codeislife.Zest.Core.Settings;
-using codeislife.Zest.Core.Themes;
-using codeislife.Zest.Core.Updates;
-using codeislife.Zest.Domain.Contents;
-using codeislife.Zest.Domain.ContentTypes;
-using codeislife.Zest.Domain.Forms;
-using codeislife.Zest.Domain.Media;
-using codeislife.Zest.Domain.Themes;
-using codeislife.Zest.Infrastructure.ContentTypes;
-using codeislife.Zest.Infrastructure.Forms;
-using codeislife.Zest.Infrastructure.Persistence.Repositories;
-using Microsoft.EntityFrameworkCore;
+using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -23,7 +10,8 @@ public static class ZestPersistenceServiceCollectionExtensions
     public const string DefaultSqliteConnection = "Data Source=zest.db";
 
     /// <summary>
-    /// EF Core + SQLite kalıcılık: Pages/Media/Forms/ContentTypes/CatalogEntries/PaneAssignments/ActiveThemes + MigrationLedger.
+    /// Pluggable CMS kalıcılık — <c>Zest:Persistence:Provider</c> ile seçilir.
+    /// Bugün yalnız <see cref="ZestPersistenceProvider.Sqlite"/> çalışır; Postgres/Mongo registrar iskelet (fail-fast).
     /// Feature in-memory kayıtlarının üzerine yazar (host’ta Features’tan önce çağır).
     /// </summary>
     public static IServiceCollection AddZestPersistence(
@@ -31,32 +19,63 @@ public static class ZestPersistenceServiceCollectionExtensions
         IConfiguration? configuration = null,
         string? connectionString = null)
     {
+        var options = BindOptions(configuration);
+        services.AddSingleton(options);
+        services.Configure<ZestPersistenceOptions>(o =>
+        {
+            o.Provider = options.Provider;
+            o.ConnectionStringName = options.ConnectionStringName;
+        });
+
+        var connectionName = string.IsNullOrWhiteSpace(options.ConnectionStringName)
+            ? DefaultConnectionName
+            : options.ConnectionStringName.Trim();
+
         var cs = connectionString
-                 ?? configuration?.GetConnectionString(DefaultConnectionName)
-                 ?? DefaultSqliteConnection;
+                 ?? configuration?.GetConnectionString(connectionName)
+                 ?? (options.Provider == ZestPersistenceProvider.Sqlite
+                     ? DefaultSqliteConnection
+                     : null);
 
-        services.AddDbContextFactory<ZestDbContext>(options => options.UseSqlite(cs));
+        if (string.IsNullOrWhiteSpace(cs))
+        {
+            throw new InvalidOperationException(
+                $"Zest persistence connection string '{connectionName}' is missing " +
+                $"(Provider={options.Provider}). Set ConnectionStrings:{connectionName}.");
+        }
 
-        services.AddSingleton<IDynamicPageRepository, EfDynamicPageRepository>();
-        services.AddSingleton<IMediaAssetRepository, EfMediaAssetRepository>();
-        services.AddSingleton<IFormDefinitionRepository, EfFormDefinitionRepository>();
-        services.AddSingleton<IFormSubmissionRepository, EfFormSubmissionRepository>();
-        services.AddSingleton<IContentTypeRepository, EfContentTypeRepository>();
-        services.AddSingleton<IContentTypeRegistry, ContentTypeRegistry>();
-        services.AddSingleton<ICatalogEntryRepository, EfCatalogEntryRepository>();
-        services.AddSingleton<ICatalogStore, CatalogStore>();
-        services.AddSingleton<CatalogPublicHtmlRenderer>();
-        services.AddSingleton<ProjectPublicHtmlRenderer>();
-        services.AddSingleton<ArticlePublicHtmlRenderer>();
-        services.AddSingleton<QuoteFormPublicHtmlRenderer>();
-        services.AddSingleton<SecondaryFormPublicHtmlRenderer>();
-        services.AddSingleton<IPaneAssignmentRepository, EfPaneAssignmentRepository>();
-        services.AddSingleton<IActiveThemeStore, EfActiveThemeStore>();
-        services.AddSingleton<IZestSiteSettingsStore, EfZestSiteSettingsStore>();
-        services.AddSingleton<IZestFormsNotifySettingsStore, EfZestFormsNotifySettingsStore>();
-        services.AddSingleton<IMigrationLedger, EfMigrationLedger>();
-        services.AddHostedService<ZestDbInitializer>();
+        var context = new ZestPersistenceRegistrationContext
+        {
+            Options = options,
+            ConnectionString = cs,
+            Configuration = configuration
+        };
 
+        ResolveRegistrar(options.Provider).Register(services, context);
         return services;
+    }
+
+    /// <summary>Provider → registrar. Bilinmeyen enum değeri fail-fast.</summary>
+    public static IZestPersistenceRegistrar ResolveRegistrar(ZestPersistenceProvider provider) =>
+        provider switch
+        {
+            ZestPersistenceProvider.Sqlite => new EfSqlitePersistenceRegistrar(),
+            ZestPersistenceProvider.PostgreSql => new EfPostgreSqlPersistenceRegistrar(),
+            ZestPersistenceProvider.MongoDb => new MongoPersistenceRegistrar(),
+            _ => throw new NotSupportedException(
+                $"Unknown Zest persistence provider '{provider}'. " +
+                "Supported names: Sqlite, PostgreSql, MongoDb.")
+        };
+
+    private static ZestPersistenceOptions BindOptions(IConfiguration? configuration)
+    {
+        var options = configuration?.GetSection(ZestPersistenceOptions.SectionName)
+                          .Get<ZestPersistenceOptions>()
+                      ?? new ZestPersistenceOptions();
+
+        if (string.IsNullOrWhiteSpace(options.ConnectionStringName))
+            options.ConnectionStringName = DefaultConnectionName;
+
+        return options;
     }
 }
