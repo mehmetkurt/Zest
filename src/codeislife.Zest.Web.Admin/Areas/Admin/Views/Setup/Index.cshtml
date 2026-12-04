@@ -28,15 +28,29 @@
     <main class="zest-login zest-setup-wizard">
         <div class="zest-login-card">
             <p class="zest-login-brand">Zest</p>
-            <p class="zest-login-sub">code is life · First-run kurulum</p>
+            <p class="zest-login-sub">code is life · @(Model.ReconfigureMode ? "Yeniden yapılandırma" : "First-run kurulum")</p>
 
             <p class="zest-meta">
                 Mode: <code>@Model.Mode</code>
                 · Durum: <code>@Model.WizardStatus</code>
                 · Gate: <code>@(Model.GateActive ? "aktif" : "kapalı")</code>
+                @if (Model.AllowReconfigure)
+                {
+                    <text>· AllowReconfigure: <code>true</code></text>
+                }
             </p>
             <p class="zest-meta">@Model.Note</p>
 
+            @if (Model.ReconfigureMode && Model.Writable)
+            {
+                <div class="zest-flash zest-flash-warn" role="status">
+                    <p><strong>Reconfigure</strong> — locked seçimler yeniden açıldı. Provider değişince mevcut CMS verisi taşınmaz (migration tooling yok). Export: <a href="/admin/settings/installation">teşhis</a>.</p>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.ProviderChangeWarning))
+            {
+                <div class="zest-flash zest-flash-error" role="alert"><p>@Model.ProviderChangeWarning</p></div>
+            }
             @if (!string.IsNullOrEmpty(Model.Message))
             {
                 <div class="zest-flash zest-flash-warn" role="status"><p>@Model.Message</p></div>
@@ -137,6 +151,10 @@
                             </select>
                         </label>
                         <p class="zest-meta">Phase 9 seçici: Sqlite · PostgreSql · MongoDb</p>
+                        @if (!string.IsNullOrEmpty(Model.ActivePersistenceProvider))
+                        {
+                            <p class="zest-meta">Aktif: <code>@Model.ActivePersistenceProvider</code> — değiştirirseniz data migration tooling yok.</p>
+                        }
                     }
                     else if (step == ZestInstallationWizardSteps.Connection)
                     {

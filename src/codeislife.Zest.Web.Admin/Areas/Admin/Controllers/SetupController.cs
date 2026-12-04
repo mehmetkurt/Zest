@@ -77,6 +77,9 @@ public sealed class SetupController(
             next.Step = ZestInstallationWizardSteps.Next(form.Step, form.AuthMode);
             next.Message = null;
             next.Error = null;
+            next.ProviderChangeWarning = ZestInstallationSecretMasker.ProviderChangeWarning(
+                next.ActivePersistenceProvider,
+                next.PersistenceProvider);
             return View(next);
         }
 
@@ -122,6 +125,10 @@ public sealed class SetupController(
 
         try
         {
+            var previousProvider = (await installationState.ReadAsync(cancellationToken).ConfigureAwait(false))
+                ?.PersistenceProvider
+                ?? persistenceOptions.Value.Provider.ToString();
+
             var marker = await installationWriter.WritePendingRestartAsync(
                 new ZestInstallationWriteRequest
                 {
@@ -144,6 +151,9 @@ public sealed class SetupController(
             model.PendingRecipe = marker.PendingRecipe;
             model.Step = ZestInstallationWizardSteps.Last;
             model.Writable = false;
+            model.ProviderChangeWarning = ZestInstallationSecretMasker.ProviderChangeWarning(
+                previousProvider,
+                marker.PersistenceProvider);
             model.Note = "Overlay yazıldı — Admin (ve Public) process’ini yeniden başlatın. Self-restart yok.";
             model.Message = marker.PendingRecipe is null
                 ? "Kurulum kaydedildi; restart gerekli. Recipe seçilmedi."
@@ -246,12 +256,17 @@ public sealed class SetupController(
                 ZestInstallationEnv.IsCompletedFromEnvironment(),
                 installed),
             Writable = writable,
+            AllowReconfigure = install.AllowReconfigure,
+            ReconfigureMode = installed && install.AllowReconfigure,
+            ActivePersistenceProvider = persistence.Provider.ToString(),
             Step = ZestInstallationWizardSteps.First,
-            Note = installed
-                ? "Kurulum tamam — salt okuma. Teşhis: /admin/settings/installation."
-                : pending
-                    ? "pending-restart — process’i yeniden başlatın; wizard yazma kapalı."
-                    : "First-run wizard: Provider → CS → Auth → (ops.) şifre → Recipe."
+            Note = installed && install.AllowReconfigure
+                ? "AllowReconfigure=true — yeniden yapılandırma açık (dikkatli). Provider değişimi veri taşımaz."
+                : installed
+                    ? "Kurulum tamam — salt okuma. Teşhis: /admin/settings/installation."
+                    : pending
+                        ? "pending-restart — process’i yeniden başlatın; wizard yazma kapalı."
+                        : "First-run wizard: Provider → CS → Auth → (ops.) şifre → Recipe."
         };
     }
 
@@ -371,6 +386,10 @@ public sealed class SetupViewModel
     public required IReadOnlyList<string> RecipeChoices { get; init; }
     public required bool GateActive { get; init; }
     public required bool Writable { get; set; }
+    public bool AllowReconfigure { get; set; }
+    public bool ReconfigureMode { get; set; }
+    public string ActivePersistenceProvider { get; set; } = "";
+    public string? ProviderChangeWarning { get; set; }
     public int Step { get; set; } = ZestInstallationWizardSteps.First;
     public required string Note { get; set; }
     public string? Message { get; set; }

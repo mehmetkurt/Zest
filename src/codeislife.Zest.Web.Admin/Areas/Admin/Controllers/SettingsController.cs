@@ -295,7 +295,9 @@ public sealed class SettingsController(
             Note = pendingRestart
                 ? "Overlay yazıldı — process’i yeniden başlatın (self-restart yok). PendingRecipe restart sonrası uygulanır."
                 : installed
-                    ? "Kurulum tamam — salt okuma teşhis. Yeniden yazma: AllowReconfigure veya /admin/setup."
+                    ? (install.AllowReconfigure
+                        ? "Kurulum tamam — AllowReconfigure açık; /admin/setup yeniden yazılabilir. Export: …/installation/export."
+                        : "Kurulum tamam — salt okuma teşhis. Export: GET /admin/api/settings/installation/export.")
                     : "First-run wizard: /admin/setup · API POST /admin/api/settings/installation overlay yazar."
         });
     }
