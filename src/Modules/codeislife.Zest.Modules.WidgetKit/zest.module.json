@@ -1,0 +1,10 @@
+{
+  "id": "Zest.WidgetKit",
+  "name": "Widget Kit",
+  "version": "0.1.0",
+  "kind": "widget",
+  "requiresZest": ">=0.1.0",
+  "dependencies": [],
+  "description": "WidgetModule iskeleti — Feature Activate + Callout strategy DI contribution örneği; marketplace OUT; CT gömme yok",
+  "adminMenu": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "Zest.Payments.Stub",
+  "name": "Payments Stub",
+  "version": "0.1.0",
+  "kind": "payment",
+  "requiresZest": ">=0.1.0",
+  "dependencies": [],
+  "description": "PaymentModule iskeleti — stub sağlayıcı; canlı gateway/cart/marketplace OUT; Admin menü settings contribution",
+  "adminMenu": [
+    {
+      "id": "payments.settings",
+      "label": "Ödeme (stub)",
+      "href": "/admin/settings/payments",
+      "navKey": "settings-payments",
+      "section": "settings",
+      "order": 40,
+      "permission": "zest.settings",
+      "parentId": "shell.settings",
+      "icon": "settings"
+    }
+  ]
+}

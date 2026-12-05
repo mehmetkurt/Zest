@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest WidgetModule iskeleti — Feature lifecycle + Callout strategy contribution örneği.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
+    <ProjectReference Include="..\..\Widgets\codeislife.Zest.Widget.Callout\codeislife.Zest.Widget.Callout.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="zest.module.json" />
+  </ItemGroup>
+</Project>
