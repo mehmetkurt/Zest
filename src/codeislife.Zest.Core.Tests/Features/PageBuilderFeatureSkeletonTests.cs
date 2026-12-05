@@ -10,7 +10,7 @@ using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Features;
 
-/// <summary>Faz 1 — PageBuilder opsiyonel Feature iskelet + menü + Contents bağımlılığı.</summary>
+/// <summary>PageBuilder opsiyonel Feature — menü + Contents bağımlılığı + studio hub sürümü.</summary>
 public sealed class PageBuilderFeatureSkeletonTests
 {
     [Fact]
@@ -19,7 +19,7 @@ public sealed class PageBuilderFeatureSkeletonTests
         var feature = new PageBuilderFeature();
 
         Assert.Equal("Zest.PageBuilder", feature.Manifest.Id);
-        Assert.Equal("0.1.0", feature.Manifest.Version);
+        Assert.Equal("0.2.0", feature.Manifest.Version);
         Assert.Contains("Zest.Contents", feature.Manifest.Dependencies);
         Assert.Contains(feature.Manifest.AdminMenu, i => i.Id == "pagebuilder.studio");
         Assert.Equal("/admin/page-builder", feature.Manifest.AdminMenu.Single(i => i.Id == "pagebuilder.studio").Href);
