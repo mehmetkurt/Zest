@@ -11,7 +11,7 @@ namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
 /// Restart protokolü — marker <c>pending-restart</c> iken geçerli Provider/CS yüklüyse
-/// <c>completed</c> yazar. Self-restart daemon OUT (operatör recycle).
+/// <c>completed</c> yazar. Wizard <see cref="IZestProcessRestarter"/> ile process’i yeniler.
 /// </summary>
 public sealed class ZestInstallationRestartCompleter(
     IZestInstallationState state,

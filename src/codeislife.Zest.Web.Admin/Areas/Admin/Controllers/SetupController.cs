@@ -19,7 +19,8 @@ public sealed class SetupController(
     IOptions<ZestPersistenceOptions> persistenceOptions,
     IZestInstallationState installationState,
     IZestInstallationConfigWriter installationWriter,
-    IZestInstallationConnectionProbe connectionProbe) : Controller
+    IZestInstallationConnectionProbe connectionProbe,
+    IZestProcessRestarter processRestarter) : Controller
 {
     /// <summary>Wizard GET — <c>/admin/setup</c> ve <c>/admin/setup/index</c>.</summary>
     [HttpGet("")]
@@ -149,6 +150,7 @@ public sealed class SetupController(
 
             var model = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
             model.PendingRestart = true;
+            model.RestartScheduled = true;
             model.Installed = false;
             model.WizardStatus = ZestInstallationStatuses.PendingRestart;
             model.Source = marker.Source;
@@ -158,10 +160,13 @@ public sealed class SetupController(
             model.ProviderChangeWarning = ZestInstallationSecretMasker.ProviderChangeWarning(
                 previousProvider,
                 marker.PersistenceProvider);
-            model.Note = "Ayarlar kaydedildi. Değişikliklerin uygulanması için Admin (ve Public) uygulamasını yeniden başlatın.";
+            model.Note = "Kurulum kaydedildi. Uygulama birkaç saniye içinde otomatik yeniden başlar.";
             model.Message = marker.PendingRecipe is null
-                ? "Kurulum kaydedildi. Örnek içerik seçilmedi — yeniden başlattıktan sonra giriş yapabilirsiniz."
-                : $"Kurulum kaydedildi. Yeniden başlattıktan sonra “{marker.PendingRecipe}” içerik şablonu bir kez uygulanır.";
+                ? "Yeniden başladıktan sonra Admin’e giriş yapabilirsiniz."
+                : $"Yeniden başladıktan sonra “{marker.PendingRecipe}” içerik şablonu bir kez uygulanır; ardından Admin’e geçebilirsiniz.";
+
+            // Overlay yüklensin diye process’i yenile (yanıt önce client’a gitsin).
+            processRestarter.RequestRestart(TimeSpan.FromSeconds(1.5));
             return View(model);
         }
         catch (InvalidOperationException ex)
@@ -422,4 +427,7 @@ public sealed class SetupViewModel
     public string? Message { get; set; }
     public string? Error { get; set; }
     public ZestInstallationProbeResult? Probe { get; set; }
+
+    /// <summary>Kaydet sonrası otomatik process restart planlandı.</summary>
+    public bool RestartScheduled { get; set; }
 }

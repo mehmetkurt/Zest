@@ -108,11 +108,23 @@
             }
             @if (Model.PendingRestart)
             {
-                <div class="zest-flash zest-flash-warn" role="status">
-                    <p><strong>Son adım:</strong> Admin ve Public uygulamalarını yeniden başlatın. Açılışta ayarlar uygulanır.</p>
-                    @if (!string.IsNullOrEmpty(Model.PendingRecipe))
+                <div class="zest-flash zest-flash-warn" role="status" id="zest-setup-restart-status">
+                    @if (Model.RestartScheduled)
                     {
-                        <p>Seçilen içerik şablonu (<strong>@Model.PendingRecipe</strong>) yeniden başlatmadan sonra bir kez uygulanır.</p>
+                        <p><strong>Yeniden başlatılıyor…</strong> Ayarlar kaydedildi; uygulama otomatik olarak yeniden açılıyor.</p>
+                        @if (!string.IsNullOrEmpty(Model.PendingRecipe))
+                        {
+                            <p>Açılışta <strong>@Model.PendingRecipe</strong> içerik şablonu bir kez uygulanır.</p>
+                        }
+                        <p class="zest-meta" id="zest-setup-restart-hint">Hazır olunca Admin’e yönlendirileceksiniz.</p>
+                    }
+                    else
+                    {
+                        <p><strong>Yeniden başlatma bekleniyor.</strong> Açılışta ayarlar uygulanır.</p>
+                        @if (!string.IsNullOrEmpty(Model.PendingRecipe))
+                        {
+                            <p>Seçilen içerik şablonu (<strong>@Model.PendingRecipe</strong>) açılışta bir kez uygulanır.</p>
+                        }
                     }
                 </div>
             }
@@ -362,5 +374,38 @@
             }
         </div>
     </main>
+    @if (Model.RestartScheduled)
+    {
+        <script>
+            (function () {
+                var tries = 0;
+                var maxTries = 40;
+                function ready(url) {
+                    return fetch(url, { method: "GET", credentials: "same-origin", cache: "no-store" })
+                        .then(function (r) { return r.ok; })
+                        .catch(function () { return false; });
+                }
+                function tick() {
+                    tries += 1;
+                    ready("/admin")
+                        .then(function (ok) {
+                            if (ok) {
+                                window.location.href = "/admin";
+                                return;
+                            }
+                            if (tries < maxTries) {
+                                setTimeout(tick, 1500);
+                            } else {
+                                var hint = document.getElementById("zest-setup-restart-hint");
+                                if (hint) {
+                                    hint.textContent = "Otomatik yönlendirme zaman aşımına uğradı. Sayfayı yenileyin veya /admin adresine gidin.";
+                                }
+                            }
+                        });
+                }
+                setTimeout(tick, 2500);
+            })();
+        </script>
+    }
 </body>
 </html>
