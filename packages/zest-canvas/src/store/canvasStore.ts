@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { createId } from "../lib/ids";
 import { fetchPageDraft } from "../lib/pagesApi";
+import {
+  extractStructure,
+  pasteStructureBelow,
+  type StructureClipboardPayload,
+} from "../lib/structureClipboard";
 import { buildPatternRows, getCanvasPattern } from "../patterns";
 import {
   allowsArea,
@@ -8,12 +13,9 @@ import {
   widgetRegistry,
 } from "../widgets/registry";
 import type { CanvasRow, CanvasWidget, WidgetType } from "../types/canvas";
+import type { Selection } from "../types/selection";
 
-export type Selection =
-  | { kind: "row"; rowId: string }
-  | { kind: "cell"; rowId: string; cellId: string }
-  | { kind: "widget"; rowId: string; cellId: string; widgetId: string }
-  | null;
+export type { Selection };
 
 const MAX_HISTORY = 50;
 const COALESCE_MS = 600;
@@ -78,6 +80,8 @@ interface CanvasState {
   hasUnpublishedChanges: boolean;
   past: CanvasRow[][];
   future: CanvasRow[][];
+  /** Yapı panosu (row/cell/widget) — OS clipboard değil. */
+  structureClipboard: StructureClipboardPayload | null;
   setPageId: (pageId: string) => void;
   loadRows: (rows: CanvasRow[]) => void;
   applyServerDraft: (meta: ServerDraftMeta) => void;
@@ -110,6 +114,12 @@ interface CanvasState {
   ) => void;
   undo: () => void;
   redo: () => void;
+  /** Seçili yapıyı panoya alır. */
+  copyStructure: () => boolean;
+  /** Panodaki yapıyı seçimin altına yapıştırır (+ history). */
+  pasteStructure: () => boolean;
+  /** Kopyala + hemen altına yapıştır. */
+  duplicateStructure: () => boolean;
 }
 
 function emptyRow(): CanvasRow {
@@ -201,6 +211,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   hasUnpublishedChanges: false,
   past: [],
   future: [],
+  structureClipboard: null,
 
   setPageId: (pageId) => set({ pageId }),
 
@@ -476,6 +487,40 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
       dirty: true,
     });
+  },
+
+  copyStructure: () => {
+    const state = get();
+    const payload = extractStructure(state.rows, state.selection);
+    if (!payload) return false;
+    set({ structureClipboard: payload });
+    return true;
+  },
+
+  pasteStructure: () => {
+    const state = get();
+    if (!state.structureClipboard) return false;
+    const result = pasteStructureBelow(
+      state.rows,
+      state.selection,
+      state.structureClipboard,
+    );
+    if (!result) return false;
+    clearCoalesce();
+    set({
+      rows: result.rows,
+      selection: result.selection,
+      dirty: true,
+      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      future: [],
+    });
+    return true;
+  },
+
+  duplicateStructure: () => {
+    const copied = get().copyStructure();
+    if (!copied) return false;
+    return get().pasteStructure();
   },
 }));
 
