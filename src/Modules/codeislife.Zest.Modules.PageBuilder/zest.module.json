@@ -1,0 +1,20 @@
+{
+  "id": "Zest.PageBuilder",
+  "name": "PageBuilder",
+  "version": "0.1.0",
+  "requiresZest": ">=0.1.0",
+  "dependencies": ["Zest.Contents"],
+  "description": "Opsiyonel page designer Feature — Area chrome / structure clipboard / page switcher yol haritası; mevcut Contents canvas bozulmaz; Admin menü contribution",
+  "adminMenu": [
+    {
+      "id": "pagebuilder.studio",
+      "label": "Page builder",
+      "href": "/admin/page-builder",
+      "navKey": "page-builder",
+      "section": "main",
+      "order": 25,
+      "permission": "zest.edit",
+      "icon": "pages"
+    }
+  ]
+}

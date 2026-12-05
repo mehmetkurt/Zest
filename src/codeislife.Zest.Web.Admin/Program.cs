@@ -13,6 +13,7 @@ using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Contents.Recipes;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
+using codeislife.Zest.Modules.PageBuilder;
 using codeislife.Zest.Theme.Default;
 using codeislife.Zest.Theme.Harbor;
 using codeislife.Zest.Theme.UstaYapi;
@@ -85,7 +86,8 @@ builder.Services.AddSingleton<IContentSeedHook, ContentsContentSeedHook>();
 builder.Services.AddZestFeaturesFromAssemblies(
     typeof(ContentsFeature).Assembly,
     typeof(MediaFeature).Assembly,
-    typeof(FormsFeature).Assembly);
+    typeof(FormsFeature).Assembly,
+    typeof(PageBuilderFeature).Assembly);
 builder.Services.AddZestAdminMenu();
 builder.Services.AddZestAdminMenuContributor<ZestAdminShellMenuContributor>();
 builder.Services.AddZestAdminHelp();
