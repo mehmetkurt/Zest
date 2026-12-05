@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Admin.Help;
 using codeislife.Zest.Core.Features;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,5 +14,6 @@ public sealed class PageBuilderFeature : ZestFeatureBase, IPageBuilderFeatureMar
     {
         services.AddSingleton(this);
         services.AddSingleton<IPageBuilderFeatureMarker>(this);
+        services.AddZestAdminHelpContributor<PageBuilderHelpContributor>();
     }
 }

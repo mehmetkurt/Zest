@@ -57,7 +57,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/PageBuilder/Payments/WidgetKit Activate |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
-| **PageBuilder Feature (opsiyonel)** | `Zest.PageBuilder` **0.2.0** + canvas **0.9.12** (chrome · clipboard · switcher · settings polish · studio hub); Faz 0–5 |
+| **PageBuilder Feature (opsiyonel)** | `Zest.PageBuilder` **0.2.0** + canvas **0.9.12** (chrome · clipboard · switcher · settings · studio hub · help + clipboard tests); Faz 0–5 + debt A |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page` + **`article` / `product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` + **`/admin/projects`** + **`/admin/articles`** (DataTable; kapak/`galleryJson`/`og-image` bind `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler`** + **`/yazi` liste/detay**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
@@ -272,16 +272,17 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **README durum tablosu** — modül alt tipleri (Payments/WidgetKit 0.1.0)
 - [x] **Context `docs/zest-module-subtypes.md`** — Base/Payment/Widget plan + Faz 0/1
 - [x] **Context `docs/zest-agent-rules/02-modules.md`** — kind + alt tip tablosu
-- [x] **Context `docs/zest-page-builder-feature.md`** — Faz 5 studio hub + OUT netleştirme
-- [x] **Context `docs/zest-agent-rules/05-canvas.md`** — dokunulmadı
-- [x] **Context `docs/zest-admin-contextual-help.md`** — dokunulmadı
+- [x] **Context `docs/zest-page-builder-feature.md`** — Faz 0–5 done
+- [x] **Context `docs/zest-page-builder-tech-debt.md`** — A uygulandı / B OUT
+- [x] **Context `docs/zest-agent-rules/05-canvas.md`** — PageBuilder 0.2.0 notu
+- [x] **Context `docs/zest-admin-contextual-help.md`** — dokunulmadı (PB Feature contributor eklendi)
 - [x] **Context `docs/zest-installation-roadmap.md`** — dokunulmadı
 - [x] **Context `docs/zest-agent-rules/01-architecture.md`** — dokunulmadı
 - [x] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
 - [x] **Context `docs/zest-mvp.md`** — dokunulmadı
 - [x] **Module manifest** — PageBuilder **0.2.0**; Payments Stub + WidgetKit **0.1.0** (`kind`)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.12** (dokunulmadı)
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.12** + vitest structureClipboard
 - [x] **Breaking API / sözleşme** — additive `kind` + subtype interfaces; mevcut Modules bozulmaz
 - [x] **Solution hijyeni** — `/Modules/` Payments + WidgetKit; `/src/` solution-folder yok
 - [x] **Context Installation** — dokunulmadı

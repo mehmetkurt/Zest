@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Modules.PageBuilder;
+using codeislife.Zest.Web.Admin.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -32,8 +33,8 @@ public sealed class PageBuilderController(
             IsRegistered = feature is not null,
             IsActive = marker.IsActive,
             ContentsEditUrl = "/admin/pages",
-            CanvasPackage = "@codeislife/zest-canvas",
-            CanvasVersion = "0.9.12",
+            CanvasPackage = ZestCanvasPackage.Name,
+            CanvasVersion = ZestCanvasPackage.Version,
         };
 
         return View(model);
