@@ -1,10 +1,10 @@
 {
   "id": "Zest.Contents",
   "name": "Contents",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish); Admin menü contribution (pages/CT/katalog/pane) + opsiyonel icon; katalog birincil /admin/catalog/{alias}",
+  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish); Admin menü + katalog MVC (/admin/catalog/{alias}) Feature paketinde; tip-özel thin redirect",
   "adminMenu": [
     {
       "id": "contents.pages",

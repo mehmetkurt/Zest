@@ -1,6 +1,6 @@
 using codeislife.Zest.Core.ContentTypes;
 
-namespace codeislife.Zest.Web.Admin.Areas.Admin.Models;
+namespace codeislife.Zest.Modules.Contents.Admin.Models;
 
 /// <summary>Schema-driven katalog liste/detay (Phase 8 madde 6; full CPT UI değil).</summary>
 public sealed class CatalogAdminListModel

@@ -2,9 +2,15 @@ using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Admin;
 
-/// <summary>Faz D — tek katalog yüzeyi: schema birincil, tip-özel thin redirect.</summary>
+/// <summary>Faz D/E — tek katalog yüzeyi: schema birincil, tip-özel thin redirect (Contents Feature).</summary>
 public sealed class SingleCatalogSurfaceSmokeTests
 {
+    private static string ContentsAdminControllers(string root) =>
+        Path.Combine(root, "src", "Modules", "codeislife.Zest.Modules.Contents", "Admin", "Controllers");
+
+    private static string ContentsAdminViews(string root) =>
+        Path.Combine(root, "src", "Modules", "codeislife.Zest.Modules.Contents", "Areas", "Admin", "Views");
+
     [Fact]
     public void Type_specific_controllers_are_thin_redirects()
     {
@@ -17,14 +23,7 @@ public sealed class SingleCatalogSurfaceSmokeTests
                      "ArticlesController.cs"
                  })
         {
-            var path = Path.Combine(
-                root,
-                "src",
-                "codeislife.Zest.Web.Admin",
-                "Areas",
-                "Admin",
-                "Controllers",
-                name);
+            var path = Path.Combine(ContentsAdminControllers(root), name);
             Assert.True(File.Exists(path), $"Eksik: {path}");
             var src = File.ReadAllText(path);
             Assert.Contains("RedirectPermanent", src, StringComparison.Ordinal);
@@ -35,19 +34,24 @@ public sealed class SingleCatalogSurfaceSmokeTests
     }
 
     [Fact]
-    public void Type_specific_views_are_removed()
+    public void Type_specific_views_are_removed_from_host_and_feature()
     {
         var root = FindRepoRoot();
-        var viewsRoot = Path.Combine(
+        var hostViews = Path.Combine(
             root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views");
+        var featureViews = ContentsAdminViews(root);
         foreach (var folder in new[] { "Products", "ProductCategories", "Projects", "Articles" })
         {
             Assert.False(
-                Directory.Exists(Path.Combine(viewsRoot, folder)),
-                $"Tip-özel view klasörü kaldırılmalıydı: {folder}");
+                Directory.Exists(Path.Combine(hostViews, folder)),
+                $"Tip-özel view klasörü host’ta olmamalı: {folder}");
+            Assert.False(
+                Directory.Exists(Path.Combine(featureViews, folder)),
+                $"Tip-özel view klasörü Feature’da olmamalı: {folder}");
         }
 
-        Assert.True(Directory.Exists(Path.Combine(viewsRoot, "CatalogAdmin")));
+        Assert.True(Directory.Exists(Path.Combine(featureViews, "CatalogAdmin")));
+        Assert.False(Directory.Exists(Path.Combine(hostViews, "CatalogAdmin")));
     }
 
     [Fact]

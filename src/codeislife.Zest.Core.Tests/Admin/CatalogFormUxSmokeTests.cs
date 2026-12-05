@@ -3,22 +3,24 @@ using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Admin;
 
-/// <summary>Faz C UX — schema CatalogAdmin üzerinde korunur (ayrı create, fieldset, kategori, medya).</summary>
+/// <summary>Faz C UX — schema CatalogAdmin (Contents Feature) üzerinde korunur.</summary>
 public sealed class CatalogFormUxSmokeTests
 {
+    private static string CatalogViews(string root) =>
+        Path.Combine(
+            root,
+            "src",
+            "Modules",
+            "codeislife.Zest.Modules.Contents",
+            "Areas",
+            "Admin",
+            "Views");
+
     [Fact]
     public void Schema_catalog_has_separate_create_view()
     {
         var root = FindRepoRoot();
-        var create = Path.Combine(
-            root,
-            "src",
-            "codeislife.Zest.Web.Admin",
-            "Areas",
-            "Admin",
-            "Views",
-            "CatalogAdmin",
-            "Create.cshtml");
+        var create = Path.Combine(CatalogViews(root), "CatalogAdmin", "Create.cshtml");
         Assert.True(File.Exists(create), $"Eksik create view: {create}");
     }
 
@@ -27,7 +29,7 @@ public sealed class CatalogFormUxSmokeTests
     {
         var root = FindRepoRoot();
         var catalogIndex = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "CatalogAdmin", "Index.cshtml"));
+            CatalogViews(root), "CatalogAdmin", "Index.cshtml"));
         Assert.Contains("/admin/catalog/", catalogIndex, StringComparison.Ordinal);
         Assert.Contains("/create", catalogIndex, StringComparison.Ordinal);
         Assert.DoesNotContain("method=\"post\" action=\"/admin/catalog/", catalogIndex, StringComparison.Ordinal);
@@ -37,12 +39,10 @@ public sealed class CatalogFormUxSmokeTests
     public void Schema_detail_uses_human_section_partials()
     {
         var root = FindRepoRoot();
-        var detail = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "CatalogAdmin", "Detail.cshtml"));
-        var fields = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Shared", "_CatalogSchemaFields.cshtml"));
-        var field = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Shared", "_CatalogSchemaField.cshtml"));
+        var views = CatalogViews(root);
+        var detail = File.ReadAllText(Path.Combine(views, "CatalogAdmin", "Detail.cshtml"));
+        var fields = File.ReadAllText(Path.Combine(views, "Shared", "_CatalogSchemaFields.cshtml"));
+        var field = File.ReadAllText(Path.Combine(views, "Shared", "_CatalogSchemaField.cshtml"));
 
         Assert.Contains("zest-catalog-section", detail, StringComparison.Ordinal);
         Assert.Contains("_CatalogSchemaFields", detail, StringComparison.Ordinal);
@@ -55,10 +55,9 @@ public sealed class CatalogFormUxSmokeTests
     public void Schema_media_field_renders_server_side_picker_partial()
     {
         var root = FindRepoRoot();
-        var fields = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Shared", "_CatalogSchemaField.cshtml"));
-        var media = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Shared", "_CatalogMediaField.cshtml"));
+        var views = CatalogViews(root);
+        var fields = File.ReadAllText(Path.Combine(views, "Shared", "_CatalogSchemaField.cshtml"));
+        var media = File.ReadAllText(Path.Combine(views, "Shared", "_CatalogMediaField.cshtml"));
 
         Assert.Contains("_CatalogMediaField", fields, StringComparison.Ordinal);
         Assert.Contains("data-zest-media-picker", media, StringComparison.Ordinal);
@@ -83,7 +82,13 @@ public sealed class CatalogFormUxSmokeTests
     {
         var root = FindRepoRoot();
         var catalog = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Controllers", "CatalogAdminController.cs"));
+            root,
+            "src",
+            "Modules",
+            "codeislife.Zest.Modules.Contents",
+            "Admin",
+            "Controllers",
+            "CatalogAdminController.cs"));
         Assert.Contains("[HttpGet(\"create\")]", catalog, StringComparison.Ordinal);
         Assert.Contains("ResolveNavKey", catalog, StringComparison.Ordinal);
         Assert.Contains("LoadCategoryOptionsIfNeededAsync", catalog, StringComparison.Ordinal);

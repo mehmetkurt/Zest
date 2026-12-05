@@ -3,17 +3,16 @@ using codeislife.Zest.Core.ContentTypes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
+namespace codeislife.Zest.Modules.Contents.Admin.Controllers;
 
 /// <summary>
-/// Thin redirect — birincil yüzey <c>/admin/catalog/product</c> (Faz D tek katalog).
-/// Eski bookmark / menü URL uyumluluğu; CRUD yok.
+/// Thin redirect — birincil yüzey <c>/admin/catalog/project</c> (Contents Feature).
 /// </summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanManageContentTypes)]
-public sealed class ProductsController : Controller
+public sealed class ProjectsController : Controller
 {
-    private const string Alias = ZestCatalogAliases.Product;
+    private const string Alias = ZestCatalogAliases.Project;
 
     [HttpGet]
     [HttpPost]
