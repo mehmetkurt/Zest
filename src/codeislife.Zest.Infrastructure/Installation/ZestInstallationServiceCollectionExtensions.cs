@@ -7,12 +7,12 @@ namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
 /// Installation options + disk marker + overlay writer + Preconfigured/restart/recipe hosted services.
-/// Self-restart / marketplace OUT.
+/// Wizard save → <see cref="IZestProcessRestarter"/> (spawn + stop). Marketplace OUT.
 /// </summary>
 public static class ZestInstallationServiceCollectionExtensions
 {
     /// <summary>
-    /// <c>Zest:Installation</c> bind + state + config writer + bootstrap/restart/pending-recipe.
+    /// <c>Zest:Installation</c> bind + state + config writer + bootstrap/restart/pending-recipe + process restarter.
     /// </summary>
     public static IServiceCollection AddZestInstallation(
         this IServiceCollection services,
@@ -26,6 +26,7 @@ public static class ZestInstallationServiceCollectionExtensions
         services.TryAddSingleton<IZestInstallationState, FileZestInstallationState>();
         services.TryAddSingleton<IZestInstallationConfigWriter, FileZestInstallationConfigWriter>();
         services.TryAddSingleton<IZestInstallationConnectionProbe, ZestInstallationConnectionProbe>();
+        services.TryAddSingleton<IZestProcessRestarter, ZestProcessRestarter>();
         services.TryAddSingleton<ZestInstallationConfigExporter>();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestPreconfiguredInstallationBootstrap>());
