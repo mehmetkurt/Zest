@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Admin.Help;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Domain.Forms;
@@ -18,5 +19,6 @@ public sealed class FormsFeature : ZestFeatureBase
         services.TryAddSingleton<IFormSubmissionRepository, InMemoryFormSubmissionRepository>();
         services.TryAddSingleton<IFormSubmissionNotifier, NoOpFormSubmissionNotifier>();
         services.AddSingleton<IFormRuntime, FormRuntime>();
+        services.AddZestAdminHelpContributor<FormsHelpContributor>();
     }
 }

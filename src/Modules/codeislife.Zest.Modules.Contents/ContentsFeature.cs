@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Admin.Help;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Domain.Contents;
@@ -20,5 +21,6 @@ public sealed class ContentsFeature : ZestFeatureBase
         services.TryAddSingleton<IDynamicPageRepository, InMemoryDynamicPageRepository>();
         services.AddSingleton<IPageDraftEditor, PageDraftEditor>();
         services.AddSingleton<IPagePublisher, PagePublisher>();
+        services.AddZestAdminHelpContributor<ContentsHelpContributor>();
     }
 }

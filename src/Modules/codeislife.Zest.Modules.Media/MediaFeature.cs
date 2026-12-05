@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Admin.Help;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Domain.Media;
@@ -18,6 +19,7 @@ public sealed class MediaFeature : ZestFeatureBase
         services.TryAddSingleton<IMediaTransformPipeline, PassThroughMediaTransformPipeline>();
         services.AddSingleton<IMediaLibrary, MediaLibrary>();
         services.AddSingleton<IMediaAltInventory, MediaAltInventory>();
+        services.AddZestAdminHelpContributor<MediaHelpContributor>();
         // Disk IBlobStorage + ImageSharp pipeline host Infrastructure’dan gelir.
     }
 }
