@@ -15,6 +15,18 @@
   color: var(--zest-color-white);
 }
 
+.zest-sidebar-chrome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--zest-space-3);
+  margin-bottom: var(--zest-space-6);
+}
+
+.zest-sidebar-brand-block {
+  min-width: 0;
+}
+
 .zest-brand {
   font-size: 1.5rem;
   font-weight: 600;
@@ -24,11 +36,73 @@
 }
 
 .zest-brand-sub {
-  margin: 0 0 var(--zest-space-6);
+  margin: 0;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--zest-color-gold-muted);
+}
+
+.zest-nav-close {
+  display: none;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid var(--zest-color-white-10);
+  border-radius: var(--zest-radius-md);
+  background: transparent;
+  padding: var(--zest-space-1) var(--zest-space-3);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--zest-color-white-70);
+}
+
+.zest-nav-close:hover {
+  border-color: var(--zest-color-gold);
+  color: var(--zest-color-gold);
+}
+
+.zest-nav-menu-btn {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--zest-space-2);
+  cursor: pointer;
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-color-panel);
+  padding: var(--zest-space-2) var(--zest-space-3);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--zest-color-navy);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.zest-nav-menu-btn:hover,
+.zest-nav-menu-btn[aria-expanded="true"] {
+  border-color: var(--zest-color-gold);
+  background: var(--zest-color-gold-soft);
+}
+
+.zest-nav-menu-icon {
+  display: block;
+  width: 0.875rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 -0.28rem 0 currentColor, 0 0.28rem 0 currentColor;
+}
+
+.zest-nav-backdrop {
+  display: none;
+}
+
+.zest-header-start {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--zest-space-3);
 }
 
 .zest-nav {
@@ -233,4 +307,60 @@
 .zest-dashboard-link span {
   font-size: 0.75rem;
   color: var(--zest-color-muted);
+}
+
+// Mobile shell — left overlay drawer (help panel keeps right drawer + 720px rules)
+@media (max-width: 960px) {
+  .zest-nav-menu-btn {
+    display: inline-flex;
+  }
+
+  .zest-nav-close:not([hidden]) {
+    display: inline-flex;
+  }
+
+  .zest-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: min(var(--zest-sidebar-width), 85vw);
+    height: 100vh;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: 8px 0 24px rgb(11 31 58 / 18%);
+  }
+
+  body.zest-nav-is-open .zest-sidebar {
+    transform: translateX(0);
+  }
+
+  .zest-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--zest-color-overlay);
+  }
+
+  .zest-nav-backdrop[hidden] {
+    display: none;
+  }
+
+  body.zest-nav-is-open {
+    overflow: hidden;
+  }
+
+  .zest-header {
+    padding: var(--zest-space-4) var(--zest-space-4);
+  }
+
+  .zest-content {
+    padding: var(--zest-space-5) var(--zest-space-4);
+  }
+
+  .zest-header-title {
+    font-size: 1.0625rem;
+  }
 }
