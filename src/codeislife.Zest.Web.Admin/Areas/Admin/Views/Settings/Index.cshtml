@@ -1,6 +1,13 @@
+@using codeislife.Zest.Core.Admin
+@using codeislife.Zest.Core.Auth
+@inject IZestAdminMenuRegistry AdminMenu
 @{
     ViewData["Title"] = "Ayarlar";
     ViewData["Nav"] = "settings";
+    var links = ZestAdminMenuTree.FlattenLinked(
+        AdminMenu.GetItemsFor(p => User.HasZestPermission(p))
+            .Where(i => string.Equals(i.Section, ZestAdminMenuSections.Settings, StringComparison.OrdinalIgnoreCase)),
+        excludeNavKey: "settings");
 }
 
 <section class="zest-settings">
@@ -10,53 +17,29 @@
     </p>
 
     <ul class="zest-dashboard-links">
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/site">
-                <strong>Site kimliği</strong>
-                <span>Marka, iletişim ve arama kimliği</span>
-            </a>
-        </li>
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/sites">
-                <strong>Siteler</strong>
-                <span>Hostname → site eşlemesi</span>
-            </a>
-        </li>
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/forms-notify">
-                <strong>Forms Notify</strong>
-                <span>Form gönderim bildirimi (webhook / e-posta)</span>
-            </a>
-        </li>
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/themes">
-                <strong>Temalar</strong>
-                <span>Yüklü temalar ve aktif tema</span>
-            </a>
-        </li>
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/widgets">
-                <strong>Widget’lar</strong>
-                <span>Yüklü widget paketleri</span>
-            </a>
-        </li>
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/installation">
-                <strong>Kurulum</strong>
-                <span>Kurulum durumu ve depolama / giriş seçenekleri</span>
-            </a>
-        </li>
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/auth">
-                <strong>Auth / OIDC</strong>
-                <span>Giriş yöntemi ve kimlik eşlemeleri</span>
-            </a>
-        </li>
-        <li>
-            <a class="zest-dashboard-link" href="/admin/settings/users">
-                <strong>Kullanıcılar</strong>
-                <span>Yerel hesap yönetimi</span>
-            </a>
-        </li>
+        @foreach (var item in links)
+        {
+            var iconKey = SanitizeIcon(item.Icon);
+            <li>
+                <a class="zest-dashboard-link" href="@item.Href">
+                    @if (!string.IsNullOrEmpty(iconKey))
+                    {
+                        <span class="zest-dashboard-link-icon zest-nav-icon zest-nav-icon--@iconKey" aria-hidden="true"></span>
+                    }
+                    <strong>@item.Label</strong>
+                    <span>@item.Href</span>
+                </a>
+            </li>
+        }
     </ul>
 </section>
+
+@functions {
+    private static string SanitizeIcon(string? icon)
+    {
+        if (string.IsNullOrWhiteSpace(icon))
+            return "";
+        var chars = icon.Trim().Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray();
+        return chars.Length == 0 ? "" : new string(chars).ToLowerInvariant();
+    }
+}

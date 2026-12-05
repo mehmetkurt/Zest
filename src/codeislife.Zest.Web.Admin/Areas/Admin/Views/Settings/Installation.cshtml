@@ -6,17 +6,9 @@
 
 <section class="zest-forms zest-settings-installation">
     <p class="zest-lead">
-        Kurulum durumu ve seçili depolama / giriş seçenekleri (çoğu alan salt okunur).
-        İlk kurulum veya yeniden yapılandırma: <a href="/admin/setup">/admin/setup</a>.
-        @if (Model.AllowReconfigure)
-        {
-            <text>Yeniden yapılandırma açık — sihirbazı dikkatli kullanın.</text>
-        }
-        else
-        {
-            <text>Kurulum tamamlandıktan sonra bu ekran salt okunur.</text>
-        }
-        Ayrıntılı kullanım için üstteki <strong>Yardım</strong> paneli.
+        Kurulum durumu ve seçili depolama / giriş seçenekleri.
+        İlk kurulum veya yeniden yapılandırma için <a href="/admin/setup">kurulum sihirbazını</a> kullanın;
+        ayrıntılar üstteki <strong>Yardım</strong> panelinde.
     </p>
     <p class="zest-meta"><a href="/admin/settings">← Ayarlar</a> · <a href="/admin/settings/auth">Auth</a></p>
 
@@ -28,126 +20,120 @@
     {
         <div class="zest-flash zest-flash-error" role="alert">
             <p>
-                <strong>Reconfigure açık</strong> — locked seçimleri
-                <a href="/admin/setup">/admin/setup</a> wizard’ında yeniden yazabilirsiniz.
-                Provider değiştirince otomatik data migration tooling <strong>yok</strong> (Sqlite→Postgres/Mongo taşınmaz).
+                <strong>Yeniden yapılandırma açık</strong> —
+                <a href="/admin/setup">kurulum sihirbazında</a> kilitli seçimleri yeniden yazabilirsiniz.
+                Sağlayıcı değiştirince otomatik veri taşıma yoktur.
             </p>
         </div>
     }
 
-    <h2 class="zest-forms-section-title">Installation (Zest:Installation)</h2>
+    <h2 class="zest-forms-section-title">Kurulum</h2>
     <div class="zest-forms-grid">
         <label class="zest-field">
-            <span>Mode</span>
+            <span>Mod</span>
             <input type="text" readonly value="@Model.Mode" />
         </label>
         <label class="zest-field">
-            <span>Installed</span>
-            <input type="text" readonly value="@(Model.Installed ? "true" : "false")" />
+            <span>Kurulu</span>
+            <input type="text" readonly value="@(Model.Installed ? "evet" : "hayır")" />
         </label>
         <label class="zest-field">
-            <span>Source (marker)</span>
+            <span>Kaynak</span>
             <input type="text" readonly value="@(Model.Source ?? "—")" />
         </label>
         <label class="zest-field">
-            <span>AllowReconfigure</span>
-            <input type="text" readonly value="@(Model.AllowReconfigure ? "true" : "false")" />
+            <span>Yeniden yapılandırma</span>
+            <input type="text" readonly value="@(Model.AllowReconfigure ? "açık" : "kapalı")" />
         </label>
         <label class="zest-field">
-            <span>StatePath</span>
+            <span>Durum dosyası</span>
             <input type="text" readonly value="@Model.StatePath" />
         </label>
         <label class="zest-field">
-            <span>OverlayPath</span>
+            <span>Overlay dosyası</span>
             <input type="text" readonly value="@Model.OverlayPath" />
         </label>
         <label class="zest-field">
-            <span>PendingRestart</span>
-            <input type="text" readonly value="@(Model.PendingRestart ? "true" : "false")" />
+            <span>Yeniden başlatma bekleniyor</span>
+            <input type="text" readonly value="@(Model.PendingRestart ? "evet" : "hayır")" />
         </label>
     </div>
 
-    <h2 class="zest-forms-section-title">Seçiciler (aktif config)</h2>
+    <h2 class="zest-forms-section-title">Aktif seçimler</h2>
     <div class="zest-forms-grid">
         <label class="zest-field">
-            <span>Zest:Persistence:Provider</span>
+            <span>Depolama sağlayıcısı</span>
             <input type="text" readonly value="@Model.PersistenceProvider" />
         </label>
         <label class="zest-field">
-            <span>Zest:Auth:Mode</span>
+            <span>Giriş modu</span>
             <input type="text" readonly value="@Model.AuthMode" />
         </label>
         <label class="zest-field">
-            <span>Zest:Auth:IdentityStore</span>
+            <span>Kimlik deposu</span>
             <input type="text" readonly value="@Model.IdentityStore" />
         </label>
     </div>
 
-    <h2 class="zest-forms-section-title">IdentityStore seçenekleri</h2>
-    <ul class="zest-meta">
-        @foreach (var choice in Model.IdentityStoreChoices)
-        {
-            <li>
-                <code>@choice</code>
-                @if (string.Equals(choice, Model.IdentityStore, StringComparison.OrdinalIgnoreCase))
-                {
-                    <span> ← aktif</span>
-                }
-            </li>
-        }
-    </ul>
-    <p class="zest-meta">
-        <strong>Relational</strong> — CMS Mongo/Postgres/Sqlite + Identity EF Sqlite/Postgres (Path A).<br />
-        <strong>Mongo</strong> — custom <code>IZestAdminUserStore</code> document (Path B; AspNetIdentity Mode + cookie).
-    </p>
+    <details class="zest-meta">
+        <summary>Teknik seçenekler ve teşhis</summary>
+        <h3 class="zest-forms-section-title">Kimlik deposu seçenekleri</h3>
+        <ul class="zest-meta">
+            @foreach (var choice in Model.IdentityStoreChoices)
+            {
+                <li>
+                    <code>@choice</code>
+                    @if (string.Equals(choice, Model.IdentityStore, StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span> ← aktif</span>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="zest-meta">
+            <strong>Relational</strong> — CMS Mongo/Postgres/Sqlite + Identity EF Sqlite/Postgres.<br />
+            <strong>Mongo</strong> — özel admin kullanıcı belgesi (AspNetIdentity Mode + cookie).
+        </p>
 
-    <h2 class="zest-forms-section-title">Persistence Provider seçenekleri</h2>
-    <ul class="zest-meta">
-        @foreach (var choice in Model.PersistenceProviderChoices)
-        {
-            <li>
-                <code>@choice</code>
-                @if (string.Equals(choice, Model.PersistenceProvider, StringComparison.OrdinalIgnoreCase))
-                {
-                    <span> ← aktif</span>
-                }
-            </li>
-        }
-    </ul>
-    <p class="zest-meta">
-        Provider değişimi = yeni kurulum varsayımı. Otomatik Sqlite→Postgres/Mongo taşıma <strong>yok</strong>.
-    </p>
+        <h3 class="zest-forms-section-title">Depolama sağlayıcı seçenekleri</h3>
+        <ul class="zest-meta">
+            @foreach (var choice in Model.PersistenceProviderChoices)
+            {
+                <li>
+                    <code>@choice</code>
+                    @if (string.Equals(choice, Model.PersistenceProvider, StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span> ← aktif</span>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="zest-meta">
+            Sağlayıcı değişimi yeni kurulum varsayımıdır. Otomatik Sqlite→Postgres/Mongo taşıma yoktur.
+        </p>
 
-    <h2 class="zest-forms-section-title">Recipe</h2>
-    <div class="zest-forms-grid">
-        <label class="zest-field">
-            <span>RecipeApplied (marker)</span>
-            <input type="text" readonly value="@(Model.RecipeApplied ?? "—")" />
-        </label>
-        <label class="zest-field">
-            <span>PendingRecipe (marker)</span>
-            <input type="text" readonly value="@(Model.PendingRecipe ?? "—")" />
-        </label>
-    </div>
-    <p class="zest-meta">
-        Interactive: wizard checkbox → PendingRecipe → restart hook → RecipeApplied.
-        Preconfigured: <code>Zest:Recipes:ApplyOnStartup</code> bilinçli liste (kör değil).
-    </p>
+        <h3 class="zest-forms-section-title">Recipe</h3>
+        <div class="zest-forms-grid">
+            <label class="zest-field">
+                <span>Uygulanan recipe</span>
+                <input type="text" readonly value="@(Model.RecipeApplied ?? "—")" />
+            </label>
+            <label class="zest-field">
+                <span>Bekleyen recipe</span>
+                <input type="text" readonly value="@(Model.PendingRecipe ?? "—")" />
+            </label>
+        </div>
+    </details>
 
-    <h2 class="zest-forms-section-title">Config export</h2>
+    <h2 class="zest-forms-section-title">Yapılandırma dışa aktarma</h2>
     <p class="zest-meta">
-        Overlay + marker + seçiciler JSON (CS / seed / SetupSecret maskeli).
+        Overlay, durum ve seçiciler JSON olarak indirilir (gizli alanlar maskelenir).
     </p>
     <p class="zest-login-actions">
-        <a class="zest-btn zest-btn-primary" href="/admin/api/settings/installation/export">Export JSON indir</a>
+        <a class="zest-btn zest-btn-primary" href="/admin/api/settings/installation/export">JSON indir</a>
         @if (Model.AllowReconfigure)
         {
-            <a class="zest-btn" href="/admin/setup">Yeniden yapılandır (setup)</a>
+            <a class="zest-btn" href="/admin/setup">Yeniden yapılandır</a>
         }
-    </p>
-
-    <p class="zest-meta">
-        API: <code>GET /admin/api/settings/installation</code> ·
-        <code>GET /admin/api/settings/installation/export</code>
     </p>
 </section>

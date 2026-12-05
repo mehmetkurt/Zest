@@ -115,7 +115,7 @@ public sealed class ZestAdminShellHelpContributor : IZestAdminHelpContributor
                 BodyMarkdown = """
                     - **Site kimliği** — site adı, marka, iletişim şeridi ve arama motoru kimlik bilgileri.
                     - **Siteler** — birden fazla site adı / hostname eşlemesi (basit katalog).
-                    - **Forms Notify** — form gönderilince webhook veya e-posta bildirimi.
+                    - **Form bildirimleri** — form gönderilince webhook veya e-posta bildirimi.
                     - **Temalar / Widget’lar** — yüklü temaları ve bileşen paketlerini görüntüleme (mağaza yok).
                     - **Kurulum** — ilk kurulum durumu ve seçili depolama / kimlik modu (teşhis).
                     - **Auth / OIDC** — giriş yöntemi ve kimlik eşlemeleri.
@@ -157,7 +157,7 @@ public sealed class ZestAdminShellHelpContributor : IZestAdminHelpContributor
                 BodyMarkdown = """
                     - **Site identity** — site name, brand, contact strip, search identity.
                     - **Sites** — hostname → site catalog (simple, not multi-tenant shell).
-                    - **Forms Notify** — webhook or email when a form is submitted.
+                    - **Form notifications** — webhook or email when a form is submitted.
                     - **Themes / Widgets** — installed themes and packages (no marketplace).
                     - **Installation** — first-run status and storage / identity mode (diagnostics).
                     - **Auth / OIDC** — sign-in mode and claim mapping.

@@ -14,7 +14,6 @@
         <a href="/admin/forms">← Formlar</a>
         · slug <code>@form.Slug</code>
         · @(form.IsPublished ? "yayında" : "taslak")
-        · Public submit: <code>POST /api/forms/@form.Slug/submit</code>
     </p>
 
     @if (TempData["Message"] is string message)

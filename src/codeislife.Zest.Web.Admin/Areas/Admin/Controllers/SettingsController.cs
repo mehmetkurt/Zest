@@ -333,7 +333,7 @@ public sealed class SettingsController(
     [HttpGet("forms-notify")]
     public IActionResult FormsNotify()
     {
-        ViewData["Title"] = "Forms Notify";
+        ViewData["Title"] = "Form bildirimleri";
         ViewData["Nav"] = "settings-forms-notify";
         return View(BuildFormsNotifyViewModel());
     }
@@ -433,7 +433,7 @@ public sealed class SettingsController(
         };
 
         formsNotifyStore.SaveOverlay(overlay);
-        TempData["Message"] = "Forms Notify ayarları kaydedildi (overlay). Inbox birincil kalır; notify best-effort.";
+        TempData["Message"] = "Form bildirim ayarları kaydedildi. Gönderim kutusu birincil kalır; bildirim best-effort’dur.";
         return RedirectToAction(nameof(FormsNotify));
     }
 

@@ -50,7 +50,7 @@ public sealed class UsersController(
                 .ToList(),
             AllPermissions = ZestPermissions.All,
             HygieneNote = mode == ZestAuthMode.AspNetIdentity
-                ? "Identity: password/lockout appsettings; seed Admin123!/Editor123! non-Dev’de değiştirin; disable=lockout; reset=Update şifre."
+                ? "Identity: parola ve kilitleme appsettings’ten; varsayılan seed şifreleri non-Dev’de değiştirin; disable=lockout; reset=Update şifre."
                 : null
         };
         return View(model);

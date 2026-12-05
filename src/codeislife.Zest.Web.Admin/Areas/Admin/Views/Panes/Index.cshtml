@@ -1,13 +1,12 @@
 @model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.PaneAdminViewModel
 @{
-    ViewData["Title"] = "Pane / region";
+    ViewData["Title"] = "Bölge atamaları";
     ViewData["Nav"] = "panes";
 }
 
 <section class="zest-forms zest-panes">
     <p class="zest-lead">
-        Global pane/region assignment — tema zone’larına widget atayın (Header / Footer / Pane).
-        Content zone canvas birincildir; theme marketplace yok.
+        Tema bölgelerine (üst bilgi, alt bilgi ve yan alanlar) widget atayın.
     </p>
     <p class="zest-meta">
         Aktif tema: <code>@Model.ThemeId</code> v@(Model.ThemeVersion)
