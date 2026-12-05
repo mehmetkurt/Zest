@@ -32,9 +32,23 @@
 </head>
 <body class="zest-admin" data-zest-help-page="@nav">
     <div class="zest-shell">
-        <aside class="zest-sidebar" aria-label="Admin menü">
-            <a class="zest-brand" href="/admin">Zest</a>
-            <p class="zest-brand-sub">code is life</p>
+        <aside id="zest-sidebar"
+               class="zest-sidebar"
+               data-zest-nav-panel
+               aria-label="Admin menü">
+            <div class="zest-sidebar-chrome">
+                <div class="zest-sidebar-brand-block">
+                    <a class="zest-brand" href="/admin">Zest</a>
+                    <p class="zest-brand-sub">code is life</p>
+                </div>
+                <button type="button"
+                        class="zest-nav-close"
+                        data-zest-nav-close
+                        hidden
+                        aria-label="Menüyü kapat">
+                    Kapat
+                </button>
+            </div>
             <nav class="zest-nav">
 @{
     string? lastSection = null;
@@ -67,9 +81,20 @@
                 </form>
             </div>
         </aside>
+        <div class="zest-nav-backdrop" data-zest-nav-backdrop hidden></div>
         <div class="zest-main">
             <header class="zest-header">
-                <h1 class="zest-header-title">@ViewData["Title"]</h1>
+                <div class="zest-header-start">
+                    <button type="button"
+                            class="zest-nav-menu-btn"
+                            data-zest-nav-open
+                            aria-controls="zest-sidebar"
+                            aria-expanded="false">
+                        <span class="zest-nav-menu-icon" aria-hidden="true"></span>
+                        Menü
+                    </button>
+                    <h1 class="zest-header-title">@ViewData["Title"]</h1>
+                </div>
                 <partial name="_AdminHelpPanel" />
             </header>
             <main class="zest-content">

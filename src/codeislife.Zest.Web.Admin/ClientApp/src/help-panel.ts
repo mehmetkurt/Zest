@@ -43,6 +43,9 @@ export function initHelpPanel(): void {
   const setOpen = (next: boolean) => {
     open = next;
     if (!next) pinned = false;
+    if (open) {
+      document.dispatchEvent(new CustomEvent("zest:help-opened"));
+    }
     sync();
   };
 
@@ -52,13 +55,22 @@ export function initHelpPanel(): void {
     if (!pinned) setOpen(false);
   });
   pinBtn?.addEventListener("click", () => {
-    if (!open) open = true;
+    if (!open) {
+      open = true;
+      document.dispatchEvent(new CustomEvent("zest:help-opened"));
+    }
     pinned = !pinned;
     sync();
   });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && open && !pinned) setOpen(false);
+  });
+
+  document.addEventListener("zest:nav-opened", () => {
+    if (open && !pinned) setOpen(false);
+    // Mobile: pinned help still yields to nav drawer (help pin ignored under 720px).
+    if (open && window.matchMedia("(max-width: 720px)").matches) setOpen(false);
   });
 
   sync();
