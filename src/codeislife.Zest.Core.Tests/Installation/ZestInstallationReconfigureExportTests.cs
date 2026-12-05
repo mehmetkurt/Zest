@@ -41,7 +41,8 @@ public sealed class ZestInstallationReconfigureExportTests
         Assert.Null(ZestInstallationSecretMasker.ProviderChangeWarning(null, "Sqlite"));
         var warn = ZestInstallationSecretMasker.ProviderChangeWarning("Sqlite", "PostgreSql");
         Assert.NotNull(warn);
-        Assert.Contains("migration", warn, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Veri deposu", warn, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("taşınmaz", warn, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("PostgreSql", warn, StringComparison.OrdinalIgnoreCase);
     }
 

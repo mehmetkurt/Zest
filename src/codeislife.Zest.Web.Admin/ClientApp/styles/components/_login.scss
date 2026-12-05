@@ -88,7 +88,19 @@
 }
 
 .zest-setup-wizard {
-  max-width: 36rem;
+  max-width: 40rem;
+}
+
+.zest-setup-lead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--zest-color-ink);
+}
+
+.zest-setup-help p {
+  margin: 0;
+  line-height: 1.5;
 }
 
 .zest-wizard-steps {
@@ -99,15 +111,30 @@
 
 .zest-wizard-step {
   display: inline-flex;
-  min-width: 1.75rem;
-  height: 1.75rem;
   align-items: center;
-  justify-content: center;
-  border-radius: var(--zest-radius-sm);
+  gap: var(--zest-space-2);
+  min-height: 1.75rem;
+  border-radius: var(--zest-radius-md);
   border: 1px solid var(--zest-color-line);
+  padding: 0.2rem 0.55rem 0.2rem 0.35rem;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--zest-color-muted);
+}
+
+.zest-wizard-step-num {
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--zest-radius-sm);
+  background: var(--zest-color-surface);
+  font-size: 0.6875rem;
+}
+
+.zest-wizard-step-label {
+  letter-spacing: 0.01em;
 }
 
 .zest-wizard-step.is-active {
@@ -116,15 +143,21 @@
   color: var(--zest-color-navy);
 }
 
+.zest-wizard-step.is-active .zest-wizard-step-num {
+  background: var(--zest-color-panel);
+  color: var(--zest-color-navy);
+}
+
 .zest-wizard-step.is-done {
-  border-color: var(--zest-color-navy);
+  border-color: var(--zest-color-navy-soft);
   color: var(--zest-color-navy);
 }
 
 .zest-wizard-title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--zest-color-navy);
 }
 
