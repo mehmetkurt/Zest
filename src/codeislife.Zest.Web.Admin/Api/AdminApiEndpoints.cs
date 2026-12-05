@@ -107,6 +107,7 @@ public static class AdminApiEndpoints
                 id = f.Manifest.Id,
                 name = f.Manifest.Name,
                 version = f.Manifest.Version,
+                kind = f.Manifest.Kind,
                 state = registry.GetState(f.Manifest.Id).ToString()
             })));
     }

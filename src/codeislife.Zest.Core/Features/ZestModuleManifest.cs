@@ -27,7 +27,18 @@ public sealed class ZestModuleManifest
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
+    /// <summary>
+    /// Alt tip: <c>base</c> (varsayılan) · <c>payment</c> · <c>widget</c>.
+    /// Theme Feature değildir.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; init; } = ZestModuleKinds.Base;
+
     /// <summary>Admin sidebar katkıları — shell hard-code yerine modül kaydı.</summary>
     [JsonPropertyName("adminMenu")]
     public IReadOnlyList<ZestAdminMenuItem> AdminMenu { get; init; } = [];
+
+    /// <summary>Parse edilmiş <see cref="Kind"/>.</summary>
+    [JsonIgnore]
+    public ZestModuleKind KindEnum => ZestModuleKinds.Parse(Kind);
 }

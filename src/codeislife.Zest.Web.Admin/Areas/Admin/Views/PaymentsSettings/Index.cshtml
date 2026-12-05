@@ -1,0 +1,43 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.PaymentsSettingsViewModel
+@{
+    ViewData["Title"] = "Ödeme (stub)";
+    ViewData["Nav"] = "settings-payments";
+}
+
+<section class="zest-forms zest-payments-settings">
+    <p class="zest-lead">
+        PaymentModule iskeleti — kayıtlı stub sağlayıcılar. Canlı gateway, cart ve marketplace yok.
+    </p>
+
+    @if (Model.Providers.Count == 0)
+    {
+        <p class="zest-muted">Kayıtlı ödeme Feature’ı yok. Host’a <code>Zest.Payments.Stub</code> ekleyin.</p>
+    }
+    else
+    {
+        <table class="zest-table">
+            <thead>
+                <tr>
+                    <th>Sağlayıcı</th>
+                    <th>Feature</th>
+                    <th>Yetenekler</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Providers)
+            {
+                <tr>
+                    <td>
+                        <strong>@p.DisplayName</strong>
+                        <div class="zest-meta"><code>@p.ProviderId</code> · v@(p.Version)</div>
+                    </td>
+                    <td><code>@p.FeatureId</code></td>
+                    <td>@(p.Capabilities.Count == 0 ? "—" : string.Join(", ", p.Capabilities))</td>
+                    <td>@(p.IsActive ? "aktif" : "pasif")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>
