@@ -18,6 +18,18 @@ export type AdminPageDto = {
   publishedAtUtc?: string | null;
 };
 
+/** Liste/lookup — draft gövdesi yok (page switcher). */
+export type AdminPageSummaryDto = {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  hasUnpublishedChanges: boolean;
+  latestRevisionNumber: number;
+  updatedAtUtc: string;
+  publishedAtUtc?: string | null;
+};
+
 export type PageRevisionSummaryDto = {
   id: string;
   pageId: string;
@@ -48,6 +60,29 @@ export async function fetchPageDraft(pageId: string): Promise<AdminPageDto> {
     credentials: "same-origin",
   });
   return readJson<AdminPageDto>(response, "Sayfa taslağı alınamadı");
+}
+
+/** Tüm sayfalar (id/title/slug/status) — page switcher; AbortSignal destekler. */
+export async function fetchPagesLookup(
+  signal?: AbortSignal,
+): Promise<AdminPageSummaryDto[]> {
+  try {
+    const response = await fetch(apiBase, {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+      signal,
+    });
+    if (signal?.aborted) return [];
+    return readJson<AdminPageSummaryDto[]>(response, "Sayfa listesi alınamadı");
+  } catch (error) {
+    if (
+      signal?.aborted ||
+      (error instanceof DOMException && error.name === "AbortError")
+    ) {
+      return [];
+    }
+    throw error;
+  }
 }
 
 export async function savePageDraft(input: {

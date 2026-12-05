@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useCanvasStore } from "../store/canvasStore";
 import type { AutosaveStatus } from "../hooks/useAutosave";
 import type { PublisherStatus } from "../hooks/usePreviewPublisher";
+import { PageSwitcher } from "./PageSwitcher";
 import { RevisionHistory } from "./RevisionHistory";
 
 export function Toolbar(props: {
@@ -54,6 +55,7 @@ export function Toolbar(props: {
       <div className="zc-toolbar">
         <div className="zc-toolbar-meta">
           <strong>Zest Canvas</strong>
+          <PageSwitcher />
           <span className="zc-muted">pageId: {pageId || "—"}</span>
           <span
             className={
