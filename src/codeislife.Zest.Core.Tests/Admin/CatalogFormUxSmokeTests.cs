@@ -3,37 +3,29 @@ using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Admin;
 
-/// <summary>Faz C — katalog form UX: ayrı create, fieldset, kategori select, medya partial.</summary>
+/// <summary>Faz C UX — schema CatalogAdmin üzerinde korunur (ayrı create, fieldset, kategori, medya).</summary>
 public sealed class CatalogFormUxSmokeTests
 {
     [Fact]
-    public void Tip_ozel_surfaces_have_separate_create_views()
+    public void Schema_catalog_has_separate_create_view()
     {
         var root = FindRepoRoot();
-        foreach (var folder in new[] { "Products", "ProductCategories", "Projects", "Articles", "CatalogAdmin" })
-        {
-            var create = Path.Combine(
-                root,
-                "src",
-                "codeislife.Zest.Web.Admin",
-                "Areas",
-                "Admin",
-                "Views",
-                folder,
-                "Create.cshtml");
-            Assert.True(File.Exists(create), $"Eksik create view: {create}");
-        }
+        var create = Path.Combine(
+            root,
+            "src",
+            "codeislife.Zest.Web.Admin",
+            "Areas",
+            "Admin",
+            "Views",
+            "CatalogAdmin",
+            "Create.cshtml");
+        Assert.True(File.Exists(create), $"Eksik create view: {create}");
     }
 
     [Fact]
     public void Index_lists_link_to_create_without_inline_create_form()
     {
         var root = FindRepoRoot();
-        var productsIndex = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Products", "Index.cshtml"));
-        Assert.Contains("/admin/products/create", productsIndex, StringComparison.Ordinal);
-        Assert.DoesNotContain("asp-action=\"Create\"", productsIndex, StringComparison.Ordinal);
-
         var catalogIndex = File.ReadAllText(Path.Combine(
             root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "CatalogAdmin", "Index.cshtml"));
         Assert.Contains("/admin/catalog/", catalogIndex, StringComparison.Ordinal);
@@ -42,18 +34,21 @@ public sealed class CatalogFormUxSmokeTests
     }
 
     [Fact]
-    public void Product_detail_uses_human_labels_and_sections()
+    public void Schema_detail_uses_human_section_partials()
     {
         var root = FindRepoRoot();
         var detail = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Products", "Detail.cshtml"));
+            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "CatalogAdmin", "Detail.cshtml"));
+        var fields = File.ReadAllText(Path.Combine(
+            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Shared", "_CatalogSchemaFields.cshtml"));
+        var field = File.ReadAllText(Path.Combine(
+            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Views", "Shared", "_CatalogSchemaField.cshtml"));
+
         Assert.Contains("zest-catalog-section", detail, StringComparison.Ordinal);
-        Assert.Contains("Teknik özellikler", detail, StringComparison.Ordinal);
-        Assert.Contains(">Galeri<", detail, StringComparison.Ordinal);
-        Assert.Contains("İlgili ürünler", detail, StringComparison.Ordinal);
-        Assert.DoesNotContain("JSON", detail, StringComparison.Ordinal);
-        Assert.Contains("_CatalogCategorySelect", detail, StringComparison.Ordinal);
-        Assert.Contains("_CatalogMediaField", detail, StringComparison.Ordinal);
+        Assert.Contains("_CatalogSchemaFields", detail, StringComparison.Ordinal);
+        Assert.Contains("Teknik özellikler", fields, StringComparison.Ordinal);
+        Assert.Contains("_CatalogCategorySelect", field, StringComparison.Ordinal);
+        Assert.Contains("_CatalogMediaField", field, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -84,17 +79,14 @@ public sealed class CatalogFormUxSmokeTests
     }
 
     [Fact]
-    public void Controllers_expose_get_create()
+    public void Catalog_controller_exposes_get_create_and_nav_resolution()
     {
         var root = FindRepoRoot();
-        var products = File.ReadAllText(Path.Combine(
-            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Controllers", "ProductsController.cs"));
-        Assert.Contains("public async Task<IActionResult> Create(CancellationToken", products, StringComparison.Ordinal);
-        Assert.Contains("LoadCategoryOptionsAsync", products, StringComparison.Ordinal);
-
         var catalog = File.ReadAllText(Path.Combine(
             root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Controllers", "CatalogAdminController.cs"));
         Assert.Contains("[HttpGet(\"create\")]", catalog, StringComparison.Ordinal);
+        Assert.Contains("ResolveNavKey", catalog, StringComparison.Ordinal);
+        Assert.Contains("LoadCategoryOptionsIfNeededAsync", catalog, StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()

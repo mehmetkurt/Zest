@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Schema-driven katalog CRUD — <c>/admin/catalog/{alias}</c>.
-/// Tip-özel Products/Projects/… yüzeyleri korunur; yeni CT register → bu yol açılır.
+/// Schema-driven katalog CRUD — birincil yüzey <c>/admin/catalog/{alias}</c> (Faz D).
+/// Tip-özel <c>/admin/products|…</c> thin redirect; menü satırları bu yola gider.
 /// Full CPT UI / field marketplace OUT.
 /// </summary>
 [Area("Admin")]
@@ -30,7 +30,7 @@ public sealed class CatalogAdminController(
             return NotFound();
 
         ViewData["Title"] = type.Name;
-        ViewData["Nav"] = "content-types";
+        ViewData["Nav"] = ResolveNavKey(type.Alias);
         ViewData["CanPublish"] = User.CanPublish();
         var items = await catalog
             .ListAsync(type.Alias, publishedOnly: false, cancellationToken)
@@ -46,7 +46,7 @@ public sealed class CatalogAdminController(
             return NotFound();
 
         ViewData["Title"] = $"Yeni {type.Name}";
-        ViewData["Nav"] = "content-types";
+        ViewData["Nav"] = ResolveNavKey(type.Alias);
         ViewData["CanPublish"] = User.CanPublish();
         await LoadCategoryOptionsIfNeededAsync(type, cancellationToken).ConfigureAwait(false);
         return View(new CatalogAdminListModel { ContentType = type, Items = [] });
@@ -119,7 +119,7 @@ public sealed class CatalogAdminController(
             return NotFound();
 
         ViewData["Title"] = item.Title;
-        ViewData["Nav"] = "content-types";
+        ViewData["Nav"] = ResolveNavKey(type.Alias);
         ViewData["CanPublish"] = User.CanPublish();
         await LoadCategoryOptionsIfNeededAsync(type, cancellationToken).ConfigureAwait(false);
         return View(new CatalogAdminDetailModel { ContentType = type, Entry = item });
@@ -216,6 +216,17 @@ public sealed class CatalogAdminController(
 
         return type;
     }
+
+    /// <summary>Sistem katalog alias → menü navKey; özel CT → content-types.</summary>
+    private static string ResolveNavKey(string alias) =>
+        alias.ToLowerInvariant() switch
+        {
+            ZestCatalogAliases.Product => "products",
+            ZestCatalogAliases.ProductCategory => "product-categories",
+            ZestCatalogAliases.Project => "projects",
+            ZestCatalogAliases.Article => "articles",
+            _ => "content-types"
+        };
 
     private async Task LoadCategoryOptionsIfNeededAsync(
         ContentTypeDocument type,

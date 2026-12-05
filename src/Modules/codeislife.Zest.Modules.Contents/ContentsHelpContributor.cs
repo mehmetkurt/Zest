@@ -97,22 +97,22 @@ public sealed class ContentsHelpContributor : IZestAdminHelpContributor
         PageId = "products",
         Culture = "tr-TR",
         Title = "Ürünler nasıl kullanılır?",
-        Summary = "Katalog ürünlerini oluşturur, düzenler ve yayınlarsınız. Sepet yoktur; teklif formu ayrıdır.",
+        Summary = "Katalog ürünlerini şema yolunda oluşturur, düzenler ve yayınlarsınız. Sepet yoktur; teklif formu ayrıdır.",
         Sections =
         [
             new ZestAdminHelpSection
             {
                 Title = "Bu ekranın işi",
                 BodyMarkdown = """
-                    Tip-özel ürün listesi ve oluşturma formu. Detayda fiyat, SEO, kapak, galeri ve teknik özellik alanlarını doldurursunuz. Yayın checkbox’ı / yetkisi canlı görünürlüğü kontrol eder.
+                    Birincil yüzey `/admin/catalog/product`. Liste + ayrı oluşturma + detay fieldset (fiyat, SEO, kapak, galeri, teknik özellik). Yayın checkbox’ı / yetkisi canlı görünürlüğü kontrol eder.
                     """
             },
             new ZestAdminHelpSection
             {
                 Title = "İş akışı",
                 BodyMarkdown = """
-                    1. Üst formdan ad / slug ile oluşturun veya listeden **Düzenle**.
-                    2. Detayda kategori slug, fiyat, gövde ve medya alanlarını doldurun.
+                    1. **Yeni ürün** ile oluşturun veya listeden **Detay**.
+                    2. Detayda kategori, fiyat, gövde ve medya alanlarını doldurun.
                     3. Kaydedin; yayın yetkiniz varsa canlıya alın.
                     4. Public keşif `/urunler` ve Content API canlı kayıtları okur.
                     """
@@ -121,9 +121,9 @@ public sealed class ContentsHelpContributor : IZestAdminHelpContributor
             {
                 Title = "İlgili yüzeyler",
                 BodyMarkdown = """
-                    - **Kategoriler** — ürün grupları.
-                    - **İçerik tipleri / Katalog** — şema tabanlı aynı kayıtlar (`/admin/catalog/…`); tip-özel ekran günlük yol.
-                    - **Projeler / Yazılar** — aynı katalog kalıbının diğer tipleri.
+                    - **Kategoriler / Projeler / Yazılar** — aynı `/admin/catalog/{alias}` kalıbı.
+                    - **İçerik tipleri** — şema listesi; satırdaki **Katalog** birincil CRUD’a açılır.
+                    - Eski `/admin/products` URL’leri şema yoluna yönlenir.
                     - Sepet / ödeme gateway bu fazda yoktur; CTA genelde teklif formuna gider.
                     """
             }
@@ -135,22 +135,22 @@ public sealed class ContentsHelpContributor : IZestAdminHelpContributor
         PageId = "products",
         Culture = "en-US",
         Title = "How to use Products",
-        Summary = "Create, edit, and publish catalog products. No cart — quote form is separate.",
+        Summary = "Create, edit, and publish catalog products on the schema path. No cart — quote form is separate.",
         Sections =
         [
             new ZestAdminHelpSection
             {
                 Title = "Purpose",
                 BodyMarkdown = """
-                    Type-specific product list and create form. Detail holds price, SEO, cover, gallery, and specs. Publish controls live visibility.
+                    Primary surface `/admin/catalog/product`. List + separate create + detail fieldsets (price, SEO, cover, gallery, specs). Publish controls live visibility.
                     """
             },
             new ZestAdminHelpSection
             {
                 Title = "Workflow",
                 BodyMarkdown = """
-                    1. Create with name / slug or open **Edit**.
-                    2. Fill category slug, price, body, and media on detail.
+                    1. Use **New product** or open **Detail**.
+                    2. Fill category, price, body, and media on detail.
                     3. Save; publish when you have permission.
                     4. Public discovery `/urunler` and Content API read live entries.
                     """
@@ -159,9 +159,9 @@ public sealed class ContentsHelpContributor : IZestAdminHelpContributor
             {
                 Title = "Related surfaces",
                 BodyMarkdown = """
-                    - **Categories** — product groups.
-                    - **Content types / Catalog** — schema-driven same records (`/admin/catalog/…`); type-specific UI is the daily path.
-                    - **Projects / Articles** — the same catalog pattern for other types.
+                    - **Categories / Projects / Articles** — same `/admin/catalog/{alias}` pattern.
+                    - **Content types** — schema list; row **Catalog** opens primary CRUD.
+                    - Legacy `/admin/products` URLs redirect to the schema path.
                     - Cart / payment gateway are OUT; CTAs usually go to the quote form.
                     """
             }
@@ -173,23 +173,23 @@ public sealed class ContentsHelpContributor : IZestAdminHelpContributor
         PageId = "content-types",
         Culture = "tr-TR",
         Title = "İçerik tipleri ve katalog",
-        Summary = "Kayıtlı içerik tipi şemalarını görür ve şema tabanlı katalog düzenleyicisine geçersiniz. Tam CPT editörü yoktur.",
+        Summary = "Kayıtlı içerik tipi şemalarını görür ve birincil katalog düzenleyicisine geçersiniz. Tam CPT editörü yoktur.",
         Sections =
         [
             new ZestAdminHelpSection
             {
                 Title = "Bu ekranın işi",
                 BodyMarkdown = """
-                    Tip listesi + kayıt stub’u. Ürün / kategori / proje / yazı için günlük CRUD tip-özel menüdedir; buradaki **Katalog** linki şema alanlarıyla aynı kayıtlara gider.
+                    Tip listesi + kayıt stub’u. Katalog CRUD birincil yolu satırdaki **Katalog** (`/admin/catalog/{alias}`); menüdeki Ürünler / Kategoriler / Projeler / Yazılar aynı yola gider.
                     """
             },
             new ZestAdminHelpSection
             {
-                Title = "Ne zaman şema yolu?",
+                Title = "Ne zaman buradan?",
                 BodyMarkdown = """
-                    - Tip-özel formda olmayan bir alanı doldurmanız gerektiğinde.
-                    - Yeni kayıtlı tipi denemek veya şema alanlarını doğrulamak için.
-                    - Operatör bilinci: iki yüzey aynı veriyi paylaşır; hangisini birincil sayacağınız ekip kararıdır (ileride birleştirme).
+                    - Yeni tip kaydetmek veya şema alan sayısını görmek için.
+                    - Özel (sistem dışı) bir tipin katalog kaydına **Katalog** ile girmek için.
+                    - Günlük ürün/proje CRUD menü satırlarından yapılır; iki ayrı form yüzeyi yoktur.
                     """
             },
             new ZestAdminHelpSection
@@ -207,23 +207,23 @@ public sealed class ContentsHelpContributor : IZestAdminHelpContributor
         PageId = "content-types",
         Culture = "en-US",
         Title = "Content types and catalog",
-        Summary = "Browse registered schemas and open the schema-driven catalog editor. Full CPT UI is out of scope.",
+        Summary = "Browse registered schemas and open the primary catalog editor. Full CPT UI is out of scope.",
         Sections =
         [
             new ZestAdminHelpSection
             {
                 Title = "Purpose",
                 BodyMarkdown = """
-                    Type list + register stub. Daily CRUD for products / categories / projects / articles lives on type-specific menus; **Catalog** links open the same records with schema fields.
+                    Type list + register stub. Primary catalog CRUD is the row **Catalog** link (`/admin/catalog/{alias}`); sidebar Products / Categories / Projects / Articles point to the same path.
                     """
             },
             new ZestAdminHelpSection
             {
-                Title = "When to use the schema path",
+                Title = "When to use this page",
                 BodyMarkdown = """
-                    - When you need a field missing from the type-specific form.
-                    - To try a registered type or verify schema fields.
-                    - Note: both surfaces share data; which is primary is a team decision (merge planned later).
+                    - To register a type or inspect field counts.
+                    - To open catalog records for a custom (non-system) type via **Catalog**.
+                    - Daily product/project CRUD is via menu rows; there is no second form surface.
                     """
             },
             new ZestAdminHelpSection

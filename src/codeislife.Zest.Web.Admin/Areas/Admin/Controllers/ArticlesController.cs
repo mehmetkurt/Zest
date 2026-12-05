@@ -1,189 +1,36 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.ContentTypes;
-using codeislife.Zest.Core.Media;
-using codeislife.Zest.Web.Admin.Media;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Makale katalog CRUD — DataTable liste + detay (<c>article</c> CT).</summary>
+/// <summary>
+/// Thin redirect — birincil yüzey <c>/admin/catalog/article</c> (Faz D tek katalog).
+/// </summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanManageContentTypes)]
-public sealed class ArticlesController(ICatalogStore catalog, IMediaAltInventory altInventory) : Controller
+public sealed class ArticlesController : Controller
 {
-    [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
-    {
-        ViewData["Title"] = "Yazılar";
-        ViewData["Nav"] = "articles";
-        ViewData["CanPublish"] = User.CanPublish();
-        var items = await catalog
-            .ListAsync(ZestCatalogAliases.Article, publishedOnly: false, cancellationToken)
-            .ConfigureAwait(false);
-        return View(items);
-    }
+    private const string Alias = ZestCatalogAliases.Article;
 
     [HttpGet]
-    public IActionResult Create()
-    {
-        ViewData["Title"] = "Yeni yazı";
-        ViewData["Nav"] = "articles";
-        ViewData["CanPublish"] = User.CanPublish();
-        return View();
-    }
-
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        string title,
-        string? slug,
-        string? summary,
-        string? body,
-        string? image = null,
-        string? seoTitle = null,
-        string? seoDescription = null,
-        string? sortOrder = null,
-        bool publish = false,
-        CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(title))
-        {
-            TempData["Error"] = "Makale başlığı gerekli.";
-            return RedirectToAction(nameof(Create));
-        }
-
-        if (publish && !User.CanPublish())
-        {
-            TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
-            return RedirectToAction(nameof(Create));
-        }
-
-        var wantPublishCreate = publish && User.CanPublish();
-        if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublishCreate, cancellationToken)
-                .ConfigureAwait(false))
-            return RedirectToAction(nameof(Create));
-
-        try
-        {
-            var created = await catalog.CreateAsync(
-                    new CatalogEntryInput
-                    {
-                        ContentTypeAlias = ZestCatalogAliases.Article,
-                        Title = title,
-                        Slug = slug,
-                        Publish = wantPublishCreate,
-                        Values = BuildValues(summary, body, image, seoTitle, seoDescription, sortOrder)
-                    },
-                    cancellationToken)
-                .ConfigureAwait(false);
-
-            TempData["Message"] = $"Makale oluşturuldu: {created.Title}";
-            return RedirectToAction(nameof(Detail), new { id = created.Id });
-        }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
-        {
-            TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Create));
-        }
-    }
+    public IActionResult Index() => RedirectPermanent($"/admin/catalog/{Alias}");
 
     [HttpGet]
-    public async Task<IActionResult> Detail(Guid id, CancellationToken cancellationToken)
-    {
-        var item = await catalog.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
-        if (item is null || item.ContentTypeAlias != ZestCatalogAliases.Article)
-            return NotFound();
+    [HttpPost]
+    public IActionResult Create() => RedirectPermanent($"/admin/catalog/{Alias}/create");
 
-        ViewData["Title"] = item.Title;
-        ViewData["Nav"] = "articles";
-        ViewData["CanPublish"] = User.CanPublish();
-        return View(item);
-    }
+    [HttpGet]
+    [HttpPost]
+    public IActionResult Detail(Guid id) =>
+        RedirectPermanent($"/admin/catalog/{Alias}/detail/{id}");
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(
-        Guid id,
-        string title,
-        string? slug,
-        string? summary,
-        string? body,
-        string? image = null,
-        string? seoTitle = null,
-        string? seoDescription = null,
-        string? sortOrder = null,
-        bool? publish = null,
-        CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(title))
-        {
-            TempData["Error"] = "Makale başlığı gerekli.";
-            return RedirectToAction(nameof(Detail), new { id });
-        }
-
-        var wantPublish = publish == true;
-        if (wantPublish && !User.CanPublish())
-        {
-            TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
-            return RedirectToAction(nameof(Detail), new { id });
-        }
-
-        if (!await MediaAltPublishGuard
-                .TryAllowAsync(this, altInventory, wantPublish && User.CanPublish(), cancellationToken)
-                .ConfigureAwait(false))
-            return RedirectToAction(nameof(Detail), new { id });
-
-        try
-        {
-            var updated = await catalog.UpdateAsync(
-                    id,
-                    new CatalogEntryInput
-                    {
-                        ContentTypeAlias = ZestCatalogAliases.Article,
-                        Title = title,
-                        Slug = slug,
-                        Publish = User.CanPublish() ? wantPublish : null,
-                        Values = BuildValues(summary, body, image, seoTitle, seoDescription, sortOrder)
-                    },
-                    cancellationToken)
-                .ConfigureAwait(false);
-
-            if (updated is null)
-                return NotFound();
-
-            TempData["Message"] = "Makale kaydedildi.";
-            return RedirectToAction(nameof(Detail), new { id });
-        }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
-        {
-            TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Detail), new { id });
-        }
-    }
+    public IActionResult Update(Guid id) =>
+        RedirectPermanent($"/admin/catalog/{Alias}/detail/{id}");
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
-    {
-        await catalog.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
-        TempData["Message"] = "Makale silindi.";
-        return RedirectToAction(nameof(Index));
-    }
-
-    private static IReadOnlyDictionary<string, string?> BuildValues(
-        string? summary,
-        string? body,
-        string? image,
-        string? seoTitle,
-        string? seoDescription,
-        string? sortOrder) => new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
-    {
-        [ZestCatalogFieldKeys.Summary] = summary,
-        [ZestCatalogFieldKeys.Body] = body,
-        [ZestCatalogFieldKeys.Image] = image,
-        [ZestCatalogFieldKeys.SeoTitle] = seoTitle,
-        [ZestCatalogFieldKeys.SeoDescription] = seoDescription,
-        [ZestCatalogFieldKeys.SortOrder] = sortOrder
-    };
+    public IActionResult Delete() => RedirectPermanent($"/admin/catalog/{Alias}");
 }

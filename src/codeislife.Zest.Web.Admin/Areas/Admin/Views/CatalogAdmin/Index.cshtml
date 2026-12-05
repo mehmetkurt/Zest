@@ -2,13 +2,13 @@
 @{
     var type = Model.ContentType;
     ViewData["Title"] = type.Name;
-    ViewData["Nav"] = "content-types";
 }
 
 <section class="zest-forms zest-catalog-admin">
     <p class="zest-lead">
-        <a href="/admin/content-types">← İçerik tipleri</a>
-        · @type.Name kayıt listesi.
+        @type.Name kayıt listesi.
+        <a href="/admin/content-types">İçerik tipleri</a>
+        üzerinden şema ve diğer kataloglara geçebilirsiniz.
     </p>
 
     @if (TempData["Message"] is string message)

@@ -77,7 +77,7 @@ public sealed class ZestAdminMenuRegistryTests
         Assert.Contains(items, i => i.Id == "forms.inbox");
 
         var products = items.First(i => i.Id == "contents.products");
-        Assert.Equal("/admin/products", products.Href);
+        Assert.Equal("/admin/catalog/product", products.Href);
         Assert.Equal(ZestPermissions.ContentTypes, products.Permission);
 
         var forms = items.First(i => i.Id == "forms.definitions");
@@ -191,7 +191,7 @@ public sealed class ZestAdminMenuRegistryTests
     [Fact]
     public void Module_versions_include_admin_menu_bump()
     {
-        Assert.Equal("0.3.1", new ContentsFeature().Manifest.Version);
+        Assert.Equal("0.3.2", new ContentsFeature().Manifest.Version);
         Assert.Equal("0.5.2", new MediaFeature().Manifest.Version);
         Assert.Equal("0.7.2", new FormsFeature().Manifest.Version);
         Assert.NotEmpty(new ContentsFeature().Manifest.AdminMenu);
