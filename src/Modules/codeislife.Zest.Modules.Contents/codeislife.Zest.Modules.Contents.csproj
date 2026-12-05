@@ -2,7 +2,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-    <Description>Zest Contents Feature package (DynamicPage draft/live + Admin katalog MVC).</Description>
+    <Description>Zest Contents Feature package (DynamicPage draft/live + Admin katalog MVC + CT seed contribution).</Description>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

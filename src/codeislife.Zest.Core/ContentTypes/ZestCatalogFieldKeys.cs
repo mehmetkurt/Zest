@@ -2,7 +2,7 @@ namespace codeislife.Zest.Core.ContentTypes;
 
 /// <summary>
 /// Katalog alan anahtarları — tek kaynak.
-/// Seed (<c>ZestCatalogTypeSeeds</c>), Admin bind ve Public/SEO renderer aynı sabitleri kullanır.
+/// Contents CT seed contribution, Admin bind ve Public/SEO renderer aynı sabitleri kullanır.
 /// </summary>
 public static class ZestCatalogFieldKeys
 {

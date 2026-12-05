@@ -1,4 +1,4 @@
-using codeislife.Zest.Infrastructure.ContentTypes;
+using codeislife.Zest.Modules.Contents.ContentTypes;
 using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Admin;
@@ -67,7 +67,7 @@ public sealed class CatalogFormUxSmokeTests
     [Fact]
     public void Seed_labels_drop_json_jargon()
     {
-        var product = ZestCatalogTypeSeeds.Product();
+        var product = ContentsCatalogTypeSeeds.Product();
         Assert.DoesNotContain(
             product.Fields,
             f => f.Label.Contains("JSON", StringComparison.OrdinalIgnoreCase));

@@ -53,7 +53,7 @@ public sealed class CatalogFeatureMoveSmokeTests
 
         var manifest = File.ReadAllText(Path.Combine(
             root, "src", "Modules", "codeislife.Zest.Modules.Contents", "zest.module.json"));
-        Assert.Contains("\"version\": \"0.4.0\"", manifest, StringComparison.Ordinal);
+        Assert.Contains("\"version\": \"0.5.0\"", manifest, StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()

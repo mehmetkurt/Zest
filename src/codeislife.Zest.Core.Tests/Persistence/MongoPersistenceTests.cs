@@ -10,6 +10,7 @@ using codeislife.Zest.Domain.Media;
 using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Persistence.Mongo;
+using codeislife.Zest.Modules.Contents.ContentTypes;
 using EphemeralMongo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -184,6 +185,7 @@ public sealed class MongoPersistenceTests
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddZestPersistence(config);
+            services.AddZestContentTypeSeedContributor<ContentsContentTypeSeedContributor>();
 
             var provider = services.BuildServiceProvider();
             Assert.NotNull(provider.GetService<ZestMongoContext>());

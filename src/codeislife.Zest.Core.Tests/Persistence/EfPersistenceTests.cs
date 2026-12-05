@@ -11,6 +11,7 @@ using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Modules.Contents;
+using codeislife.Zest.Modules.Contents.ContentTypes;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
 using Microsoft.Data.Sqlite;
@@ -259,6 +260,7 @@ public sealed class EfPersistenceTests
             services.AddSingleton<IPaneAssignmentRepository, Infrastructure.Persistence.Repositories.EfPaneAssignmentRepository>();
             services.AddSingleton<IActiveThemeStore, Infrastructure.Persistence.Repositories.EfActiveThemeStore>();
             services.AddSingleton<IMigrationLedger, Infrastructure.Persistence.Repositories.EfMigrationLedger>();
+            services.AddZestContentTypeSeedContributor<ContentsContentTypeSeedContributor>();
 
             if (registerFeatures)
             {
