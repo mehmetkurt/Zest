@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>Zest PageBuilder optional Feature (Area chrome / structure clipboard roadmap; canvas-safe skeleton).</Description>
+    <Description>Zest PageBuilder optional Feature — studio hub + adminMenu; designer UX in zest-canvas (chrome, clipboard, switcher, settings).</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />

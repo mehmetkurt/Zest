@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Admin;
+using codeislife.Zest.Core.Admin.Help;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
@@ -90,5 +91,28 @@ public sealed class PageBuilderFeatureSkeletonTests
         var items = provider.GetRequiredService<IZestAdminMenuRegistry>().GetItems();
         Assert.Contains(items, i => i.Id == "pagebuilder.studio");
         Assert.Contains(items, i => i.Id == "contents.pages");
+    }
+
+    [Fact]
+    public void Help_contributor_resolves_page_builder_studio()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddZestFeaturesFromAssemblies(
+            typeof(ContentsFeature).Assembly,
+            typeof(PageBuilderFeature).Assembly);
+        services.AddZestAdminHelp();
+        using var provider = services.BuildServiceProvider();
+
+        var help = provider.GetRequiredService<IZestAdminHelpRegistry>();
+        var tr = help.Resolve("page-builder", "tr-TR");
+        var en = help.Resolve("page-builder", "en-US");
+
+        Assert.NotNull(tr);
+        Assert.Equal("page-builder", tr.PageId);
+        Assert.Contains(tr.Sections, s => s.Title.Contains("Save", StringComparison.OrdinalIgnoreCase)
+            || s.Title.Contains("Publish", StringComparison.OrdinalIgnoreCase));
+        Assert.NotNull(en);
+        Assert.Equal("en-US", en.Culture);
     }
 }
