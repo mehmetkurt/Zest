@@ -6,7 +6,9 @@
 
 <section class="zest-forms zest-content-types">
     <p class="zest-lead">
-        İçerik tiplerini kaydedin; katalog tipleri için şema tabanlı düzenleme kullanılabilir.
+        İçerik tiplerini kaydedin. Katalog CRUD birincil yolu
+        <strong>Katalog</strong> bağlantısıdır (<code>/admin/catalog/{alias}</code>);
+        menüdeki Ürünler / Kategoriler / Projeler / Yazılar aynı yola gider.
     </p>
 
     @if (TempData["Message"] is string message)

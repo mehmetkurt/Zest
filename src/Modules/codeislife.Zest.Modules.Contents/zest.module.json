@@ -1,10 +1,10 @@
 {
   "id": "Zest.Contents",
   "name": "Contents",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish); Admin menü contribution (pages/CT/katalog/pane) + opsiyonel icon",
+  "description": "DynamicPage Row/Cell/Widget çekirdeği; draft ≠ live (Save ≠ Publish); Admin menü contribution (pages/CT/katalog/pane) + opsiyonel icon; katalog birincil /admin/catalog/{alias}",
   "adminMenu": [
     {
       "id": "contents.pages",
@@ -29,7 +29,7 @@
     {
       "id": "contents.products",
       "label": "Ürünler",
-      "href": "/admin/products",
+      "href": "/admin/catalog/product",
       "navKey": "products",
       "section": "main",
       "order": 40,
@@ -39,7 +39,7 @@
     {
       "id": "contents.product-categories",
       "label": "Kategoriler",
-      "href": "/admin/productcategories",
+      "href": "/admin/catalog/product-category",
       "navKey": "product-categories",
       "section": "main",
       "order": 50,
@@ -49,7 +49,7 @@
     {
       "id": "contents.projects",
       "label": "Projeler",
-      "href": "/admin/projects",
+      "href": "/admin/catalog/project",
       "navKey": "projects",
       "section": "main",
       "order": 60,
@@ -59,7 +59,7 @@
     {
       "id": "contents.articles",
       "label": "Yazılar",
-      "href": "/admin/articles",
+      "href": "/admin/catalog/article",
       "navKey": "articles",
       "section": "main",
       "order": 70,

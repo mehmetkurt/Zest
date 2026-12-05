@@ -2,7 +2,6 @@
 @{
     var type = Model.ContentType;
     ViewData["Title"] = $"Yeni {type.Name}";
-    ViewData["Nav"] = "content-types";
     var canPublish = ViewData["CanPublish"] as bool? == true;
 }
 
