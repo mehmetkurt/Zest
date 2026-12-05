@@ -26,7 +26,80 @@
 }
 
 .zc-toolbar-actions {
-  @apply flex items-center gap-2;
+  @apply flex flex-wrap items-center gap-2;
+}
+
+/* Page switcher — relative anchor (fixed/transform kaçışı yok). */
+.zc-page-switcher-anchor {
+  @apply relative min-w-[12rem] max-w-[18rem];
+}
+
+.zc-page-switcher-trigger {
+  @apply flex w-full items-center gap-2 rounded-md border border-zest-line bg-zest-surface px-2.5 py-1.5 text-left text-sm transition hover:border-zest-gold;
+}
+
+.zc-page-switcher-trigger.is-open {
+  @apply border-zest-gold ring-1 ring-zest-gold/40;
+}
+
+.zc-page-switcher-title {
+  @apply min-w-0 flex-1 truncate font-medium text-zest-navy;
+}
+
+.zc-page-switcher-slug {
+  @apply truncate text-xs text-zest-muted;
+}
+
+.zc-page-switcher-caret {
+  @apply text-zest-muted;
+}
+
+.zc-page-switcher-panel {
+  @apply absolute left-0 right-0 top-full z-30 mt-1 rounded-md border border-zest-line bg-zest-panel p-2 shadow-md;
+}
+
+.zc-page-switcher-search {
+  @apply mb-2 w-full rounded-md border border-zest-line bg-zest-surface px-2.5 py-1.5 text-sm outline-none focus:border-zest-gold;
+}
+
+.zc-page-switcher-list {
+  @apply m-0 max-h-64 list-none overflow-y-auto p-0;
+}
+
+.zc-page-switcher-item {
+  @apply flex w-full flex-col gap-0.5 rounded-md px-2 py-1.5 text-left transition hover:bg-zest-gold-soft/30;
+}
+
+.zc-page-switcher-item.is-current {
+  @apply bg-zest-navy/5;
+}
+
+.zc-page-switcher-item-title {
+  @apply text-sm font-medium text-zest-navy;
+}
+
+.zc-page-switcher-item-meta {
+  @apply text-[0.7rem] text-zest-muted;
+}
+
+.zc-page-switcher-status {
+  @apply m-0 px-1 py-2 text-xs;
+}
+
+.zc-page-switcher-status.is-error {
+  @apply text-red-700;
+}
+
+.zc-page-switcher-confirm {
+  @apply flex flex-col gap-2 p-1;
+}
+
+.zc-page-switcher-confirm-text {
+  @apply m-0 text-sm text-zest-ink;
+}
+
+.zc-page-switcher-confirm-actions {
+  @apply flex flex-wrap justify-end gap-2;
 }
 
 .zc-body {

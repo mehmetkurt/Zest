@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.9.10",
+  "version": "0.9.11",
   "private": true,
   "type": "module",
-  "description": "Zest canvas designer island — structure clipboard + Area chrome, autosave, revision, palette, pattern inserter, drawer, undo/redo, media picker, PreviewHub",
+  "description": "Zest canvas designer island — page switcher + dirty confirm, structure clipboard, Area chrome, autosave, revision, palette, patterns, drawer, undo/redo, media picker, PreviewHub",
   "license": "UNLICENSED",
   "scripts": {
     "dev": "vite",
