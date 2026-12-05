@@ -3,7 +3,7 @@ using codeislife.Zest.Core.Admin.Help;
 namespace codeislife.Zest.Web.Admin.Admin;
 
 /// <summary>
-/// Host shell yardım belgeleri — Dashboard / Ayarlar / Kurulum.
+/// Host shell yardım belgeleri — Dashboard / Ayarlar / Kurulum / Auth / Site / Siteler.
 /// Feature sayfaları kendi <see cref="IZestAdminHelpContributor"/> ile ekler (Core’a CT gömme yok).
 /// </summary>
 public sealed class ZestAdminShellHelpContributor : IZestAdminHelpContributor
@@ -15,7 +15,13 @@ public sealed class ZestAdminShellHelpContributor : IZestAdminHelpContributor
         SettingsTr(),
         SettingsEn(),
         InstallationTr(),
-        InstallationEn()
+        InstallationEn(),
+        AuthTr(),
+        AuthEn(),
+        SiteTr(),
+        SiteEn(),
+        SitesTr(),
+        SitesEn()
     ];
 
     private static ZestAdminHelpDocument DashboardTr() => new()
@@ -275,6 +281,270 @@ public sealed class ZestAdminShellHelpContributor : IZestAdminHelpContributor
                     2. Confirm storage and auth selectors.
                     3. Download **Export JSON** if needed.
                     4. Return to the setup wizard only for intentional reconfiguration.
+                    """
+            }
+        ]
+    };
+
+    private static ZestAdminHelpDocument AuthTr() => new()
+    {
+        PageId = "settings-auth",
+        Culture = "tr-TR",
+        Title = "Auth / OIDC nasıl okunur?",
+        Summary = "Giriş yöntemini, kimlik deposunu ve yetki eşlemelerini gösterir. Çoğu alan salt okunur teşhistir; yazma Kullanıcılar veya kurulum sihirbazındadır.",
+        Sections =
+        [
+            new ZestAdminHelpSection
+            {
+                Title = "Ne zaman kullanırsınız?",
+                BodyMarkdown = """
+                    - Aktif giriş modunu (yerel hesap / OpenIdConnect) doğrularken.
+                    - OIDC Authority, ClientId ve scope değerlerini kontrol ederken.
+                    - Kimlik sağlayıcı rollerinin Zest yetkilerine nasıl eşlendiğini incelerken.
+                    - Yerel kullanıcı yazmanın bu modda açık mı kapalı mı olduğunu görmek için.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Alanlar (günlük dil)",
+                BodyMarkdown = """
+                    - **Giriş modu** — ziyaretçinin Admin’e nasıl girdiği.
+                    - **Kimlik deposu** — yerel hesapların nerede tutulduğu (ilişkisel DB veya belge deposu).
+                    - **Kullanıcı yazma politikası** — bu ekrandan / Kullanıcılar’dan hesap eklenip eklenemeyeceği.
+                    - **OpenIdConnect** — dış kimlik sağlayıcı adresi, istemci kimliği, geri dönüş yolu, claim türleri.
+                    - **ClaimMappings** — dış rol/grup değerlerinin `zest.edit`, `zest.publish` vb. yetkilere dönüşümü.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "İş akışı",
+                BodyMarkdown = """
+                    1. Üstteki mod ve depo satırlarını okuyun.
+                    2. OIDC kullanıyorsanız Authority / ClientId doluluğunu doğrulayın (sır gizli tutulur).
+                    3. ClaimMappings tablosunda aktif eşlemeleri kontrol edin; örnekler `<details>` içindedir.
+                    4. Yerel hesap yönetimi için **Kullanıcılar**a gidin (OIDC yazma kapalıysa ekleme yapılamaz).
+
+                    Mod değiştirme kurulum / yapılandırma işidir; günlük içerik işi Sayfalar / Medya / Formlar’dadır.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Güvenlik notu",
+                BodyMarkdown = """
+                    Geliştirme seed parolaları yalnızca Development ortamında `<details>` altında görünür. Üretimde seed string paylaşmayın; canlı IdP CookieStub’ta zorunlu değildir. MFA / sosyal giriş bu fazda OUT’tur.
+                    """
+            }
+        ]
+    };
+
+    private static ZestAdminHelpDocument AuthEn() => new()
+    {
+        PageId = "settings-auth",
+        Culture = "en-US",
+        Title = "How to read Auth / OIDC",
+        Summary = "Shows sign-in mode, identity store, and permission mappings. Most fields are diagnostics; writing happens under Users or setup.",
+        Sections =
+        [
+            new ZestAdminHelpSection
+            {
+                Title = "When to use it",
+                BodyMarkdown = """
+                    - Confirming active sign-in mode (local accounts / OpenIdConnect).
+                    - Checking OIDC Authority, ClientId, and scopes.
+                    - Reviewing how IdP roles map to Zest permissions.
+                    - Seeing whether local user write is allowed in this mode.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Fields in plain language",
+                BodyMarkdown = """
+                    - **Sign-in mode** — how operators enter Admin.
+                    - **Identity store** — where local accounts live (relational DB or document store).
+                    - **Users write policy** — whether accounts can be created from Users.
+                    - **OpenIdConnect** — IdP URL, client id, callback, claim types.
+                    - **ClaimMappings** — how external roles become `zest.edit`, `zest.publish`, etc.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Workflow",
+                BodyMarkdown = """
+                    1. Read mode and store at the top.
+                    2. If using OIDC, confirm Authority / ClientId (secret stays hidden).
+                    3. Check active ClaimMappings; samples sit in `<details>`.
+                    4. Manage local accounts under **Users** (blocked when OIDC write is closed).
+
+                    Changing mode is an install/config job; daily content work lives in Pages / Media / Forms.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Security note",
+                BodyMarkdown = """
+                    Dev seed passwords appear only under Development `<details>`. Do not share seed strings in production; a live IdP is not required for CookieStub. MFA / social sign-in are OUT for this phase.
+                    """
+            }
+        ]
+    };
+
+    private static ZestAdminHelpDocument SiteTr() => new()
+    {
+        PageId = "settings-site",
+        Culture = "tr-TR",
+        Title = "Site kimliği nasıl ayarlanır?",
+        Summary = "Marka adı, header/footer menüleri, KVKK bandı, Organization bilgisi ve kayan iletişim şeridi buradan düzenlenir.",
+        Sections =
+        [
+            new ZestAdminHelpSection
+            {
+                Title = "Bu ekranın işi",
+                BodyMarkdown = """
+                    Public sitede görünen kimlik ve chrome’u kaydedersiniz: marka metni, navigasyon linkleri, KVKK bandı, arama motoru Organization alanları ve isteğe bağlı kayan iletişim.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Bölümler",
+                BodyMarkdown = """
+                    - **Kimlik** — brand / site adı header’da görünür.
+                    - **Organization** — arama sonuçları ve yapılandırılmış veri için resmi ad, URL, logo.
+                    - **Header / Footer IA** — üst ve alt menü satırları (etiket + URL).
+                    - **KVKK bandı** — alt bilgilendirme metni ve bağlantı.
+                    - **Floating contact** — sabit iletişim şeridi (telefon / WhatsApp vb.).
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "İş akışı",
+                BodyMarkdown = """
+                    1. Marka ve Organization alanlarını doldurun.
+                    2. Header/Footer satırlarını ekleyin veya düzenleyin.
+                    3. Kaydet’e basın — overlay kalıcıdır; varsayılanlar paket dosyasından gelir.
+                    4. Public siteyi yenileyerek chrome’u doğrulayın.
+
+                    Hostname → site eşlemesi için **Siteler** ekranına gidin.
+                    """
+            }
+        ]
+    };
+
+    private static ZestAdminHelpDocument SiteEn() => new()
+    {
+        PageId = "settings-site",
+        Culture = "en-US",
+        Title = "How to set Site identity",
+        Summary = "Brand name, header/footer nav, disclosure band, Organization fields, and floating contact live here.",
+        Sections =
+        [
+            new ZestAdminHelpSection
+            {
+                Title = "Purpose",
+                BodyMarkdown = """
+                    You save Public chrome and identity: brand text, nav links, disclosure band, Organization for search, and optional floating contact.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Sections",
+                BodyMarkdown = """
+                    - **Identity** — brand / site name in the header.
+                    - **Organization** — legal name, URL, logo for structured data.
+                    - **Header / Footer IA** — top and bottom nav rows (label + URL).
+                    - **Disclosure band** — footer notice text and link.
+                    - **Floating contact** — sticky contact strip (phone / WhatsApp, etc.).
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Workflow",
+                BodyMarkdown = """
+                    1. Fill brand and Organization.
+                    2. Add or edit Header/Footer rows.
+                    3. Save — overlay persists; package defaults remain the baseline.
+                    4. Refresh Public to verify chrome.
+
+                    For hostname → site mapping, open **Sites**.
+                    """
+            }
+        ]
+    };
+
+    private static ZestAdminHelpDocument SitesTr() => new()
+    {
+        PageId = "settings-sites",
+        Culture = "tr-TR",
+        Title = "Siteler kataloğu nasıl kullanılır?",
+        Summary = "Hostname’leri site kimliklerine eşlersiniz. Bu basit bir katalogdır; tam çok kiracılı shell değildir.",
+        Sections =
+        [
+            new ZestAdminHelpSection
+            {
+                Title = "Ne zaman kullanırsınız?",
+                BodyMarkdown = """
+                    - Aynı kurulumda birden fazla hostname (ör. `www` ve `demo`) ayırırken.
+                    - Hangi isteğin hangi site kimliğiyle çözüldüğünü kontrol ederken.
+                    - Destek için ambient / teşhis değerlerini okurken.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Nasıl çözülür?",
+                BodyMarkdown = """
+                    Public taraf sırayla Host başlığını, isteğe bağlı `?site=` sorgu parametresini ve `X-Zest-Site` başlığını okur. Eşleşen kayıt yoksa varsayılan site kullanılır.
+
+                    Admin’de ambient satırı o an çözülen site kimliğini gösterir.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "İş akışı",
+                BodyMarkdown = """
+                    1. Listeye site kimliği + hostname ekleyin.
+                    2. Kaydedin; çakışan hostname’leri ayırın.
+                    3. Public’te hostname veya teşhis uç noktalarıyla doğrulayın.
+
+                    Tam tenant izolasyonu / marketplace shell bu fazda yoktur — yalnızca hostname kataloğu.
+                    """
+            }
+        ]
+    };
+
+    private static ZestAdminHelpDocument SitesEn() => new()
+    {
+        PageId = "settings-sites",
+        Culture = "en-US",
+        Title = "How to use the Sites catalog",
+        Summary = "Map hostnames to site ids. This is a simple catalog — not a full multi-tenant shell.",
+        Sections =
+        [
+            new ZestAdminHelpSection
+            {
+                Title = "When to use it",
+                BodyMarkdown = """
+                    - Separating hostnames (e.g. `www` vs `demo`) in one install.
+                    - Checking which site id a request resolves to.
+                    - Reading ambient / diagnostic values for support.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "How resolution works",
+                BodyMarkdown = """
+                    Public reads Host, optional `?site=`, then `X-Zest-Site`. If nothing matches, the default site is used.
+
+                    The ambient line in Admin shows the currently resolved site id.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "Workflow",
+                BodyMarkdown = """
+                    1. Add site id + hostname rows.
+                    2. Save; keep hostnames unique.
+                    3. Verify on Public via hostname or diagnostic endpoints.
+
+                    Full tenant isolation / marketplace shell is OUT — hostname catalog only.
                     """
             }
         ]

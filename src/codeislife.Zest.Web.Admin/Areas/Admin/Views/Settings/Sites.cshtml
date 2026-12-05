@@ -6,13 +6,11 @@
 
 <section class="zest-settings zest-forms">
     <p class="zest-lead">
-        Hostname → site kataloğu (<code>IZestSiteCatalog</code>). Public resolver Host /
-        <code>?site=</code> / <code>X-Zest-Site</code> okur. Orchard Shell / tenant marketplace yok.
+        Hostname’leri site kimliklerine eşleyin. Bu basit bir katalogdır; tam çok kiracılı shell değildir.
     </p>
     <p class="zest-meta">
-        Ambient: <code>@(Model.ResolvedSiteId ?? "—")</code>
-        · <a href="/admin/settings">Ayarlar</a>
-        · teşhis Public <code>/_zest/context</code>
+        Aktif site: <code>@(Model.ResolvedSiteId ?? "—")</code>
+        · <a href="/admin/settings">← Ayarlar</a>
     </p>
     @if (!string.IsNullOrWhiteSpace(Model.HygieneNote))
     {
