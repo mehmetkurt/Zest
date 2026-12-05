@@ -47,8 +47,8 @@ public static partial class ZestInstallationSecretMasker
             return null;
 
         return
-            $"Persistence Provider değişiyor: {currentProvider.Trim()} → {nextProvider.Trim()}. " +
-            "Otomatik data migration tooling yok — mevcut CMS verisi taşınmaz; yeni kurulum varsayımı.";
+            $"Veri deposu değişiyor: {currentProvider.Trim()} → {nextProvider.Trim()}. " +
+            "Mevcut içerik otomatik taşınmaz; bu seçim yeni kurulum gibi davranır.";
     }
 
     [GeneratedRegex(

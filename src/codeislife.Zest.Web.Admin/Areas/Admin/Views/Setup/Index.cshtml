@@ -3,14 +3,64 @@
 @{
     Layout = null;
     var step = Model.Step;
+    var showAdminPassword = ZestInstallationWizardSteps.IsAspNetIdentity(Model.AuthMode)
+                            || step == ZestInstallationWizardSteps.AdminPassword;
+
     string StepTitle() => step switch
     {
-        ZestInstallationWizardSteps.Provider => "1 · Persistence Provider",
-        ZestInstallationWizardSteps.Connection => "2 · Connection String",
-        ZestInstallationWizardSteps.Auth => "3 · Auth / IdentityStore",
-        ZestInstallationWizardSteps.AdminPassword => "4 · Admin şifre (opsiyonel)",
-        ZestInstallationWizardSteps.Recipe => "5 · Recipe + kaydet",
+        ZestInstallationWizardSteps.Provider => "Veri deposu",
+        ZestInstallationWizardSteps.Connection => "Bağlantı",
+        ZestInstallationWizardSteps.Auth => "Giriş yöntemi",
+        ZestInstallationWizardSteps.AdminPassword => "Yönetici şifresi",
+        ZestInstallationWizardSteps.Recipe => "Örnek içerik ve kaydet",
         _ => "Kurulum"
+    };
+
+    string StepHelp() => step switch
+    {
+        ZestInstallationWizardSteps.Provider =>
+            "İçerik, medya ve form verilerinin nerede tutulacağını seçin. Yerel geliştirme için SQLite yeterlidir; üretimde genelde PostgreSQL tercih edilir.",
+        ZestInstallationWizardSteps.Connection =>
+            Model.PersistenceProvider?.Equals("Sqlite", StringComparison.OrdinalIgnoreCase) == true
+                ? "SQLite için bağlantıyı boş bırakabilirsiniz — Zest varsayılan dosya yolunu kullanır. İsterseniz özel bir dosya yolu yazın."
+                : "Sunucu adresini ve veritabanı adını içeren bağlantı bilgisini girin. Devam etmeden önce “Bağlantıyı dene” ile doğrulayabilirsiniz.",
+        ZestInstallationWizardSteps.Auth =>
+            "Yöneticilerin Admin paneline nasıl gireceğini seçin. Başlangıç için “Basit giriş (geliştirme)” uygundur. Kurumsal tek oturum veya yerel hesaplar için diğer seçenekleri kullanın.",
+        ZestInstallationWizardSteps.AdminPassword =>
+            "İlk yönetici hesabının şifresini belirleyin. Boş bırakırsanız uygulamanın varsayılan geliştirme şifresi kullanılır — üretimde mutlaka değiştirin.",
+        ZestInstallationWizardSteps.Recipe =>
+            "İsterseniz yeniden başlatmadan sonra bir kez örnek sayfa ve içerik şablonu uygulanır. Boş bırakmak da mümkündür; daha sonra içerikleri elle ekleyebilirsiniz.",
+        _ => "Zest Admin kurulumuna hoş geldiniz."
+    };
+
+    string ProviderLabel(string choice) => choice switch
+    {
+        "Sqlite" => "SQLite — tek dosya (geliştirme)",
+        "PostgreSql" => "PostgreSQL — önerilen üretim",
+        "MongoDb" => "MongoDB — belge deposu",
+        _ => choice
+    };
+
+    string AuthLabel(string choice) => choice switch
+    {
+        "CookieStub" => "Basit giriş (geliştirme)",
+        "OpenIdConnect" => "Kurumsal giriş (OIDC)",
+        "AspNetIdentity" => "Yerel hesaplar (e-posta / şifre)",
+        _ => choice
+    };
+
+    string IdentityLabel(string choice) => choice switch
+    {
+        "Relational" => "Aynı veritabanı ailesi (önerilen)",
+        "Mongo" => "MongoDB kullanıcı deposu",
+        _ => choice
+    };
+
+    string RecipeLabel(string choice) => choice switch
+    {
+        "baseline" => "Baseline — örnek site (markasız)",
+        "usta-baseline" => "UstaYapi — müşteri örnek şablon",
+        _ => choice
     };
 }
 <!DOCTYPE html>
@@ -28,23 +78,20 @@
     <main class="zest-login zest-setup-wizard">
         <div class="zest-login-card">
             <p class="zest-login-brand">Zest</p>
-            <p class="zest-login-sub">code is life · @(Model.ReconfigureMode ? "Yeniden yapılandırma" : "First-run kurulum")</p>
-
-            <p class="zest-meta">
-                Mode: <code>@Model.Mode</code>
-                · Durum: <code>@Model.WizardStatus</code>
-                · Gate: <code>@(Model.GateActive ? "aktif" : "kapalı")</code>
-                @if (Model.AllowReconfigure)
-                {
-                    <text>· AllowReconfigure: <code>true</code></text>
-                }
+            <p class="zest-login-sub">
+                @(Model.ReconfigureMode ? "Yeniden yapılandırma" : "İlk kurulum")
+                · code is life
             </p>
-            <p class="zest-meta">@Model.Note</p>
+
+            @if (!string.IsNullOrEmpty(Model.Note) && Model.Writable && !Model.SecretRequired)
+            {
+                <p class="zest-setup-lead">@Model.Note</p>
+            }
 
             @if (Model.ReconfigureMode && Model.Writable)
             {
                 <div class="zest-flash zest-flash-warn" role="status">
-                    <p><strong>Reconfigure</strong> — locked seçimler yeniden açıldı. Provider değişince mevcut CMS verisi taşınmaz (migration tooling yok). Export: <a href="/admin/settings/installation">teşhis</a>.</p>
+                    <p>Yeniden yapılandırma açıksa seçimleri değiştirebilirsiniz. Veri deposunu değiştirmek mevcut içeriği taşımaz — yalnızca bilinçli bakım için kullanın.</p>
                 </div>
             }
             @if (!string.IsNullOrEmpty(Model.ProviderChangeWarning))
@@ -62,19 +109,23 @@
             @if (Model.PendingRestart)
             {
                 <div class="zest-flash zest-flash-warn" role="status">
-                    <p>pending-restart — Admin ve Public process’ini yeniden başlatın (self-restart yok).</p>
+                    <p><strong>Son adım:</strong> Admin ve Public uygulamalarını yeniden başlatın. Açılışta ayarlar uygulanır.</p>
                     @if (!string.IsNullOrEmpty(Model.PendingRecipe))
                     {
-                        <p class="zest-meta">Pending recipe: <code>@Model.PendingRecipe</code> — restart sonrası bir kez uygulanır.</p>
+                        <p>Seçilen içerik şablonu (<strong>@Model.PendingRecipe</strong>) yeniden başlatmadan sonra bir kez uygulanır.</p>
                     }
                 </div>
             }
 
             @if (Model.SecretRequired && !Model.SecretAccepted)
             {
-                <form method="get" asp-area="Admin" asp-controller="Setup" asp-action="Index" class="zest-login-form">
+                <div class="zest-login-hint" role="note">
+                    <p class="zest-login-hint-title">Kurulum anahtarı</p>
+                    <p>Bu ortamda kurulum korumalı. Host yapılandırmasındaki anahtarı girerek sihirbaza devam edin.</p>
+                </div>
+                <form method="get" action="/admin/setup" class="zest-login-form">
                     <label class="zest-field">
-                        <span>SetupSecret</span>
+                        <span>Kurulum anahtarı</span>
                         <input type="password" name="setupSecret" required autofocus autocomplete="off" />
                     </label>
                     <button type="submit" class="zest-btn zest-btn-primary">Devam</button>
@@ -83,20 +134,35 @@
             else if (Model.Writable)
             {
                 <nav class="zest-wizard-steps" aria-label="Kurulum adımları">
-                    @for (var i = ZestInstallationWizardSteps.First; i <= ZestInstallationWizardSteps.Last; i++)
-                    {
-                        if (i == ZestInstallationWizardSteps.AdminPassword
-                            && !ZestInstallationWizardSteps.IsAspNetIdentity(Model.AuthMode)
-                            && step != ZestInstallationWizardSteps.AdminPassword)
-                        {
-                            continue;
-                        }
-                        <span class="zest-wizard-step @(i == step ? "is-active" : (i < step ? "is-done" : ""))">@i</span>
-                    }
+@{
+    var wizardNav = new List<(int Num, string Label)>
+    {
+        (1, "Depo"),
+        (2, "Bağlantı"),
+        (3, "Giriş")
+    };
+    if (showAdminPassword)
+        wizardNav.Add((4, "Şifre"));
+    wizardNav.Add((5, "Kaydet"));
+    foreach (var (num, label) in wizardNav)
+    {
+        var cls = num == step ? "is-active" : (num < step ? "is-done" : "");
+                    <span class="zest-wizard-step @cls">
+                        <span class="zest-wizard-step-num" aria-hidden="true">@num</span>
+                        <span class="zest-wizard-step-label">@label</span>
+                    </span>
+    }
+}
                 </nav>
-                <h1 class="zest-wizard-title">@StepTitle()</h1>
 
-                <form method="post" asp-area="Admin" asp-controller="Setup" asp-action="Index" class="zest-login-form">
+                <h1 class="zest-wizard-title">@StepTitle()</h1>
+                <div class="zest-login-hint zest-setup-help" role="note">
+                    <p class="zest-login-hint-title">Bu adımda</p>
+                    <p>@StepHelp()</p>
+                </div>
+
+                @* action mutlak /admin/setup — /index POST 405 üretmesin *@
+                <form method="post" action="/admin/setup" class="zest-login-form">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="Step" value="@step" />
                     @if (Model.SecretRequired)
@@ -104,7 +170,6 @@
                         <input type="hidden" name="SetupSecret" value="@Model.SetupSecret" />
                     }
 
-                    @* Carry all fields across steps *@
                     @if (step != ZestInstallationWizardSteps.Provider)
                     {
                         <input type="hidden" name="PersistenceProvider" value="@Model.PersistenceProvider" />
@@ -135,110 +200,113 @@
                     @if (step == ZestInstallationWizardSteps.Provider)
                     {
                         <label class="zest-field">
-                            <span>Persistence Provider</span>
+                            <span>Veri deposu</span>
                             <select name="PersistenceProvider" required>
                                 @foreach (var choice in Model.PersistenceProviderChoices)
                                 {
                                     if (string.Equals(choice, Model.PersistenceProvider, StringComparison.OrdinalIgnoreCase))
                                     {
-                                        <option value="@choice" selected>@choice</option>
+                                        <option value="@choice" selected>@ProviderLabel(choice)</option>
                                     }
                                     else
                                     {
-                                        <option value="@choice">@choice</option>
+                                        <option value="@choice">@ProviderLabel(choice)</option>
                                     }
                                 }
                             </select>
                         </label>
-                        <p class="zest-meta">Phase 9 seçici: Sqlite · PostgreSql · MongoDb</p>
-                        @if (!string.IsNullOrEmpty(Model.ActivePersistenceProvider))
+                        @if (!string.IsNullOrEmpty(Model.ActivePersistenceProvider)
+                             && !string.Equals(Model.ActivePersistenceProvider, Model.PersistenceProvider, StringComparison.OrdinalIgnoreCase))
                         {
-                            <p class="zest-meta">Aktif: <code>@Model.ActivePersistenceProvider</code> — değiştirirseniz data migration tooling yok.</p>
+                            <p class="zest-meta">Şu an çalışan depo: <strong>@ProviderLabel(Model.ActivePersistenceProvider)</strong>. Değiştirirseniz eski veri otomatik taşınmaz.</p>
                         }
                     }
                     else if (step == ZestInstallationWizardSteps.Connection)
                     {
                         <label class="zest-field">
-                            <span>ConnectionString (Zest)</span>
-                            <input type="text" name="ConnectionString" value="@Model.ConnectionString" placeholder="Sqlite için boş veya Data Source=…" autocomplete="off" />
+                            <span>Bağlantı bilgisi</span>
+                            <input type="text"
+                                   name="ConnectionString"
+                                   value="@Model.ConnectionString"
+                                   placeholder="@(Model.PersistenceProvider?.Equals("Sqlite", StringComparison.OrdinalIgnoreCase) == true ? "Boş bırakılabilir (varsayılan dosya)" : "ör. Host=…;Database=…;Username=…;Password=…")"
+                                   autocomplete="off" />
                         </label>
-                        <p class="zest-meta">Provider: <code>@Model.PersistenceProvider</code> — probe ile doğrulayın.</p>
+                        <p class="zest-meta">Seçilen depo: <strong>@ProviderLabel(Model.PersistenceProvider ?? "Sqlite")</strong></p>
                     }
                     else if (step == ZestInstallationWizardSteps.Auth)
                     {
                         <label class="zest-field">
-                            <span>Auth Mode</span>
+                            <span>Giriş yöntemi</span>
                             <select name="AuthMode" id="setup-auth-mode">
                                 @foreach (var choice in Model.AuthModeChoices)
                                 {
                                     if (string.Equals(choice, Model.AuthMode, StringComparison.OrdinalIgnoreCase))
                                     {
-                                        <option value="@choice" selected>@choice</option>
+                                        <option value="@choice" selected>@AuthLabel(choice)</option>
                                     }
                                     else
                                     {
-                                        <option value="@choice">@choice</option>
+                                        <option value="@choice">@AuthLabel(choice)</option>
                                     }
                                 }
                             </select>
                         </label>
                         <label class="zest-field">
-                            <span>IdentityStore</span>
+                            <span>Kullanıcı kayıt yeri</span>
                             <select name="IdentityStore">
                                 @foreach (var choice in Model.IdentityStoreChoices)
                                 {
                                     if (string.Equals(choice, Model.IdentityStore, StringComparison.OrdinalIgnoreCase))
                                     {
-                                        <option value="@choice" selected>@choice</option>
+                                        <option value="@choice" selected>@IdentityLabel(choice)</option>
                                     }
                                     else
                                     {
-                                        <option value="@choice">@choice</option>
+                                        <option value="@choice">@IdentityLabel(choice)</option>
                                     }
                                 }
                             </select>
                         </label>
                         <label class="zest-field">
-                            <span>Identity ConnectionString (opsiyonel)</span>
-                            <input type="text" name="IdentityConnectionString" value="@Model.IdentityConnectionString" autocomplete="off" />
+                            <span>Kullanıcı deposu bağlantısı (isteğe bağlı)</span>
+                            <input type="text" name="IdentityConnectionString" value="@Model.IdentityConnectionString" autocomplete="off" placeholder="Boş = içerik ile aynı bağlantı ailesi" />
                         </label>
-                        <p class="zest-meta">CookieStub/OIDC’te IdentityStore no-op. AspNetIdentity: Relational · Mongo.</p>
+                        <p class="zest-meta">Basit giriş ve kurumsal girişte kullanıcı deposu seçimi etkisizdir. Yerel hesaplarda doldurun.</p>
                     }
                     else if (step == ZestInstallationWizardSteps.AdminPassword)
                     {
                         <label class="zest-field">
-                            <span>Seed admin şifresi (opsiyonel)</span>
-                            <input type="password" name="SeedAdminPassword" value="@Model.SeedAdminPassword" autocomplete="new-password" placeholder="Boş = varsayılan seed" />
+                            <span>İlk yönetici şifresi (isteğe bağlı)</span>
+                            <input type="password" name="SeedAdminPassword" value="@Model.SeedAdminPassword" autocomplete="new-password" placeholder="Boş = varsayılan geliştirme şifresi" />
                         </label>
-                        <p class="zest-meta">Overlay <code>AspNetIdentity:SeedAdminPassword</code> — marker’a yazılmaz. HostWiringComplete=true yazılır.</p>
                     }
                     else
                     {
                         <label class="zest-field zest-field-check">
                             <input type="checkbox" name="ApplyRecipe" value="true" @(Model.ApplyRecipe ? "checked" : null) />
-                            <span>Recipe uygula (varsayılan işaretsiz; restart sonrası bir kez)</span>
+                            <span>Yeniden başlatmadan sonra örnek içerik uygula</span>
                         </label>
                         <label class="zest-field">
-                            <span>Recipe</span>
+                            <span>İçerik şablonu</span>
                             <select name="RecipeName">
                                 @foreach (var choice in Model.RecipeChoices)
                                 {
                                     if (string.Equals(choice, Model.RecipeName, StringComparison.OrdinalIgnoreCase))
                                     {
-                                        <option value="@choice" selected>@choice</option>
+                                        <option value="@choice" selected>@RecipeLabel(choice)</option>
                                     }
                                     else
                                     {
-                                        <option value="@choice">@choice</option>
+                                        <option value="@choice">@RecipeLabel(choice)</option>
                                     }
                                 }
                             </select>
                         </label>
-                        <div class="zest-wizard-summary zest-meta">
-                            <p><strong>Özet</strong></p>
-                            <p>Provider: <code>@Model.PersistenceProvider</code></p>
-                            <p>CS: <code>@(string.IsNullOrEmpty(Model.ConnectionString) ? "(Sqlite varsayılan)" : Model.ConnectionString)</code></p>
-                            <p>Auth: <code>@Model.AuthMode</code> · IdentityStore: <code>@Model.IdentityStore</code></p>
+                        <div class="zest-wizard-summary">
+                            <p class="zest-login-hint-title">Özet</p>
+                            <p>Veri deposu: <strong>@ProviderLabel(Model.PersistenceProvider)</strong></p>
+                            <p>Bağlantı: <strong>@(string.IsNullOrEmpty(Model.ConnectionString) ? "varsayılan" : Model.ConnectionString)</strong></p>
+                            <p>Giriş: <strong>@AuthLabel(Model.AuthMode)</strong></p>
                         </div>
                     }
 
@@ -257,47 +325,41 @@
                         }
                         else
                         {
-                            <button type="submit" class="zest-btn zest-btn-primary" name="WizardAction" value="save">Kaydet ve restart bekle</button>
+                            <button type="submit" class="zest-btn zest-btn-primary" name="WizardAction" value="save">Kaydet</button>
                         }
                     </div>
                 </form>
 
                 @if (Model.Probe is not null)
                 {
-                    <div class="zest-flash @(Model.Probe.Ok ? "zest-flash-warn" : "zest-flash-error")" role="status" style="margin-top:1rem;">
-                        <p><strong>Probe</strong> ok=@Model.Probe.Ok</p>
-                        <p>Persistence: @(Model.Probe.PersistenceOk) — @Model.Probe.PersistenceMessage</p>
+                    <div class="zest-flash @(Model.Probe.Ok ? "zest-flash-warn" : "zest-flash-error")" role="status">
+                        <p><strong>@(Model.Probe.Ok ? "Bağlantı tamam" : "Bağlantı sorunu")</strong></p>
+                        <p>@Model.Probe.PersistenceMessage</p>
                         @if (Model.Probe.IdentityChecked)
                         {
-                            <p>Identity: @Model.Probe.IdentityOk — @Model.Probe.IdentityMessage (looksLikeMongo=@Model.Probe.IdentityLooksLikeMongo)</p>
+                            <p>@Model.Probe.IdentityMessage</p>
                         }
-                        <p class="zest-meta">API: <code>POST /admin/api/settings/installation/probe</code></p>
                     </div>
                 }
             }
             else
             {
-                <div class="zest-wizard-summary zest-meta">
-                    <p><strong>Kurulum özeti (salt okuma)</strong></p>
-                    <p>Provider: <code>@Model.PersistenceProvider</code></p>
-                    <p>Auth: <code>@Model.AuthMode</code> · IdentityStore: <code>@Model.IdentityStore</code></p>
-                    @if (!string.IsNullOrEmpty(Model.Source))
-                    {
-                        <p>Source: <code>@Model.Source</code></p>
-                    }
+                <div class="zest-login-hint" role="status">
+                    <p class="zest-login-hint-title">Kurulum özeti</p>
+                    <p>Veri deposu: <strong>@ProviderLabel(Model.PersistenceProvider)</strong></p>
+                    <p>Giriş: <strong>@AuthLabel(Model.AuthMode)</strong></p>
                     @if (!string.IsNullOrEmpty(Model.PendingRecipe))
                     {
-                        <p>Pending recipe: <code>@Model.PendingRecipe</code></p>
+                        <p>Bekleyen içerik şablonu: <strong>@Model.PendingRecipe</strong></p>
                     }
                 </div>
-                <p class="zest-meta"><a href="/admin">← Admin’e dön</a> · <a href="/admin/settings/installation">Teşhis</a></p>
+                @if (!Model.PendingRestart)
+                {
+                    <p class="zest-login-actions">
+                        <a class="zest-btn zest-btn-primary" href="/admin">Admin’e git</a>
+                    </p>
+                }
             }
-
-            <p class="zest-meta" style="margin-top:1rem;">
-                Overlay: <code>@Model.OverlayPath</code><br />
-                Marker: <code>@Model.StatePath</code><br />
-                Teşhis (gate kapalıyken): <a href="/admin/settings/installation">/admin/settings/installation</a>
-            </p>
         </div>
     </main>
 </body>

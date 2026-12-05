@@ -21,7 +21,7 @@ public sealed class SetupController(
     IZestInstallationConfigWriter installationWriter,
     IZestInstallationConnectionProbe connectionProbe) : Controller
 {
-    /// <summary>Wizard GET.</summary>
+    /// <summary>Wizard GET — <c>/admin/setup</c> ve <c>/admin/setup/index</c>.</summary>
     [HttpGet("")]
     [HttpGet("index")]
     public async Task<IActionResult> Index(string? setupSecret = null, int step = 1, CancellationToken cancellationToken = default)
@@ -29,7 +29,7 @@ public sealed class SetupController(
         var model = await BuildModelAsync(setupSecret, cancellationToken).ConfigureAwait(false);
         if (model.SecretRequired && !model.SecretAccepted)
         {
-            model.Note = "SetupSecret yapılandırılmış — erişim için gizli anahtar gerekli.";
+            model.Note = "Bu kurulum korumalı. Devam etmek için kurulum anahtarını girin.";
             return View(model);
         }
 
@@ -37,8 +37,12 @@ public sealed class SetupController(
         return View(model);
     }
 
-    /// <summary>Wizard POST — next/back/probe/save.</summary>
+    /// <summary>
+    /// Wizard POST — next/back/probe/save.
+    /// <c>index</c> de kabul edilir: Razor <c>asp-action="Index"</c> bazen <c>/admin/setup/index</c> üretir (aksi halde 405).
+    /// </summary>
     [HttpPost("")]
+    [HttpPost("index")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(SetupFormModel form, CancellationToken cancellationToken)
     {
@@ -47,7 +51,7 @@ public sealed class SetupController(
         if (!string.IsNullOrWhiteSpace(install.SetupSecret) && !secretOk)
         {
             var denied = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
-            denied.Error = "SetupSecret geçersiz.";
+            denied.Error = "Kurulum anahtarı geçersiz. Anahtarı kontrol edip yeniden deneyin.";
             return View(denied);
         }
 
@@ -88,7 +92,7 @@ public sealed class SetupController(
             && !install.AllowReconfigure)
         {
             var done = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
-            done.Error = "Kurulum tamamlanmış; AllowReconfigure=false.";
+            done.Error = "Kurulum zaten tamamlanmış. Yeniden yapılandırma kapalı.";
             done.Step = ZestInstallationWizardSteps.Last;
             return View(done);
         }
@@ -154,16 +158,16 @@ public sealed class SetupController(
             model.ProviderChangeWarning = ZestInstallationSecretMasker.ProviderChangeWarning(
                 previousProvider,
                 marker.PersistenceProvider);
-            model.Note = "Overlay yazıldı — Admin (ve Public) process’ini yeniden başlatın. Self-restart yok.";
+            model.Note = "Ayarlar kaydedildi. Değişikliklerin uygulanması için Admin (ve Public) uygulamasını yeniden başlatın.";
             model.Message = marker.PendingRecipe is null
-                ? "Kurulum kaydedildi; restart gerekli. Recipe seçilmedi."
-                : $"Kurulum kaydedildi; restart sonrası recipe bir kez uygulanır: {marker.PendingRecipe}.";
+                ? "Kurulum kaydedildi. Örnek içerik seçilmedi — yeniden başlattıktan sonra giriş yapabilirsiniz."
+                : $"Kurulum kaydedildi. Yeniden başlattıktan sonra “{marker.PendingRecipe}” içerik şablonu bir kez uygulanır.";
             return View(model);
         }
         catch (InvalidOperationException ex)
         {
             var model = await BuildModelFromFormAsync(form, cancellationToken).ConfigureAwait(false);
-            model.Error = ex.Message;
+            model.Error = FriendlyWriteError(ex.Message);
             model.Step = ZestInstallationWizardSteps.Last;
             return View(model);
         }
@@ -184,7 +188,7 @@ public sealed class SetupController(
         if (!string.IsNullOrWhiteSpace(install.SetupSecret) && !AcceptSecret(form.SetupSecret))
         {
             var denied = await BuildModelAsync(form.SetupSecret, cancellationToken).ConfigureAwait(false);
-            denied.Error = "SetupSecret geçersiz.";
+            denied.Error = "Kurulum anahtarı geçersiz. Anahtarı kontrol edip yeniden deneyin.";
             return View("Index", denied);
         }
 
@@ -204,7 +208,9 @@ public sealed class SetupController(
             form.Step <= 0 ? ZestInstallationWizardSteps.Connection : form.Step,
             form.AuthMode);
         model.Probe = probe;
-        model.Message = probe.Ok ? "Probe OK." : "Probe başarısız — ayrıntılara bakın.";
+        model.Message = probe.Ok
+            ? "Bağlantı denemesi başarılı. İleri ile devam edebilirsiniz."
+            : "Bağlantı denemesi başarısız. Bilgileri kontrol edip yeniden deneyin.";
         if (!probe.Ok)
             model.Error = string.Join(" · ", probe.Errors);
         return View("Index", model);
@@ -261,12 +267,12 @@ public sealed class SetupController(
             ActivePersistenceProvider = persistence.Provider.ToString(),
             Step = ZestInstallationWizardSteps.First,
             Note = installed && install.AllowReconfigure
-                ? "AllowReconfigure=true — yeniden yapılandırma açık (dikkatli). Provider değişimi veri taşımaz."
+                ? "Yeniden yapılandırma açık. Veri deposunu değiştirirseniz mevcut içerik otomatik taşınmaz."
                 : installed
-                    ? "Kurulum tamam — salt okuma. Teşhis: /admin/settings/installation."
+                    ? "Kurulum tamamlandı. Bu ekran özet içindir; günlük işler için Admin menüsünü kullanın."
                     : pending
-                        ? "pending-restart — process’i yeniden başlatın; wizard yazma kapalı."
-                        : "First-run wizard: Provider → CS → Auth → (ops.) şifre → Recipe."
+                        ? "Kayıt alındı — uygulamayı yeniden başlatın. Yeniden başlatılana kadar değişiklik yapılamaz."
+                        : "Birkaç adımda veritabanı, giriş yöntemi ve isteğe bağlı örnek içeriği seçin."
         };
     }
 
@@ -293,7 +299,7 @@ public sealed class SetupController(
         if (step == ZestInstallationWizardSteps.Provider
             && string.IsNullOrWhiteSpace(form.PersistenceProvider))
         {
-            error = "Persistence Provider seçin (Sqlite|PostgreSql|MongoDb).";
+            error = "Veri deposu seçin (SQLite, PostgreSQL veya MongoDB).";
             return false;
         }
 
@@ -303,7 +309,7 @@ public sealed class SetupController(
             if (!provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase)
                 && string.IsNullOrWhiteSpace(form.ConnectionString))
             {
-                error = $"{provider} için ConnectionString zorunlu.";
+                error = $"{FriendlyProvider(provider)} için bağlantı bilgisi zorunludur.";
                 return false;
             }
         }
@@ -311,11 +317,32 @@ public sealed class SetupController(
         if (step == ZestInstallationWizardSteps.Auth
             && string.IsNullOrWhiteSpace(form.AuthMode))
         {
-            error = "Auth Mode seçin.";
+            error = "Giriş yöntemini seçin.";
             return false;
         }
 
         return true;
+    }
+
+    private static string FriendlyProvider(string? provider) =>
+        (provider ?? "").Trim().ToLowerInvariant() switch
+        {
+            "sqlite" => "SQLite",
+            "postgresql" => "PostgreSQL",
+            "mongodb" => "MongoDB",
+            _ => string.IsNullOrWhiteSpace(provider) ? "Seçilen depo" : provider.Trim()
+        };
+
+    private static string FriendlyWriteError(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return "Kurulum kaydedilemedi. Bilgileri kontrol edip yeniden deneyin.";
+        if (message.Contains("persistenceProvider", StringComparison.OrdinalIgnoreCase))
+            return "Veri deposu seçimi geçersiz. SQLite, PostgreSQL veya MongoDB seçin.";
+        if (message.Contains("ConnectionString", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("connection", StringComparison.OrdinalIgnoreCase))
+            return "Bağlantı bilgisi eksik veya geçersiz. SQLite dışında bağlantı dizesi zorunludur.";
+        return message;
     }
 
     private static int ClampStep(int step, string? authMode)
