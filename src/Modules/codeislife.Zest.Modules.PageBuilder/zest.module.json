@@ -1,10 +1,10 @@
 {
   "id": "Zest.PageBuilder",
   "name": "PageBuilder",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "requiresZest": ">=0.1.0",
   "dependencies": ["Zest.Contents"],
-  "description": "Opsiyonel page designer Feature — Area chrome / structure clipboard / page switcher yol haritası; mevcut Contents canvas bozulmaz; Admin menü contribution",
+  "description": "Opsiyonel page designer Feature — Area chrome, structure clipboard, page switcher, widget settings; Contents canvas birincil; Admin studio hub + menü contribution",
   "adminMenu": [
     {
       "id": "pagebuilder.studio",

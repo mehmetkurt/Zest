@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// PageBuilder Admin stub — Faz 1. Mevcut <c>/admin/pages/{id}/edit</c> canvas’ına dokunmaz.
+/// PageBuilder Admin studio hub — Feature durumu + landed canvas yetenekleri; designer Contents edit’te.
 /// </summary>
 [Area("Admin")]
 [Route("admin/page-builder")]
@@ -31,7 +31,9 @@ public sealed class PageBuilderController(
             Version = feature?.Manifest.Version ?? "—",
             IsRegistered = feature is not null,
             IsActive = marker.IsActive,
-            ContentsEditUrl = "/admin/pages"
+            ContentsEditUrl = "/admin/pages",
+            CanvasPackage = "@codeislife/zest-canvas",
+            CanvasVersion = "0.9.12",
         };
 
         return View(model);
@@ -46,4 +48,6 @@ public sealed class PageBuilderAdminViewModel
     public bool IsRegistered { get; init; }
     public bool IsActive { get; init; }
     public required string ContentsEditUrl { get; init; }
+    public required string CanvasPackage { get; init; }
+    public required string CanvasVersion { get; init; }
 }

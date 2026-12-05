@@ -4,8 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Modules.PageBuilder;
 
 /// <summary>
-/// Opsiyonel PageBuilder Feature — Faz 0/1 iskelet.
-/// Contents canvas mount’unu değiştirmez; sonraki fazlarda chrome / clipboard / switcher.
+/// Opsiyonel PageBuilder Feature — paket + Admin menü/studio hub.
+/// Designer UX <c>@codeislife/zest-canvas</c> içinde; kalıcılık Contents (Save ≠ Publish).
 /// </summary>
 public sealed class PageBuilderFeature : ZestFeatureBase, IPageBuilderFeatureMarker
 {
