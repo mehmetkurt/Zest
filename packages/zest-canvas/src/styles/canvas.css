@@ -324,14 +324,63 @@
   @apply mb-3 flex flex-col gap-1 text-sm;
 }
 
-.zc-field span {
+.zc-field > span,
+.zc-field legend {
   @apply text-xs font-medium text-zest-muted;
 }
 
-.zc-field input,
+.zc-field input:not([type="checkbox"]):not([type="color"]),
 .zc-field select,
 .zc-field textarea {
   @apply rounded-md border border-zest-line bg-zest-surface px-2.5 py-2 text-sm outline-none focus:border-zest-gold;
+}
+
+.zc-field-group {
+  @apply mb-2 border-t border-zest-line pt-3 first:border-t-0 first:pt-0;
+}
+
+.zc-field-group-title {
+  @apply m-0 mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-zest-navy;
+}
+
+.zc-field-hint {
+  @apply text-[0.7rem] leading-snug text-zest-muted;
+}
+
+.zc-field-toggle-row {
+  @apply flex items-center gap-2 text-sm text-zest-ink;
+}
+
+.zc-field-toggle input[type="checkbox"] {
+  @apply size-4 accent-zest-navy;
+}
+
+.zc-field-align {
+  @apply border-0 p-0;
+}
+
+.zc-align-group {
+  @apply flex flex-wrap gap-1;
+}
+
+.zc-align-btn {
+  @apply min-w-14 rounded-md border border-zest-line bg-zest-surface px-2 py-1.5 text-xs font-medium text-zest-navy transition hover:border-zest-gold;
+}
+
+.zc-align-btn.is-active {
+  @apply border-zest-navy bg-zest-navy text-white;
+}
+
+.zc-field-color .zc-field-actions {
+  @apply items-center;
+}
+
+.zc-color-swatch {
+  @apply h-9 w-10 cursor-pointer rounded-md border border-zest-line bg-zest-surface p-0.5;
+}
+
+.zc-color-text {
+  @apply min-w-0 flex-1;
 }
 
 .zc-btn {

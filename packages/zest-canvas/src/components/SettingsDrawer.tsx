@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCanvasStore } from "../store/canvasStore";
 import { listWidgetOptions, widgetRegistry } from "../widgets/registry";
 import type { MediaAssetDto } from "../lib/mediaApi";
 import { MediaPicker } from "./MediaPicker";
+import { WidgetFieldControl } from "./WidgetFieldControl";
 
 function parseConfig(configJson?: string | null): Record<string, unknown> {
   if (!configJson) return {};
@@ -16,7 +17,7 @@ function parseConfig(configJson?: string | null): Record<string, unknown> {
   }
 }
 
-/** Sağ ayar çekmecesi — seçili widget özellikleri; media picker korunur. */
+/** Sağ ayar çekmecesi — şema-driven alanlar (align/boolean/color/select/icon); media picker. */
 export function SettingsDrawer() {
   const selection = useCanvasStore((s) => s.selection);
   const updateWidget = useCanvasStore((s) => s.updateWidget);
@@ -40,6 +41,21 @@ export function SettingsDrawer() {
   const definition = widget ? widgetRegistry.get(widget.type) : undefined;
   const config = widget ? parseConfig(widget.configJson) : {};
   const options = listWidgetOptions();
+
+  const fieldGroups = useMemo(() => {
+    const fields = definition?.fields ?? [];
+    const groups: { title: string | null; fields: typeof fields }[] = [];
+    for (const field of fields) {
+      const title = field.group?.trim() || null;
+      const last = groups[groups.length - 1];
+      if (last && last.title === title) {
+        last.fields.push(field);
+      } else {
+        groups.push({ title, fields: [field] });
+      }
+    }
+    return groups;
+  }, [definition]);
 
   const patchConfig = (next: Record<string, unknown>) => {
     if (selection?.kind !== "widget") return;
@@ -108,79 +124,25 @@ export function SettingsDrawer() {
               </select>
             </label>
 
-            {definition?.fields.map((field) => {
-              if (field.kind === "media") {
-                const src = String(config.src ?? "");
-                const mediaId = String(config.mediaId ?? "");
-                return (
-                  <div key={field.key} className="zc-field">
-                    <span>{field.label}</span>
-                    {src ? (
-                      <div className="zc-media-preview">
-                        <img src={src} alt={String(config.alt ?? "")} />
-                      </div>
-                    ) : null}
-                    <p className="zc-media-meta-line">
-                      {mediaId
-                        ? `Seçili: ${mediaId.slice(0, 8)}…`
-                        : "Medya seçilmedi"}
-                    </p>
-                    <div className="zc-field-actions">
-                      <button
-                        type="button"
-                        className="zc-btn zc-btn-secondary"
-                        onClick={() => setPickerOpen(true)}
-                      >
-                        Medyadan seç
-                      </button>
-                      {src ? (
-                        <button
-                          type="button"
-                          className="zc-chip"
-                          onClick={() =>
-                            patchConfig({
-                              ...config,
-                              src: "",
-                              mediaId: "",
-                            })
-                          }
-                        >
-                          Temizle
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              }
-
-              const value = String(config[field.key] ?? "");
-              if (field.kind === "textarea") {
-                return (
-                  <label key={field.key} className="zc-field">
-                    <span>{field.label}</span>
-                    <textarea
-                      rows={4}
-                      value={value}
-                      onChange={(e) =>
-                        patchConfig({ ...config, [field.key]: e.target.value })
-                      }
-                    />
-                  </label>
-                );
-              }
-
-              return (
-                <label key={field.key} className="zc-field">
-                  <span>{field.label}</span>
-                  <input
-                    value={value}
-                    onChange={(e) =>
-                      patchConfig({ ...config, [field.key]: e.target.value })
-                    }
+            {fieldGroups.map((group, index) => (
+              <section
+                key={`${group.title ?? "default"}-${index}`}
+                className="zc-field-group"
+              >
+                {group.title ? (
+                  <h3 className="zc-field-group-title">{group.title}</h3>
+                ) : null}
+                {group.fields.map((field) => (
+                  <WidgetFieldControl
+                    key={field.key}
+                    field={field}
+                    config={config}
+                    onPatch={patchConfig}
+                    onOpenMedia={() => setPickerOpen(true)}
                   />
-                </label>
-              );
-            })}
+                ))}
+              </section>
+            ))}
 
             {!definition ? (
               <p className="zc-muted">
@@ -190,7 +152,7 @@ export function SettingsDrawer() {
 
             <p className="zc-hint">
               Save ≠ Publish — yerel draft + PreviewHub. Medya: Admin{" "}
-              <code>/admin/api/media</code>.
+              <code>/admin/api/media</code>. Marketplace field builder yok.
             </p>
 
             <MediaPicker

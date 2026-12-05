@@ -34,6 +34,7 @@
     },
     "fields": {
       "type": "array",
+      "description": "Canvas SettingsDrawer alanları — HtmlContent-benzeri polish (align/boolean/color/select/icon). Marketplace builder OUT.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -43,8 +44,31 @@
           "label": { "type": "string" },
           "kind": {
             "type": "string",
-            "enum": ["text", "textarea", "media"]
-          }
+            "enum": [
+              "text",
+              "textarea",
+              "media",
+              "select",
+              "boolean",
+              "color",
+              "align",
+              "icon"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["value", "label"],
+              "properties": {
+                "value": { "type": "string" },
+                "label": { "type": "string" }
+              }
+            }
+          },
+          "group": { "type": "string" },
+          "resetLabel": { "type": "string" },
+          "hint": { "type": "string" }
         }
       }
     }

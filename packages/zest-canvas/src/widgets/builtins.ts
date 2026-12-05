@@ -1,21 +1,101 @@
 import { widgetRegistry } from "./registry";
 import type { WidgetDefinition } from "./types";
+import {
+  ALIGN_OPTIONS,
+  ICON_POSITION_OPTIONS,
+  TITLE_ICON_OPTIONS,
+} from "./types";
 
+/** HtmlContent-benzeri başlık polish — align / ikon / renk şemada. */
 const heading: WidgetDefinition = {
   type: "heading",
   label: "Başlık",
-  description: "Sayfa veya bölüm başlığı",
-  defaultConfig: { text: "Yeni başlık" },
-  fields: [{ key: "text", label: "İçerik", kind: "textarea" }],
-  preview: (config) => String(config.text ?? "—"),
+  description: "Sayfa veya bölüm başlığı (hizalama + ikon + renk)",
+  defaultConfig: {
+    text: "Yeni başlık",
+    titleAlign: "left",
+    showTitleIcon: false,
+    titleIcon: "file-lines",
+    titleIconPosition: "before",
+    titleColor: "",
+    titleIconColor: "",
+  },
+  fields: [
+    { key: "text", label: "İçerik", kind: "textarea", group: "İçerik" },
+    {
+      key: "titleAlign",
+      label: "Hizalama",
+      kind: "align",
+      options: ALIGN_OPTIONS,
+      group: "Görünüm",
+    },
+    {
+      key: "showTitleIcon",
+      label: "Başlık ikonu göster",
+      kind: "boolean",
+      group: "İkon",
+    },
+    {
+      key: "titleIcon",
+      label: "İkon",
+      kind: "icon",
+      options: TITLE_ICON_OPTIONS,
+      group: "İkon",
+      hint: "Göster kapalıysa saklanır; «Yok» ile temizlenir.",
+    },
+    {
+      key: "titleIconPosition",
+      label: "İkon konumu",
+      kind: "select",
+      options: ICON_POSITION_OPTIONS,
+      group: "İkon",
+    },
+    {
+      key: "titleColor",
+      label: "Metin rengi",
+      kind: "color",
+      group: "Renk",
+      resetLabel: "Sıfırla",
+      hint: "Boş = tema varsayılanı",
+    },
+    {
+      key: "titleIconColor",
+      label: "İkon rengi",
+      kind: "color",
+      group: "Renk",
+      resetLabel: "Sıfırla",
+      hint: "Boş = accent varsayılanı",
+    },
+  ],
+  preview: (config) => {
+    const text = String(config.text ?? "—");
+    const align = String(config.titleAlign ?? "left");
+    return align !== "left" ? `${text} · ${align}` : text;
+  },
 };
 
 const text: WidgetDefinition = {
   type: "text",
   label: "Metin",
   description: "Serbest metin gövdesi",
-  defaultConfig: { text: "Yeni metin" },
-  fields: [{ key: "text", label: "İçerik", kind: "textarea" }],
+  defaultConfig: { text: "Yeni metin", textAlign: "left", textColor: "" },
+  fields: [
+    { key: "text", label: "İçerik", kind: "textarea", group: "İçerik" },
+    {
+      key: "textAlign",
+      label: "Hizalama",
+      kind: "align",
+      options: ALIGN_OPTIONS,
+      group: "Görünüm",
+    },
+    {
+      key: "textColor",
+      label: "Metin rengi",
+      kind: "color",
+      group: "Görünüm",
+      resetLabel: "Sıfırla",
+    },
+  ],
   preview: (config) => String(config.text ?? "—"),
 };
 
@@ -37,15 +117,65 @@ const image: WidgetDefinition = {
   },
 };
 
-/** Örnek paket `codeislife.Zest.Widget.Callout` ile tip id eşleşmesi (Public strategy coexist). */
+/** Örnek paket `codeislife.Zest.Widget.Callout` — HtmlContent-benzeri başlık ayarları. */
 const callout: WidgetDefinition = {
   type: "callout",
   label: "Vurgu kutusu",
-  description: "Önemli not veya uyarı metni (örnek widget paketi)",
-  defaultConfig: { title: "Not", text: "Önemli bir bilgi" },
+  description: "Önemli not — başlık hizası/ikon/renk şemada (örnek paket)",
+  defaultConfig: {
+    title: "Not",
+    text: "Önemli bir bilgi",
+    titleAlign: "left",
+    showTitleIcon: true,
+    titleIcon: "info",
+    titleIconPosition: "before",
+    titleColor: "",
+    titleIconColor: "",
+  },
   fields: [
-    { key: "title", label: "Başlık", kind: "text" },
-    { key: "text", label: "İçerik", kind: "textarea" },
+    { key: "title", label: "Başlık", kind: "text", group: "İçerik" },
+    { key: "text", label: "İçerik", kind: "textarea", group: "İçerik" },
+    {
+      key: "titleAlign",
+      label: "Başlık hizası",
+      kind: "align",
+      options: ALIGN_OPTIONS,
+      group: "Görünüm",
+    },
+    {
+      key: "showTitleIcon",
+      label: "Başlık ikonu göster",
+      kind: "boolean",
+      group: "İkon",
+    },
+    {
+      key: "titleIcon",
+      label: "İkon",
+      kind: "icon",
+      options: TITLE_ICON_OPTIONS,
+      group: "İkon",
+    },
+    {
+      key: "titleIconPosition",
+      label: "İkon konumu",
+      kind: "select",
+      options: ICON_POSITION_OPTIONS,
+      group: "İkon",
+    },
+    {
+      key: "titleColor",
+      label: "Başlık rengi",
+      kind: "color",
+      group: "Renk",
+      resetLabel: "Sıfırla",
+    },
+    {
+      key: "titleIconColor",
+      label: "İkon rengi",
+      kind: "color",
+      group: "Renk",
+      resetLabel: "Sıfırla",
+    },
   ],
   preview: (config) => {
     const title = String(config.title ?? "");
@@ -190,7 +320,12 @@ const projectGallery: WidgetDefinition = {
   fields: [
     { key: "heading", label: "Başlık", kind: "text" },
     { key: "lead", label: "Destek metni", kind: "textarea" },
-    { key: "queryMode", label: "Canlı katalog (queryMode true/false)", kind: "text" },
+    {
+      key: "queryMode",
+      label: "Canlı katalog (queryMode)",
+      kind: "boolean",
+      hint: "Açıkken project CT sorgusu; kapalıysa itemsJson.",
+    },
     { key: "limit", label: "Limit (query)", kind: "text" },
     { key: "itemsJson", label: "Proje listesi (JSON)", kind: "textarea" },
   ],
@@ -244,10 +379,24 @@ const productGrid: WidgetDefinition = {
     { key: "lead", label: "Destek metni", kind: "textarea" },
     { key: "viewAllLabel", label: "Tümü etiketi", kind: "text" },
     { key: "viewAllHref", label: "Tümü linki", kind: "text" },
-    { key: "queryMode", label: "Canlı katalog (queryMode true/false)", kind: "text" },
+    {
+      key: "queryMode",
+      label: "Canlı katalog (queryMode)",
+      kind: "boolean",
+      hint: "Açıkken ürün CT sorgusu; kapalıysa productsJson.",
+    },
     { key: "kategori", label: "Kategori slug (query)", kind: "text" },
     { key: "q", label: "Arama (query)", kind: "text" },
-    { key: "sirala", label: "Sırala (ad|sort-order|tarih)", kind: "text" },
+    {
+      key: "sirala",
+      label: "Sırala",
+      kind: "select",
+      options: [
+        { value: "tarih", label: "Tarih" },
+        { value: "ad", label: "Ad" },
+        { value: "sort-order", label: "Sıra" },
+      ],
+    },
     { key: "limit", label: "Limit (query)", kind: "text" },
     { key: "productsJson", label: "Ürün listesi (JSON)", kind: "textarea" },
   ],
