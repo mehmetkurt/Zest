@@ -38,6 +38,20 @@ public sealed class CatalogAdminController(
         return View(new CatalogAdminListModel { ContentType = type, Items = items });
     }
 
+    [HttpGet("create")]
+    public async Task<IActionResult> Create(string alias, CancellationToken cancellationToken)
+    {
+        var type = await ResolveCatalogTypeAsync(alias, cancellationToken).ConfigureAwait(false);
+        if (type is null)
+            return NotFound();
+
+        ViewData["Title"] = $"Yeni {type.Name}";
+        ViewData["Nav"] = "content-types";
+        ViewData["CanPublish"] = User.CanPublish();
+        await LoadCategoryOptionsIfNeededAsync(type, cancellationToken).ConfigureAwait(false);
+        return View(new CatalogAdminListModel { ContentType = type, Items = [] });
+    }
+
     [HttpPost("create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
@@ -54,19 +68,19 @@ public sealed class CatalogAdminController(
         if (string.IsNullOrWhiteSpace(title))
         {
             TempData["Error"] = "Başlık gerekli.";
-            return RedirectToAction(nameof(Index), new { alias = type.Alias });
+            return RedirectToAction(nameof(Create), new { alias = type.Alias });
         }
 
         if (publish && !User.CanPublish())
         {
             TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
-            return RedirectToAction(nameof(Index), new { alias = type.Alias });
+            return RedirectToAction(nameof(Create), new { alias = type.Alias });
         }
 
         var wantPublish = publish && User.CanPublish();
         if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublish, cancellationToken)
                 .ConfigureAwait(false))
-            return RedirectToAction(nameof(Index), new { alias = type.Alias });
+            return RedirectToAction(nameof(Create), new { alias = type.Alias });
 
         try
         {
@@ -88,7 +102,7 @@ public sealed class CatalogAdminController(
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Index), new { alias = type.Alias });
+            return RedirectToAction(nameof(Create), new { alias = type.Alias });
         }
     }
 
@@ -107,6 +121,7 @@ public sealed class CatalogAdminController(
         ViewData["Title"] = item.Title;
         ViewData["Nav"] = "content-types";
         ViewData["CanPublish"] = User.CanPublish();
+        await LoadCategoryOptionsIfNeededAsync(type, cancellationToken).ConfigureAwait(false);
         return View(new CatalogAdminDetailModel { ContentType = type, Entry = item });
     }
 
@@ -200,6 +215,21 @@ public sealed class CatalogAdminController(
             return null;
 
         return type;
+    }
+
+    private async Task LoadCategoryOptionsIfNeededAsync(
+        ContentTypeDocument type,
+        CancellationToken cancellationToken)
+    {
+        var needsCategory = type.Fields.Any(f =>
+            string.Equals(f.Key, ZestCatalogFieldKeys.CategorySlug, StringComparison.OrdinalIgnoreCase));
+        if (!needsCategory)
+            return;
+
+        var categories = await catalog
+            .ListAsync(ZestCatalogAliases.ProductCategory, publishedOnly: false, cancellationToken)
+            .ConfigureAwait(false);
+        ViewData["CategoryOptions"] = categories;
     }
 
     private IReadOnlyDictionary<string, string?> CollectFieldValues(ContentTypeDocument type)

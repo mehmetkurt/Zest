@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
-/// <summary>Ürün katalog CRUD — DataTable liste + detay (<c>zest.content-types</c>).</summary>
+/// <summary>Ürün katalog CRUD — DataTable liste + ayrı create + detay (<c>zest.content-types</c>).</summary>
 [Area("Admin")]
 [Authorize(Policy = ZestAuthPolicies.CanManageContentTypes)]
 public sealed class ProductsController(ICatalogStore catalog, IMediaAltInventory altInventory) : Controller
@@ -22,6 +22,16 @@ public sealed class ProductsController(ICatalogStore catalog, IMediaAltInventory
             .ListAsync(ZestCatalogAliases.Product, publishedOnly: false, cancellationToken)
             .ConfigureAwait(false);
         return View(items);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Create(CancellationToken cancellationToken)
+    {
+        ViewData["Title"] = "Yeni ürün";
+        ViewData["Nav"] = "products";
+        ViewData["CanPublish"] = User.CanPublish();
+        await LoadCategoryOptionsAsync(cancellationToken).ConfigureAwait(false);
+        return View();
     }
 
     [HttpPost]
@@ -51,19 +61,19 @@ public sealed class ProductsController(ICatalogStore catalog, IMediaAltInventory
         if (string.IsNullOrWhiteSpace(title))
         {
             TempData["Error"] = "Ürün adı gerekli.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
         }
 
         if (publish && !User.CanPublish())
         {
             TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
         }
 
         var wantPublishCreate = publish && User.CanPublish();
         if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublishCreate, cancellationToken)
                 .ConfigureAwait(false))
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
 
         try
         {
@@ -88,7 +98,7 @@ public sealed class ProductsController(ICatalogStore catalog, IMediaAltInventory
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
         }
     }
 
@@ -102,6 +112,7 @@ public sealed class ProductsController(ICatalogStore catalog, IMediaAltInventory
         ViewData["Title"] = item.Title;
         ViewData["Nav"] = "products";
         ViewData["CanPublish"] = User.CanPublish();
+        await LoadCategoryOptionsAsync(cancellationToken).ConfigureAwait(false);
         return View(item);
     }
 
@@ -186,6 +197,14 @@ public sealed class ProductsController(ICatalogStore catalog, IMediaAltInventory
         await catalog.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
         TempData["Message"] = "Ürün silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task LoadCategoryOptionsAsync(CancellationToken cancellationToken)
+    {
+        var categories = await catalog
+            .ListAsync(ZestCatalogAliases.ProductCategory, publishedOnly: false, cancellationToken)
+            .ConfigureAwait(false);
+        ViewData["CategoryOptions"] = categories;
     }
 
     private static IReadOnlyDictionary<string, string?> BuildValues(

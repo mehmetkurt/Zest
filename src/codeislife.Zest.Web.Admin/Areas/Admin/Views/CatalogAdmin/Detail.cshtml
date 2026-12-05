@@ -10,8 +10,6 @@
 <section class="zest-forms zest-catalog-admin">
     <p class="zest-lead">
         <a href="/admin/catalog/@type.Alias">← @type.Name</a>
-        · tip <code>@type.Alias</code>
-        · schema-driven detay (media picker / JSON builders / gövde lite)
     </p>
 
     @if (TempData["Message"] is string message)
@@ -26,16 +24,25 @@
     <form class="zest-forms-create" method="post" action="/admin/catalog/@type.Alias/detail/@entry.Id">
         @Html.AntiForgeryToken()
         <h2 class="zest-forms-section-title">@type.Name detay</h2>
-        <p class="zest-meta">Alanlar ContentType şemasından üretilir. Full CPT / marketplace yok.</p>
-        <div class="zest-forms-grid">
-            <label class="zest-field">
-                <span>Başlık</span>
-                <input type="text" name="title" required value="@entry.Title" />
-            </label>
-            <label class="zest-field">
-                <span>Slug</span>
-                <input type="text" name="slug" value="@entry.Slug" />
-            </label>
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Kimlik</legend>
+            <div class="zest-forms-grid">
+                <label class="zest-field">
+                    <span>Başlık</span>
+                    <input type="text" name="title" required value="@entry.Title" />
+                </label>
+                <label class="zest-field">
+                    <span>Slug</span>
+                    <input type="text" name="slug" value="@entry.Slug" />
+                </label>
+            </div>
+        </fieldset>
+        @{
+            ViewData["FieldValues"] = entry.Values;
+        }
+        <partial name="_CatalogSchemaFields" model="type.Fields" />
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Yayın</legend>
             @if (canPublish)
             {
                 <label class="zest-field zest-field-check">
@@ -45,16 +52,14 @@
             }
             else
             {
-                <p class="zest-meta zest-field-wide">
+                <p class="zest-meta">
                     Durum: @(entry.IsPublished ? "yayında" : "taslak") — yayın değiştirme yetkisi yok.
                 </p>
             }
-            @{
-                ViewData["FieldValues"] = entry.Values;
-            }
-            <partial name="_CatalogSchemaFields" model="type.Fields" />
+        </fieldset>
+        <div class="zest-forms-actions">
+            <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
         </div>
-        <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
     </form>
 
     <form class="zest-forms-danger" method="post" action="/admin/catalog/@type.Alias/delete/@entry.Id"

@@ -24,6 +24,15 @@ public sealed class ArticlesController(ICatalogStore catalog, IMediaAltInventory
         return View(items);
     }
 
+    [HttpGet]
+    public IActionResult Create()
+    {
+        ViewData["Title"] = "Yeni yazı";
+        ViewData["Nav"] = "articles";
+        ViewData["CanPublish"] = User.CanPublish();
+        return View();
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
@@ -41,19 +50,19 @@ public sealed class ArticlesController(ICatalogStore catalog, IMediaAltInventory
         if (string.IsNullOrWhiteSpace(title))
         {
             TempData["Error"] = "Makale başlığı gerekli.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
         }
 
         if (publish && !User.CanPublish())
         {
             TempData["Error"] = "Yayınlama yetkisi yok (edit ≠ publish).";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
         }
 
         var wantPublishCreate = publish && User.CanPublish();
         if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublishCreate, cancellationToken)
                 .ConfigureAwait(false))
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
 
         try
         {
@@ -75,7 +84,7 @@ public sealed class ArticlesController(ICatalogStore catalog, IMediaAltInventory
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Create));
         }
     }
 

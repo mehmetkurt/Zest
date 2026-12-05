@@ -1,0 +1,45 @@
+@* Server-side medya alanı — JS kapalıyken URL yazılabilir; JS açıksa picker çalışır. *@
+@{
+    var name = ViewData["MediaFieldName"] as string ?? "image";
+    var label = ViewData["MediaFieldLabel"] as string ?? "Görsel";
+    var value = ViewData["MediaFieldValue"] as string ?? string.Empty;
+    var placeholder = ViewData["MediaFieldPlaceholder"] as string ?? "/media/…";
+    var required = ViewData["MediaFieldRequired"] as bool? == true;
+    var kind = ViewData["MediaFieldKind"] as string;
+    var inputId = ViewData["MediaFieldId"] as string
+        ?? $"zest-media-{name}-{Guid.NewGuid():N}";
+}
+<div class="zest-media-picker-row zest-field-wide" data-zest-media-field>
+    <label class="zest-field" for="@inputId">
+        <span>@label</span>
+        @if (string.IsNullOrEmpty(kind))
+        {
+            <input id="@inputId"
+                   class="zest-media-picker-input"
+                   type="text"
+                   name="@name"
+                   value="@value"
+                   placeholder="@placeholder"
+                   required="@required" />
+        }
+        else
+        {
+            <input id="@inputId"
+                   class="zest-media-picker-input"
+                   type="text"
+                   name="@name"
+                   value="@value"
+                   placeholder="@placeholder"
+                   required="@required"
+                   data-zest-field-kind="@kind" />
+        }
+    </label>
+    <button type="button"
+            class="zest-btn"
+            data-zest-media-picker
+            data-zest-media-picker-for="@inputId"
+            data-zest-media-picker-value="url">
+        Medya seç
+    </button>
+    <p class="zest-meta zest-media-picker-hint">Medya kütüphanesinden seçin veya URL yazın.</p>
+</div>

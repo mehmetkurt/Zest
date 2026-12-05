@@ -70,7 +70,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** + **`IdentityStore`** seçici (`Relational` = EF Sqlite/Postgres · `Mongo` = custom document store) + password/lockout/seed hygiene + Users disable/reset; **Installation** (`Zest:Installation` Faz 0–8: overlay + gate + probe + **user-friendly wizard** `/admin/setup` + **otomatik process restart** `IZestProcessRestarter` + recipe hook + AllowReconfigure/export); marketplace/data-migration OUT; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | Culture + association + **Admin siteler** (`/admin/settings/sites`); UI ≠ content; hostname→site stub (`default`/`demo`); Orchard Shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard + **Ayarlar hub** `FlattenLinked`; **Auth** shell menüde) + **bağlamsal yardım** (`IZestAdminHelpRegistry` / sağ off-canvas + pin; shell auth/site/sites + Contents/Media/Forms/PageBuilder Feature contributor; TR+EN; culture-aware); operatör lead’leri sade; seed parola / medya picker demosu **Development**; **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/bölge/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
+| Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard + **Ayarlar hub** `FlattenLinked`; **Auth** shell menüde) + **bağlamsal yardım** (`IZestAdminHelpRegistry` / sağ off-canvas + pin; shell auth/site/sites + Contents/Media/Forms/PageBuilder Feature contributor; TR+EN; culture-aware); operatör lead’leri sade; seed parola / medya picker demosu **Development**; **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı (**ayrı Create** + Detail fieldset; kategori select; insan dili etiket; schema Media **server-side picker**); katalog Detail **media picker + satır editörü + gövde lite**; Sayfalar/CT/bölge/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.12** — widget settings polish (align/boolean/color/select/icon) + page switcher + clipboard + chrome + autosave + revision + palette + patterns + drawer + media + PreviewHub; marketplace yok |
@@ -269,23 +269,23 @@ Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 +
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Admin host: Help Faz 2–3 (shell auth/site/sites + Contents/Media/Forms contributor)
+- [x] **README durum tablosu** — Admin host: katalog form UX (ayrı Create, fieldset, kategori select, Media picker partial)
 - [ ] **Context `docs/zest-module-subtypes.md`** — dokunulmadı
 - [ ] **Context `docs/zest-agent-rules/02-modules.md`** — dokunulmadı
 - [ ] **Context `docs/zest-page-builder-feature.md`** — dokunulmadı
 - [ ] **Context `docs/zest-page-builder-tech-debt.md`** — dokunulmadı
-- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — bağlamsal yardım kapsam satırı (Faz B)
+- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — katalog Create/Detail UX satırı (Faz C)
 - [ ] **Context `docs/zest-agent-rules/05-canvas.md`** — dokunulmadı
-- [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (auth/site/sites/pages/products/CT/media/forms)
-- [ ] **Context `docs/zest-admin-panel-audit.md` / remediation checklist** — coordinator günceller (Faz B PR)
+- [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (önceki)
+- [ ] **Context `docs/zest-admin-panel-audit.md` / remediation checklist** — coordinator günceller (Faz C PR)
 - [ ] **Context `docs/zest-installation-roadmap.md`** — dokunulmadı
 - [ ] **Context `docs/zest-agent-rules/01-architecture.md`** — dokunulmadı
 - [ ] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
 - [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
-- [x] **Module manifest** — Contents/Media/Forms help contributor DI; `adminMenu` değişmedi; sürüm bump yok
+- [ ] **Module manifest** — dokunulmadı (Faz C view/controller UX)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı
-- [x] **Breaking API / sözleşme** — yok (help contribution); menü id / NavKey aynı
+- [x] **Breaking API / sözleşme** — yok; tip-özel yüzeyler korunur (birleştirme Faz D)
 - [ ] **Solution hijyeni** — dokunulmadı
 - [ ] **Context Installation** — dokunulmadı
 
