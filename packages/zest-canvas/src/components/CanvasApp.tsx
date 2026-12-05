@@ -101,6 +101,9 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
+  const copyStructure = useCanvasStore((s) => s.copyStructure);
+  const pasteStructure = useCanvasStore((s) => s.pasteStructure);
+  const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
   const drawerOpen = selection?.kind === "widget";
 
   useEffect(() => {
@@ -124,11 +127,20 @@ export function CanvasApp(props: CanvasAppProps = {}) {
       } else if (key === "y" || (key === "z" && event.shiftKey)) {
         event.preventDefault();
         redo();
+      } else if (key === "c") {
+        event.preventDefault();
+        copyStructure();
+      } else if (key === "v") {
+        event.preventDefault();
+        pasteStructure();
+      } else if (key === "d") {
+        event.preventDefault();
+        duplicateStructure();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+  }, [undo, redo, copyStructure, pasteStructure, duplicateStructure]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),

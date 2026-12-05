@@ -56,7 +56,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Parça | Durum |
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/PageBuilder Activate |
-| **PageBuilder Feature (opsiyonel)** | `Zest.PageBuilder` **0.1.0** + canvas chrome **0.9.9** (Faz 2); clipboard/switcher sonraki |
+| **PageBuilder Feature (opsiyonel)** | `Zest.PageBuilder` **0.1.0** + chrome **0.9.9** + structure clipboard **0.9.10**; page switcher sonraki |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page` + **`article` / `product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` + **`/admin/projects`** + **`/admin/articles`** (DataTable; kapak/`galleryJson`/`og-image` bind `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler`** + **`/yazi` liste/detay**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
@@ -72,7 +72,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry) + **bağlamsal yardım** (`IZestAdminHelpRegistry` / sağ off-canvas + pin; shell + Feature contributor; culture-aware); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.9.9** — **Area chrome** (hit-area iç sınır + sticky seçim) + autosave + revision + palette + pattern inserter + drawer + undo/redo + media picker + PreviewHub; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.9.10** — structure clipboard + Area chrome + autosave + revision + palette + pattern + drawer + undo/redo + media picker + PreviewHub; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -266,20 +266,20 @@ Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 +
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — PageBuilder + canvas chrome 0.9.9 (Faz 2)
-- [x] **Context `docs/zest-page-builder-feature.md`** — Faz 2 chrome landed
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — PageBuilder Feature satırı
+- [x] **README durum tablosu** — structure clipboard 0.9.10 (Faz 3a)
+- [x] **Context `docs/zest-page-builder-feature.md`** — Faz 3a clipboard
+- [x] **Context `docs/zest-agent-rules/02-modules.md`** — PageBuilder
 - [x] **Context `docs/zest-admin-contextual-help.md`** — dokunulmadı
 - [x] **Context `docs/zest-installation-roadmap.md`** — dokunulmadı
 - [x] **Context `docs/zest-agent-rules/01-architecture.md`** — dokunulmadı
 - [x] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
 - [x] **Context `docs/zest-mvp.md`** — dokunulmadı
-- [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 + PageBuilder 0.1.0
-- [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.9** (Area chrome)
-- [x] **Breaking API / sözleşme** — additive chrome UI; Domain/API korunur
+- [x] **Module manifest** — PageBuilder 0.1.0
+- [x] **`Directory.Build.props` / TFM** — dokunulmadı
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.10** (structure clipboard)
+- [x] **Breaking API / sözleşme** — additive store actions; Domain/API korunur
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Installation** — roadmap (dokunulmadı)
+- [x] **Context Installation** — dokunulmadı
 
 ## Notlar
 

@@ -18,6 +18,11 @@ export function Toolbar(props: {
   const addRow = useCanvasStore((s) => s.addRow);
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
+  const selection = useCanvasStore((s) => s.selection);
+  const structureClipboard = useCanvasStore((s) => s.structureClipboard);
+  const copyStructure = useCanvasStore((s) => s.copyStructure);
+  const pasteStructure = useCanvasStore((s) => s.pasteStructure);
+  const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
   const [revisionsOpen, setRevisionsOpen] = useState(false);
 
   const statusLabel =
@@ -93,6 +98,33 @@ export function Toolbar(props: {
             title="Yinele (Ctrl+Shift+Z)"
           >
             Yinele
+          </button>
+          <button
+            type="button"
+            className="zc-btn zc-btn-secondary"
+            disabled={!selection}
+            onClick={() => copyStructure()}
+            title="Yapıyı kopyala (Ctrl+C)"
+          >
+            Kopyala
+          </button>
+          <button
+            type="button"
+            className="zc-btn zc-btn-secondary"
+            disabled={!structureClipboard}
+            onClick={() => pasteStructure()}
+            title="Yapıştır (Ctrl+V)"
+          >
+            Yapıştır
+          </button>
+          <button
+            type="button"
+            className="zc-btn zc-btn-secondary"
+            disabled={!selection}
+            onClick={() => duplicateStructure()}
+            title="Çoğalt (Ctrl+D)"
+          >
+            Çoğalt
           </button>
           <button
             type="button"
