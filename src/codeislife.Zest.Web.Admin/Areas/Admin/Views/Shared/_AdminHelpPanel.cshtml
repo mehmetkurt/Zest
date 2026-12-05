@@ -1,0 +1,75 @@
+@using codeislife.Zest.Core.Admin.Help
+@using codeislife.Zest.Core.Localization
+@inject IZestAdminHelpRegistry HelpRegistry
+@inject IZestCultureContext CultureContext
+@{
+    var pageId = (ViewData["Nav"] as string) ?? "dashboard";
+    var doc = HelpRegistry.Resolve(pageId, CultureContext.UiCultureName);
+    var hasDoc = doc is not null;
+    var title = doc?.Title ?? "Yardım";
+    var summary = doc?.Summary;
+}
+
+<button type="button"
+        class="zest-help-trigger"
+        data-zest-help-open
+        aria-controls="zest-help-panel"
+        aria-expanded="false">
+    Yardım
+</button>
+
+<aside id="zest-help-panel"
+       class="zest-help-panel"
+       data-zest-help-panel
+       data-zest-help-page="@pageId"
+       hidden
+       aria-hidden="true"
+       aria-labelledby="zest-help-title"
+       role="complementary">
+    <div class="zest-help-panel-chrome">
+        <h2 id="zest-help-title" class="zest-help-panel-title">@title</h2>
+        <div class="zest-help-panel-actions">
+            <button type="button"
+                    class="zest-help-pin"
+                    data-zest-help-pin
+                    aria-pressed="false"
+                    title="Paneli açık tut">
+                Sabitle
+            </button>
+            <button type="button"
+                    class="zest-help-close"
+                    data-zest-help-close
+                    aria-label="Yardımı kapat">
+                Kapat
+            </button>
+        </div>
+    </div>
+
+    <div class="zest-help-panel-body">
+        @if (hasDoc)
+        {
+            @if (!string.IsNullOrWhiteSpace(summary))
+            {
+                <p class="zest-help-summary">@summary</p>
+            }
+            @foreach (var helpSection in doc!.Sections)
+            {
+                <section class="zest-help-section">
+                    <h3 class="zest-help-section-title">@helpSection.Title</h3>
+                    <div class="zest-help-section-body">
+                        @Html.Raw(ZestAdminHelpMarkdown.ToHtml(helpSection.BodyMarkdown))
+                    </div>
+                </section>
+            }
+        }
+        else
+        {
+            <p class="zest-help-summary">
+                Bu ekran için henüz yardım metni yok. Sol menüden gezinin; liste ekranlarında arama ve filtre satırın üstündedir.
+            </p>
+            <p class="zest-help-meta">Sayfa kimliği: <code>@pageId</code></p>
+        }
+    </div>
+</aside>
+
+<div class="zest-help-backdrop" data-zest-help-backdrop hidden></div>

@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Admin;
+using codeislife.Zest.Core.Admin.Help;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
@@ -87,6 +88,8 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(FormsFeature).Assembly);
 builder.Services.AddZestAdminMenu();
 builder.Services.AddZestAdminMenuContributor<ZestAdminShellMenuContributor>();
+builder.Services.AddZestAdminHelp();
+builder.Services.AddZestAdminHelpContributor<ZestAdminShellHelpContributor>();
 builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(CalloutWidgetStrategy).Assembly,
     typeof(HeroSlideshowWidgetStrategy).Assembly,
