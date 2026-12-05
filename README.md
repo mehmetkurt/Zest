@@ -59,7 +59,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
 | **PageBuilder Feature (opsiyonel)** | `Zest.PageBuilder` **0.2.0** + canvas **0.9.12** (chrome · clipboard · switcher · settings · studio hub · help + clipboard tests); Faz 0–5 + debt A |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
-| **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page` + **`article` / `product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` **Contents Feature MVC** (RCL + ApplicationPart; menü + tip-özel thin redirect Feature’da; DataTable + Create/Detail fieldset; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler`** + **`/yazi` liste/detay**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
+| **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; platform seed `page`; katalog CT (`article` / `product` / `product-category` / `project`) **Contents Feature** `IContentTypeSeedContributor` (**0.5.0**); `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` Contents MVC (RCL + ApplicationPart; menü + tip-özel thin redirect; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` + **`/projeler`** + **`/yazi`**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Gönderim kutusu** `/admin/forms/inbox?form=` (teklif/partner/iletisim filtre, DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK) + **`partner`** (işbirliği şablonu, markasız); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif` + **`POST /partner`**; quote-form widget coexist; submit yalnızca görünür alanları doğrular; **outbound notify** Admin `/admin/settings/forms-notify` overlay + `Zest:Forms:Notify` (webhook/SMTP, best-effort); **EF SQLite kalıcı** |
 | Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.4** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override** + trust/project/faq/**testimonial** skin; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
@@ -269,12 +269,12 @@ Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 +
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Admin host: mobil sidebar drawer (≤960px hamburger + overlay)
+- [x] **README durum tablosu** — CT seed contribution (Contents 0.5.0 `IContentTypeSeedContributor`)
 - [ ] **Context `docs/zest-module-subtypes.md`** — dokunulmadı
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — Contents `0.4.0` katalog MVC Feature’da (önceki)
+- [x] **Context `docs/zest-agent-rules/02-modules.md`** — Contents `0.5.0` CT seed contribution
 - [ ] **Context `docs/zest-page-builder-feature.md`** — dokunulmadı
 - [ ] **Context `docs/zest-page-builder-tech-debt.md`** — dokunulmadı
-- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — mobil sidebar drawer satırı (Faz F)
+- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — mobil sidebar drawer (önceki)
 - [ ] **Context `docs/zest-agent-rules/05-canvas.md`** — dokunulmadı
 - [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (önceki)
 - [ ] **Context `docs/zest-admin-panel-audit.md` / remediation checklist** — coordinator günceller (dokunma)
@@ -282,10 +282,10 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [ ] **Context `docs/zest-agent-rules/01-architecture.md`** — dokunulmadı
 - [ ] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
 - [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
-- [ ] **Module manifest** — dokunulmadı (Faz F shell UX)
+- [x] **Module manifest** — Contents `0.5.0` CT seed contribution
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
 - [ ] **`packages/zest-canvas` sürüm / giriş notu** — dokunulmadı
-- [x] **Breaking API / sözleşme** — yok; help sağ + nav sol drawer karşılıklı kapanır
+- [x] **Breaking API / sözleşme** — `IContentTypeSeedContributor` eklendi; Infrastructure `ZestCatalogTypeSeeds` kaldırıldı
 - [ ] **Solution hijyeni** — dokunulmadı
 - [ ] **Context Installation** — dokunulmadı
 

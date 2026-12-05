@@ -37,11 +37,12 @@ public sealed class ZestDbInitializer(
         var catalog = scope.ServiceProvider.GetRequiredService<ICatalogEntryRepository>();
         var panes = scope.ServiceProvider.GetRequiredService<IPaneAssignmentRepository>();
         var activeThemes = scope.ServiceProvider.GetRequiredService<IActiveThemeStore>();
+        var ctSeeds = scope.ServiceProvider.GetServices<IContentTypeSeedContributor>();
         await SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedQuoteFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await SeedPartnerFormAsync(forms, cancellationToken).ConfigureAwait(false);
-        await SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
+        await SeedContentTypesAsync(contentTypes, ctSeeds, cancellationToken).ConfigureAwait(false);
         await SeedCatalogAsync(catalog, cancellationToken).ConfigureAwait(false);
         await SeedPaneAssignmentsAsync(panes, cancellationToken).ConfigureAwait(false);
         SeedActiveTheme(activeThemes, scope.ServiceProvider);
@@ -147,8 +148,13 @@ public sealed class ZestDbInitializer(
         }
     }
 
+    /// <summary>
+    /// Platform <c>page</c> + Feature <see cref="IContentTypeSeedContributor"/> şemaları.
+    /// Katalog ürün tipleri Infrastructure’da hard-code değil.
+    /// </summary>
     internal static async Task SeedContentTypesAsync(
         IContentTypeRepository repository,
+        IEnumerable<IContentTypeSeedContributor>? contributors,
         CancellationToken cancellationToken)
     {
         await EnsureContentTypeAsync(
@@ -163,15 +169,27 @@ public sealed class ZestDbInitializer(
                 cancellationToken)
             .ConfigureAwait(false);
 
-        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.Article(), cancellationToken)
-            .ConfigureAwait(false);
-        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.Product(), cancellationToken)
-            .ConfigureAwait(false);
-        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.ProductCategory(), cancellationToken)
-            .ConfigureAwait(false);
-        await EnsureContentTypeAsync(repository, ZestCatalogTypeSeeds.Project(), cancellationToken)
-            .ConfigureAwait(false);
+        if (contributors is null)
+            return;
+
+        foreach (var contributor in contributors.OrderBy(c => c.Order))
+        {
+            foreach (var seed in contributor.ContributeSeeds())
+            {
+                await EnsureContentTypeAsync(
+                        repository,
+                        ContentTypeSeedMapper.ToDefinition(seed),
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }
     }
+
+    /// <summary>Geriye uyum — contributor yokken yalnız <c>page</c>.</summary>
+    internal static Task SeedContentTypesAsync(
+        IContentTypeRepository repository,
+        CancellationToken cancellationToken)
+        => SeedContentTypesAsync(repository, contributors: null, cancellationToken);
 
     internal static async Task SeedCatalogAsync(
         ICatalogEntryRepository repository,

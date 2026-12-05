@@ -4,6 +4,7 @@ using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Persistence;
 using codeislife.Zest.Infrastructure.Persistence.Repositories;
+using codeislife.Zest.Modules.Contents.ContentTypes;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -144,6 +145,7 @@ public sealed class CatalogStoreTests
             services.AddSingleton<Domain.Media.IMediaAssetRepository, EfMediaAssetRepository>();
             services.AddSingleton<Domain.Themes.IPaneAssignmentRepository, EfPaneAssignmentRepository>();
             services.AddSingleton<Core.Updates.IMigrationLedger, EfMigrationLedger>();
+            services.AddZestContentTypeSeedContributor<ContentsContentTypeSeedContributor>();
 
             var provider = services.BuildServiceProvider();
             var factory = provider.GetRequiredService<IDbContextFactory<ZestDbContext>>();

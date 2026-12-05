@@ -1,5 +1,5 @@
 using codeislife.Zest.Core.ContentTypes;
-using codeislife.Zest.Infrastructure.ContentTypes;
+using codeislife.Zest.Modules.Contents.ContentTypes;
 using Xunit;
 
 namespace codeislife.Zest.Core.Tests.ContentTypes;
@@ -13,7 +13,7 @@ public sealed class CatalogAdminFieldAlignmentTests
     [Fact]
     public void Product_seed_includes_media_and_gallery_keys_admin_must_bind()
     {
-        var keys = ZestCatalogTypeSeeds.Product().Fields
+        var keys = ContentsCatalogTypeSeeds.Product().Fields
             .Select(f => f.Key)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -21,13 +21,13 @@ public sealed class CatalogAdminFieldAlignmentTests
         Assert.Contains(ZestCatalogFieldKeys.GalleryJson, keys);
         Assert.Contains(ZestCatalogFieldKeys.OgImage, keys);
         Assert.Contains(ZestCatalogFieldKeys.SpecsJson, keys);
-        Assert.Equal(ZestCatalogAliases.Product, ZestCatalogTypeSeeds.Product().Alias);
+        Assert.Equal(ZestCatalogAliases.Product, ContentsCatalogTypeSeeds.Product().Alias);
     }
 
     [Fact]
     public void Project_seed_includes_cover_image_and_gallery()
     {
-        var keys = ZestCatalogTypeSeeds.Project().Fields
+        var keys = ContentsCatalogTypeSeeds.Project().Fields
             .Select(f => f.Key)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -38,10 +38,10 @@ public sealed class CatalogAdminFieldAlignmentTests
     [Fact]
     public void Category_and_article_seed_include_image()
     {
-        var categoryKeys = ZestCatalogTypeSeeds.ProductCategory().Fields
+        var categoryKeys = ContentsCatalogTypeSeeds.ProductCategory().Fields
             .Select(f => f.Key)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var articleKeys = ZestCatalogTypeSeeds.Article().Fields
+        var articleKeys = ContentsCatalogTypeSeeds.Article().Fields
             .Select(f => f.Key)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 

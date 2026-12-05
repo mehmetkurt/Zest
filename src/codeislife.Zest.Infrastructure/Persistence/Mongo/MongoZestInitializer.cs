@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
@@ -31,12 +32,14 @@ public sealed class MongoZestInitializer(
         var catalog = scope.ServiceProvider.GetRequiredService<ICatalogEntryRepository>();
         var panes = scope.ServiceProvider.GetRequiredService<IPaneAssignmentRepository>();
         var activeThemes = scope.ServiceProvider.GetRequiredService<IActiveThemeStore>();
+        var ctSeeds = scope.ServiceProvider.GetServices<IContentTypeSeedContributor>();
 
         await ZestDbInitializer.SeedHomePageAsync(pages, cancellationToken).ConfigureAwait(false);
         await ZestDbInitializer.SeedContactFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await ZestDbInitializer.SeedQuoteFormAsync(forms, cancellationToken).ConfigureAwait(false);
         await ZestDbInitializer.SeedPartnerFormAsync(forms, cancellationToken).ConfigureAwait(false);
-        await ZestDbInitializer.SeedContentTypesAsync(contentTypes, cancellationToken).ConfigureAwait(false);
+        await ZestDbInitializer.SeedContentTypesAsync(contentTypes, ctSeeds, cancellationToken)
+            .ConfigureAwait(false);
         await ZestDbInitializer.SeedCatalogAsync(catalog, cancellationToken).ConfigureAwait(false);
         await ZestDbInitializer.SeedPaneAssignmentsAsync(panes, cancellationToken).ConfigureAwait(false);
         ZestDbInitializer.SeedActiveTheme(activeThemes, scope.ServiceProvider);
