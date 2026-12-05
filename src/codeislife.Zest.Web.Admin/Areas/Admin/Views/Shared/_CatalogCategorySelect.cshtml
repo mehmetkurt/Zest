@@ -1,0 +1,36 @@
+@using codeislife.Zest.Core.ContentTypes
+@{
+    var selected = ViewData["SelectedCategorySlug"] as string ?? string.Empty;
+    var options = ViewData["CategoryOptions"] as IReadOnlyList<CatalogEntryDocument>
+        ?? Array.Empty<CatalogEntryDocument>();
+    var required = ViewData["CategoryRequired"] as bool? == true;
+    var fieldName = ViewData["CategoryFieldName"] as string ?? "categorySlug";
+}
+<label class="zest-field">
+    <span>Kategori</span>
+    <select name="@fieldName" required="@required">
+        <option value="">— Kategori seçin —</option>
+        @foreach (var cat in options.OrderBy(c =>
+        {
+            c.Values.TryGetValue(ZestCatalogFieldKeys.SortOrder, out var order);
+            return int.TryParse(order, out var n) ? n : int.MaxValue;
+        }).ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase))
+        {
+            if (string.Equals(cat.Slug, selected, StringComparison.OrdinalIgnoreCase))
+            {
+                <option value="@cat.Slug" selected>@cat.Title</option>
+            }
+            else
+            {
+                <option value="@cat.Slug">@cat.Title</option>
+            }
+        }
+    </select>
+</label>
+@if (options.Count == 0)
+{
+    <p class="zest-meta zest-field-wide">
+        Henüz kategori yok.
+        <a href="/admin/productcategories/create">Yeni kategori oluştur</a>
+    </p>
+}

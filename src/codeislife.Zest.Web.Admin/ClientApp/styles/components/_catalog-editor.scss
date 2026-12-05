@@ -11,6 +11,46 @@
   margin: 0;
 }
 
+.zest-media-picker-hint {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.zest-catalog-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zest-space-3);
+}
+
+.zest-catalog-list-head .zest-forms-section-title {
+  margin: 0;
+}
+
+.zest-catalog-section {
+  margin: 0 0 var(--zest-space-5);
+  padding: var(--zest-space-4);
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-lg);
+  background: var(--zest-color-panel);
+  min-width: 0;
+}
+
+.zest-catalog-section-title {
+  padding: 0 var(--zest-space-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--zest-color-navy);
+}
+
+.zest-forms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zest-space-2);
+  margin-top: var(--zest-space-2);
+}
+
 .zest-json-builder {
   display: flex;
   flex-direction: column;

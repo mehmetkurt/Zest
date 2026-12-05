@@ -1,0 +1,64 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Models.CatalogAdminListModel
+@{
+    var type = Model.ContentType;
+    ViewData["Title"] = $"Yeni {type.Name}";
+    ViewData["Nav"] = "content-types";
+    var canPublish = ViewData["CanPublish"] as bool? == true;
+}
+
+<section class="zest-forms zest-catalog-admin">
+    <p class="zest-lead">
+        <a href="/admin/catalog/@type.Alias">← @type.Name</a>
+        · Yeni kayıt oluşturun.
+    </p>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="zest-flash zest-flash-ok">@message</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="zest-flash zest-flash-error">@error</p>
+    }
+
+    <form class="zest-forms-create" method="post" action="/admin/catalog/@type.Alias/create">
+        @Html.AntiForgeryToken()
+        <h2 class="zest-forms-section-title">Yeni @type.Name</h2>
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Kimlik</legend>
+            <div class="zest-forms-grid">
+                <label class="zest-field">
+                    <span>Başlık</span>
+                    <input type="text" name="title" required placeholder="@type.Name" />
+                </label>
+                <label class="zest-field">
+                    <span>Slug</span>
+                    <input type="text" name="slug" placeholder="otomatik" />
+                </label>
+            </div>
+        </fieldset>
+        @{
+            ViewData["FieldValues"] = null;
+        }
+        <partial name="_CatalogSchemaFields" model="type.Fields" />
+        @if (canPublish)
+        {
+            <fieldset class="zest-catalog-section">
+                <legend class="zest-catalog-section-title">Yayın</legend>
+                <label class="zest-field zest-field-check">
+                    <input type="checkbox" name="publish" value="true" />
+                    <span>Oluştururken yayınla</span>
+                </label>
+                <p class="zest-meta">İşaretlemezseniz taslak olarak kaydedilir.</p>
+            </fieldset>
+        }
+        else
+        {
+            <p class="zest-meta">Yayınlama yetkisi yok — taslak kaydedilir.</p>
+        }
+        <div class="zest-forms-actions">
+            <button type="submit" class="zest-btn zest-btn-primary">Oluştur</button>
+            <a class="zest-btn zest-btn-ghost" href="/admin/catalog/@type.Alias">İptal</a>
+        </div>
+    </form>
+</section>

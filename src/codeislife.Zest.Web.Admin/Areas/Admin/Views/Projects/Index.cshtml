@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Projeler";
     ViewData["Nav"] = "projects";
-    var canPublish = ViewData["CanPublish"] as bool? == true;
 }
 
 <section class="zest-forms zest-catalog-admin">
@@ -20,47 +19,15 @@
         <p class="zest-flash zest-flash-error">@error</p>
     }
 
-    <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Projects" asp-action="Create">
-        @Html.AntiForgeryToken()
-        <h2 class="zest-forms-section-title">Yeni proje</h2>
-        <div class="zest-forms-grid">
-            <label class="zest-field">
-                <span>Ad</span>
-                <input type="text" name="title" required placeholder="Örnek Kurulum" />
-            </label>
-            <label class="zest-field">
-                <span>Slug</span>
-                <input type="text" name="slug" placeholder="ornek-kurulum" />
-            </label>
-            <label class="zest-field">
-                <span>Sıra</span>
-                <input type="text" name="sortOrder" placeholder="10" />
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>Özet</span>
-                <input type="text" name="summary" placeholder="Kısa açıklama" />
-            </label>
-            @if (canPublish)
-            {
-                <label class="zest-field zest-field-check">
-                    <input type="checkbox" name="publish" value="true" />
-                    <span>Yayınla</span>
-                </label>
-            }
-            else
-            {
-                <p class="zest-meta zest-field-wide">Yayınlama yetkisi yok — taslak kaydedilir (edit ≠ publish).</p>
-            }
-        </div>
-        <button type="submit" class="zest-btn zest-btn-primary">Oluştur</button>
-    </form>
-
     <div class="zest-forms-list-wrap">
-        <h2 class="zest-forms-section-title">Projeler</h2>
+        <div class="zest-catalog-list-head">
+            <h2 class="zest-forms-section-title">Projeler</h2>
+            <a class="zest-btn zest-btn-primary" href="/admin/projects/create">Yeni proje</a>
+        </div>
         @if (Model.Count == 0)
         {
             ViewData["EmptyTitle"] = "Henüz proje yok";
-            ViewData["EmptyBody"] = "Yukarıdan bir proje oluşturun veya seed kayıtlarını kontrol edin.";
+            ViewData["EmptyBody"] = "Yeni proje oluşturun veya seed kayıtlarını kontrol edin.";
             <partial name="_EmptyState" />
         }
         else

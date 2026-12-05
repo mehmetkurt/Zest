@@ -26,80 +26,126 @@
     <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Products" asp-action="Update" asp-route-id="@Model.Id">
         @Html.AntiForgeryToken()
         <h2 class="zest-forms-section-title">Ürün detay</h2>
-        <p class="zest-meta">Kapak/OG medya picker · specs/galeri/slug satır editörü · gövde lite HTML. Full CPT yok.</p>
-        <div class="zest-forms-grid">
-            <label class="zest-field">
-                <span>Ad</span>
-                <input type="text" name="title" required value="@Model.Title" />
-            </label>
-            <label class="zest-field">
-                <span>Slug</span>
-                <input type="text" name="slug" value="@Model.Slug" />
-            </label>
-            <label class="zest-field">
-                <span>Kategori slug</span>
-                <input type="text" name="categorySlug" value="@Val(ZestCatalogFieldKeys.CategorySlug)" />
-            </label>
-            <label class="zest-field">
-                <span>SKU</span>
-                <input type="text" name="sku" value="@Val(ZestCatalogFieldKeys.Sku)" />
-            </label>
-            <label class="zest-field">
-                <span>Sıra</span>
-                <input type="text" name="sortOrder" value="@Val(ZestCatalogFieldKeys.SortOrder)" placeholder="0" />
-            </label>
-            <label class="zest-field">
-                <span>Fiyat</span>
-                <input type="text" name="price" value="@Val(ZestCatalogFieldKeys.Price)" placeholder="Opsiyonel" />
-            </label>
-            <label class="zest-field zest-field-check">
-                <input type="checkbox" name="showPrice" value="true" checked="@showPrice" />
-                <span>Fiyatı public’te göster</span>
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>Özet</span>
-                <input type="text" name="summary" value="@Val(ZestCatalogFieldKeys.Summary)" />
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>Gövde</span>
-                <textarea name="body" rows="4">@Val(ZestCatalogFieldKeys.Body)</textarea>
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>Teknik özellikler JSON</span>
-                <textarea name="specsJson" rows="3" placeholder='[{"label":"Malzeme","value":"Galvaniz"}]'>@Val(ZestCatalogFieldKeys.SpecsJson)</textarea>
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>Kapak görseli URL</span>
-                <input type="text" name="image" value="@Val(ZestCatalogFieldKeys.Image)" placeholder="/media/…" />
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>Galeri JSON</span>
-                <textarea name="galleryJson" rows="3" placeholder='[{"title":"Detay","imageSrc":"/media/…","imageAlt":""}]'>@Val(ZestCatalogFieldKeys.GalleryJson)</textarea>
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>OG görsel URL</span>
-                <input type="text" name="ogImage" value="@Val(ZestCatalogFieldKeys.OgImage)" placeholder="/media/…" />
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>İlgili ürün slug’ları JSON</span>
-                <textarea name="relatedProductSlugs" rows="2" placeholder='["ornek-suluk"]'>@Val(ZestCatalogFieldKeys.RelatedProductSlugs)</textarea>
-            </label>
-            <label class="zest-field">
-                <span>PDF URL</span>
-                <input type="text" name="pdfUrl" value="@Val(ZestCatalogFieldKeys.PdfUrl)" />
-            </label>
-            <label class="zest-field">
-                <span>Video URL</span>
-                <input type="text" name="videoUrl" value="@Val(ZestCatalogFieldKeys.VideoUrl)" />
-            </label>
-            <label class="zest-field">
-                <span>SEO başlık</span>
-                <input type="text" name="seoTitle" value="@Val(ZestCatalogFieldKeys.SeoTitle)" />
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>SEO açıklama</span>
-                <input type="text" name="seoDescription" value="@Val(ZestCatalogFieldKeys.SeoDescription)" />
-            </label>
+
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Temel bilgiler</legend>
+            <div class="zest-forms-grid">
+                <label class="zest-field">
+                    <span>Ad</span>
+                    <input type="text" name="title" required value="@Model.Title" />
+                </label>
+                <label class="zest-field">
+                    <span>Slug</span>
+                    <input type="text" name="slug" value="@Model.Slug" />
+                </label>
+                @{
+                    ViewData["SelectedCategorySlug"] = Val(ZestCatalogFieldKeys.CategorySlug);
+                    ViewData["CategoryFieldName"] = "categorySlug";
+                }
+                <partial name="_CatalogCategorySelect" />
+                <label class="zest-field">
+                    <span>SKU</span>
+                    <input type="text" name="sku" value="@Val(ZestCatalogFieldKeys.Sku)" />
+                </label>
+                <label class="zest-field">
+                    <span>Sıra</span>
+                    <input type="text" name="sortOrder" value="@Val(ZestCatalogFieldKeys.SortOrder)" placeholder="0" />
+                </label>
+                <label class="zest-field zest-field-wide">
+                    <span>Özet</span>
+                    <input type="text" name="summary" value="@Val(ZestCatalogFieldKeys.Summary)" />
+                </label>
+                <label class="zest-field zest-field-wide">
+                    <span>Gövde</span>
+                    <textarea name="body" rows="4">@Val(ZestCatalogFieldKeys.Body)</textarea>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Fiyat</legend>
+            <div class="zest-forms-grid">
+                <label class="zest-field">
+                    <span>Fiyat</span>
+                    <input type="text" name="price" value="@Val(ZestCatalogFieldKeys.Price)" placeholder="Opsiyonel" />
+                </label>
+                <label class="zest-field zest-field-check">
+                    <input type="checkbox" name="showPrice" value="true" checked="@showPrice" />
+                    <span>Fiyatı sitede göster</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Teknik özellikler</legend>
+            <div class="zest-forms-grid">
+                <label class="zest-field zest-field-wide">
+                    <span>Teknik özellikler</span>
+                    <textarea name="specsJson" rows="3" placeholder="Malzeme, ölçü…">@Val(ZestCatalogFieldKeys.SpecsJson)</textarea>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Medya</legend>
+            <div class="zest-forms-grid">
+                @{
+                    ViewData["MediaFieldName"] = "image";
+                    ViewData["MediaFieldLabel"] = "Kapak görseli";
+                    ViewData["MediaFieldValue"] = Val(ZestCatalogFieldKeys.Image);
+                    ViewData["MediaFieldId"] = "zest-product-image";
+                    ViewData["MediaFieldKind"] = null;
+                    ViewData["MediaFieldRequired"] = false;
+                }
+                <partial name="_CatalogMediaField" />
+                <label class="zest-field zest-field-wide">
+                    <span>Galeri</span>
+                    <textarea name="galleryJson" rows="3" placeholder="Görsel satırları">@Val(ZestCatalogFieldKeys.GalleryJson)</textarea>
+                </label>
+                @{
+                    ViewData["MediaFieldName"] = "ogImage";
+                    ViewData["MediaFieldLabel"] = "Paylaşım görseli";
+                    ViewData["MediaFieldValue"] = Val(ZestCatalogFieldKeys.OgImage);
+                    ViewData["MediaFieldId"] = "zest-product-og";
+                }
+                <partial name="_CatalogMediaField" />
+                <label class="zest-field">
+                    <span>PDF bağlantısı</span>
+                    <input type="text" name="pdfUrl" value="@Val(ZestCatalogFieldKeys.PdfUrl)" />
+                </label>
+                <label class="zest-field">
+                    <span>Video bağlantısı</span>
+                    <input type="text" name="videoUrl" value="@Val(ZestCatalogFieldKeys.VideoUrl)" />
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">İlgili ürünler</legend>
+            <div class="zest-forms-grid">
+                <label class="zest-field zest-field-wide">
+                    <span>İlgili ürünler</span>
+                    <textarea name="relatedProductSlugs" rows="2" placeholder="Ürün slug’ları">@Val(ZestCatalogFieldKeys.RelatedProductSlugs)</textarea>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">SEO</legend>
+            <div class="zest-forms-grid">
+                <label class="zest-field">
+                    <span>SEO başlık</span>
+                    <input type="text" name="seoTitle" value="@Val(ZestCatalogFieldKeys.SeoTitle)" />
+                </label>
+                <label class="zest-field zest-field-wide">
+                    <span>SEO açıklama</span>
+                    <input type="text" name="seoDescription" value="@Val(ZestCatalogFieldKeys.SeoDescription)" />
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="zest-catalog-section">
+            <legend class="zest-catalog-section-title">Yayın</legend>
             @if (canPublish)
             {
                 <label class="zest-field zest-field-check">
@@ -109,9 +155,10 @@
             }
             else
             {
-                <p class="zest-meta zest-field-wide">Durum: @(Model.IsPublished ? "yayında" : "taslak") · yayın yetkisi yok</p>
+                <p class="zest-meta">Durum: @(Model.IsPublished ? "yayında" : "taslak") · yayın yetkisi yok</p>
             }
-        </div>
+        </fieldset>
+
         <div class="zest-forms-actions">
             <button type="submit" class="zest-btn zest-btn-primary">Kaydet</button>
         </div>

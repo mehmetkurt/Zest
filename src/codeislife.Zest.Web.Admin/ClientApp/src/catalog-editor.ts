@@ -57,6 +57,15 @@ function fieldInput(
 
 function enhanceMediaField(input: HTMLInputElement): void {
   if (input.dataset.zestCatalogEnhanced === "1") return;
+
+  // Server-side `_CatalogMediaField` already rendered picker chrome.
+  const ssrRow = input.closest(".zest-media-picker-row");
+  if (ssrRow?.querySelector("[data-zest-media-picker]")) {
+    input.dataset.zestCatalogEnhanced = "1";
+    input.classList.add("zest-media-picker-input");
+    return;
+  }
+
   input.dataset.zestCatalogEnhanced = "1";
 
   const id =
@@ -124,7 +133,7 @@ function renderSpecRow(item: SpecRow, list: HTMLElement, target: HTMLTextAreaEle
 function initSpecsBuilder(target: HTMLTextAreaElement): void {
   const host = el("div", "zest-json-builder", { "data-zest-json-builder": "specs" });
   const hint = el("p", "zest-meta");
-  hint.textContent = "Satır editörü — kayıtta JSON’a çevrilir.";
+  hint.textContent = "Özellik satırları — kayıtta otomatik birleştirilir.";
   const list = el("div", "zest-json-builder-list");
   const items = parseJsonArray(target.value, (raw) => {
     if (!raw || typeof raw !== "object") return null;
@@ -223,7 +232,7 @@ function renderGalleryRow(
 function initGalleryBuilder(target: HTMLTextAreaElement): void {
   const host = el("div", "zest-json-builder", { "data-zest-json-builder": "gallery" });
   const hint = el("p", "zest-meta");
-  hint.textContent = "Galeri satırları — imageSrc için medya picker; kayıtta JSON.";
+  hint.textContent = "Galeri satırları — görsel için medya seçici kullanın.";
   const list = el("div", "zest-json-builder-list");
   const items = parseJsonArray(target.value, (raw) => {
     if (!raw || typeof raw !== "object") return null;
@@ -271,7 +280,7 @@ function syncSlugs(list: HTMLElement, target: HTMLTextAreaElement): void {
 function initSlugListBuilder(target: HTMLTextAreaElement): void {
   const host = el("div", "zest-json-builder", { "data-zest-json-builder": "slugs" });
   const hint = el("p", "zest-meta");
-  hint.textContent = "İlgili ürün slug listesi.";
+  hint.textContent = "İlgili ürünlerin adres (slug) listesi.";
   const list = el("div", "zest-json-builder-list");
   const items = parseJsonArray(target.value, (raw) =>
     typeof raw === "string" && raw.trim() ? raw.trim() : null,

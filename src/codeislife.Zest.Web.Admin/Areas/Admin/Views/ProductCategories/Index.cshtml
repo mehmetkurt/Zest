@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Ürün kategorileri";
     ViewData["Nav"] = "product-categories";
-    var canPublish = ViewData["CanPublish"] as bool? == true;
 }
 
 <section class="zest-forms zest-catalog-admin">
@@ -20,43 +19,15 @@
         <p class="zest-flash zest-flash-error">@error</p>
     }
 
-    <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="ProductCategories" asp-action="Create">
-        @Html.AntiForgeryToken()
-        <h2 class="zest-forms-section-title">Yeni kategori</h2>
-        <div class="zest-forms-grid">
-            <label class="zest-field">
-                <span>Ad</span>
-                <input type="text" name="title" required placeholder="Büyükbaş" />
-            </label>
-            <label class="zest-field">
-                <span>Slug</span>
-                <input type="text" name="slug" placeholder="buyukbas" />
-            </label>
-            <label class="zest-field">
-                <span>Sıra</span>
-                <input type="text" name="sortOrder" placeholder="1" />
-            </label>
-            <label class="zest-field zest-field-wide">
-                <span>Özet</span>
-                <input type="text" name="summary" />
-            </label>
-            @if (canPublish)
-            {
-                <label class="zest-field zest-field-check">
-                    <input type="checkbox" name="publish" value="true" checked />
-                    <span>Yayınla</span>
-                </label>
-            }
-        </div>
-        <button type="submit" class="zest-btn zest-btn-primary">Oluştur</button>
-    </form>
-
     <div class="zest-forms-list-wrap">
-        <h2 class="zest-forms-section-title">Kategoriler</h2>
+        <div class="zest-catalog-list-head">
+            <h2 class="zest-forms-section-title">Kategoriler</h2>
+            <a class="zest-btn zest-btn-primary" href="/admin/productcategories/create">Yeni kategori</a>
+        </div>
         @if (Model.Count == 0)
         {
             ViewData["EmptyTitle"] = "Henüz kategori yok";
-            ViewData["EmptyBody"] = "Büyükbaş / Küçükbaş seed veya yeni kategori ekleyin.";
+            ViewData["EmptyBody"] = "Yeni kategori ekleyin veya seed kayıtlarını kontrol edin.";
             <partial name="_EmptyState" />
         }
         else

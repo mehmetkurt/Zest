@@ -3,14 +3,12 @@
     var type = Model.ContentType;
     ViewData["Title"] = type.Name;
     ViewData["Nav"] = "content-types";
-    var canPublish = ViewData["CanPublish"] as bool? == true;
 }
 
 <section class="zest-forms zest-catalog-admin">
     <p class="zest-lead">
-        Schema-driven katalog · tip <code>@type.Alias</code>
-        · <a href="/admin/content-types">← İçerik tipleri</a>
-        · tip-özel yüzeyler (ürün/proje/…) korunur; full CPT yok.
+        <a href="/admin/content-types">← İçerik tipleri</a>
+        · @type.Name kayıt listesi.
     </p>
 
     @if (TempData["Message"] is string message)
@@ -22,43 +20,15 @@
         <p class="zest-flash zest-flash-error">@error</p>
     }
 
-    <form class="zest-forms-create" method="post" action="/admin/catalog/@type.Alias/create">
-        @Html.AntiForgeryToken()
-        <h2 class="zest-forms-section-title">Yeni @type.Name</h2>
-        <div class="zest-forms-grid">
-            <label class="zest-field">
-                <span>Başlık</span>
-                <input type="text" name="title" required placeholder="@type.Name" />
-            </label>
-            <label class="zest-field">
-                <span>Slug</span>
-                <input type="text" name="slug" placeholder="otomatik" />
-            </label>
-            @if (canPublish)
-            {
-                <label class="zest-field zest-field-check">
-                    <input type="checkbox" name="publish" value="true" />
-                    <span>Yayınla</span>
-                </label>
-            }
-            else
-            {
-                <p class="zest-meta zest-field-wide">Yayınlama yetkisi yok — taslak kaydedilir (edit ≠ publish).</p>
-            }
-            @{
-                ViewData["FieldValues"] = null;
-            }
-            <partial name="_CatalogSchemaFields" model="type.Fields" />
-        </div>
-        <button type="submit" class="zest-btn zest-btn-primary">Oluştur</button>
-    </form>
-
     <div class="zest-forms-list-wrap">
-        <h2 class="zest-forms-section-title">@type.Name kayıtları</h2>
+        <div class="zest-catalog-list-head">
+            <h2 class="zest-forms-section-title">@type.Name kayıtları</h2>
+            <a class="zest-btn zest-btn-primary" href="/admin/catalog/@type.Alias/create">Yeni @type.Name</a>
+        </div>
         @if (Model.Items.Count == 0)
         {
             ViewData["EmptyTitle"] = "Henüz kayıt yok";
-            ViewData["EmptyBody"] = "Yukarıdan oluşturun veya seed kayıtlarını kontrol edin.";
+            ViewData["EmptyBody"] = "Yeni kayıt oluşturun veya seed kayıtlarını kontrol edin.";
             <partial name="_EmptyState" />
         }
         else

@@ -1,87 +1,53 @@
 @model IReadOnlyList<codeislife.Zest.Core.ContentTypes.ContentTypeFieldDocument>
 @using codeislife.Zest.Core.ContentTypes
 @{
-    var values = ViewData["FieldValues"] as IReadOnlyDictionary<string, string>
-        ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    string Val(string key) => values.TryGetValue(key, out var v) ? v : string.Empty;
-    bool IsTruthy(string? value) =>
-        !string.IsNullOrWhiteSpace(value)
-        && (value.Equals("true", StringComparison.OrdinalIgnoreCase)
-            || value.Equals("1", StringComparison.Ordinal)
-            || value.Equals("yes", StringComparison.OrdinalIgnoreCase)
-            || value.Equals("on", StringComparison.OrdinalIgnoreCase));
+    string SectionFor(ContentTypeFieldDocument field)
+    {
+        var key = field.Key;
+        if (string.Equals(key, ZestCatalogFieldKeys.Price, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, ZestCatalogFieldKeys.ShowPrice, StringComparison.OrdinalIgnoreCase))
+            return "price";
+        if (string.Equals(key, ZestCatalogFieldKeys.SpecsJson, StringComparison.OrdinalIgnoreCase))
+            return "specs";
+        if (string.Equals(key, ZestCatalogFieldKeys.Image, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, ZestCatalogFieldKeys.GalleryJson, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, ZestCatalogFieldKeys.OgImage, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, ZestCatalogFieldKeys.PdfUrl, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, ZestCatalogFieldKeys.VideoUrl, StringComparison.OrdinalIgnoreCase)
+            || field.FieldKind == ContentTypeFieldKind.Media)
+            return "media";
+        if (string.Equals(key, ZestCatalogFieldKeys.RelatedProductSlugs, StringComparison.OrdinalIgnoreCase))
+            return "related";
+        if (string.Equals(key, ZestCatalogFieldKeys.SeoTitle, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, ZestCatalogFieldKeys.SeoDescription, StringComparison.OrdinalIgnoreCase))
+            return "seo";
+        return "basics";
+    }
+
+    var groups = new (string Id, string Title)[]
+    {
+        ("basics", "Temel bilgiler"),
+        ("price", "Fiyat"),
+        ("specs", "Teknik özellikler"),
+        ("media", "Medya"),
+        ("related", "İlgili ürünler"),
+        ("seo", "SEO")
+    };
 }
 
-@foreach (var field in Model)
+@foreach (var group in groups)
 {
-    var kind = field.FieldKind.ToString();
-    var current = Val(field.Key);
-    switch (field.FieldKind)
-    {
-        case ContentTypeFieldKind.Boolean:
-            <label class="zest-field zest-field-check">
-                <input type="checkbox"
-                       name="@field.Key"
-                       value="true"
-                       data-zest-field-kind="@kind"
-                       checked="@IsTruthy(current)" />
-                <span>@field.Label</span>
-            </label>
-            break;
+    var fields = Model.Where(f => SectionFor(f) == group.Id).OrderBy(f => f.SortOrder).ToList();
+    if (fields.Count == 0)
+        continue;
 
-        case ContentTypeFieldKind.RichText:
-            <label class="zest-field zest-field-wide">
-                <span>@field.Label</span>
-                <textarea name="@field.Key"
-                          rows="4"
-                          data-zest-field-kind="@kind"
-                          required="@field.Required">@current</textarea>
-            </label>
-            break;
-
-        case ContentTypeFieldKind.Json:
-            <label class="zest-field zest-field-wide">
-                <span>@field.Label</span>
-                <textarea name="@field.Key"
-                          rows="3"
-                          data-zest-field-kind="@kind"
-                          required="@field.Required">@current</textarea>
-            </label>
-            break;
-
-        case ContentTypeFieldKind.Media:
-            <label class="zest-field zest-field-wide">
-                <span>@field.Label</span>
-                <input type="text"
-                       name="@field.Key"
-                       value="@current"
-                       data-zest-field-kind="@kind"
-                       placeholder="/media/…"
-                       required="@field.Required" />
-            </label>
-            break;
-
-        case ContentTypeFieldKind.Number:
-            <label class="zest-field">
-                <span>@field.Label</span>
-                <input type="text"
-                       name="@field.Key"
-                       value="@current"
-                       data-zest-field-kind="@kind"
-                       inputmode="decimal"
-                       required="@field.Required" />
-            </label>
-            break;
-
-        default:
-            <label class="zest-field zest-field-wide">
-                <span>@field.Label</span>
-                <input type="text"
-                       name="@field.Key"
-                       value="@current"
-                       data-zest-field-kind="@kind"
-                       required="@field.Required" />
-            </label>
-            break;
-    }
+    <fieldset class="zest-catalog-section zest-field-wide">
+        <legend class="zest-catalog-section-title">@group.Title</legend>
+        <div class="zest-forms-grid">
+            @foreach (var field in fields)
+            {
+                <partial name="_CatalogSchemaField" model="field" />
+            }
+        </div>
+    </fieldset>
 }

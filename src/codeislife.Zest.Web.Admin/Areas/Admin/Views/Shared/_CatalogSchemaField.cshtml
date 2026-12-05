@@ -1,0 +1,93 @@
+@model codeislife.Zest.Core.ContentTypes.ContentTypeFieldDocument
+@using codeislife.Zest.Core.ContentTypes
+@{
+    var values = ViewData["FieldValues"] as IReadOnlyDictionary<string, string>
+        ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    string Val(string key) => values.TryGetValue(key, out var v) ? v : string.Empty;
+    bool IsTruthy(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && (value.Equals("true", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("1", StringComparison.Ordinal)
+            || value.Equals("yes", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("on", StringComparison.OrdinalIgnoreCase));
+
+    var field = Model;
+    var kind = field.FieldKind.ToString();
+    var current = Val(field.Key);
+    var label = (field.Label ?? field.Key)
+        .Replace(" (JSON)", "", StringComparison.OrdinalIgnoreCase)
+        .Replace(" JSON", "", StringComparison.OrdinalIgnoreCase)
+        .Trim();
+}
+
+@if (string.Equals(field.Key, ZestCatalogFieldKeys.CategorySlug, StringComparison.OrdinalIgnoreCase))
+{
+    ViewData["SelectedCategorySlug"] = current;
+    ViewData["CategoryFieldName"] = field.Key;
+    ViewData["CategoryRequired"] = field.Required;
+    <partial name="_CatalogCategorySelect" />
+}
+else if (field.FieldKind == ContentTypeFieldKind.Boolean)
+{
+    <label class="zest-field zest-field-check">
+        <input type="checkbox"
+               name="@field.Key"
+               value="true"
+               data-zest-field-kind="@kind"
+               checked="@IsTruthy(current)" />
+        <span>@label</span>
+    </label>
+}
+else if (field.FieldKind == ContentTypeFieldKind.RichText)
+{
+    <label class="zest-field zest-field-wide">
+        <span>@label</span>
+        <textarea name="@field.Key"
+                  rows="4"
+                  data-zest-field-kind="@kind"
+                  required="@field.Required">@current</textarea>
+    </label>
+}
+else if (field.FieldKind == ContentTypeFieldKind.Json)
+{
+    <label class="zest-field zest-field-wide">
+        <span>@label</span>
+        <textarea name="@field.Key"
+                  rows="3"
+                  data-zest-field-kind="@kind"
+                  required="@field.Required">@current</textarea>
+    </label>
+}
+else if (field.FieldKind == ContentTypeFieldKind.Media)
+{
+    ViewData["MediaFieldName"] = field.Key;
+    ViewData["MediaFieldLabel"] = label;
+    ViewData["MediaFieldValue"] = current;
+    ViewData["MediaFieldRequired"] = field.Required;
+    ViewData["MediaFieldKind"] = kind;
+    ViewData["MediaFieldId"] = $"zest-schema-media-{field.Key}";
+    <partial name="_CatalogMediaField" />
+}
+else if (field.FieldKind == ContentTypeFieldKind.Number)
+{
+    <label class="zest-field">
+        <span>@label</span>
+        <input type="text"
+               name="@field.Key"
+               value="@current"
+               data-zest-field-kind="@kind"
+               inputmode="decimal"
+               required="@field.Required" />
+    </label>
+}
+else
+{
+    <label class="zest-field zest-field-wide">
+        <span>@label</span>
+        <input type="text"
+               name="@field.Key"
+               value="@current"
+               data-zest-field-kind="@kind"
+               required="@field.Required" />
+    </label>
+}
