@@ -68,7 +68,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Content API ≠ Admin API** | Admin `MapZestAdminApi` → `/admin/api/*` (draft/publish/yönetim + catalog); Content `MapZestContentApi` → `/api/*` (live + products + **projects** + **articles**); marketplace yok |
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** + **`IdentityStore`** seçici (`Relational` = EF Sqlite/Postgres · `Mongo` = custom document store) + password/lockout/seed hygiene + Users disable/reset; **Installation** (`Zest:Installation` Faz 0–8: overlay + gate + probe + wizard + recipe hook + test/docs + AllowReconfigure/export); self-restart/marketplace/data-migration OUT; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | Culture + association + **Admin siteler** (`/admin/settings/sites`); UI ≠ content; hostname→site stub (`default`/`demo`); Orchard Shell / i18n marketplace yok |
-| Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
+| Admin host | Razor Area `/admin` + **headless menü** (`IZestAdminMenuRegistry` / nested+icon; Dashboard registry) + **bağlamsal yardım** (`IZestAdminHelpRegistry` / sağ off-canvas + pin; shell + Feature contributor; culture-aware); **schema-driven** `/admin/catalog/{alias}` + tip-özel ürün/kategori/proje/yazı; katalog Detail **media picker + JSON satır editörü + gövde lite**; Sayfalar/CT/pane/medya/form/inbox/ayarlar; login; SCSS + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.9.8** — autosave + revision + palette (placement) + **pattern inserter** (6 kalıp + `registerCanvasPattern`) + drawer + undo/redo + media picker + PreviewHub; marketplace yok |
@@ -264,17 +264,18 @@ Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 +
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — Installation Faz 8 (reconfigure/export)
-- [x] **Context `docs/zest-installation-roadmap.md`** — Faz 0–8 serisi
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Installation COMPLETE (+ reconfigure)
-- [x] **Context `docs/zest-platform-operator-runbook.md`** — §0 reconfigure/export
-- [x] **Context `docs/zest-mvp.md`** — Installation IN (8b)
+- [x] **README durum tablosu** — Admin bağlamsal yardım (`IZestAdminHelpRegistry` / off-canvas)
+- [x] **Context `docs/zest-admin-contextual-help.md`** — plan + UX + fazlar
+- [x] **Context `docs/zest-installation-roadmap.md`** — Faz 0–8 serisi (dokunulmadı)
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Installation COMPLETE (dokunulmadı)
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — §0 reconfigure/export (dokunulmadı)
+- [x] **Context `docs/zest-mvp.md`** — Installation IN (dokunulmadı)
 - [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)
-- [x] **Breaking API / sözleşme** — additive `Zest:Installation` + marker; Persistence/Auth korunur
+- [x] **Breaking API / sözleşme** — additive Admin Help registry + shell contributor; menü/API korunur
 - [x] **Solution hijyeni** — `/src/` solution-folder yok
-- [x] **Context Installation** — roadmap `docs/zest-installation-roadmap.md`
+- [x] **Context Installation** — roadmap `docs/zest-installation-roadmap.md` (dokunulmadı)
 
 ## Notlar
 

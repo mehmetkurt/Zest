@@ -1,0 +1,173 @@
+// Contextual help — header trigger + right off-canvas
+
+.zest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zest-space-4);
+}
+
+.zest-help-trigger {
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-md);
+  background: var(--zest-color-panel);
+  padding: var(--zest-space-2) var(--zest-space-4);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--zest-color-navy);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.zest-help-trigger:hover,
+.zest-help-trigger[aria-expanded="true"] {
+  border-color: var(--zest-color-gold);
+  background: var(--zest-color-gold-soft);
+}
+
+.zest-help-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--zest-color-overlay);
+}
+
+.zest-help-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  width: min(24rem, 100vw);
+  height: 100vh;
+  flex-direction: column;
+  border-left: 1px solid var(--zest-color-line);
+  background: var(--zest-color-panel);
+  box-shadow: -8px 0 24px rgb(11 31 58 / 12%);
+  transform: translateX(0);
+}
+
+.zest-help-panel[hidden] {
+  display: none;
+}
+
+.zest-help-panel-chrome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--zest-space-3);
+  border-bottom: 1px solid var(--zest-color-line);
+  padding: var(--zest-space-5) var(--zest-space-5) var(--zest-space-4);
+}
+
+.zest-help-panel-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--zest-color-navy);
+}
+
+.zest-help-panel-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--zest-space-2);
+}
+
+.zest-help-pin,
+.zest-help-close {
+  cursor: pointer;
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-md);
+  background: transparent;
+  padding: var(--zest-space-1) var(--zest-space-3);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--zest-color-muted);
+}
+
+.zest-help-pin:hover,
+.zest-help-close:hover {
+  border-color: var(--zest-color-gold);
+  color: var(--zest-color-navy);
+}
+
+.zest-help-pin.is-active {
+  border-color: var(--zest-color-gold);
+  background: var(--zest-color-gold-soft);
+  color: var(--zest-color-navy);
+}
+
+.zest-help-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--zest-space-5);
+}
+
+.zest-help-summary {
+  margin: 0 0 var(--zest-space-5);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--zest-color-ink);
+}
+
+.zest-help-section {
+  margin-bottom: var(--zest-space-6);
+}
+
+.zest-help-section-title {
+  margin: 0 0 var(--zest-space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--zest-color-navy);
+}
+
+.zest-help-section-body {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--zest-color-ink);
+}
+
+.zest-help-section-body p {
+  margin: 0 0 var(--zest-space-3);
+}
+
+.zest-help-section-body ul {
+  margin: 0 0 var(--zest-space-3);
+  padding-left: 1.15rem;
+}
+
+.zest-help-section-body li {
+  margin-bottom: var(--zest-space-1);
+}
+
+.zest-help-section-body code {
+  font-size: 0.8125rem;
+  color: var(--zest-color-navy-soft);
+}
+
+.zest-help-meta {
+  margin: var(--zest-space-4) 0 0;
+  font-size: 0.75rem;
+  color: var(--zest-color-muted);
+}
+
+// Pinned: keep panel without backdrop; nudge main content
+body.zest-help-is-pinned .zest-main {
+  margin-right: min(24rem, 100vw);
+}
+
+@media (max-width: 720px) {
+  .zest-help-panel {
+    width: 100vw;
+  }
+
+  body.zest-help-is-pinned .zest-main {
+    margin-right: 0;
+  }
+}

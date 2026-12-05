@@ -6,16 +6,17 @@
 
 <section class="zest-forms zest-settings-installation">
     <p class="zest-lead">
-        Installation teşhis — Persistence + IdentityStore + marker.
-        First-run yazma: <a href="/admin/setup">/admin/setup</a>.
+        Kurulum durumu ve seçili depolama / giriş seçenekleri (çoğu alan salt okunur).
+        İlk kurulum veya yeniden yapılandırma: <a href="/admin/setup">/admin/setup</a>.
         @if (Model.AllowReconfigure)
         {
-            <text>AllowReconfigure açık — wizard yeniden yazılabilir (dikkatli).</text>
+            <text>Yeniden yapılandırma açık — sihirbazı dikkatli kullanın.</text>
         }
         else
         {
-            <text>Completed sonrası salt okuma (AllowReconfigure=false).</text>
+            <text>Kurulum tamamlandıktan sonra bu ekran salt okunur.</text>
         }
+        Ayrıntılı kullanım için üstteki <strong>Yardım</strong> paneli.
     </p>
     <p class="zest-meta"><a href="/admin/settings">← Ayarlar</a> · <a href="/admin/settings/auth">Auth</a></p>
 

@@ -1,6 +1,8 @@
 @using codeislife.Zest.Core.Admin
 @using codeislife.Zest.Core.Auth
+@using codeislife.Zest.Core.Localization
 @inject IZestAdminMenuRegistry AdminMenu
+@inject IZestCultureContext CultureContext
 @{
     var nav = (ViewData["Nav"] as string) ?? "dashboard";
     var displayName = User.GetZestDisplayName() ?? User.Identity?.Name ?? "—";
@@ -11,9 +13,14 @@
             ? c["zest.".Length..]
             : c));
     var menuTree = AdminMenu.GetTreeFor(p => User.HasZestPermission(p));
+    var htmlLang = CultureContext.UiCultureName switch
+    {
+        var c when c.StartsWith("en", StringComparison.OrdinalIgnoreCase) => "en",
+        _ => "tr"
+    };
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@htmlLang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,7 +30,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
 </head>
-<body class="zest-admin">
+<body class="zest-admin" data-zest-help-page="@nav">
     <div class="zest-shell">
         <aside class="zest-sidebar" aria-label="Admin menü">
             <a class="zest-brand" href="/admin">Zest</a>
@@ -63,6 +70,7 @@
         <div class="zest-main">
             <header class="zest-header">
                 <h1 class="zest-header-title">@ViewData["Title"]</h1>
+                <partial name="_AdminHelpPanel" />
             </header>
             <main class="zest-content">
                 @if (TempData["Warning"] is string layoutWarning)
