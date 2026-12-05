@@ -4,6 +4,7 @@ using codeislife.Zest.Core.Features;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
+using codeislife.Zest.Modules.PageBuilder;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -57,7 +58,8 @@ public sealed class ZestAdminMenuRegistryTests
         services.AddZestFeaturesFromAssemblies(
             typeof(ContentsFeature).Assembly,
             typeof(MediaFeature).Assembly,
-            typeof(FormsFeature).Assembly);
+            typeof(FormsFeature).Assembly,
+            typeof(PageBuilderFeature).Assembly);
         services.AddZestAdminMenu();
         services.AddZestAdminMenuContributor<StubShellContributor>();
         using var provider = services.BuildServiceProvider();
@@ -70,6 +72,7 @@ public sealed class ZestAdminMenuRegistryTests
         Assert.Contains(items, i => i.Id == "contents.products");
         Assert.Contains(items, i => i.Id == "contents.projects");
         Assert.Contains(items, i => i.Id == "contents.articles");
+        Assert.Contains(items, i => i.Id == "pagebuilder.studio");
         Assert.Contains(items, i => i.Id == "media.library");
         Assert.Contains(items, i => i.Id == "forms.inbox");
 

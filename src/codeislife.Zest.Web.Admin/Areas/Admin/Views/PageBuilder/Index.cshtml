@@ -1,0 +1,32 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.PageBuilderAdminViewModel
+@{
+    ViewData["Title"] = "Page builder";
+    ViewData["Nav"] = "page-builder";
+}
+
+<section class="zest-forms zest-page-builder">
+    <p class="zest-lead">
+        Opsiyonel PageBuilder Feature — Area chrome, yapı panosu ve sayfa geçişi sonraki fazlarda.
+        Mevcut Contents canvas birincil kalır (Save ≠ Publish).
+    </p>
+
+    <dl class="zest-meta">
+        <div>
+            <dt>Feature</dt>
+            <dd><code>@Model.FeatureId</code> · @Model.FeatureName v@(Model.Version)</dd>
+        </div>
+        <div>
+            <dt>Kayıt</dt>
+            <dd>@(Model.IsRegistered ? "host registry’de" : "kayıtlı değil")</dd>
+        </div>
+        <div>
+            <dt>Activate</dt>
+            <dd>@(Model.IsActive ? "aktif" : "pasif / henüz Activate yok")</dd>
+        </div>
+    </dl>
+
+    <p class="zest-meta">
+        Sayfa düzenleme için Contents canvas:
+        <a class="zest-btn" href="@Model.ContentsEditUrl">Sayfalar</a>
+    </p>
+</section>

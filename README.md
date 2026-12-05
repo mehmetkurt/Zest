@@ -34,7 +34,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Infrastructure` | Pluggable persistence (`Zest:Persistence:Provider` + `IZestPersistenceRegistrar`; EF **SQLite** + **PostgreSQL**/Npgsql; **MongoDB** document CMS), ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme registry, recipe executor, widget strategies, **Public SEO** (OG/Twitter/canonical + sitemap/robots + **JSON-LD** Organization/Product/BreadcrumbList + breadcrumb chrome), site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
-| `Modules.Contents` / `Media` / `Forms` | Feature paketleri + `zest.module.json` (`adminMenu` contribution) |
+| `Modules.Contents` / `Media` / `Forms` / `PageBuilder` | Feature paketleri + `zest.module.json` (`adminMenu` contribution); PageBuilder opsiyonel (Faz 0/1 iskelet) |
 | `Theme.Default` / `Theme.Harbor` / `Theme.UstaYapi` | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + müşteri UstaYapi) |
 | `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `ProductGrid` / `SpecList` / `Faq` / `Testimonial` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
 | `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
@@ -55,7 +55,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Parça | Durum |
 |-------|--------|
-| Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms Activate |
+| Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/PageBuilder Activate |
+| **PageBuilder Feature (opsiyonel)** | `Zest.PageBuilder` **0.1.0** — Faz 0/1 iskelet (`Modules.PageBuilder` + `adminMenu` → `/admin/page-builder` stub); Contents bağımlı; mevcut `#zest-canvas` bozulmaz; chrome/clipboard/switcher sonraki faz |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; seed `page` + **`article` / `product` / `product-category` / `project`**; `ICatalogStore` + EF `CatalogEntries`; Admin `/admin/products` + `/admin/productcategories` + **`/admin/projects`** + **`/admin/articles`** (DataTable; kapak/`galleryJson`/`og-image` bind `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` SSR discovery + **`/projeler`** + **`/yazi` liste/detay**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; fiyat gizlenebilir; CTA → `/teklif?urun=`; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
@@ -99,9 +100,10 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     ├── codeislife.Zest.Web.Public/
     │   └── wwwroot/themes/       # default + harbor + ustayapi theme.css
     ├── Modules/
-    │   ├── codeislife.Zest.Modules.Contents/
-    │   ├── codeislife.Zest.Modules.Media/
-    │   └── codeislife.Zest.Modules.Forms/
+│   ├── codeislife.Zest.Modules.Contents/
+│   ├── codeislife.Zest.Modules.Media/
+│   ├── codeislife.Zest.Modules.Forms/
+│   └── codeislife.Zest.Modules.PageBuilder/  # opsiyonel designer Feature (Faz 0/1)
     ├── Themes/
     │   ├── codeislife.Zest.Theme.Default/
     │   ├── codeislife.Zest.Theme.Harbor/    # örnek ikinci tema
@@ -264,17 +266,19 @@ Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 +
 
 Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
 
-- [x] **README durum tablosu** — setup wizard otomatik process restart (`IZestProcessRestarter`)
+- [x] **README durum tablosu** — PageBuilder Feature 0.1.0 (Faz 0/1 iskelet)
+- [x] **Context `docs/zest-page-builder-feature.md`** — IN/OUT · fazlar · mapping · Install/Activate · adminMenu
+- [x] **Context `docs/zest-agent-rules/02-modules.md`** — PageBuilder Feature satırı
 - [x] **Context `docs/zest-admin-contextual-help.md`** — dokunulmadı
 - [x] **Context `docs/zest-installation-roadmap.md`** — dokunulmadı
 - [x] **Context `docs/zest-agent-rules/01-architecture.md`** — dokunulmadı
 - [x] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
-- [x] **Context `docs/zest-mvp.md`** — dokunulmadı
-- [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 (dokunulmadı)
+- [x] **Context `docs/zest-mvp.md`** — dokunulmadı (PageBuilder MVP OUT / sonraki)
+- [x] **Module manifest** — Contents 0.3.1 / Media 0.5.2 / Forms 0.7.2 + **PageBuilder 0.1.0**
 - [x] **`Directory.Build.props` / TFM** — dokunulmadı (`net11.0` / `0.1.0-preview.1`)
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı)
-- [x] **Breaking API / sözleşme** — additive `IZestProcessRestarter`; wizard Kaydet → otomatik restart
-- [x] **Solution hijyeni** — `/src/` solution-folder yok
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.9.8** (dokunulmadı; canvas bozulmaz)
+- [x] **Breaking API / sözleşme** — additive opsiyonel Feature; mevcut canvas/Contents korunur
+- [x] **Solution hijyeni** — `/Modules/` altına PageBuilder; `/src/` solution-folder yok
 - [x] **Context Installation** — roadmap (dokunulmadı)
 
 ## Notlar
