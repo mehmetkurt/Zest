@@ -1,5 +1,6 @@
 import type { CanvasRow } from "../types/canvas";
 import { CellBoard } from "./CellBoard";
+import { ChromeBar } from "./ChromeBar";
 
 interface RowBlockProps {
   row: CanvasRow;
@@ -26,14 +27,13 @@ export function RowBlock({
 }: RowBlockProps) {
   return (
     <section
-      className={`zc-row${selected ? " is-selected" : ""}`}
+      className={`zc-row zc-chrome-host${selected ? " is-selected" : ""}`}
       onClick={(e) => {
         e.stopPropagation();
         onSelectRow();
       }}
     >
-      <header className="zc-row-head">
-        <span className="zc-row-label">Satır</span>
+      <ChromeBar kind="row" label="Satır" selected={selected}>
         <button
           type="button"
           className="zc-icon-btn"
@@ -45,13 +45,14 @@ export function RowBlock({
         >
           ×
         </button>
-      </header>
+      </ChromeBar>
       <div className="zc-row-grid">
         {row.cells.map((cell) => (
           <CellBoard
             key={cell.id}
             rowId={row.id}
             cell={cell}
+            selected={selectedCellId === cell.id && !selectedWidgetId}
             selectedWidgetId={
               selectedCellId === cell.id ? selectedWidgetId : null
             }

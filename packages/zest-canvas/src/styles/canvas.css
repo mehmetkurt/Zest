@@ -134,20 +134,69 @@
   @apply min-w-40 border-zest-gold bg-zest-gold-soft/40;
 }
 
+/* Chrome host — bar element içinde; translateY(-100%) yok (hit-area). */
+.zc-chrome-host {
+  @apply relative;
+}
+
+.zc-chrome {
+  @apply relative z-10 mb-2 flex items-center justify-between gap-2 rounded-md bg-zest-navy/90 px-2 py-1 text-white opacity-0 pointer-events-none transition;
+  top: 0;
+}
+
+/* Hover hit-bridge — chrome ile içerik arasında boşluk yakalanır. */
+.zc-chrome::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 0.75rem;
+}
+
+.zc-chrome-host:hover > .zc-chrome,
+.zc-chrome-host.is-selected > .zc-chrome,
+.zc-chrome.is-sticky {
+  @apply opacity-100 pointer-events-auto;
+}
+
+.zc-chrome-host:hover > .zc-chrome.is-sticky,
+.zc-chrome-host.is-selected > .zc-chrome {
+  /* Seçili chrome child hover ile kapanmaz */
+  @apply opacity-100 pointer-events-auto;
+}
+
+.zc-chrome-label {
+  @apply text-[0.65rem] font-semibold uppercase tracking-[0.12em];
+}
+
+.zc-chrome-actions {
+  @apply flex items-center gap-1;
+}
+
+.zc-chrome--row {
+  @apply bg-zest-navy/90;
+}
+
+.zc-chrome--cell {
+  @apply bg-zest-navy-soft/90;
+}
+
+.zc-chrome--widget {
+  @apply bg-zest-navy/85;
+}
+
+.zc-chrome .zc-icon-btn,
+.zc-chrome .zc-drag {
+  @apply text-white/80 hover:text-white;
+}
+
 .zc-row {
   @apply rounded-lg border border-zest-line bg-zest-panel p-3 transition;
 }
 
 .zc-row.is-selected {
   @apply border-zest-gold ring-1 ring-zest-gold/40;
-}
-
-.zc-row-head {
-  @apply mb-3 flex items-center justify-between;
-}
-
-.zc-row-label {
-  @apply text-xs font-semibold uppercase tracking-[0.12em] text-zest-muted;
 }
 
 .zc-row-grid {
@@ -158,12 +207,12 @@
   @apply rounded-md border border-dashed border-zest-line bg-zest-surface/70 p-3 transition;
 }
 
-.zc-cell.is-over {
-  @apply border-zest-gold bg-zest-gold-soft/20;
+.zc-cell.is-selected {
+  @apply border-solid border-zest-gold ring-1 ring-zest-gold/30;
 }
 
-.zc-cell-meta {
-  @apply mb-2 text-[0.7rem] uppercase tracking-wide text-zest-muted;
+.zc-cell.is-over {
+  @apply border-zest-gold bg-zest-gold-soft/20;
 }
 
 .zc-cell-drop {
@@ -184,14 +233,6 @@
 
 .zc-widget.is-overlay {
   @apply opacity-90 shadow-md;
-}
-
-.zc-widget-head {
-  @apply mb-1 flex items-center gap-2;
-}
-
-.zc-widget-type {
-  @apply flex-1 text-xs font-semibold uppercase tracking-wide text-zest-navy;
 }
 
 .zc-widget-preview {

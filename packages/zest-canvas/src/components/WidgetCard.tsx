@@ -3,6 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 import type { CSSProperties } from "react";
 import type { CanvasWidget } from "../types/canvas";
 import { widgetRegistry } from "../widgets/registry";
+import { ChromeBar } from "./ChromeBar";
 
 interface WidgetCardProps {
   widget: CanvasWidget;
@@ -53,13 +54,13 @@ export function WidgetCard({
     <article
       ref={setNodeRef}
       style={style}
-      className={`zc-widget${selected ? " is-selected" : ""}`}
+      className={`zc-widget zc-chrome-host${selected ? " is-selected" : ""}`}
       onClick={(e) => {
         e.stopPropagation();
         onSelect();
       }}
     >
-      <header className="zc-widget-head">
+      <ChromeBar kind="widget" label={label} selected={selected}>
         <button
           type="button"
           className="zc-drag"
@@ -69,7 +70,6 @@ export function WidgetCard({
         >
           ⋮⋮
         </button>
-        <span className="zc-widget-type">{label}</span>
         <button
           type="button"
           className="zc-icon-btn"
@@ -81,7 +81,7 @@ export function WidgetCard({
         >
           ×
         </button>
-      </header>
+      </ChromeBar>
       {thumbSrc ? (
         <div className="zc-widget-thumb">
           <img src={thumbSrc} alt="" />

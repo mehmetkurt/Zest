@@ -4,11 +4,13 @@ import {
 } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 import type { CanvasCell } from "../types/canvas";
+import { ChromeBar } from "./ChromeBar";
 import { WidgetCard } from "./WidgetCard";
 
 interface CellBoardProps {
   rowId: string;
   cell: CanvasCell;
+  selected: boolean;
   selectedWidgetId: string | null;
   onSelectWidget: (widgetId: string) => void;
   onSelectCell: () => void;
@@ -18,6 +20,7 @@ interface CellBoardProps {
 export function CellBoard({
   rowId,
   cell,
+  selected,
   selectedWidgetId,
   onSelectWidget,
   onSelectCell,
@@ -30,13 +33,17 @@ export function CellBoard({
 
   return (
     <div
-      className={`zc-cell${isOver ? " is-over" : ""}`}
+      className={`zc-cell zc-chrome-host${selected ? " is-selected" : ""}${isOver ? " is-over" : ""}`}
       onClick={(e) => {
         e.stopPropagation();
         onSelectCell();
       }}
     >
-      <div className="zc-cell-meta">Hücre · span {cell.span}</div>
+      <ChromeBar
+        kind="cell"
+        label={`Hücre · span ${cell.span}`}
+        selected={selected}
+      />
       <div ref={setNodeRef} className="zc-cell-drop">
         <SortableContext
           items={cell.widgets.map((w) => w.id)}
