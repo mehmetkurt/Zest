@@ -21,7 +21,7 @@ public sealed class PageBuilderController(
     [HttpGet("index")]
     public IActionResult Index()
     {
-        ViewData["Title"] = "Page builder";
+        ViewData["Title"] = "Sayfa tasarımcısı";
         ViewData["Nav"] = "page-builder";
 
         var feature = features.GetFeature("Zest.PageBuilder");

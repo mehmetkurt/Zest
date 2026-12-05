@@ -35,10 +35,12 @@ public sealed class FormsNotifyAdminSmokeTests
         var page = File.ReadAllText(view);
         Assert.Contains("settings-forms-notify", page, StringComparison.Ordinal);
         Assert.Contains("Webhook URL", page, StringComparison.Ordinal);
-        Assert.Contains("best-effort", page, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("inbox", page, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("bildirim", page, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Gönderim kutusu", page, StringComparison.OrdinalIgnoreCase);
 
-        Assert.Contains("/admin/settings/forms-notify", File.ReadAllText(hub), StringComparison.Ordinal);
+        var hubText = File.ReadAllText(hub);
+        Assert.Contains("FlattenLinked", hubText, StringComparison.Ordinal);
+        Assert.Contains("ZestAdminMenuSections.Settings", hubText, StringComparison.Ordinal);
 
         var endpoints = File.ReadAllText(api);
         Assert.Contains("MapGet(\"/forms-notify\"", endpoints, StringComparison.Ordinal);

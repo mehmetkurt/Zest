@@ -1,13 +1,13 @@
 @model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsFormsNotifyViewModel
 @{
-    ViewData["Title"] = "Forms Notify";
+    ViewData["Title"] = "Form bildirimleri";
     ViewData["Nav"] = "settings-forms-notify";
 }
 
 <section class="zest-settings zest-forms">
     <p class="zest-lead">
-        Form gönderim outbound bildirimi (webhook + SMTP). Inbox birincil kalır; notify best-effort —
-        başarısız bildirim submit’i bozmaz. Kaynak: <code>@Model.Source</code>
+        Form gönderilince webhook veya e-posta bildirimi gönderin.
+        Gönderim kutusu birincil kalır; bildirim başarısız olsa da kayıt bozulmaz.
         · <a href="/admin/settings">Ayarlar</a>
         · <a href="/admin/forms/inbox">Gönderim kutusu</a>
     </p>

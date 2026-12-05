@@ -31,6 +31,9 @@ public sealed class ContributionRegistryRegressionTests
         Assert.Contains("/admin/settings/sites", text, StringComparison.Ordinal);
         Assert.Contains("shell.settings.forms-notify", text, StringComparison.Ordinal);
         Assert.Contains("/admin/settings/forms-notify", text, StringComparison.Ordinal);
+        Assert.Contains("shell.settings.auth", text, StringComparison.Ordinal);
+        Assert.Contains("/admin/settings/auth", text, StringComparison.Ordinal);
+        Assert.Contains("Form bildirimleri", text, StringComparison.Ordinal);
         Assert.Contains("shell.settings.site", text, StringComparison.Ordinal);
         Assert.Contains("shell.settings.users", text, StringComparison.Ordinal);
     }
@@ -58,13 +61,16 @@ public sealed class ContributionRegistryRegressionTests
         Assert.Contains(items, i => i.Id == "forms.inbox");
         Assert.Contains(items, i => i.Id == "shell.settings.sites");
         Assert.Contains(items, i => i.Id == "shell.settings.forms-notify");
+        Assert.Contains(items, i => i.Id == "shell.settings.auth");
 
         var tree = registry.GetTreeFor(_ => true);
         var settings = Assert.Single(tree, n => n.Item.Id == "shell.settings");
         Assert.Contains(settings.Children, c => c.Item.Id == "shell.settings.sites");
         Assert.Contains(settings.Children, c => c.Item.Id == "shell.settings.forms-notify");
+        Assert.Contains(settings.Children, c => c.Item.Id == "shell.settings.auth");
         Assert.DoesNotContain(tree, n => n.Item.Id == "shell.settings.sites");
         Assert.DoesNotContain(tree, n => n.Item.Id == "shell.settings.forms-notify");
+        Assert.DoesNotContain(tree, n => n.Item.Id == "shell.settings.auth");
     }
 
     [Fact]
@@ -125,7 +131,7 @@ public sealed class ContributionRegistryRegressionTests
             new()
             {
                 Id = "shell.settings.forms-notify",
-                Label = "Forms Notify",
+                Label = "Form bildirimleri",
                 Href = "/admin/settings/forms-notify",
                 NavKey = "settings-forms-notify",
                 Section = ZestAdminMenuSections.Settings,
@@ -133,6 +139,18 @@ public sealed class ContributionRegistryRegressionTests
                 Permission = ZestPermissions.Settings,
                 ParentId = "shell.settings",
                 Icon = "forms"
+            },
+            new()
+            {
+                Id = "shell.settings.auth",
+                Label = "Auth / OIDC",
+                Href = "/admin/settings/auth",
+                NavKey = "settings-auth",
+                Section = ZestAdminMenuSections.Settings,
+                Order = 48,
+                Permission = ZestPermissions.Settings,
+                ParentId = "shell.settings",
+                Icon = "settings"
             }
         ];
     }

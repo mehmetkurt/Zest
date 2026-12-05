@@ -68,7 +68,7 @@
     },
     {
       "id": "contents.panes",
-      "label": "Pane / region",
+      "label": "Bölge atamaları",
       "href": "/admin/panes",
       "navKey": "panes",
       "section": "main",

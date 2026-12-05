@@ -8,7 +8,7 @@
   "adminMenu": [
     {
       "id": "pagebuilder.studio",
-      "label": "Page builder",
+      "label": "Sayfa tasarımcısı",
       "href": "/admin/page-builder",
       "navKey": "page-builder",
       "section": "main",

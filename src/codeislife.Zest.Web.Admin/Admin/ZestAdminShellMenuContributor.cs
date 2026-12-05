@@ -70,7 +70,7 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
         new()
         {
             Id = "shell.settings.forms-notify",
-            Label = "Forms Notify",
+            Label = "Form bildirimleri",
             Href = "/admin/settings/forms-notify",
             NavKey = "settings-forms-notify",
             Section = ZestAdminMenuSections.Settings,
@@ -111,6 +111,18 @@ public sealed class ZestAdminShellMenuContributor : IZestAdminMenuContributor
             NavKey = "settings-installation",
             Section = ZestAdminMenuSections.Settings,
             Order = 45,
+            Permission = ZestPermissions.Settings,
+            ParentId = "shell.settings",
+            Icon = "settings"
+        },
+        new()
+        {
+            Id = "shell.settings.auth",
+            Label = "Auth / OIDC",
+            Href = "/admin/settings/auth",
+            NavKey = "settings-auth",
+            Section = ZestAdminMenuSections.Settings,
+            Order = 48,
             Permission = ZestPermissions.Settings,
             ParentId = "shell.settings",
             Icon = "settings"

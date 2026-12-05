@@ -1,6 +1,8 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
 @{
     Layout = null;
     var returnUrl = (ViewData["ReturnUrl"] as string) ?? "/admin";
+    var isDevelopment = HostEnvironment.IsDevelopment();
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -47,19 +49,22 @@
                 <button type="submit" class="zest-btn zest-btn-primary zest-login-submit">Giriş yap</button>
             </form>
 
-            <aside class="zest-login-hint" aria-label="Stub hesaplar">
-                <p class="zest-login-hint-title">Stub hesaplar (CookieStub — varsayılan)</p>
-                <ul>
-                    <li><code>editor</code> / <code>editor</code> — edit + medya/form/ct/pane (<strong>publish/updates yok</strong>)</li>
-                    <li><code>publisher</code> / <code>publisher</code> — editor + <strong>publish</strong></li>
-                    <li><code>admin</code> / <code>admin</code> — tüm capability’ler (+ <strong>updates</strong>)</li>
-                    <li><code>media</code> / <code>media</code> — yalnız <strong>zest.media</strong> (403 smoke)</li>
-                </ul>
-                <p class="zest-login-hint-title">AspNetIdentity (HostWiringComplete)</p>
-                <p>Seed: <code>admin</code> / <code>Admin123!</code> · <code>editor</code> / <code>Editor123!</code> — <code>Mode=AspNetIdentity</code> + <code>HostWiringComplete=true</code>.</p>
-                <p class="zest-login-hint-title">OIDC</p>
-                <p><code>Mode=OpenIdConnect</code> — form yerine challenge; CookieStub’ta canlı IdP gerekmez.</p>
-            </aside>
+            @if (isDevelopment)
+            {
+                <aside class="zest-login-hint" aria-label="Geliştirme hesapları">
+                    <p class="zest-login-hint-title">Stub hesaplar (CookieStub — varsayılan)</p>
+                    <ul>
+                        <li><code>editor</code> / <code>editor</code> — edit + medya/form/ct/pane (<strong>publish/updates yok</strong>)</li>
+                        <li><code>publisher</code> / <code>publisher</code> — editor + <strong>publish</strong></li>
+                        <li><code>admin</code> / <code>admin</code> — tüm capability’ler (+ <strong>updates</strong>)</li>
+                        <li><code>media</code> / <code>media</code> — yalnız <strong>zest.media</strong> (403 smoke)</li>
+                    </ul>
+                    <p class="zest-login-hint-title">AspNetIdentity (HostWiringComplete)</p>
+                    <p>Seed: <code>admin</code> / <code>Admin123!</code> · <code>editor</code> / <code>Editor123!</code> — <code>Mode=AspNetIdentity</code> + <code>HostWiringComplete=true</code>.</p>
+                    <p class="zest-login-hint-title">OIDC</p>
+                    <p><code>Mode=OpenIdConnect</code> — form yerine challenge; CookieStub’ta canlı IdP gerekmez.</p>
+                </aside>
+            }
         </div>
     </main>
 </body>

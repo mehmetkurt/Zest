@@ -6,8 +6,7 @@
 
 <section class="zest-forms zest-updates">
     <p class="zest-lead">
-        Preflight → Backup (disk: DB+blob+content) → Lock → Migrate → Verify.
-        Kör auto-update yok — yalnızca manuel tetik. Yedek kökü: <code>Zest:Backup:RootPath</code>.
+        Güncelleme pipeline’ını elle çalıştırın: kontrol, yedek, kilitleme, migrate ve doğrulama.
     </p>
 
     @if (TempData["Message"] is string message)

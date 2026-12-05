@@ -8,22 +8,13 @@
 
 <section class="zest-forms zest-forms-inbox">
     <p class="zest-lead">
-        Form gönderimleri — slug filtresi (<code>teklif</code> / <code>partner</code> / diğer). FloatingContact tel+WA ayrı; sepet yok.
+        Formlardan gelen gönderimleri filtreleyip inceleyin.
     </p>
     <p class="zest-meta">
         <a href="/admin/forms">← Formlar</a>
         @if (definition is not null)
         {
             <text>· tanım <a href="/admin/forms/detail/@definition.Id">@definition.Name</a></text>
-            @if (string.Equals(definition.Slug, "teklif", StringComparison.OrdinalIgnoreCase))
-            {
-                <text>· Public <code>POST /teklif</code></text>
-            }
-            else if (string.Equals(definition.Slug, "partner", StringComparison.OrdinalIgnoreCase))
-            {
-                <text>· Public <code>POST /partner</code></text>
-            }
-            <text>· <code>POST /api/forms/@definition.Slug/submit</code></text>
         }
     </p>
 

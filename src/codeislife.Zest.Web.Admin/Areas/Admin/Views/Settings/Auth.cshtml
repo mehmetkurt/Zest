@@ -1,14 +1,14 @@
 @model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.SettingsAuthViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
 @{
     ViewData["Title"] = "Auth / OIDC";
     ViewData["Nav"] = "settings-auth";
+    var isDevelopment = HostEnvironment.IsDevelopment();
 }
 
 <section class="zest-forms zest-settings-auth">
     <p class="zest-lead">
-        Auth teşhis — <code>Zest:Auth</code> Mode / OIDC / ClaimMappings (salt okuma).
-        CookieStub varsayılan; canlı IdP yalnız <code>Mode=OpenIdConnect</code>.
-        Staff≠Audience full product OUT.
+        Giriş yöntemi ve kimlik eşlemeleri — aktif modu ve OIDC yapılandırmasını buradan kontrol edin.
     </p>
     <p class="zest-meta"><a href="/admin/settings">← Ayarlar</a> · <a href="/admin/settings/users">Kullanıcılar</a></p>
 
@@ -24,33 +24,28 @@
     <h2 class="zest-forms-section-title">Mod</h2>
     <div class="zest-forms-grid">
         <label class="zest-field">
-            <span>Mode</span>
+            <span>Giriş modu</span>
             <input type="text" readonly value="@Model.Mode" />
         </label>
         <label class="zest-field">
-            <span>IdentityStore</span>
+            <span>Kimlik deposu</span>
             <input type="text" readonly value="@Model.IdentityStore" />
         </label>
         <label class="zest-field zest-field-wide">
-            <span>Users yazma politikası</span>
+            <span>Kullanıcı yazma politikası</span>
             <input type="text" readonly value="@Model.UsersWritePolicy" />
         </label>
     </div>
-    <p class="zest-meta">
-        <code>Zest:Auth:IdentityStore</code> — <strong>Relational</strong> (EF Identity Sqlite/Postgres; CMS Mongo ile Path A)
-        · <strong>Mongo</strong> (custom document store; Path B). Seçici kurulum: <a href="/admin/settings/installation">Kurulum iskeleti</a>.
-    </p>
     @if (!Model.UsersWritable)
     {
         <p class="zest-flash zest-flash-warn" role="status">
-            OIDC: Users CRUD kapalı. Yetki IdP role/group → <code>ClaimMappings</code> → <code>zest_permission</code>.
+            OIDC modunda yerel kullanıcı ekleme/düzenleme kapalıdır. Yetkiler kimlik sağlayıcı rol/grup eşlemelerinden gelir.
         </p>
     }
 
     <h2 class="zest-forms-section-title">OpenIdConnect</h2>
     <p class="zest-meta">
-        Authority + ClientId <code>Mode=OpenIdConnect</code> iken zorunlu (startup Validate).
-        Secret burada gösterilmez.
+        OpenIdConnect seçiliyken Authority ve ClientId zorunludur. İstemci sırrı burada gösterilmez.
     </p>
     <div class="zest-forms-grid">
         <label class="zest-field zest-field-wide">
@@ -83,22 +78,26 @@
         </label>
     </div>
 
-    <h2 class="zest-forms-section-title">AspNetIdentity hygiene</h2>
+    <h2 class="zest-forms-section-title">AspNetIdentity</h2>
     <p class="zest-meta">
-        Password min 8 + karmaşıklık · lockout 5×/15dk · seed <code>Admin123!</code>/<code>Editor123!</code>
-        (non-Dev uyarısı) · Relational: <code>UseMigrations</code> (yoksa EnsureCreated) ·
-        Mongo: indexes + document seed · Users disable/reset.
-        CookieStub varsayılan kalır. MFA / social OUT.
+        Parola en az 8 karakter + karmaşıklık; kilitleme 5 deneme / 15 dk.
+        Yerel kullanıcıları Kullanıcılar ekranından yönetin.
     </p>
+    @if (isDevelopment)
+    {
+        <details class="zest-meta">
+            <summary>Geliştirme seed hesapları</summary>
+            <p>Seed: <code>admin</code> / <code>Admin123!</code> · <code>editor</code> / <code>Editor123!</code> (yalnız Development).</p>
+        </details>
+    }
 
     <h2 class="zest-forms-section-title">ClaimMappings (aktif)</h2>
     <p class="zest-meta">
-        Kaynak: <code>Zest:Auth:ClaimMappings</code> (appsettings). OnTokenValidated +
-        <code>IClaimsTransformation</code> → <code>zest_permission</code>.
+        Kimlik sağlayıcı claim’lerini Zest yetkilerine eşler. CookieStub’ta genelde boştur.
     </p>
     @if (Model.ClaimMappings.Count == 0)
     {
-        <p class="zest-meta">Aktif mapping yok (CookieStub için normal). OIDC açmadan önce örnekleri appsettings’e kopyalayın.</p>
+        <p class="zest-meta">Aktif eşleme yok. OIDC açmadan önce örnekleri yapılandırmaya kopyalayın.</p>
     }
     else
     {
@@ -125,33 +124,35 @@
         </div>
     }
 
-    <h2 class="zest-forms-section-title">Örnek mapping’ler (uygulanmaz)</h2>
-    <p class="zest-meta"><code>ZestClaimMappingExamples.RecommendedRoleMappings</code> — admin/editor/publisher + passthrough.</p>
-    <div class="zest-forms-list-wrap">
-        <table class="zest-dt-table">
-            <thead>
-                <tr>
-                    <th>SourceClaimType</th>
-                    <th>SourceValue</th>
-                    <th>Permission</th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach (var row in Model.ExampleMappings.Take(8))
-            {
-                <tr>
-                    <td><code>@row.SourceClaimType</code></td>
-                    <td><code>@row.SourceValue</code></td>
-                    <td><code>@row.Permission</code></td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
-    <p class="zest-meta">… toplam @Model.ExampleMappings.Count örnek kural (runbook).</p>
+    <details class="zest-meta">
+        <summary>Örnek eşlemeler ve teşhis</summary>
+        <p>Önerilen rol eşlemeleri (uygulanmaz) — admin/editor/publisher + passthrough.</p>
+        <div class="zest-forms-list-wrap">
+            <table class="zest-dt-table">
+                <thead>
+                    <tr>
+                        <th>SourceClaimType</th>
+                        <th>SourceValue</th>
+                        <th>Permission</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.ExampleMappings.Take(8))
+                {
+                    <tr>
+                        <td><code>@row.SourceClaimType</code></td>
+                        <td><code>@row.SourceValue</code></td>
+                        <td><code>@row.Permission</code></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <p>… toplam @Model.ExampleMappings.Count örnek kural.</p>
+    </details>
 
-    <h2 class="zest-forms-section-title">Probe — IdP claim → zest_permission</h2>
-    <p class="zest-meta">Aktif ClaimMappings ile dry-run (oturum açmaz). OIDC challenge smoke için unit testler.</p>
+    <h2 class="zest-forms-section-title">Probe — claim → yetki</h2>
+    <p class="zest-meta">Aktif eşlemelerle kuru deneme (oturum açmaz).</p>
     <form class="zest-forms-create" method="post" asp-area="Admin" asp-controller="Settings" asp-action="AuthProbe">
         @Html.AntiForgeryToken()
         <div class="zest-forms-grid">
@@ -178,9 +179,4 @@
             Eşleşme yok — ClaimMappings boş veya değer uyuşmuyor.
         </p>
     }
-
-    <p class="zest-meta">
-        API: <code>GET /admin/api/settings/auth</code> ·
-        Login OIDC: <code>/admin/account/login</code> → challenge
-    </p>
 </section>

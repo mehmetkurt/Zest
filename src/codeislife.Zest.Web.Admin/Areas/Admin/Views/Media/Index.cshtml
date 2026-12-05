@@ -1,30 +1,29 @@
 @model IReadOnlyList<codeislife.Zest.Core.Media.MediaAssetDocument>
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
 @{
     ViewData["Title"] = "Medya";
     ViewData["Nav"] = "media";
     var altFilter = ViewData["AltMissingFilter"] as bool? == true;
     var altMissingCount = ViewData["AltMissingCount"] as int? ?? 0;
+    var isDevelopment = HostEnvironment.IsDevelopment();
 }
 
 <section class="zest-media" data-zest-media-library>
     <div class="zest-media-toolbar">
         <p class="zest-lead">
-            Medya kütüphanesi — disk blob + ImageSharp WebP thumb/medium + on-demand regenerate + picker.
-            Hero LCP: medium WebP + <code>fetchpriority=high</code>; galeri kartları: thumb; alt soft uyarı veya <code>Zest:Media:RequireAlt</code> hard gate.
-            Publish-time envanter: soft uyarı veya <code>BlockPublishOnMissingAlt</code>.
+            Site görsellerini ve dosyalarını yükleyin, alt metin ekleyin ve kütüphaneyi yönetin.
         </p>
         @if (altMissingCount > 0)
         {
             <p class="zest-flash zest-flash-warn" role="status">
-                Alt-eksik görsel envanteri: <strong>@altMissingCount</strong>
+                Alt metni eksik görsel: <strong>@altMissingCount</strong>
                 · <a href="/admin/media?altMissing=1">Yalnızca eksikleri göster</a>
                 · <a href="/admin/media">Tümü</a>
-                · PDF/video etkilenmez · S3 yok
             </p>
         }
         else
         {
-            <p class="zest-meta">Alt-eksik görsel yok — envanter temiz.</p>
+            <p class="zest-meta">Alt metni eksik görsel yok.</p>
         }
         <form class="zest-media-upload" data-zest-media-upload enctype="multipart/form-data">
             <label class="zest-media-upload-label">
@@ -33,35 +32,38 @@
             </label>
             <input class="zest-media-alt" type="text" name="altText" placeholder="Alt metin (görseller için önerilir)" aria-describedby="zest-media-alt-hint" />
             <p id="zest-media-alt-hint" class="zest-meta" data-media-alt-hint>
-                Varsayılan: alt boşsa soft uyarı (<code>alt-text-recommended</code>). <code>RequireAlt=true</code> iken görsel upload reddedilir; mevcut varlıklar soft kalır.
+                Görsellerde alt metin önerilir; zorunluluk site ayarına bağlıdır.
             </p>
             <button type="submit" class="zest-btn zest-btn-primary">Yükle</button>
         </form>
         <p class="zest-media-upload-status" data-zest-media-upload-status hidden role="status"></p>
     </div>
 
-    <div class="zest-media-picker-demo">
-        <label class="zest-media-picker-label" for="zest-media-picker-target">Picker denemesi</label>
-        <div class="zest-media-picker-row">
-            <input id="zest-media-picker-target"
-                   class="zest-media-picker-input"
-                   type="text"
-                   readonly
-                   placeholder="Seçilen medya id"
-                   data-zest-media-picker-target />
-            <button type="button"
-                    class="zest-btn"
-                    data-zest-media-picker
-                    data-zest-media-picker-for="zest-media-picker-target">
-                Medya seç
-            </button>
+    @if (isDevelopment)
+    {
+        <div class="zest-media-picker-demo">
+            <label class="zest-media-picker-label" for="zest-media-picker-target">Picker denemesi (yalnız Development)</label>
+            <div class="zest-media-picker-row">
+                <input id="zest-media-picker-target"
+                       class="zest-media-picker-input"
+                       type="text"
+                       readonly
+                       placeholder="Seçilen medya id"
+                       data-zest-media-picker-target />
+                <button type="button"
+                        class="zest-btn"
+                        data-zest-media-picker
+                        data-zest-media-picker-for="zest-media-picker-target">
+                    Medya seç
+                </button>
+            </div>
         </div>
-    </div>
+    }
 
     @if (Model.Count == 0)
     {
         ViewData["EmptyTitle"] = "Henüz medya yok";
-        ViewData["EmptyBody"] = "Bir dosya yükleyin; ImageSharp WebP thumb/medium varyantları otomatik üretilir.";
+        ViewData["EmptyBody"] = "Bir dosya yükleyin; küçük önizlemeler otomatik üretilir.";
         <partial name="_EmptyState" />
         <ul class="zest-media-grid" data-zest-media-grid hidden></ul>
     }

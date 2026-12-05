@@ -23,7 +23,7 @@ public sealed class PanesController(
     [HttpGet("index")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        ViewData["Title"] = "Pane / region";
+        ViewData["Title"] = "Bölge atamaları";
         ViewData["Nav"] = "panes";
 
         var theme = themes.GetActiveTheme();
