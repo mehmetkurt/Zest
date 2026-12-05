@@ -1,15 +1,15 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Media;
-using codeislife.Zest.Web.Admin.Areas.Admin.Models;
-using codeislife.Zest.Web.Admin.Media;
+using codeislife.Zest.Modules.Contents.Admin.Media;
+using codeislife.Zest.Modules.Contents.Admin.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
+namespace codeislife.Zest.Modules.Contents.Admin.Controllers;
 
 /// <summary>
-/// Schema-driven katalog CRUD — birincil yüzey <c>/admin/catalog/{alias}</c> (Faz D).
+/// Schema-driven katalog CRUD — birincil yüzey <c>/admin/catalog/{alias}</c> (Contents Feature).
 /// Tip-özel <c>/admin/products|…</c> thin redirect; menü satırları bu yola gider.
 /// Full CPT UI / field marketplace OUT.
 /// </summary>
@@ -78,7 +78,7 @@ public sealed class CatalogAdminController(
         }
 
         var wantPublish = publish && User.CanPublish();
-        if (!await MediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublish, cancellationToken)
+        if (!await CatalogMediaAltPublishGuard.TryAllowAsync(this, altInventory, wantPublish, cancellationToken)
                 .ConfigureAwait(false))
             return RedirectToAction(nameof(Create), new { alias = type.Alias });
 
@@ -152,7 +152,7 @@ public sealed class CatalogAdminController(
             return RedirectToAction(nameof(Detail), new { alias = type.Alias, id });
         }
 
-        if (!await MediaAltPublishGuard
+        if (!await CatalogMediaAltPublishGuard
                 .TryAllowAsync(this, altInventory, wantPublish && User.CanPublish(), cancellationToken)
                 .ConfigureAwait(false))
             return RedirectToAction(nameof(Detail), new { alias = type.Alias, id });

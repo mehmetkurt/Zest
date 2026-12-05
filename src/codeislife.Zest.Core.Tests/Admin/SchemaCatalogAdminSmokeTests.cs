@@ -3,49 +3,22 @@ using Xunit;
 namespace codeislife.Zest.Core.Tests.Admin;
 
 /// <summary>
-/// Phase 8 madde 6 — schema-driven Catalog Admin yüzey sözleşmesi.
+/// Phase 8 madde 6 + Faz E — schema-driven Catalog Admin Contents Feature’da.
 /// </summary>
 public sealed class SchemaCatalogAdminSmokeTests
 {
+    private static string ContentsRoot(string root) =>
+        Path.Combine(root, "src", "Modules", "codeislife.Zest.Modules.Contents");
+
     [Fact]
     public void Admin_includes_schema_driven_catalog_controller_and_views()
     {
         var root = FindRepoRoot();
-        var controller = Path.Combine(
-            root,
-            "src",
-            "codeislife.Zest.Web.Admin",
-            "Areas",
-            "Admin",
-            "Controllers",
-            "CatalogAdminController.cs");
-        var index = Path.Combine(
-            root,
-            "src",
-            "codeislife.Zest.Web.Admin",
-            "Areas",
-            "Admin",
-            "Views",
-            "CatalogAdmin",
-            "Index.cshtml");
-        var detail = Path.Combine(
-            root,
-            "src",
-            "codeislife.Zest.Web.Admin",
-            "Areas",
-            "Admin",
-            "Views",
-            "CatalogAdmin",
-            "Detail.cshtml");
-        var fields = Path.Combine(
-            root,
-            "src",
-            "codeislife.Zest.Web.Admin",
-            "Areas",
-            "Admin",
-            "Views",
-            "Shared",
-            "_CatalogSchemaFields.cshtml");
+        var contents = ContentsRoot(root);
+        var controller = Path.Combine(contents, "Admin", "Controllers", "CatalogAdminController.cs");
+        var index = Path.Combine(contents, "Areas", "Admin", "Views", "CatalogAdmin", "Index.cshtml");
+        var detail = Path.Combine(contents, "Areas", "Admin", "Views", "CatalogAdmin", "Detail.cshtml");
+        var fields = Path.Combine(contents, "Areas", "Admin", "Views", "Shared", "_CatalogSchemaFields.cshtml");
         var contentTypes = Path.Combine(
             root,
             "src",
@@ -66,10 +39,15 @@ public sealed class SchemaCatalogAdminSmokeTests
         Assert.Contains("ResolveCatalogTypeAsync", src, StringComparison.Ordinal);
         Assert.Contains("CollectFieldValues", src, StringComparison.Ordinal);
         Assert.Contains("UsesCanvas", src, StringComparison.Ordinal);
+        Assert.Contains("codeislife.Zest.Modules.Contents", src, StringComparison.Ordinal);
 
         var ctIndex = File.ReadAllText(contentTypes);
         Assert.Contains("/admin/catalog/", ctIndex, StringComparison.Ordinal);
         Assert.Contains(">Katalog<", ctIndex, StringComparison.Ordinal);
+
+        // Host’ta kalmamalı
+        Assert.False(File.Exists(Path.Combine(
+            root, "src", "codeislife.Zest.Web.Admin", "Areas", "Admin", "Controllers", "CatalogAdminController.cs")));
     }
 
     [Fact]

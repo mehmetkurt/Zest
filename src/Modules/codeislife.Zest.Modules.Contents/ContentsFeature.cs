@@ -4,14 +4,16 @@ using codeislife.Zest.Core.Features;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Modules.Contents.Persistence;
 using codeislife.Zest.Modules.Contents.Services;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace codeislife.Zest.Modules.Contents;
 
 /// <summary>
-/// Contents Feature — DynamicPage Row/Cell/Widget çekirdeği + draft≠live.
+/// Contents Feature — DynamicPage Row/Cell/Widget çekirdeği + draft≠live + Admin katalog MVC.
 /// Host <c>AddZestPersistence</c> ile EF repo kaydettiyse in-memory fallback eklenmez.
+/// Admin MVC ApplicationPart yalnızca host <c>AddControllersWithViews</c> sonrası kaydedilir (Public atlanır).
 /// </summary>
 public sealed class ContentsFeature : ZestFeatureBase
 {
@@ -22,5 +24,23 @@ public sealed class ContentsFeature : ZestFeatureBase
         services.AddSingleton<IPageDraftEditor, PageDraftEditor>();
         services.AddSingleton<IPagePublisher, PagePublisher>();
         services.AddZestAdminHelpContributor<ContentsHelpContributor>();
+        TryRegisterAdminMvcPart(services);
+    }
+
+    /// <summary>
+    /// Katalog + tip-özel thin redirect controller/view’ları Feature assembly’den keşfet.
+    /// Public host MVC kaydetmediği için no-op kalır.
+    /// </summary>
+    private static void TryRegisterAdminMvcPart(IServiceCollection services)
+    {
+        var descriptor = services.FirstOrDefault(sd => sd.ServiceType == typeof(ApplicationPartManager));
+        if (descriptor?.ImplementationInstance is not ApplicationPartManager manager)
+            return;
+
+        var assembly = typeof(ContentsFeature).Assembly;
+        if (manager.ApplicationParts.OfType<AssemblyPart>().Any(p => p.Assembly == assembly))
+            return;
+
+        manager.ApplicationParts.Add(new AssemblyPart(assembly));
     }
 }
