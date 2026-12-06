@@ -3,6 +3,8 @@ import { useCanvasStore } from "../store/canvasStore";
 import type { AutosaveStatus } from "../hooks/useAutosave";
 import type { PublisherStatus } from "../hooks/usePreviewPublisher";
 import { AreaSwitcher } from "./AreaSwitcher";
+import { DevicePreviewToggle } from "./DevicePreviewToggle";
+import { HistoryMenu } from "./HistoryMenu";
 import { PageSwitcher } from "./PageSwitcher";
 import { RevisionHistory } from "./RevisionHistory";
 
@@ -119,6 +121,7 @@ export function Toolbar(props: {
               Close
             </button>
           ) : null}
+          <DevicePreviewToggle />
           <button
             type="button"
             className="zc-btn zc-btn-secondary"
@@ -137,6 +140,7 @@ export function Toolbar(props: {
           >
             Yinele
           </button>
+          <HistoryMenu />
           <button
             type="button"
             className="zc-btn zc-btn-secondary"

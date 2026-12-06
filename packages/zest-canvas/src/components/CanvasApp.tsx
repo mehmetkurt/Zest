@@ -78,6 +78,7 @@ function resolveDropTarget(overId: string): {
 export function CanvasApp(props: CanvasAppProps = {}) {
   const rows = useCanvasStore((s) => s.rows);
   const pageId = useCanvasStore((s) => s.pageId);
+  const previewDevice = useCanvasStore((s) => s.previewDevice);
   const activeArea = useCanvasStore((s) => s.activeArea);
   const selection = useCanvasStore((s) => s.selection);
   const select = useCanvasStore((s) => s.select);
@@ -301,12 +302,17 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   );
 
   const board = (
-    <div className="zc-board" data-area={activeArea}>
-      {activeArea === "content" ? (
-        contentBoard
-      ) : (
-        <AreaBridgeBoard area={activeArea} />
-      )}
+    <div
+      className={`zc-device-frame zc-device-frame--${previewDevice}`}
+      data-preview-device={previewDevice}
+    >
+      <div className="zc-board" data-area={activeArea}>
+        {activeArea === "content" ? (
+          contentBoard
+        ) : (
+          <AreaBridgeBoard area={activeArea} />
+        )}
+      </div>
     </div>
   );
 

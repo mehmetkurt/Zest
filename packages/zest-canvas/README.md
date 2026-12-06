@@ -24,6 +24,12 @@ Admin Razor host:
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
 Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
 
+## v0.10.13 (Website Edit derinliği)
+
+- **Cihaz önizleme:** Masaüstü / Tablet (768) / Mobil (390) canvas çerçevesi
+- **Anlamlı undo:** etiketli history (`Satır ekle`, `Widget düzenle`…) + Geçmiş menüsü + `undoTo`
+- Public Edit/Studio şeridi host tarafında (Admin bridge → returnUrl Public)
+
 ## v0.10.12 (Website Edit WYSIWYG + yapı)
 
 - **Canlı önizleme:** `WidgetLivePreview` — heading/text/image/callout/hero public tema ruhuna yakın

@@ -38,6 +38,15 @@ export type { Selection };
 const MAX_HISTORY = 50;
 const COALESCE_MS = 600;
 
+/** Anlamlı undo kaydı — etiket + satır anlık görüntüsü. */
+export type HistoryEntry = {
+  label: string;
+  rows: CanvasRow[];
+  at: number;
+};
+
+export type PreviewDevice = "desktop" | "tablet" | "mobile";
+
 export type ServerDraftMeta = {
   title: string;
   slug: string;
@@ -98,11 +107,16 @@ interface CanvasState {
   hydrateError?: string;
   latestRevisionNumber: number;
   hasUnpublishedChanges: boolean;
-  past: CanvasRow[][];
-  future: CanvasRow[][];
+  past: HistoryEntry[];
+  future: HistoryEntry[];
+  /** Canvas cihaz önizleme çerçevesi (Website Edit). */
+  previewDevice: PreviewDevice;
   /** Yapı panosu (row/cell/widget) — OS clipboard değil. */
   structureClipboard: StructureClipboardPayload | null;
   setActiveArea: (area: LayoutArea | string) => void;
+  setPreviewDevice: (device: PreviewDevice) => void;
+  /** Geçmişte N adım geri (1 = tek undo). */
+  undoTo: (steps: number) => void;
   setPageId: (pageId: string) => void;
   loadRows: (rows: CanvasRow[]) => void;
   applyServerDraft: (meta: ServerDraftMeta) => void;
@@ -204,6 +218,17 @@ type Mutator = (
   Pick<CanvasState, "rows" | "selection" | "dirty" | "past" | "future">
 >;
 
+function pushHistory(
+  past: HistoryEntry[],
+  rows: CanvasRow[],
+  label: string,
+): HistoryEntry[] {
+  return [
+    ...past,
+    { label, rows: cloneRows(rows), at: Date.now() },
+  ].slice(-MAX_HISTORY);
+}
+
 function withHistory(
   set: (
     partial:
@@ -212,6 +237,7 @@ function withHistory(
   ) => void,
   get: () => CanvasState,
   mutate: Mutator,
+  label: string,
   coalesce: string | null = null,
 ): void {
   const state = get();
@@ -225,7 +251,7 @@ function withHistory(
   if (record) {
     set({
       ...patch,
-      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      past: pushHistory(state.past, state.rows, label),
       future: [],
     });
   } else {
@@ -247,7 +273,10 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   hasUnpublishedChanges: false,
   past: [],
   future: [],
+  previewDevice: "desktop",
   structureClipboard: null,
+
+  setPreviewDevice: (device) => set({ previewDevice: device }),
 
   setActiveArea: (area) => {
     const next = normalizeLayoutArea(area);
@@ -301,89 +330,114 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   select: (selection) => set({ selection }),
 
   addRow: () =>
-    withHistory(set, get, (state) => ({
-      rows: [...state.rows, emptyRow()],
-      dirty: true,
-    })),
+    withHistory(
+      set,
+      get,
+      (state) => ({
+        rows: [...state.rows, emptyRow()],
+        dirty: true,
+      }),
+      "Satır ekle",
+    ),
 
   insertPattern: (patternId) => {
     const pattern = getCanvasPattern(patternId);
     if (!pattern) return false;
     const built = buildPatternRows(pattern);
     if (built.length === 0) return false;
-    withHistory(set, get, (state) => {
-      const rows = [...state.rows, ...built];
-      const last = built[built.length - 1]!;
-      const lastCell = last.cells[last.cells.length - 1];
-      const lastWidget = lastCell?.widgets[lastCell.widgets.length - 1];
-      return {
-        rows,
-        dirty: true,
-        selection:
-          lastWidget && lastCell
-            ? {
-                kind: "widget",
-                rowId: last.id,
-                cellId: lastCell.id,
-                widgetId: lastWidget.id,
-              }
-            : { kind: "row", rowId: last.id },
-      };
-    });
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const rows = [...state.rows, ...built];
+        const last = built[built.length - 1]!;
+        const lastCell = last.cells[last.cells.length - 1];
+        const lastWidget = lastCell?.widgets[lastCell.widgets.length - 1];
+        return {
+          rows,
+          dirty: true,
+          selection:
+            lastWidget && lastCell
+              ? {
+                  kind: "widget",
+                  rowId: last.id,
+                  cellId: lastCell.id,
+                  widgetId: lastWidget.id,
+                }
+              : { kind: "row", rowId: last.id },
+        };
+      },
+      `Kalıp: ${pattern.label}`,
+    );
     return true;
   },
 
   removeRow: (rowId) =>
-    withHistory(set, get, (state) => ({
-      rows: removeRowInTree(state.rows, rowId),
-      selection:
-        state.selection &&
-        "rowId" in state.selection &&
-        state.selection.rowId === rowId
-          ? null
-          : state.selection,
-      dirty: true,
-    })),
+    withHistory(
+      set,
+      get,
+      (state) => ({
+        rows: removeRowInTree(state.rows, rowId),
+        selection:
+          state.selection &&
+          "rowId" in state.selection &&
+          state.selection.rowId === rowId
+            ? null
+            : state.selection,
+        dirty: true,
+      }),
+      "Satır sil",
+    ),
 
   addWidget: (rowId, cellId, type, index) =>
-    withHistory(set, get, (state) => {
-      const definition = widgetRegistry.get(type);
-      if (!definition) return state;
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const definition = widgetRegistry.get(type);
+        if (!definition) return state;
 
-      const parentType = hostWidgetTypeForRow(state.rows, rowId);
-      if (!canDrop(definition, state.activeArea, parentType)) {
-        return state;
-      }
-      const widget: CanvasWidget = {
-        id: createId("wgt"),
-        type,
-        configJson: widgetRegistry.defaultConfigJson(type),
-      };
-      return {
-        dirty: true,
-        selection: { kind: "widget", rowId, cellId, widgetId: widget.id },
-        rows: updateCellInTree(state.rows, rowId, cellId, (cell) => {
-          const widgets = [...cell.widgets];
-          const at =
-            typeof index === "number" && index >= 0
-              ? Math.min(index, widgets.length)
-              : widgets.length;
-          widgets.splice(at, 0, widget);
-          return { ...cell, widgets };
-        }),
-      };
-    }),
+        const parentType = hostWidgetTypeForRow(state.rows, rowId);
+        if (!canDrop(definition, state.activeArea, parentType)) {
+          return state;
+        }
+        const widget: CanvasWidget = {
+          id: createId("wgt"),
+          type,
+          configJson: widgetRegistry.defaultConfigJson(type),
+        };
+        return {
+          dirty: true,
+          selection: { kind: "widget", rowId, cellId, widgetId: widget.id },
+          rows: updateCellInTree(state.rows, rowId, cellId, (cell) => {
+            const widgets = [...cell.widgets];
+            const at =
+              typeof index === "number" && index >= 0
+                ? Math.min(index, widgets.length)
+                : widgets.length;
+            widgets.splice(at, 0, widget);
+            return { ...cell, widgets };
+          }),
+        };
+      },
+      `Widget ekle: ${type}`,
+    ),
 
   removeWidget: (_rowId, _cellId, widgetId) =>
-    withHistory(set, get, (state) => ({
-      dirty: true,
-      selection:
-        state.selection?.kind === "widget" &&
-        state.selection.widgetId === widgetId
-          ? null
-          : state.selection,
-      rows: removeWidgetInTree(state.rows, widgetId),
-    })),
+    withHistory(
+      set,
+      get,
+      (state) => ({
+        dirty: true,
+        selection:
+          state.selection?.kind === "widget" &&
+          state.selection.widgetId === widgetId
+            ? null
+            : state.selection,
+        rows: removeWidgetInTree(state.rows, widgetId),
+      }),
+      "Widget sil",
+    ),
 
   updateWidget: (_rowId, _cellId, widgetId, patch) =>
     withHistory(
@@ -393,61 +447,77 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         dirty: true,
         rows: patchWidgetInTree(state.rows, widgetId, patch),
       }),
+      "Widget düzenle",
       `widget:${widgetId}`,
     ),
 
   addNestedRow: (hostRowId, hostCellId, hostWidgetId) =>
-    withHistory(set, get, (state) => {
-      const loc = findWidgetDeep(state.rows, hostWidgetId);
-      if (!loc) return state;
-      const nested = emptyNestedRow();
-      return {
-        dirty: true,
-        selection: {
-          kind: "row",
-          rowId: nested.id,
-        },
-        rows: updateHostNestedRows(
-          state.rows,
-          hostRowId,
-          hostCellId,
-          hostWidgetId,
-          (current) => [...current, nested],
-        ),
-      };
-    }),
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const loc = findWidgetDeep(state.rows, hostWidgetId);
+        if (!loc) return state;
+        const nested = emptyNestedRow();
+        return {
+          dirty: true,
+          selection: {
+            kind: "row",
+            rowId: nested.id,
+          },
+          rows: updateHostNestedRows(
+            state.rows,
+            hostRowId,
+            hostCellId,
+            hostWidgetId,
+            (current) => [...current, nested],
+          ),
+        };
+      },
+      "İç satır ekle",
+    ),
 
   removeNestedRow: (nestedRowId) =>
-    withHistory(set, get, (state) => ({
-      dirty: true,
-      selection:
-        state.selection &&
-        "rowId" in state.selection &&
-        state.selection.rowId === nestedRowId
-          ? null
-          : state.selection,
-      rows: removeRowInTree(state.rows, nestedRowId),
-    })),
+    withHistory(
+      set,
+      get,
+      (state) => ({
+        dirty: true,
+        selection:
+          state.selection &&
+          "rowId" in state.selection &&
+          state.selection.rowId === nestedRowId
+            ? null
+            : state.selection,
+        rows: removeRowInTree(state.rows, nestedRowId),
+      }),
+      "İç satır sil",
+    ),
 
   reorderWidgets: (rowId, cellId, orderedIds) =>
-    withHistory(set, get, (state) => ({
-      dirty: true,
-      rows: state.rows.map((row) =>
-        row.id !== rowId
-          ? row
-          : {
-              ...row,
-              cells: row.cells.map((cell) => {
-                if (cell.id !== cellId) return cell;
-                const map = new Map(cell.widgets.map((w) => [w.id, w]));
-                const widgets = orderedIds
-                  .map((id) => map.get(id))
-                  .filter((w): w is CanvasWidget => Boolean(w));
-                return { ...cell, widgets };
-              }),
-            },
-      ),
-    })),
+    withHistory(
+      set,
+      get,
+      (state) => ({
+        dirty: true,
+        rows: state.rows.map((row) =>
+          row.id !== rowId
+            ? row
+            : {
+                ...row,
+                cells: row.cells.map((cell) => {
+                  if (cell.id !== cellId) return cell;
+                  const map = new Map(cell.widgets.map((w) => [w.id, w]));
+                  const widgets = orderedIds
+                    .map((id) => map.get(id))
+                    .filter((w): w is CanvasWidget => Boolean(w));
+                  return { ...cell, widgets };
+                }),
+              },
+        ),
+      }),
+      "Widget sırala",
+    ),
 
   moveWidget: (from, to) => {
     const state = get();
@@ -490,7 +560,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     set({
       rows: next,
       dirty: true,
-      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      past: pushHistory(state.past, state.rows, "Widget taşı"),
       future: [],
       selection: {
         kind: "widget",
@@ -502,16 +572,27 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   },
 
   undo: () => {
+    get().undoTo(1);
+  },
+
+  undoTo: (steps) => {
     const state = get();
-    if (state.past.length === 0) return;
+    const n = Math.min(Math.max(1, Math.floor(steps)), state.past.length);
+    if (n <= 0 || state.past.length === 0) return;
     clearCoalesce();
-    const previous = state.past[state.past.length - 1]!;
-    set({
-      rows: previous,
-      past: state.past.slice(0, -1),
-      future: [cloneRows(state.rows), ...state.future].slice(0, MAX_HISTORY),
-      dirty: true,
-    });
+    let rows = state.rows;
+    let past = state.past;
+    let future = state.future;
+    for (let i = 0; i < n; i++) {
+      const previous = past[past.length - 1]!;
+      future = [
+        { label: previous.label, rows: cloneRows(rows), at: Date.now() },
+        ...future,
+      ].slice(0, MAX_HISTORY);
+      rows = previous.rows;
+      past = past.slice(0, -1);
+    }
+    set({ rows, past, future, dirty: true });
   },
 
   redo: () => {
@@ -520,9 +601,9 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     clearCoalesce();
     const next = state.future[0]!;
     set({
-      rows: next,
+      rows: next.rows,
       future: state.future.slice(1),
-      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      past: pushHistory(state.past, state.rows, next.label),
       dirty: true,
     });
   },
@@ -549,16 +630,28 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       rows: result.rows,
       selection: result.selection,
       dirty: true,
-      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      past: pushHistory(state.past, state.rows, "Yapıştır"),
       future: [],
     });
     return true;
   },
 
   duplicateStructure: () => {
-    const copied = get().copyStructure();
-    if (!copied) return false;
-    return get().pasteStructure();
+    const state = get();
+    const payload = extractStructure(state.rows, state.selection);
+    if (!payload) return false;
+    const result = pasteStructureBelow(state.rows, state.selection, payload);
+    if (!result) return false;
+    clearCoalesce();
+    set({
+      structureClipboard: payload,
+      rows: result.rows,
+      selection: result.selection,
+      dirty: true,
+      past: pushHistory(state.past, state.rows, "Çoğalt"),
+      future: [],
+    });
+    return true;
   },
 
   moveRow: (rowId, delta) => {
@@ -569,7 +662,11 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     set({
       rows: next,
       dirty: true,
-      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      past: pushHistory(
+        state.past,
+        state.rows,
+        delta < 0 ? "Satır yukarı" : "Satır aşağı",
+      ),
       future: [],
     });
     return true;
@@ -583,7 +680,11 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     set({
       rows: next,
       dirty: true,
-      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      past: pushHistory(
+        state.past,
+        state.rows,
+        delta < 0 ? "Widget yukarı" : "Widget aşağı",
+      ),
       future: [],
     });
     return true;

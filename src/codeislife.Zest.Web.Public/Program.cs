@@ -8,9 +8,11 @@ using codeislife.Zest.Core.Localization;
 using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Sites;
+using codeislife.Zest.Core.Studio;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Domain.Forms;
+using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Hosting;
@@ -30,7 +32,9 @@ using codeislife.Zest.Modules.WidgetKit;
 using codeislife.Zest.Theme.Default;
 using codeislife.Zest.Theme.Harbor;
 using codeislife.Zest.Theme.UstaYapi;
+using codeislife.Zest.Web.Public;
 using codeislife.Zest.Web.Public.Api;
+using Microsoft.Extensions.Options;
 using codeislife.Zest.Widget.Callout;
 using codeislife.Zest.Widget.CategoryTiles;
 using codeislife.Zest.Widget.Faq;
@@ -44,6 +48,16 @@ using codeislife.Zest.Widget.TrustCounters;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddZestInstallationOverlay();
+
+builder.Services.Configure<PreviewTokenOptions>(
+    builder.Configuration.GetSection(PreviewTokenOptions.SectionName));
+builder.Services.Configure<ZestHostOptions>(
+    builder.Configuration.GetSection(ZestHostOptions.SectionName));
+builder.Services.AddSingleton<IPublicEditorSessionService>(sp =>
+{
+    var opts = sp.GetRequiredService<IOptions<PreviewTokenOptions>>().Value;
+    return new HmacPublicEditorSessionService(opts);
+});
 
 builder.Services.AddZestInfrastructure(builder.Configuration);
 builder.Services.AddZestThemesFromAssemblies(
@@ -84,6 +98,7 @@ app.UseZestWidgets();
 // P5: Public’te /_content/…/admin/… sızıntısını kes (SWA + inject öncesi)
 app.UseZestPublicAdminAssetBlock();
 app.UseStaticFiles();
+app.MapPublicEditorBridge();
 
 // Teşhis — kayıtlı widget strategies (marketplace yok)
 app.MapGet("/_zest/widgets", (IWidgetStrategyRegistry widgets) =>
@@ -745,21 +760,46 @@ app.MapGet("/yazi/{slug}", async (
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
-// Live DynamicPage + tema zone HTML + pane assignment — draft yok
+// Live DynamicPage + tema zone HTML + pane assignment.
+// Editör oturumu: Edit/Studio şeridi + opsiyonel ?zest_draft=1 taslak (Save ≠ Publish).
 app.MapGet("/", async (
     HttpRequest request,
     IPagePublisher publisher,
+    IPageDraftEditor drafts,
     IPublicLivePageRenderer pageRenderer,
+    PublicEditorDraftRenderer draftRenderer,
     IZestTheme theme,
     IZestFeatureRegistry features,
     IThemePageRenderer themeRenderer,
     IPaneRegionAssignmentStore panes,
     IZestPublicSeoComposer seoComposer,
     IZestSiteContext siteContext,
+    IPublicEditorSessionService editorSessions,
+    IOptions<ZestHostOptions> hosts,
     CancellationToken cancellationToken) =>
 {
     var baseUrl = ZestPublicUrl.GetPublicBaseUrl(request);
     var siteName = siteContext.Current.Name;
+    var editor = PublicEditorEndpoints.TryGetEditorSession(request, editorSessions, out _);
+    var wantDraft = editor && PublicEditorEndpoints.WantsDraft(request);
+
+    if (wantDraft)
+    {
+        var draft = await PublicEditorEndpoints
+            .FindDraftBySlugAsync(drafts, ContentsSeed.HomeSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (draft is not null)
+        {
+            var seo = seoComposer.ForLivePage(draft, theme, baseUrl, "/", siteName);
+            var html = await draftRenderer
+                .RenderDraftAsync(draft, theme, seo, cancellationToken)
+                .ConfigureAwait(false);
+            html = PublicEditorEndpoints.InjectChromeIfEditor(
+                html, request, draft, showingDraft: true, hosts, features, editorActive: true);
+            return Results.Content(html, "text/html; charset=utf-8");
+        }
+    }
+
     var live = await publisher.GetLiveBySlugAsync(ContentsSeed.HomeSlug, cancellationToken)
         .ConfigureAwait(false);
     if (live is not null)
@@ -768,7 +808,26 @@ app.MapGet("/", async (
         var html = await pageRenderer
             .RenderAsync(live, theme, seo, cancellationToken)
             .ConfigureAwait(false);
+        html = PublicEditorEndpoints.InjectChromeIfEditor(
+            html, request, live, showingDraft: false, hosts, features, editor);
         return Results.Content(html, "text/html; charset=utf-8");
+    }
+
+    if (editor)
+    {
+        var draftOnly = await PublicEditorEndpoints
+            .FindDraftBySlugAsync(drafts, ContentsSeed.HomeSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (draftOnly is not null)
+        {
+            var seo = seoComposer.ForLivePage(draftOnly, theme, baseUrl, "/", siteName);
+            var html = await draftRenderer
+                .RenderDraftAsync(draftOnly, theme, seo, cancellationToken)
+                .ConfigureAwait(false);
+            html = PublicEditorEndpoints.InjectChromeIfEditor(
+                html, request, draftOnly, showingDraft: true, hosts, features, editorActive: true);
+            return Results.Content(html, "text/html; charset=utf-8");
+        }
     }
 
     // Seed yoksa tema stub (smoke / boş DB) + atanmış pane'ler
@@ -788,12 +847,17 @@ app.MapGet("/{slug}", async (
     HttpRequest request,
     string slug,
     IPagePublisher publisher,
+    IPageDraftEditor drafts,
     IPublicLivePageRenderer pageRenderer,
+    PublicEditorDraftRenderer draftRenderer,
     IZestTheme theme,
     IZestPublicSeoComposer seoComposer,
     IZestSiteContext siteContext,
     IZestCultureContext cultureContext,
     IZestContentCultureAssociationStore associations,
+    IZestFeatureRegistry features,
+    IPublicEditorSessionService editorSessions,
+    IOptions<ZestHostOptions> hosts,
     CancellationToken cancellationToken) =>
 {
     if (IsReservedPublicPath(slug))
@@ -801,20 +865,59 @@ app.MapGet("/{slug}", async (
 
     var lookup = associations.ResolveLookup(
         ZestContentCultureKinds.Page, slug, cultureContext.ContentCultureName);
-    var live = await publisher.GetLiveBySlugAsync(lookup.LookupSlug, cancellationToken).ConfigureAwait(false);
-    if (live is null)
-        return Results.NotFound();
+    var editor = PublicEditorEndpoints.TryGetEditorSession(request, editorSessions, out _);
+    var wantDraft = editor && PublicEditorEndpoints.WantsDraft(request);
+    var baseUrl = ZestPublicUrl.GetPublicBaseUrl(request);
+    var siteName = siteContext.Current.Name;
+    var path = "/" + slug;
 
-    var seo = seoComposer.ForLivePage(
-        live,
-        theme,
-        ZestPublicUrl.GetPublicBaseUrl(request),
-        "/" + slug,
-        siteContext.Current.Name);
-    var html = await pageRenderer
-        .RenderAsync(live, theme, seo, cancellationToken)
-        .ConfigureAwait(false);
-    return Results.Content(html, "text/html; charset=utf-8");
+    if (wantDraft)
+    {
+        var draft = await PublicEditorEndpoints
+            .FindDraftBySlugAsync(drafts, lookup.LookupSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (draft is not null)
+        {
+            var seo = seoComposer.ForLivePage(draft, theme, baseUrl, path, siteName);
+            var html = await draftRenderer
+                .RenderDraftAsync(draft, theme, seo, cancellationToken)
+                .ConfigureAwait(false);
+            html = PublicEditorEndpoints.InjectChromeIfEditor(
+                html, request, draft, showingDraft: true, hosts, features, editorActive: true);
+            return Results.Content(html, "text/html; charset=utf-8");
+        }
+    }
+
+    var live = await publisher.GetLiveBySlugAsync(lookup.LookupSlug, cancellationToken).ConfigureAwait(false);
+    if (live is not null)
+    {
+        var seo = seoComposer.ForLivePage(live, theme, baseUrl, path, siteName);
+        var html = await pageRenderer
+            .RenderAsync(live, theme, seo, cancellationToken)
+            .ConfigureAwait(false);
+        html = PublicEditorEndpoints.InjectChromeIfEditor(
+            html, request, live, showingDraft: false, hosts, features, editor);
+        return Results.Content(html, "text/html; charset=utf-8");
+    }
+
+    if (editor)
+    {
+        var draftOnly = await PublicEditorEndpoints
+            .FindDraftBySlugAsync(drafts, lookup.LookupSlug, cancellationToken)
+            .ConfigureAwait(false);
+        if (draftOnly is not null)
+        {
+            var seo = seoComposer.ForLivePage(draftOnly, theme, baseUrl, path, siteName);
+            var html = await draftRenderer
+                .RenderDraftAsync(draftOnly, theme, seo, cancellationToken)
+                .ConfigureAwait(false);
+            html = PublicEditorEndpoints.InjectChromeIfEditor(
+                html, request, draftOnly, showingDraft: true, hosts, features, editorActive: true);
+            return Results.Content(html, "text/html; charset=utf-8");
+        }
+    }
+
+    return Results.NotFound();
 });
 
 // RCL Static Web Assets (P2) — host wwwroot UseStaticFiles yanında
@@ -836,3 +939,4 @@ static bool IsReservedPublicPath(string slug) =>
     string.Equals(slug, "kvkk", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "robots.txt", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "sitemap.xml", StringComparison.OrdinalIgnoreCase);
+// `_zest/*` MapGet’ler slug rotasından önce bağlanır; reserved list `_` ile de korunur.
