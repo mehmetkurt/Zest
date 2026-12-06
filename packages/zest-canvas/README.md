@@ -19,6 +19,11 @@ Admin Razor host:
 
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.
 
+## v0.10.3 (B3 üç panel)
+
+- **Studio rail** — Properties sabit üçüncü kolon (`variant="rail"`); fallback drawer
+- `data-layout="three-panel"` · panel landmarks palette|canvas|properties
+
 ## v0.10.2 (B2 Area)
 
 - **Area switcher** — header|content|footer|pane; palette + `canDrop(activeArea)`

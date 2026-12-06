@@ -320,7 +320,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
       status={hydrateBanner}
       palette={<WidgetPalette />}
       board={board}
-      properties={<SettingsDrawer />}
+      properties={<SettingsDrawer variant="rail" />}
     />
   ) : (
     <FallbackShell toolbar={toolbar}>
@@ -328,7 +328,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
       <div className={`zc-body${drawerOpen ? " is-drawer-open" : ""}`}>
         <WidgetPalette />
         {board}
-        <SettingsDrawer />
+        <SettingsDrawer variant="drawer" />
       </div>
     </FallbackShell>
   );

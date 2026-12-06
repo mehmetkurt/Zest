@@ -26,14 +26,49 @@
   @apply flex flex-col gap-3;
 }
 
+.zc-studio-top {
+  @apply shrink-0;
+}
+
 .zc-studio-panels {
-  @apply grid gap-3;
-  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) minmax(14rem, 18rem);
+  @apply grid min-h-[min(60vh,36rem)] gap-3;
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) minmax(15rem, 18rem);
+  align-items: stretch;
+}
+
+.zc-studio-palette,
+.zc-studio-board,
+.zc-studio-properties {
+  @apply min-h-0;
+}
+
+.zc-studio-board {
+  @apply overflow-auto rounded-lg border border-zest-line bg-zest-surface/60 p-3;
+}
+
+.zc-studio-properties {
+  @apply sticky top-2 self-start;
+}
+
+.zc-properties-rail {
+  @apply h-full;
+}
+
+.zc-properties-rail-panel {
+  @apply flex max-h-[min(70vh,40rem)] flex-col overflow-auto rounded-lg border border-zest-line bg-zest-panel p-4;
+}
+
+.zc-properties-rail.has-selection .zc-properties-rail-panel {
+  @apply border-zest-gold/50;
 }
 
 @media (max-width: 960px) {
   .zc-studio-panels {
     grid-template-columns: 1fr;
+  }
+
+  .zc-studio-properties {
+    @apply static;
   }
 }
 
