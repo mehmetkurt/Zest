@@ -4,9 +4,11 @@ using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Studio;
+using codeislife.Zest.Infrastructure.Contents;
 using codeislife.Zest.Web.Admin.Media;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
@@ -21,6 +23,8 @@ public sealed class PagesController(
     IPageDraftEditor drafts,
     IPagePublisher publisher,
     IPreviewDraftTokenService previewTokens,
+    IPublicEditorSessionService publicEditorSessions,
+    IOptions<ZestHostOptions> hostOptions,
     IMediaAltInventory altInventory,
     IZestFeatureRegistry features) : Controller
 {
@@ -32,6 +36,7 @@ public sealed class PagesController(
         ViewData["Nav"] = "pages";
         // Liste CTA: Feature aktif → «Studio'yu aç»; yoksa «Düzenle» (fallback bozulmaz).
         ViewData["StudioActive"] = ZestStudioAvailability.IsMountEnabled(features);
+        ViewData["PublicBaseUrl"] = hostOptions.Value.NormalizePublicBaseUrl();
         var pages = await drafts.ListDraftsAsync(cancellationToken).ConfigureAwait(false);
         return View(pages);
     }
@@ -94,12 +99,45 @@ public sealed class PagesController(
         return View(page);
     }
 
-    /// <summary>Close → güvenli local returnUrl veya sayfa listesi.</summary>
+    /// <summary>
+    /// Public storefront’ta Edit/Studio şeridi için editör oturumu aç — bridge → Public cookie.
+    /// </summary>
+    [HttpGet("{pageId:guid}/open-public")]
+    public async Task<IActionResult> OpenPublic(
+        Guid pageId,
+        [FromQuery] bool draft = false,
+        CancellationToken cancellationToken = default)
+    {
+        var page = await drafts.GetDraftAsync(pageId, cancellationToken).ConfigureAwait(false);
+        if (page is null)
+            return NotFound();
+
+        var hosts = hostOptions.Value;
+        var publicRoot = hosts.NormalizePublicBaseUrl();
+        var path = string.Equals(page.Slug, "home", StringComparison.OrdinalIgnoreCase)
+            ? "/"
+            : "/" + page.Slug.TrimStart('/');
+        if (draft)
+            path = path.Contains('?', StringComparison.Ordinal)
+                ? path + "&" + PublicEditorChrome.DraftQuery + "=1"
+                : path + "?" + PublicEditorChrome.DraftQuery + "=1";
+
+        var token = publicEditorSessions.Issue();
+        var enter = ZestStudioReturnUrls.CombinePublic(
+            publicRoot,
+            $"/_zest/editor/enter?token={Uri.EscapeDataString(token)}&return={Uri.EscapeDataString(path)}");
+        return Redirect(enter);
+    }
+
+    /// <summary>Close → güvenli local returnUrl, allowlisted Public absolute URL veya sayfa listesi.</summary>
     private string ResolveCloseUrl(string? returnUrl)
     {
-        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
-            return returnUrl!;
-        return Url.Action(nameof(Index)) ?? "/admin/pages";
+        var fallback = Url.Action(nameof(Index)) ?? "/admin/pages";
+        return ZestStudioReturnUrls.Resolve(
+            returnUrl,
+            hostOptions.Value.NormalizePublicBaseUrl(),
+            Url.IsLocalUrl,
+            fallback);
     }
 
     [HttpPost("{pageId:guid}/publish")]

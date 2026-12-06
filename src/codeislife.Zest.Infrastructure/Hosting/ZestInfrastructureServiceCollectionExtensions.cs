@@ -213,6 +213,7 @@ public static class ZestInfrastructureServiceCollectionExtensions
         services.TryAddSingleton<IPaneRegionAssignmentStore, PaneRegionAssignmentStore>();
         services.AddZestWidgets();
         services.TryAddSingleton<IPublicLivePageRenderer, PublicLivePageRenderer>();
+        services.TryAddSingleton<PublicEditorDraftRenderer>();
         services.TryAddSingleton<IZestPublicSeoComposer, ZestPublicSeoComposer>();
         services.TryAddSingleton<IZestSitemapBuilder, ZestSitemapBuilder>();
 

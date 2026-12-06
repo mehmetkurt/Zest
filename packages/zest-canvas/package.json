@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.10.12",
+  "version": "0.10.13",
   "private": true,
   "type": "module",
-  "description": "Zest canvas / Page Studio island — WYSIWYG live preview, structure palette (title/cover/columns), selection chrome move/duplicate/delete, dropzone clarity, immersive Close, schema-driven propertyControls",
+  "description": "Zest canvas / Page Studio island \u2014 Website Edit depth (device frames, labeled undo), WYSIWYG, structure palette, selection chrome, immersive Close",
   "license": "UNLICENSED",
   "browserslist": [
     "last 2 Chrome versions",

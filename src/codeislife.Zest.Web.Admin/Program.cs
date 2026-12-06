@@ -4,6 +4,7 @@ using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Studio;
 using codeislife.Zest.Core.Recipes;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
@@ -46,10 +47,17 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton<IPreviewSessionStore, InMemoryPreviewSessionStore>();
 builder.Services.Configure<PreviewTokenOptions>(
     builder.Configuration.GetSection(PreviewTokenOptions.SectionName));
+builder.Services.Configure<ZestHostOptions>(
+    builder.Configuration.GetSection(ZestHostOptions.SectionName));
 builder.Services.AddSingleton<IPreviewDraftTokenService>(sp =>
 {
     var opts = sp.GetRequiredService<IOptions<PreviewTokenOptions>>().Value;
     return new HmacPreviewDraftTokenService(opts);
+});
+builder.Services.AddSingleton<IPublicEditorSessionService>(sp =>
+{
+    var opts = sp.GetRequiredService<IOptions<PreviewTokenOptions>>().Value;
+    return new HmacPublicEditorSessionService(opts);
 });
 
 // Prod polish: varsayılan PreviewToken imza anahtarı uyarısı (deploy yok — yalnızca log).

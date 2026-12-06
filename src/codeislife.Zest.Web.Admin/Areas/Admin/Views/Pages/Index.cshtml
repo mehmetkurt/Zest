@@ -131,6 +131,21 @@
                                         {
                                             <a class="zest-btn zest-btn-primary" href="/admin/pages/@(item.Id)/edit">Düzenle</a>
                                         }
+                                        <a class="zest-btn zest-btn-secondary"
+                                           href="/admin/pages/@(item.Id)/open-public"
+                                           title="Public storefront’ta Edit/Studio şeridi (editör oturumu)"
+                                           data-zest-open-public>
+                                            Sitede Edit
+                                        </a>
+                                        @if (item.HasUnpublishedChanges || item.Status != codeislife.Zest.Core.Canvas.PagePublicationStatus.Published)
+                                        {
+                                            <a class="zest-btn zest-btn-secondary"
+                                               href="/admin/pages/@(item.Id)/open-public?draft=1"
+                                               title="Public’te taslak önizleme + Edit"
+                                               data-zest-open-public-draft>
+                                                Sitede taslak
+                                            </a>
+                                        }
                                     </div>
                                 </td>
                             </tr>
