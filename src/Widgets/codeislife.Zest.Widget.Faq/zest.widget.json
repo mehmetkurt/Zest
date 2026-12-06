@@ -1,6 +1,6 @@
 {
   "id": "faq",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "label": "SSS",
   "description": "Sıkça sorulan sorular — sevkiyat / özel ölçü / montaj (native accordion)",
   "requiresZest": ">=0.1.0",
@@ -22,8 +22,9 @@
     },
     {
       "key": "itemsJson",
-      "label": "Soru listesi (JSON)",
-      "kind": "textarea"
+      "label": "Soru listesi",
+      "kind": "list",
+      "hint": "question / answer — Studio list repeater"
     }
   ],
   "allowedParents": [],

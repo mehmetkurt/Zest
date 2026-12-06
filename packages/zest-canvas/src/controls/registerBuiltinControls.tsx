@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ListRepeaterControl } from "../components/ListRepeaterControl";
 import { RelationPicker } from "../components/RelationPicker";
 import { relatedPathSuggestions } from "../lib/relatedPaths";
 import { fetchRelatedPaths } from "../lib/relationApi";
@@ -177,38 +178,6 @@ function RelatedControl({ field, config, onPatch }: PropertyControlProps) {
   );
 }
 
-function listControl({ field, config, onPatch }: PropertyControlProps) {
-  const key = field.key;
-  const raw = config[key];
-  const text =
-    typeof raw === "string"
-      ? raw
-      : raw == null
-        ? "[]"
-        : JSON.stringify(raw, null, 2);
-  return (
-    <label className="zc-field">
-      <span>{field.label}</span>
-      <textarea
-        rows={6}
-        value={text}
-        onChange={(e) => {
-          const v = e.target.value;
-          try {
-            const parsed = JSON.parse(v) as unknown;
-            onPatch({ ...config, [key]: parsed });
-          } catch {
-            onPatch({ ...config, [key]: v });
-          }
-        }}
-      />
-      <span className="zc-field-hint">
-        {field.hint ?? "JSON dizi — tekrarlayan öğeler"}
-      </span>
-    </label>
-  );
-}
-
 let registered = false;
 
 export function registerBuiltinPropertyControls(): void {
@@ -322,7 +291,7 @@ export function registerBuiltinPropertyControls(): void {
   ));
   propertyControls.register("relation", (props) => <RelationControl {...props} />);
   propertyControls.register("related", (props) => <RelatedControl {...props} />);
-  propertyControls.register("list", listControl);
+  propertyControls.register("list", (props) => <ListRepeaterControl {...props} />);
 }
 
 function selectControl({ field, config, onPatch }: PropertyControlProps) {

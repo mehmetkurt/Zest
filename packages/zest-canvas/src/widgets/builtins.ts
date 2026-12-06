@@ -466,7 +466,12 @@ const testimonial: WidgetDefinition = {
   fields: [
     { key: "heading", label: "Başlık", kind: "text" },
     { key: "lead", label: "Destek metni", kind: "textarea" },
-    { key: "itemsJson", label: "Alıntı listesi (JSON)", kind: "textarea" },
+    {
+      key: "itemsJson",
+      label: "Alıntı listesi",
+      kind: "list",
+      hint: "quote / name / role — list repeater",
+    },
   ],
   preview: (config) => String(config.heading ?? "Referans alıntı"),
 };
