@@ -57,7 +57,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/Studio/PageBuilder/Payments/WidgetKit Activate |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
-| **Studio Feature (opsiyonel)** | `Zest.Studio` **0.1.0** + canvas **0.10.7** (descriptor · Area bridge · Relation picker · List repeater · propertyControls · hydrate · Studio/fallback · DnD); legacy PageBuilder **0.3.1** → `/admin/studio` |
+| **Studio Feature (opsiyonel)** | `Zest.Studio` **0.1.0** + canvas **0.10.8** (descriptor · NestedRows · Area bridge · Relation/List editors · propertyControls · hydrate · Studio/fallback · DnD); legacy PageBuilder **0.3.1** → `/admin/studio` |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; platform seed `page`; katalog CT (`article` / `product` / `product-category` / `project`) **Contents Feature** `IContentTypeSeedContributor` (**0.5.0**); `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` Contents MVC (RCL + ApplicationPart; menü + tip-özel thin redirect; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` + **`/projeler`** + **`/yazi`**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
@@ -73,7 +73,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Admin host | Razor Area `/admin` shell-only (Dashboard/Settings/Users/Auth/Installation/Updates + Pages canvas mount + CT/Panes/Media/Forms host MVC); **katalog UI** Contents Feature’da (`/admin/catalog/{alias}`); **headless menü** (nested expand/collapse + aktif/hover) + **nav bağımsız scroll** (sticky brand chrome + thin scrollbar) + **mobil sidebar drawer** (≤960px hamburger + safe-area + body scroll lock + focus/ESC + overlay; help sağ paneliyle karşılıklı kapanma) + **bağlamsal yardım**; operatör lead’leri sade; seed parola / medya picker demosu **Development**; login; **Light Able v1.2.0 vertical shell** (partials + sticky rail + micon/mtext/arrow; navy/gold/surface token; `tailwind.css` `@source` Razor + SCSS katalog; Bootstrap runtime yok) + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** / `ProductGrid` **0.2.1** / `SpecList` / `Faq` **0.1.1** / `Testimonial` **0.1.1** (list Fields); marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.10.7** — Studio modes + Area bridge + Relation picker + List repeater + control registry + host Fields hydrate + Pointer/Touch/Keyboard DnD + browserslist; autosave/revision/palette/patterns; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.10.8** — Studio modes + NestedRows UI + Area bridge + Relation/List editors + control registry + host Fields hydrate + Pointer/Touch/Keyboard DnD + browserslist; autosave/revision/palette/patterns; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -276,7 +276,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Context `docs/zest-page-builder-feature.md`** — B6 Studio absorbe / legacy redirect
 - [x] **Context `docs/zest-page-builder-tech-debt.md`** — B6 kapanış notu
 - [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — Studio + PB legacy help
-- [x] **Context `docs/zest-agent-rules/05-canvas.md`** — Studio 0.10.7 / List repeater
+- [x] **Context `docs/zest-agent-rules/05-canvas.md`** — Studio 0.10.8 / NestedRows
 - [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (önceki)
 - [x] **Context `docs/zest-admin-template-import.md`** — shell full modernize (scroll/safe-area)
 - [x] **Context `docs/zest-admin-shell-modernize.md`** — bu PR özeti
@@ -287,7 +287,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
 - [x] **Module manifest** — Contents `0.5.0` CT seed contribution (önceki)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.7** (A6 List/repeater editor)
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.8** (NestedRows temel UI)
 - [x] **Breaking API / sözleşme** — yok (`IZestAdminMenuRegistry` / Help / DataTable / Vite admin-core aynı)
 - [ ] **Solution hijyeni** — dokunulmadı
 - [ ] **Context Installation** — dokunulmadı

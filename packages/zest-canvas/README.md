@@ -20,6 +20,12 @@ Admin Razor host:
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.  
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Studio (B6); island sürümü değişmez.
 
+## v0.10.8 (NestedRows temel UI)
+
+- `NestedRowsBoard` — seçili/host widget altında iç satır ekle / widget ekle / sil
+- Store: `addNestedRow` · deep `addWidget`/`updateWidget`/`removeWidget`/`removeRow`
+- Breadcrumb nested path; SettingsDrawer deep find
+
 ## v0.10.7 (A6 List/repeater editor)
 
 - `list` kind → `ListRepeaterControl` (ekle / sırala / sil / alan edit)

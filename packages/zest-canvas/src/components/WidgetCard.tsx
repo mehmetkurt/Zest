@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { CanvasWidget } from "../types/canvas";
 import { widgetRegistry } from "../widgets/registry";
 import { ChromeBar } from "./ChromeBar";
+import { NestedRowsBoard } from "./NestedRowsBoard";
 
 interface WidgetCardProps {
   widget: CanvasWidget;
@@ -16,6 +17,8 @@ interface WidgetCardProps {
 
 export function WidgetCard({
   widget,
+  rowId,
+  cellId,
   selected,
   onSelect,
   onRemove,
@@ -89,6 +92,13 @@ export function WidgetCard({
       ) : (
         <p className="zc-widget-preview">{preview}</p>
       )}
+      {selected || (widget.nestedRows?.length ?? 0) > 0 ? (
+        <NestedRowsBoard
+          hostRowId={rowId}
+          hostCellId={cellId}
+          hostWidget={widget}
+        />
+      ) : null}
     </article>
   );
 }

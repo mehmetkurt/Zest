@@ -6,6 +6,7 @@ import {
   ROW_STRUCTURE_FIELDS,
   areaStructureFields,
 } from "../core/structureFields";
+import { findWidgetDeep } from "../lib/nestedRows";
 import { useCanvasStore } from "../store/canvasStore";
 import { listWidgetOptions, widgetRegistry } from "../widgets/registry";
 import type { MediaAssetDto } from "../lib/mediaApi";
@@ -65,10 +66,7 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
 
   const widget =
     selection?.kind === "widget"
-      ? rows
-          .find((r) => r.id === selection.rowId)
-          ?.cells.find((c) => c.id === selection.cellId)
-          ?.widgets.find((w) => w.id === selection.widgetId)
+      ? findWidgetDeep(rows, selection.widgetId)?.widget
       : undefined;
 
   const definition = widget ? widgetRegistry.get(widget.type) : undefined;
