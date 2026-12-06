@@ -138,17 +138,50 @@ public static class ZestSqliteConnectionString
     }
 
     /// <summary>
-    /// Overlay’de diğer host’un mutlak <c>…/Web.Admin|Web.Public/zest.db</c> yolu.
+    /// Overlay / leftover: <c>…/Web.Admin|Web.Public/zest.db</c> veya
+    /// <c>…/Web.Admin/bin/…/zest.db</c> (ata segmentinde host klasörü).
     /// </summary>
     private static bool LooksLikeHostProjectLegacyPath(string dataSource)
     {
-        var full = Path.GetFullPath(dataSource);
-        var parent = Path.GetFileName(Path.GetDirectoryName(full) ?? "");
-        if (string.IsNullOrEmpty(parent))
+        string full;
+        try
+        {
+            full = Path.GetFullPath(dataSource);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
+
+        for (var dir = Path.GetDirectoryName(full); !string.IsNullOrEmpty(dir); dir = Path.GetDirectoryName(dir))
+        {
+            var segment = Path.GetFileName(dir);
+            if (string.IsNullOrEmpty(segment))
+                continue;
+            if (segment.Contains("Web.Admin", StringComparison.OrdinalIgnoreCase)
+                || segment.Contains("Web.Public", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Fingerprint hedefi (<c>Sqlite|path</c> veya ham path) legacy per-host mi?
+    /// Stale <c>shared-cms.fingerprint.json</c> peer kayıtlarını temizlemek için.
+    /// </summary>
+    public static bool FingerprintTargetIsLegacyPerHost(string? fingerprintOrPath)
+    {
+        if (string.IsNullOrWhiteSpace(fingerprintOrPath))
             return false;
 
-        return parent.Contains("Web.Admin", StringComparison.OrdinalIgnoreCase)
-               || parent.Contains("Web.Public", StringComparison.OrdinalIgnoreCase);
+        var raw = fingerprintOrPath.Trim();
+        var pipe = raw.IndexOf('|');
+        var target = pipe >= 0 ? raw[(pipe + 1)..].Trim() : raw;
+        if (target.Length == 0)
+            return false;
+
+        return IsLegacyPerHost("Data Source=" + target);
     }
 
     private static bool IsMemoryOrSpecial(string dataSource) =>

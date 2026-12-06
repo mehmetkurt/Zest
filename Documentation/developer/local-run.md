@@ -34,26 +34,27 @@
 
 ### Legacy / mutlak per-host drift (Public=shared · Admin=`…/Web.Admin/zest.db`)
 
-Semptom: Shared-CMS guard veya ready mesajında Public fingerprint `zest.shared.db`, Admin fingerprint `…/Web.Admin/zest.db` (veya tersi).
+Semptom: Shared-CMS guard veya ready mesajında Public=`…/zest.shared.db`, **Admin peer**=`…/Web.Admin/zest.db`.
 
-Boot (her iki host) artık şunları shared’e zorlar:
+**Kök neden (#170 sonrası):** Coerce Admin `Program`’da atlanmıyor; Guard peer’ı canlı Admin process’ten değil DataDir `shared-cms.fingerprint.json` kaydından okur. Eski Admin process coerce öncesi `…/Web.Admin/zest.db` yazdıysa Public shared olsa bile peer drift görünür.
 
-- bare / `./zest.db`
-- ContentRoot-relative per-host Data Source
-- mutlak `…/Web.Admin|Web.Public/zest.db` (Installation overlay veya env/secrets)
+Boot (her iki host) artık:
+
+- bare / ContentRoot / mutlak `…/Web.Admin|Web.Public(/bin/…)/zest.db` → shared
 - overlay disk rewrite + memory path override
+- fingerprint yayımı **coerce sonrası**; stale legacy peer kayıtları shared’e scrub
 
-**Silinmeyen** `src/codeislife.Zest.Web.Admin/zest.db` dosyası boot’u kırmaz — path override yeter; dosyayı silmek zorunlu değil.
+**Silinmeyen** `src/codeislife.Zest.Web.Admin/zest.db` dosyası boot’u kırmaz.
 
 Local temiz başlangıç (önerilen):
 
-1. **Pull** master (kalıcı coerce PR sonrası)
-2. **Sil (önerilen):** `zest-data/appsettings.Installation.json`  
-   (`Zest:Installation:DataDir` = `../../zest-data`)
-3. **veya** aynı dosyada `ConnectionStrings:Zest` = `Data Source=../../zest.shared.db`
-4. Opsiyonel: per-host artıkları sil — `…/Web.Admin/zest.db`, `…/Web.Public/zest.db` (kalırsa da OK)
-5. Admin + Public’i **ikisini de** yeniden başlat
-6. Doğrula: her iki host `/health/ready` yeşil; fingerprint’te yalnız `zest.shared.db` (Admin≠`…/zest.db`)
+1. **Stop** Admin + Public
+2. **Pull** master
+3. **Sil (önerilen):** `zest-data/appsettings.Installation.json` **ve** `zest-data/shared-cms.fingerprint.json`
+4. **veya** Installation’da `ConnectionStrings:Zest` = `Data Source=../../zest.shared.db`
+5. Opsiyonel: `…/Web.Admin/zest.db` (kalırsa da OK)
+6. Admin + Public’i **ikisini de** yeniden başlat
+7. Doğrula: her iki `/health/ready` yeşil; fingerprint yalnız `zest.shared.db`
 
 ## Bootstrap (kısa)
 

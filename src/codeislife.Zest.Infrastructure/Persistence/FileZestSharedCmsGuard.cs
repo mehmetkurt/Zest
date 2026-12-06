@@ -35,10 +35,12 @@ public sealed class FileZestSharedCmsGuard(
             return Task.CompletedTask;
 
         var hostId = ResolveHostId(opts);
+        // Coerce sonrası fingerprint — ResolveForHost legacy …/Web.*/zest.db → shared.
         var fingerprint = ComputeFingerprint();
         var path = ResolveRegistryPath();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
+        var scrubbed = 0;
         lock (_gate)
         {
             var registry = ReadRegistry(path);
@@ -47,6 +49,13 @@ public sealed class FileZestSharedCmsGuard(
                 Fingerprint = fingerprint,
                 UpdatedAtUtc = DateTimeOffset.UtcNow
             };
+
+            // #170 coerce CS’yi shared yapar; eski Admin process’in yazdığı
+            // …/Web.Admin/zest.db peer kaydı dosyada kalırsa Public Evaluate drift görür.
+            // Bu host shared ise legacy peer kayıtlarını aynı shared fp’ye yükselt.
+            if (!ZestSqliteConnectionString.FingerprintTargetIsLegacyPerHost(fingerprint))
+                scrubbed = ScrubLegacyPeerFingerprints(registry, hostId, fingerprint);
+
             var json = JsonSerializer.Serialize(registry, JsonOptions);
             File.WriteAllText(path, json);
         }
@@ -56,7 +65,80 @@ public sealed class FileZestSharedCmsGuard(
             hostId,
             fingerprint,
             path);
+        if (scrubbed > 0)
+        {
+            logger.LogWarning(
+                "Shared-CMS: {Count} stale legacy peer fingerprint (…/Web.*/zest.db) shared’e yükseltildi — peer host’u yeniden başlatın.",
+                scrubbed);
+        }
+
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// DataDir registry’de legacy per-host fingerprint kalan host’ları shared’e çeker
+    /// (overlay rewrite sonrası Public boot’un eski Admin kaydına takılmaması).
+    /// </summary>
+    public static int ScrubLegacyFingerprintsInRegistryFile(string registryPath, string sharedFingerprint)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(registryPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sharedFingerprint);
+        if (!File.Exists(registryPath))
+            return 0;
+
+        SharedCmsRegistry registry;
+        try
+        {
+            registry = ReadRegistry(registryPath);
+        }
+        catch
+        {
+            return 0;
+        }
+
+        var scrubbed = ScrubLegacyPeerFingerprints(registry, selfHostId: null, sharedFingerprint);
+        if (scrubbed == 0)
+            return 0;
+
+        try
+        {
+            var directory = Path.GetDirectoryName(registryPath);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+            File.WriteAllText(registryPath, JsonSerializer.Serialize(registry, JsonOptions));
+        }
+        catch
+        {
+            return 0;
+        }
+
+        return scrubbed;
+    }
+
+    private static int ScrubLegacyPeerFingerprints(
+        SharedCmsRegistry registry,
+        string? selfHostId,
+        string sharedFingerprint)
+    {
+        var scrubbed = 0;
+        foreach (var key in registry.Hosts.Keys.ToArray())
+        {
+            if (!string.IsNullOrWhiteSpace(selfHostId)
+                && string.Equals(key, selfHostId, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (!ZestSqliteConnectionString.FingerprintTargetIsLegacyPerHost(registry.Hosts[key].Fingerprint))
+                continue;
+
+            registry.Hosts[key] = new HostEntry
+            {
+                Fingerprint = sharedFingerprint,
+                UpdatedAtUtc = DateTimeOffset.UtcNow
+            };
+            scrubbed++;
+        }
+
+        return scrubbed;
     }
 
     public Task<ZestSharedCmsGuardResult> EvaluateAsync(CancellationToken cancellationToken = default)
