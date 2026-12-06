@@ -1,9 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>Zest Studio optional Feature — Area page designer, descriptor composer, adminMenu; Contents draft persistence; zest-canvas island UX.</Description>
-    <Version>0.1.0</Version>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <Description>Zest Page Studio Feature — CMS sayfa/layout hub RCL + admin CSS/JS SWA; shared zest-canvas island mount.</Description>
+    <Version>0.2.0</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
   </ItemGroup>

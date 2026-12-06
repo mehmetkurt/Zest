@@ -1,0 +1,39 @@
+/* Page Studio hub + canvas mount chrome — paket-içi (M7 / self-contained). */
+/* React island stilleri packages/zest-canvas içinde kalır (paylaşılan). */
+
+.zest-studio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zest-space-8);
+}
+
+.zest-studio .zest-lead strong {
+  font-weight: 600;
+  color: var(--zest-color-navy);
+}
+
+.zest-studio-canvas-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--zest-color-muted);
+}
+
+.zest-canvas-mount {
+  margin-top: var(--zest-space-6);
+  min-height: 28rem;
+  border: 1px solid var(--zest-color-line);
+  border-radius: var(--zest-radius-lg);
+  background: var(--zest-color-panel);
+}
+
+.zest-canvas-mount--studio {
+  border-color: var(--zest-color-gold);
+}
+
+.zest-canvas-mount--fallback {
+  border-style: dashed;
+}
+
+.zest-canvas-page .zest-meta code {
+  overflow-wrap: anywhere;
+}

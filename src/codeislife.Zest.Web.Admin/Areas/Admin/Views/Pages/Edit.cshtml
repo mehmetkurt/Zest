@@ -1,5 +1,5 @@
 @model codeislife.Zest.Core.Canvas.DynamicPageDocument
-@using codeislife.Zest.Web.Admin.Admin
+@using codeislife.Zest.Core.Studio
 @{
     ViewData["Title"] = Model.Title;
     ViewData["Nav"] = "pages";
@@ -77,13 +77,15 @@
     <p class="zest-meta">
         PreviewHub: <code>/hubs/preview</code>
         · imzalı token (kısa ömürlü)
-        · paket: <code>@@codeislife/zest-canvas</code> @ZestCanvasPackage.Version
+        · paylaşılan island: <code>@@codeislife/zest-canvas</code> @ZestCanvasPackage.Version
+        · Studio shell CSS/JS: Feature SWA (<code>Modules.Studio</code>)
         · Admin API draft: <code>PUT /admin/api/pages/@pageId/draft</code>
         · revisions: <code>GET /admin/api/pages/@pageId/revisions</code>
     </p>
 </section>
 
 @section Scripts {
+    @* Shared React island — packages/zest-canvas → host wwwroot/assets (loader dışı). *@
     <link rel="stylesheet" href="~/assets/zest-canvas.css" asp-append-version="true" />
     <script type="module" src="~/assets/zest-canvas.js" asp-append-version="true"></script>
 }

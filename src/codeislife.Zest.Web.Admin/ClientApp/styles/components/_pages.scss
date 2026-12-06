@@ -66,14 +66,8 @@
   color: var(--zest-color-muted);
 }
 
-.zest-canvas-mount {
-  margin-top: var(--zest-space-6);
-  min-height: 28rem;
-}
-
-.zest-canvas-page .zest-meta code {
-  overflow-wrap: anywhere;
-}
+// @deprecated M7 — canvas mount / Studio chrome → Modules.Studio/styles/admin/studio.scss
+// Dist: Modules.Studio/wwwroot/admin/css/studio.css (catalog inject).
 
 .zest-pages-edit-bar {
   margin-bottom: var(--zest-space-4);

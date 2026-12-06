@@ -1,4 +1,4 @@
-@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.StudioAdminViewModel
+@model codeislife.Zest.Modules.Studio.Admin.Models.StudioAdminViewModel
 @{
     ViewData["Title"] = "Sayfa stüdyosu";
     ViewData["Nav"] = "studio";
@@ -26,10 +26,15 @@
             <dd>@(Model.IsActive ? "aktif (Page Studio mode)" : "pasif / fallback designer")</dd>
         </div>
         <div>
-            <dt>Canvas</dt>
+            <dt>Canvas (paylaşılan)</dt>
             <dd><code>@Model.CanvasPackage</code> · @Model.CanvasVersion</dd>
         </div>
     </dl>
+
+    <p class="zest-studio-canvas-note">
+        Hub CSS/JS bu Feature paketinde (SWA). React island <code>packages/zest-canvas</code> —
+        host <code>~/assets/zest-canvas.*</code> üzerinden mount edilir; asset-loader kapsamı dışı.
+    </p>
 
     <h2 class="zest-section-title">Düzenleme</h2>
     <p class="zest-meta">

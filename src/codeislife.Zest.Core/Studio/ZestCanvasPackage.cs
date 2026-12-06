@@ -1,8 +1,9 @@
-namespace codeislife.Zest.Web.Admin.Admin;
+namespace codeislife.Zest.Core.Studio;
 
 /// <summary>
-/// Admin shell’de gösterilen <c>@codeislife/zest-canvas</c> paket kimliği.
+/// Paylaşılan <c>@codeislife/zest-canvas</c> island paket kimliği.
 /// Sürüm <c>packages/zest-canvas/package.json</c> ile elle senkron tutulur.
+/// Kaynak paket paylaşımlıdır; Studio Feature mount eder — asset-loader <c>assets[]</c> kapsamı dışı.
 /// </summary>
 public static class ZestCanvasPackage
 {
