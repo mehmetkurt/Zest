@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import type { CanvasWidget } from "../types/canvas";
 import { widgetRegistry } from "../widgets/registry";
+import { InlineEditable } from "./InlineEditable";
 
 function parseConfig(configJson?: string | null): Record<string, unknown> {
   if (!configJson) return {};
@@ -18,44 +20,96 @@ function str(config: Record<string, unknown>, key: string, fallback = ""): strin
   return v == null ? fallback : String(v);
 }
 
+export type WidgetLivePreviewProps = {
+  widget: CanvasWidget;
+  rowId?: string;
+  cellId?: string;
+  selected?: boolean;
+};
+
 /**
- * Edit canvas canlı önizleme — public tema HTML’ine yakın WYSIWYG (yaklaşık).
+ * Edit canvas canlı önizleme — public Default tema ruhuna yakın WYSIWYG.
  * Theme CSS inject etmez; zc-live-* token’ları public sınıf ruhunu taşır.
+ * Metin alanları: çift tık / Enter → contenteditable (inline).
  */
-export function WidgetLivePreview({ widget }: { widget: CanvasWidget }) {
+export function WidgetLivePreview({
+  widget,
+  rowId,
+  cellId,
+  selected = false,
+}: WidgetLivePreviewProps) {
   const config = parseConfig(widget.configJson);
   const type = widget.type;
+  const canInline = Boolean(rowId && cellId);
+
+  const inline = (
+    fieldKey: string,
+    opts: {
+      as: "h1" | "h2" | "h3" | "p" | "span" | "strong";
+      className: string;
+      fallback?: string;
+      multiline?: boolean;
+      style?: CSSProperties;
+      /** Boş değerde hiç render etme (hero secondary CTA). */
+      hideIfEmpty?: boolean;
+    },
+  ) => {
+    const value = str(config, fieldKey);
+    if (opts.hideIfEmpty && !value) return null;
+    if (!canInline || !rowId || !cellId) {
+      const Tag = opts.as;
+      const text = value || opts.fallback || "";
+      if (!text && opts.hideIfEmpty) return null;
+      return (
+        <Tag className={opts.className} style={opts.style}>
+          {text || opts.fallback}
+        </Tag>
+      );
+    }
+    return (
+      <InlineEditable
+        widgetId={widget.id}
+        rowId={rowId}
+        cellId={cellId}
+        fieldKey={fieldKey}
+        value={value}
+        fallback={opts.fallback}
+        as={opts.as}
+        className={opts.className}
+        style={opts.style}
+        multiline={opts.multiline}
+        selected={selected}
+      />
+    );
+  };
 
   if (type === "heading") {
     const align = str(config, "titleAlign", "left");
     const color = str(config, "titleColor");
-    return (
-      <h2
-        className="zc-live-heading"
-        style={{
-          textAlign: align as "left" | "center" | "right",
-          ...(color ? { color } : null),
-        }}
-      >
-        {str(config, "text", "Başlık")}
-      </h2>
-    );
+    return inline("text", {
+      as: "h2",
+      className: "zc-live-heading",
+      fallback: "Başlık",
+      style: {
+        textAlign: align as "left" | "center" | "right",
+        ...(color ? { color } : null),
+      },
+    });
   }
 
   if (type === "text") {
     const align = str(config, "textAlign", "left");
     const color = str(config, "textColor");
-    return (
-      <p
-        className="zc-live-text"
-        style={{
-          textAlign: align as "left" | "center" | "right",
-          ...(color ? { color } : null),
-        }}
-      >
-        {str(config, "text", "Metin")}
-      </p>
-    );
+    return inline("text", {
+      as: "p",
+      className: "zc-live-text",
+      fallback: "Metin",
+      multiline: true,
+      style: {
+        textAlign: align as "left" | "center" | "right",
+        ...(color ? { color } : null),
+      },
+    });
   }
 
   if (type === "image") {
@@ -74,10 +128,17 @@ export function WidgetLivePreview({ widget }: { widget: CanvasWidget }) {
   if (type === "callout") {
     return (
       <aside className="zc-live-callout">
-        <strong className="zc-live-callout-title">
-          {str(config, "title", "Not")}
-        </strong>
-        <p className="zc-live-callout-text">{str(config, "text")}</p>
+        {inline("title", {
+          as: "strong",
+          className: "zc-live-callout-title",
+          fallback: "Not",
+        })}
+        {inline("text", {
+          as: "p",
+          className: "zc-live-callout-text",
+          fallback: "",
+          multiline: true,
+        })}
       </aside>
     );
   }
@@ -91,24 +152,33 @@ export function WidgetLivePreview({ widget }: { widget: CanvasWidget }) {
         data-has-media={src ? "1" : "0"}
       >
         <div className="zc-live-hero-inner">
-          {str(config, "eyebrow") ? (
-            <p className="zc-live-hero-eyebrow">{str(config, "eyebrow")}</p>
-          ) : null}
-          <h1 className="zc-live-hero-headline">
-            {str(config, "headline", "Hero başlık")}
-          </h1>
-          {str(config, "support") ? (
-            <p className="zc-live-hero-support">{str(config, "support")}</p>
-          ) : null}
+          {inline("eyebrow", {
+            as: "p",
+            className: "zc-live-hero-eyebrow",
+            hideIfEmpty: true,
+          })}
+          {inline("headline", {
+            as: "h1",
+            className: "zc-live-hero-headline",
+            fallback: "Hero başlık",
+          })}
+          {inline("support", {
+            as: "p",
+            className: "zc-live-hero-support",
+            hideIfEmpty: true,
+            multiline: true,
+          })}
           <div className="zc-live-hero-actions">
-            <span className="zc-live-cta zc-live-cta--primary">
-              {str(config, "ctaPrimaryLabel", "CTA")}
-            </span>
-            {str(config, "ctaSecondaryLabel") ? (
-              <span className="zc-live-cta zc-live-cta--secondary">
-                {str(config, "ctaSecondaryLabel")}
-              </span>
-            ) : null}
+            {inline("ctaPrimaryLabel", {
+              as: "span",
+              className: "zc-live-cta zc-live-cta--primary",
+              fallback: "CTA",
+            })}
+            {inline("ctaSecondaryLabel", {
+              as: "span",
+              className: "zc-live-cta zc-live-cta--secondary",
+              hideIfEmpty: true,
+            })}
           </div>
         </div>
       </section>

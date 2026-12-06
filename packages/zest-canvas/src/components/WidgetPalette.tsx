@@ -20,6 +20,18 @@ export function parsePaletteType(id: string): string | null {
   return type || null;
 }
 
+function structureIcon(id: string): string {
+  if (id.includes("columns")) return "▥";
+  if (id.includes("cover")) return "▣";
+  if (id.includes("media-text") || id.includes("text-media")) return "▣☰";
+  if (id.includes("callout")) return "✉";
+  if (id.includes("cta")) return "→";
+  if (id.includes("faq")) return "?";
+  if (id.includes("trust")) return "◆";
+  if (id.includes("quote")) return "❝";
+  return "☰";
+}
+
 function PaletteItem({ definition }: { definition: WidgetDefinition }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: paletteDragId(definition.type),
@@ -95,20 +107,14 @@ export function WidgetPalette() {
         <section className="zc-palette-section" aria-label="Yapı blokları">
           <h2 className="zc-palette-title">Yapı</h2>
           <p className="zc-palette-hint">
-            Title / Cover / Columns — mevcut widget’larla
+            Title / Cover / Columns / Media / CTA / FAQ — mevcut widget’larla
           </p>
           <ul className="zc-palette-list">
             {structure.map((pattern) => (
               <PatternButton
                 key={pattern.id}
                 pattern={pattern}
-                icon={
-                  pattern.id.includes("columns")
-                    ? "▥"
-                    : pattern.id.includes("cover")
-                      ? "▣"
-                      : "☰"
-                }
+                icon={structureIcon(pattern.id)}
               />
             ))}
           </ul>
