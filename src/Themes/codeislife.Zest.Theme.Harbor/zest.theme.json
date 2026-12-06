@@ -1,9 +1,9 @@
 {
   "id": "Zest.Theme.Harbor",
   "name": "Harbor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "requiresZest": ">=0.1.0",
-  "description": "Örnek ikinci tema — Header / Content / Aside / Footer; marketplace yok",
+  "description": "Örnek ikinci tema — Header / Content / Aside / Footer; public CSS SWA; marketplace yok",
   "zones": [
     { "id": "Header", "displayName": "Header", "role": "header" },
     { "id": "Content", "displayName": "Content", "role": "content" },
@@ -11,6 +11,6 @@
     { "id": "Footer", "displayName": "Footer", "role": "footer" }
   ],
   "assets": [
-    { "path": "/themes/harbor/theme.css", "kind": "css", "surface": "public", "order": 0 }
+    { "path": "public/css/theme.css", "kind": "css", "surface": "public", "order": 0 }
   ]
 }

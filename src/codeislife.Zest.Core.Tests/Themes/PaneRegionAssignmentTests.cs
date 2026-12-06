@@ -123,7 +123,7 @@ public sealed class PaneRegionAssignmentTests
     {
         var theme = new DefaultZestTheme();
 
-        Assert.Equal("0.2.0", theme.Manifest.Version);
+        Assert.Equal("0.3.0", theme.Manifest.Version);
         Assert.Contains(theme.Manifest.Zones, z =>
             z.Id == "Sidebar" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Equal(["Header", "Content", "Sidebar", "Footer"], theme.Manifest.ZoneIds);

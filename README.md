@@ -62,7 +62,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; platform seed `page`; katalog CT (`article` / `product` / `product-category` / `project`) **Contents Feature** `IContentTypeSeedContributor` (**0.5.0**); `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` Contents MVC (RCL + ApplicationPart; menü + tip-özel thin redirect; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` + **`/projeler`** + **`/yazi`**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Gönderim kutusu** `/admin/forms/inbox?form=` (teklif/partner/iletisim filtre, DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK) + **`partner`** (işbirliği şablonu, markasız); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif` + **`POST /partner`**; quote-form widget coexist; submit yalnızca görünür alanları doğrular; **outbound notify** Admin `/admin/settings/forms-notify` overlay + `Zest:Forms:Notify` (webhook/SMTP, best-effort); **EF SQLite kalıcı** |
-| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.2.0** (Header/Content/Footer/**Sidebar**) + örnek `Theme.Harbor` **0.1.0** (Header/Content/**Aside**/Footer) + müşteri `Theme.UstaYapi` **0.2.4** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override** + trust/project/faq/**testimonial** skin; SCSS tokens → `/themes/ustayapi/theme.css`); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
+| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.3.0** (Header/Content/Footer/**Sidebar**; CSS SWA `wwwroot/public/css/theme.css`) + örnek `Theme.Harbor` **0.2.0** (Header/Content/**Aside**/Footer; SWA) + müşteri `Theme.UstaYapi` **0.3.0** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override** + trust/project/faq/**testimonial** skin; SCSS → paket SWA); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
 | **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.3.0** (Harbor + home/katalog/urun-ornek/**referanslar**/**icerik**/iletisim/kvkk; **product-grid queryMode** / **project-gallery** / **testimonial** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
@@ -98,8 +98,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
     │   ├── Areas/Admin/          # Razor shell + pages CRUD + canvas edit host
     │   ├── ClientApp/            # SCSS katalog + Tailwind utility + Vite (admin-core / DataTable)
     │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
-    ├── codeislife.Zest.Web.Public/
-    │   └── wwwroot/themes/       # default + harbor + ustayapi theme.css
+    ├── codeislife.Zest.Web.Public/   # ince host; tema CSS host’ta yok (SWA)
     ├── Modules/
 │   ├── codeislife.Zest.Modules.Contents/
 │   ├── codeislife.Zest.Modules.Media/
@@ -109,9 +108,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 │   ├── codeislife.Zest.Modules.Payments/     # PaymentModule stub
 │   └── codeislife.Zest.Modules.WidgetKit/    # WidgetModule iskelet
     ├── Themes/
-    │   ├── codeislife.Zest.Theme.Default/
-    │   ├── codeislife.Zest.Theme.Harbor/    # örnek ikinci tema
-    │   └── codeislife.Zest.Theme.UstaYapi/  # müşteri teması — Galvaniz skin + FloatingContact
+    │   ├── codeislife.Zest.Theme.Default/   # wwwroot/public/css (SWA)
+    │   ├── codeislife.Zest.Theme.Harbor/    # örnek ikinci tema + SWA
+    │   └── codeislife.Zest.Theme.UstaYapi/  # müşteri — Galvaniz skin + FloatingContact + SWA
     └── Widgets/
         ├── codeislife.Zest.Widget.Callout/        # örnek paket
         ├── codeislife.Zest.Widget.Hero/           # hero-slideshow (CTA zorunlu → /teklif)
@@ -291,7 +290,8 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Breaking API / sözleşme** — Media **0.6.0**; Forms **0.8.0**; W0 `AddZestBaseModulePackage` / Widget/Payment helpers
 - [x] **Context `docs/zest-module-subtypes.md`** — asset + surface scaffold (W0)
 - [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + versioning (M0)
-- [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme assets → `ZestAssetDocument` hizası
+- [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme SWA `wwwroot/public` + UrlBuilder (M6)
+- [x] **Context `docs/zest-module-asset-layout.md`** — tema SWA cutover (M6); legacy `/themes/` not
 - [ ] **Solution hijyeni** — dokunulmadı
 - [ ] **Context Installation** — dokunulmadı
 

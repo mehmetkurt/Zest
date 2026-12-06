@@ -1,8 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>Zest Harbor sample theme package (Header/Content/Aside/Footer).</Description>
+    <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
+    <Description>Zest Harbor theme package (Header/Content/Aside/Footer + public CSS SWA).</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
   </ItemGroup>

@@ -167,10 +167,11 @@ public sealed class HeroCategoryWidgetTests
         var cssPath = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory,
             "..", "..", "..", "..",
-            "codeislife.Zest.Web.Public",
+            "Themes",
+            "codeislife.Zest.Theme.UstaYapi",
             "wwwroot",
-            "themes",
-            "ustayapi",
+            "public",
+            "css",
             "theme.css"));
 
         Assert.True(File.Exists(cssPath), $"Missing skin CSS at {cssPath}");

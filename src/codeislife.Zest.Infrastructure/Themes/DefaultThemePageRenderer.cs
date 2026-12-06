@@ -14,10 +14,15 @@ namespace codeislife.Zest.Infrastructure.Themes;
 /// </summary>
 public sealed class DefaultThemePageRenderer(
     IZestSettings? injectedSettings = null,
-    IZestPublicAssetInjector? publicAssets = null) : IThemePageRenderer
+    IZestPublicAssetInjector? publicAssets = null,
+    IZestAssetUrlBuilder? assetUrls = null,
+    IZestThemeRegistry? themeRegistry = null) : IThemePageRenderer
 {
     private static readonly Lazy<IZestSettings> EmbeddedSettings =
         new(() => ZestSettingsLoader.LoadEmbedded());
+
+    private readonly IZestAssetUrlBuilder _assetUrls = assetUrls ?? new ZestAssetUrlBuilder();
+    private readonly IZestThemeRegistry? _themeRegistry = themeRegistry;
 
     public string Render(
         IZestTheme theme,
@@ -31,6 +36,11 @@ public sealed class DefaultThemePageRenderer(
         settings ??= injectedSettings ?? EmbeddedSettings.Value;
 
         var manifest = theme.Manifest;
+        // ActiveZestTheme Core wrapper — SWA assembly gerçek paket tipinden alınır.
+        var packageTheme = theme is ActiveZestTheme && _themeRegistry is not null
+            ? _themeRegistry.GetActiveTheme()
+            : theme;
+        var assemblyName = packageTheme.GetType().Assembly.GetName().Name ?? manifest.Id;
         var title = !string.IsNullOrWhiteSpace(seo?.Title)
             ? seo!.Title.Trim()
             : string.IsNullOrWhiteSpace(documentTitle) ? manifest.Name : documentTitle.Trim();
@@ -60,8 +70,9 @@ public sealed class DefaultThemePageRenderer(
 
         foreach (var asset in cssAssets)
         {
+            var href = _assetUrls.BuildUrl(assemblyName, asset.Path, manifest.Version);
             sb.Append("  <link rel=\"stylesheet\" href=\"")
-                .Append(Encode(asset.Path))
+                .Append(Encode(href))
                 .Append("\" />\n");
         }
 
@@ -124,8 +135,9 @@ public sealed class DefaultThemePageRenderer(
 
         foreach (var asset in manifest.Assets.Where(a => a.Kind == ZestAssetKind.Js))
         {
+            var href = _assetUrls.BuildUrl(assemblyName, asset.Path, manifest.Version);
             sb.Append("  <script src=\"")
-                .Append(Encode(asset.Path))
+                .Append(Encode(href))
                 .Append("\" defer></script>\n");
         }
 

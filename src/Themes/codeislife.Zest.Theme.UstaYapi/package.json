@@ -1,11 +1,11 @@
 {
   "name": "zest-theme-ustayapi",
   "private": true,
-  "version": "0.2.1",
-  "description": "Build Galvaniz atölye SCSS tokens into Public theme.css",
+  "version": "0.3.0",
+  "description": "Build Galvaniz atölye SCSS tokens into Theme.UstaYapi SWA wwwroot",
   "scripts": {
-    "build:css": "sass styles/theme.scss:../../codeislife.Zest.Web.Public/wwwroot/themes/ustayapi/theme.css --style=expanded --no-source-map",
-    "watch:css": "sass --watch styles/theme.scss:../../codeislife.Zest.Web.Public/wwwroot/themes/ustayapi/theme.css --style=expanded --no-source-map"
+    "build:css": "sass styles/theme.scss:wwwroot/public/css/theme.css --style=expanded --no-source-map",
+    "watch:css": "sass --watch styles/theme.scss:wwwroot/public/css/theme.css --style=expanded --no-source-map"
   },
   "devDependencies": {
     "sass": "^1.93.2"
