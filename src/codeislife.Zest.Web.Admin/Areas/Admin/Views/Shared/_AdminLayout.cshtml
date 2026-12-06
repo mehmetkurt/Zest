@@ -1,5 +1,7 @@
+@using codeislife.Zest.Core.Assets
 @using codeislife.Zest.Core.Localization
 @inject IZestCultureContext CultureContext
+@inject IZestAdminAssetInjector AdminAssets
 @{
     var nav = (ViewData["Nav"] as string) ?? "dashboard";
     var htmlLang = CultureContext.UiCultureName switch
@@ -18,6 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
+    @Html.Raw(AdminAssets.RenderCssHtml())
 </head>
 @* Light Able vertical: sidebar + topbar + pc-container/pc-content + footer *@
 <body class="zest-admin" data-zest-help-page="@nav">
@@ -43,6 +46,7 @@
     </div>
     <partial name="_MediaPickerDialog" />
     <script type="module" src="~/assets/admin-core.js" asp-append-version="true"></script>
+    @Html.Raw(AdminAssets.RenderJsHtml())
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
