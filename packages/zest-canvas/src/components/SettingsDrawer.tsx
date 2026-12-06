@@ -60,8 +60,15 @@ const CELL_FIELDS: WidgetField[] = [
   },
 ];
 
-/** Sağ ayar çekmecesi — şema-driven; row/cell/widget inspectable. */
-export function SettingsDrawer() {
+export type PropertiesVariant = "drawer" | "rail";
+
+/**
+ * Özellikler paneli — Studio **rail** (üçüncü kolon, her zaman görünür);
+ * fallback **drawer** (seçimde açılır).
+ */
+export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
+  const variant = props.variant ?? "drawer";
+  const isRail = variant === "rail";
   const selection = useCanvasStore((s) => s.selection);
   const updateWidget = useCanvasStore((s) => s.updateWidget);
   const select = useCanvasStore((s) => s.select);
@@ -79,11 +86,12 @@ export function SettingsDrawer() {
   }, [open, selection?.kind]);
 
   useEffect(() => {
-    if (!open || !panelRef.current) return;
+    // Rail her zaman görünür — focus trap yalnız drawer + media picker
+    if (isRail || !open || !panelRef.current) return;
     return attachFocusTrap(panelRef.current, {
       onEscape: () => select(null),
     });
-  }, [open, select]);
+  }, [isRail, open, select]);
 
   const widget =
     selection?.kind === "widget"
@@ -147,123 +155,136 @@ export function SettingsDrawer() {
       ? "Satır"
       : selection?.kind === "cell"
         ? "Hücre"
-        : "Widget";
+        : selection?.kind === "widget"
+          ? "Widget"
+          : "Özellikler";
+
+  const body =
+    !open ? (
+      <p className="zc-muted zc-drawer-empty">
+        Düzenlemek için satır, hücre veya widget seçin.
+      </p>
+    ) : selection?.kind === "widget" && widget ? (
+      <div className="zc-drawer-body">
+        <label className="zc-field">
+          <span>Tür</span>
+          <select
+            value={widget.type}
+            onChange={(e) => {
+              const type = e.target.value;
+              updateWidget(
+                selection.rowId,
+                selection.cellId,
+                selection.widgetId,
+                {
+                  type,
+                  configJson: widgetRegistry.defaultConfigJson(type),
+                },
+              );
+            }}
+          >
+            {options.map((w) => (
+              <option key={w.type} value={w.type}>
+                {w.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {fieldGroups.map((group, index) => (
+          <section
+            key={`${group.title ?? "default"}-${index}`}
+            className="zc-field-group"
+          >
+            {group.title ? (
+              <h3 className="zc-field-group-title">{group.title}</h3>
+            ) : null}
+            {group.fields.map((field) => (
+              <WidgetFieldControl
+                key={field.key}
+                field={field}
+                config={config}
+                onPatch={patchConfig}
+                onOpenMedia={() => setPickerOpen(true)}
+              />
+            ))}
+          </section>
+        ))}
+
+        {!definition ? (
+          <p className="zc-muted">
+            Bilinmeyen widget tipi — registry’de yok: {widget.type}
+          </p>
+        ) : null}
+
+        <p className="zc-hint">
+          Save ≠ Publish — yerel draft + PreviewHub. Marketplace field builder
+          yok.
+        </p>
+
+        <MediaPicker
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          onSelect={onMediaSelect}
+        />
+      </div>
+    ) : (
+      <div className="zc-drawer-body">
+        <p className="zc-muted">
+          Yapı özellikleri (StudioElementDocument structure DTO mirror).
+        </p>
+        {fieldGroups.map((group, index) => (
+          <section
+            key={`${group.title ?? "default"}-${index}`}
+            className="zc-field-group"
+          >
+            {group.title ? (
+              <h3 className="zc-field-group-title">{group.title}</h3>
+            ) : null}
+            {group.fields.map((field) => (
+              <WidgetFieldControl
+                key={field.key}
+                field={field}
+                config={config}
+                onPatch={patchConfig}
+              />
+            ))}
+          </section>
+        ))}
+      </div>
+    );
 
   return (
     <aside
-      className={`zc-drawer${open ? " is-open" : ""}`}
+      className={
+        isRail
+          ? `zc-properties-rail${open ? " has-selection" : ""}`
+          : `zc-drawer${open ? " is-open" : ""}`
+      }
       aria-label="Özellikler"
-      aria-hidden={!open}
+      aria-hidden={isRail ? false : !open}
+      data-variant={variant}
     >
-      <div className="zc-drawer-panel" ref={panelRef}>
+      <div
+        className={isRail ? "zc-properties-rail-panel" : "zc-drawer-panel"}
+        ref={panelRef}
+      >
         <header className="zc-drawer-head">
-          <h2 className="zc-drawer-title">{title} ayarları</h2>
-          <button
-            type="button"
-            className="zc-icon-btn"
-            aria-label="Çekmeceyi kapat"
-            disabled={!open}
-            onClick={() => select(null)}
-          >
-            ×
-          </button>
+          <h2 className="zc-drawer-title">
+            {isRail ? (open ? `${title}` : "Özellikler") : `${title} ayarları`}
+          </h2>
+          {open ? (
+            <button
+              type="button"
+              className="zc-icon-btn"
+              aria-label="Seçimi temizle"
+              onClick={() => select(null)}
+            >
+              ×
+            </button>
+          ) : null}
         </header>
-
-        {!open ? (
-          <p className="zc-muted zc-drawer-empty">
-            Düzenlemek için satır, hücre veya widget seçin.
-          </p>
-        ) : selection?.kind === "widget" && widget ? (
-          <div className="zc-drawer-body">
-            <label className="zc-field">
-              <span>Tür</span>
-              <select
-                value={widget.type}
-                onChange={(e) => {
-                  const type = e.target.value;
-                  updateWidget(
-                    selection.rowId,
-                    selection.cellId,
-                    selection.widgetId,
-                    {
-                      type,
-                      configJson: widgetRegistry.defaultConfigJson(type),
-                    },
-                  );
-                }}
-              >
-                {options.map((w) => (
-                  <option key={w.type} value={w.type}>
-                    {w.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {fieldGroups.map((group, index) => (
-              <section
-                key={`${group.title ?? "default"}-${index}`}
-                className="zc-field-group"
-              >
-                {group.title ? (
-                  <h3 className="zc-field-group-title">{group.title}</h3>
-                ) : null}
-                {group.fields.map((field) => (
-                  <WidgetFieldControl
-                    key={field.key}
-                    field={field}
-                    config={config}
-                    onPatch={patchConfig}
-                    onOpenMedia={() => setPickerOpen(true)}
-                  />
-                ))}
-              </section>
-            ))}
-
-            {!definition ? (
-              <p className="zc-muted">
-                Bilinmeyen widget tipi — registry’de yok: {widget.type}
-              </p>
-            ) : null}
-
-            <p className="zc-hint">
-              Save ≠ Publish — yerel draft + PreviewHub. Marketplace field
-              builder yok.
-            </p>
-
-            <MediaPicker
-              open={pickerOpen}
-              onClose={() => setPickerOpen(false)}
-              onSelect={onMediaSelect}
-            />
-          </div>
-        ) : (
-          <div className="zc-drawer-body">
-            <p className="zc-muted">
-              Yapı özellikleri (StudioElementDocument structure DTO mirror).
-              Kalıcılık widget ConfigJson dışı; taslak satır meta sonraki
-              faz.
-            </p>
-            {fieldGroups.map((group, index) => (
-              <section
-                key={`${group.title ?? "default"}-${index}`}
-                className="zc-field-group"
-              >
-                {group.title ? (
-                  <h3 className="zc-field-group-title">{group.title}</h3>
-                ) : null}
-                {group.fields.map((field) => (
-                  <WidgetFieldControl
-                    key={field.key}
-                    field={field}
-                    config={config}
-                    onPatch={patchConfig}
-                  />
-                ))}
-              </section>
-            ))}
-          </div>
-        )}
+        {body}
       </div>
     </aside>
   );
