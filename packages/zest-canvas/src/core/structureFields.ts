@@ -1,6 +1,14 @@
 import type { LayoutArea } from "./layoutAreas";
 import { LAYOUT_AREA_LABELS } from "./layoutAreas";
 import type { WidgetField } from "../widgets/types";
+import { ALIGN_OPTIONS } from "../widgets/types";
+
+const SPACING_OPTIONS = [
+  { value: "none", label: "Yok" },
+  { value: "sm", label: "Küçük" },
+  { value: "md", label: "Orta" },
+  { value: "lg", label: "Büyük" },
+];
 
 /** Core `StudioStructureProperties.ForRow` mirror. */
 export const ROW_STRUCTURE_FIELDS: WidgetField[] = [
@@ -9,12 +17,29 @@ export const ROW_STRUCTURE_FIELDS: WidgetField[] = [
     label: "Boşluk",
     kind: "select",
     group: "Düzen",
-    options: [
-      { value: "none", label: "Yok" },
-      { value: "sm", label: "Küçük" },
-      { value: "md", label: "Orta" },
-      { value: "lg", label: "Büyük" },
-    ],
+    options: SPACING_OPTIONS,
+  },
+  {
+    key: "padding",
+    label: "İç boşluk",
+    kind: "select",
+    group: "Stil",
+    options: SPACING_OPTIONS,
+  },
+  {
+    key: "background",
+    label: "Arka plan",
+    kind: "color",
+    group: "Stil",
+    hint: "Boş = şeffaf (board zemini)",
+    resetLabel: "Şeffaf",
+  },
+  {
+    key: "align",
+    label: "Hizalama",
+    kind: "align",
+    group: "Stil",
+    options: ALIGN_OPTIONS,
   },
   {
     key: "visibility",
@@ -41,7 +66,8 @@ export const CELL_STRUCTURE_FIELDS: WidgetField[] = [
     key: "align",
     label: "Hizalama",
     kind: "align",
-    group: "Düzen",
+    group: "Stil",
+    options: ALIGN_OPTIONS,
   },
 ];
 

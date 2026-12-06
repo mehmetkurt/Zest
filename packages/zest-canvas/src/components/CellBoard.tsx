@@ -4,6 +4,7 @@ import {
 } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 import type { CanvasCell } from "../types/canvas";
+import { cellChromeStyle } from "../lib/structureStyle";
 import { useCanvasStore } from "../store/canvasStore";
 import { ChromeActions } from "./ChromeActions";
 import { ChromeBar } from "./ChromeBar";
@@ -36,12 +37,18 @@ export function CellBoard({
   const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
   const select = useCanvasStore((s) => s.select);
   const span = cell.span > 0 ? cell.span : 12;
+  const align = cell.align?.trim() || "left";
+  const cellStyle = {
+    ["--zest-span" as string]: span,
+    ...cellChromeStyle(cell),
+  };
 
   return (
     <div
       className={`zc-cell zc-chrome-host${selected ? " is-selected" : ""}${isOver ? " is-over" : ""}`}
-      style={{ ["--zest-span" as string]: span }}
+      style={cellStyle}
       data-span={span}
+      data-cell-align={align}
       data-dropzone="cell"
       data-drop-active={isOver ? "1" : "0"}
       onClick={(e) => {

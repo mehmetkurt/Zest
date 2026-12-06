@@ -1,4 +1,5 @@
 import type { CanvasRow } from "../types/canvas";
+import { rowChromeStyle, rowGridStyle } from "../lib/structureStyle";
 import { useCanvasStore } from "../store/canvasStore";
 import { CellBoard } from "./CellBoard";
 import { ChromeActions } from "./ChromeActions";
@@ -31,17 +32,28 @@ export function RowBlock({
   const canMoveRow = useCanvasStore((s) => s.canMoveRow);
   const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
   const select = useCanvasStore((s) => s.select);
+  const hidden = row.visibility === "hidden";
+  const pad = row.padding?.trim() || "md";
 
   return (
     <section
-      className={`zc-row zc-chrome-host${selected ? " is-selected" : ""}`}
+      className={`zc-row zc-chrome-host${selected ? " is-selected" : ""}${hidden ? " is-hidden-row" : ""}`}
       data-row-id={row.id}
+      data-row-padding={pad}
+      data-row-gap={row.gap ?? "md"}
+      data-row-align={row.align ?? "left"}
+      data-row-visibility={row.visibility ?? "visible"}
+      style={rowChromeStyle(row)}
       onClick={(e) => {
         e.stopPropagation();
         onSelectRow();
       }}
     >
-      <ChromeBar kind="row" label="Satır" selected={selected}>
+      <ChromeBar
+        kind="row"
+        label={hidden ? "Satır · gizli" : "Satır"}
+        selected={selected}
+      >
         <ChromeActions
           canMoveUp={canMoveRow(row.id, -1)}
           canMoveDown={canMoveRow(row.id, 1)}
@@ -55,15 +67,7 @@ export function RowBlock({
           deleteLabel="Satır sil"
         />
       </ChromeBar>
-      <div
-        className="zc-row-grid"
-        style={{
-          // Public tema flex span ruhu — PreviewApp ile aynı fr grid
-          gridTemplateColumns: row.cells
-            .map((c) => `minmax(0, ${c.span > 0 ? c.span : 12}fr)`)
-            .join(" "),
-        }}
-      >
+      <div className="zc-row-grid" style={rowGridStyle(row)}>
         {row.cells.map((cell) => (
           <CellBoard
             key={cell.id}

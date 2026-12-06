@@ -6,7 +6,11 @@ import {
   ROW_STRUCTURE_FIELDS,
   areaStructureFields,
 } from "../core/structureFields";
-import { findWidgetDeep } from "../lib/nestedRows";
+import { findRowDeep, findWidgetDeep } from "../lib/nestedRows";
+import {
+  cellStructureConfig,
+  rowStructureConfig,
+} from "../lib/structureStyle";
 import { useCanvasStore } from "../store/canvasStore";
 import { listWidgetOptions, widgetRegistry } from "../widgets/registry";
 import type { MediaAssetDto } from "../lib/mediaApi";
@@ -36,24 +40,23 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
   const isRail = variant === "rail";
   const selection = useCanvasStore((s) => s.selection);
   const updateWidget = useCanvasStore((s) => s.updateWidget);
+  const updateRow = useCanvasStore((s) => s.updateRow);
+  const updateCell = useCanvasStore((s) => s.updateCell);
   const select = useCanvasStore((s) => s.select);
   const rows = useCanvasStore((s) => s.rows);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [structureConfig, setStructureConfig] = useState<
-    Record<string, unknown>
-  >({});
+  const [pickerFieldKey, setPickerFieldKey] = useState<string>("src");
+  const [areaConfig, setAreaConfig] = useState<Record<string, unknown>>({});
   const panelRef = useRef<HTMLDivElement>(null);
   const open = selection != null;
 
   useEffect(() => {
     if (!open) setPickerOpen(false);
     if (selection?.kind === "area") {
-      setStructureConfig({
+      setAreaConfig({
         area: selection.area,
         label: LAYOUT_AREA_LABELS[selection.area],
       });
-    } else {
-      setStructureConfig({});
     }
   }, [open, selection]);
 
@@ -64,13 +67,30 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
     });
   }, [isRail, open, select]);
 
+  const selectedRow =
+    selection?.kind === "row" || selection?.kind === "cell"
+      ? findRowDeep(rows, selection.rowId)?.row
+      : undefined;
+
+  const selectedCell =
+    selection?.kind === "cell" && selectedRow
+      ? selectedRow.cells.find((c) => c.id === selection.cellId)
+      : undefined;
+
   const widget =
     selection?.kind === "widget"
       ? findWidgetDeep(rows, selection.widgetId)?.widget
       : undefined;
 
   const definition = widget ? widgetRegistry.get(widget.type) : undefined;
-  const config = widget ? parseConfig(widget.configJson) : structureConfig;
+  const config =
+    selection?.kind === "widget" && widget
+      ? parseConfig(widget.configJson)
+      : selection?.kind === "row" && selectedRow
+        ? rowStructureConfig(selectedRow)
+        : selection?.kind === "cell" && selectedCell
+          ? cellStructureConfig(selectedCell)
+          : areaConfig;
   const options = listWidgetOptions();
 
   const structureFields =
@@ -107,17 +127,39 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
       });
       return;
     }
-    setStructureConfig(next);
+    if (selection?.kind === "row") {
+      updateRow(selection.rowId, {
+        gap: String(next.gap ?? "md"),
+        visibility: String(next.visibility ?? "visible"),
+        background: String(next.background ?? ""),
+        padding: String(next.padding ?? "md"),
+        align: String(next.align ?? "left"),
+      });
+      return;
+    }
+    if (selection?.kind === "cell") {
+      const spanRaw = Number(next.span);
+      updateCell(selection.rowId, selection.cellId, {
+        span: Number.isFinite(spanRaw) ? spanRaw : 12,
+        align: String(next.align ?? "left"),
+      });
+      return;
+    }
+    setAreaConfig(next);
   };
 
   const onMediaSelect = (asset: MediaAssetDto) => {
     if (selection?.kind !== "widget") return;
-    patchConfig({
+    const key = pickerFieldKey || "src";
+    const next: Record<string, unknown> = {
       ...config,
+      [key]: asset.contentUrl,
       mediaId: asset.id,
-      src: asset.contentUrl,
-      alt: asset.altText || asset.fileName || String(config.alt ?? ""),
-    });
+    };
+    if (key === "src" || !String(config.alt ?? "").trim()) {
+      next.alt = asset.altText || asset.fileName || String(config.alt ?? "");
+    }
+    patchConfig(next);
   };
 
   const title =
@@ -177,7 +219,10 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
                 field={field}
                 config={config}
                 onPatch={patchConfig}
-                onOpenMedia={() => setPickerOpen(true)}
+                onOpenMedia={() => {
+                  setPickerFieldKey(field.key);
+                  setPickerOpen(true);
+                }}
               />
             ))}
           </section>
@@ -205,7 +250,9 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
         <p className="zc-muted" data-kind={selection?.kind}>
           {selection?.kind === "area"
             ? "StudioElementKind.Area — yapı özellikleri (kabuk; kalıcılık B5)."
-            : "Yapı özellikleri (StudioElementDocument structure DTO mirror)."}
+            : selection?.kind === "row"
+              ? "Satır stil chrome — arka plan, padding, hizalama; draft’a yazılır."
+              : "Hücre span / hizalama — draft’a yazılır."}
         </p>
         {fieldGroups.map((group, index) => (
           <section

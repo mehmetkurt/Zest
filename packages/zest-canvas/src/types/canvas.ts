@@ -14,9 +14,21 @@ export interface CanvasCell {
   id: string;
   span: number;
   widgets: CanvasWidget[];
+  /** left|center|right — içerik hizası */
+  align?: string | null;
 }
 
 export interface CanvasRow {
   id: string;
   cells: CanvasCell[];
+  /** none|sm|md|lg — hücreler arası boşluk */
+  gap?: string | null;
+  /** visible|hidden */
+  visibility?: string | null;
+  /** #hex veya CSS renk */
+  background?: string | null;
+  /** none|sm|md|lg — dikey padding */
+  padding?: string | null;
+  /** left|center|right */
+  align?: string | null;
 }

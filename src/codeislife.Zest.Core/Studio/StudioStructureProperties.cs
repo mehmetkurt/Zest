@@ -23,6 +23,36 @@ public static class StudioStructureProperties
         },
         new()
         {
+            Key = "padding",
+            Label = "İç boşluk",
+            Kind = ZestWidgetFieldKind.Select,
+            Group = "Stil",
+            Options =
+            [
+                new() { Value = "none", Label = "Yok" },
+                new() { Value = "sm", Label = "Küçük" },
+                new() { Value = "md", Label = "Orta" },
+                new() { Value = "lg", Label = "Büyük" }
+            ]
+        },
+        new()
+        {
+            Key = "background",
+            Label = "Arka plan",
+            Kind = ZestWidgetFieldKind.Color,
+            Group = "Stil",
+            Hint = "Boş = şeffaf (board zemini)",
+            ResetLabel = "Şeffaf"
+        },
+        new()
+        {
+            Key = "align",
+            Label = "Hizalama",
+            Kind = ZestWidgetFieldKind.Align,
+            Group = "Stil"
+        },
+        new()
+        {
             Key = "visibility",
             Label = "Görünürlük",
             Kind = ZestWidgetFieldKind.Select,
@@ -50,7 +80,7 @@ public static class StudioStructureProperties
             Key = "align",
             Label = "Hizalama",
             Kind = ZestWidgetFieldKind.Align,
-            Group = "Düzen"
+            Group = "Stil"
         }
     ];
 

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { createId } from "../lib/ids";
 import {
   emptyNestedRow,
+  findRowDeep,
   findWidgetDeep,
   hostWidgetTypeForRow,
   patchWidgetInTree,
@@ -9,6 +10,7 @@ import {
   removeWidgetInTree,
   updateCellInTree,
   updateHostNestedRows,
+  updateRowInTree,
 } from "../lib/nestedRows";
 import { fetchPageDraft } from "../lib/pagesApi";
 import {
@@ -30,7 +32,12 @@ import {
 } from "../core/layoutAreas";
 import { canDrop } from "../registry/dropPolicies";
 import { widgetRegistry } from "../widgets/registry";
-import type { CanvasRow, CanvasWidget, WidgetType } from "../types/canvas";
+import type {
+  CanvasCell,
+  CanvasRow,
+  CanvasWidget,
+  WidgetType,
+} from "../types/canvas";
 import type { Selection } from "../types/selection";
 
 export type { Selection };
@@ -129,6 +136,19 @@ interface CanvasState {
   /** Hazır blok kalıbını draft sonuna ekler (marketplace yok). */
   insertPattern: (patternId: string) => boolean;
   removeRow: (rowId: string) => void;
+  /** Satır stil / yapı alanları (gap, padding, background…). */
+  updateRow: (
+    rowId: string,
+    patch: Partial<
+      Pick<CanvasRow, "gap" | "visibility" | "background" | "padding" | "align">
+    >,
+  ) => void;
+  /** Hücre span / align. */
+  updateCell: (
+    rowId: string,
+    cellId: string,
+    patch: Partial<Pick<CanvasCell, "span" | "align">>,
+  ) => void;
   addWidget: (
     rowId: string,
     cellId: string,
@@ -142,6 +162,8 @@ interface CanvasState {
     widgetId: string,
     patch: Partial<Pick<CanvasWidget, "type" | "configJson" | "nestedRows">>,
   ) => void;
+  /** Seçili row/widget sil; cell/area → seçimi temizle. */
+  deleteSelection: () => boolean;
   /** Host widget altına boş NestedRows satırı ekler. */
   addNestedRow: (
     hostRowId: string,
@@ -389,6 +411,48 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       "Satır sil",
     ),
 
+  updateRow: (rowId, patch) =>
+    withHistory(
+      set,
+      get,
+      (state) => {
+        if (!findRowDeep(state.rows, rowId)) return state;
+        return {
+          dirty: true,
+          rows: updateRowInTree(state.rows, rowId, (row) => ({
+            ...row,
+            ...patch,
+          })),
+        };
+      },
+      "Satır stil",
+      `row-style:${rowId}`,
+    ),
+
+  updateCell: (rowId, cellId, patch) =>
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const found = findRowDeep(state.rows, rowId);
+        if (!found?.row.cells.some((c) => c.id === cellId)) return state;
+        const nextSpan =
+          typeof patch.span === "number" && Number.isFinite(patch.span)
+            ? Math.min(12, Math.max(1, Math.round(patch.span)))
+            : undefined;
+        return {
+          dirty: true,
+          rows: updateCellInTree(state.rows, rowId, cellId, (cell) => ({
+            ...cell,
+            ...(nextSpan != null ? { span: nextSpan } : null),
+            ...(patch.align !== undefined ? { align: patch.align } : null),
+          })),
+        };
+      },
+      "Hücre stil",
+      `cell-style:${rowId}:${cellId}`,
+    ),
+
   addWidget: (rowId, cellId, type, index) =>
     withHistory(
       set,
@@ -450,6 +514,28 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       "Widget düzenle",
       `widget:${widgetId}`,
     ),
+
+  deleteSelection: () => {
+    const state = get();
+    const sel = state.selection;
+    if (!sel) return false;
+    if (sel.kind === "widget") {
+      get().removeWidget(sel.rowId, sel.cellId, sel.widgetId);
+      return true;
+    }
+    if (sel.kind === "row") {
+      const nested = findRowDeep(state.rows, sel.rowId);
+      if (nested?.hostWidgetId) {
+        get().removeNestedRow(sel.rowId);
+      } else {
+        get().removeRow(sel.rowId);
+      }
+      return true;
+    }
+    // cell / area — yapısal silme yok; seçimi temizle
+    set({ selection: null });
+    return true;
+  },
 
   addNestedRow: (hostRowId, hostCellId, hostWidgetId) =>
     withHistory(

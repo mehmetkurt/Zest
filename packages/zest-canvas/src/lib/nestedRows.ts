@@ -98,6 +98,29 @@ export function hostWidgetTypeForRow(
   return found.hostWidgetType;
 }
 
+/** Hedef satırı ağaçta güncelle (kök veya nested). */
+export function updateRowInTree(
+  rows: CanvasRow[],
+  rowId: string,
+  update: (row: CanvasRow) => CanvasRow,
+): CanvasRow[] {
+  return rows.map((row) => {
+    if (row.id === rowId) return update(row);
+    return {
+      ...row,
+      cells: row.cells.map((cell) => ({
+        ...cell,
+        widgets: cell.widgets.map((widget) => ({
+          ...widget,
+          nestedRows: widget.nestedRows?.length
+            ? updateRowInTree(widget.nestedRows, rowId, update)
+            : widget.nestedRows,
+        })),
+      })),
+    };
+  });
+}
+
 /** Hedef hücreyi ağaçta güncelle (kök veya nested). */
 export function updateCellInTree(
   rows: CanvasRow[],
