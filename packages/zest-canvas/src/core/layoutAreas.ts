@@ -8,9 +8,27 @@ export const DEFAULT_LAYOUT_AREA: LayoutArea = "content";
 
 export const LAYOUT_AREA_LABELS: Record<LayoutArea, string> = {
   header: "Üst bilgi",
-  content: "İçerik",
+  content: "Ana (main)",
   footer: "Alt bilgi",
   pane: "Bölge (pane)",
+};
+
+/** Kısa etiket — switcher chip’te header/main/footer görünürlüğü. */
+export const LAYOUT_AREA_SHORT: Record<LayoutArea, string> = {
+  header: "header",
+  content: "main",
+  footer: "footer",
+  pane: "pane",
+};
+
+export const LAYOUT_AREA_HINTS: Record<LayoutArea, string> = {
+  header:
+    "Üst bilgi Area — tema header zone / pane atamaları. Canvas satırları Ana (main) Area’dadır.",
+  content:
+    "Ana (main) Area — satır / hücre / widget canvas buradadır. Soldan kalıp veya + Satır ekleyin.",
+  footer:
+    "Alt bilgi Area — tema footer zone / pane atamaları. Canvas satırları Ana (main) Area’dadır.",
+  pane: "Bölge (pane) — yan panel zone atamaları. Content canvas birincil kalır.",
 };
 
 export function isLayoutArea(value: string): value is LayoutArea {

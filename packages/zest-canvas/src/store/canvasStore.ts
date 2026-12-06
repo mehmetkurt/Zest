@@ -697,7 +697,8 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   copyStructure: () => {
     const state = get();
     const payload = extractStructure(state.rows, state.selection);
-    if (!payload) return false;
+    // Website Edit: kopyala yalnız satır / widget (hücre/area OUT)
+    if (!payload || payload.kind === "cell") return false;
     set({ structureClipboard: payload });
     return true;
   },
@@ -725,7 +726,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   duplicateStructure: () => {
     const state = get();
     const payload = extractStructure(state.rows, state.selection);
-    if (!payload) return false;
+    if (!payload || payload.kind === "cell") return false;
     const result = pasteStructureBelow(state.rows, state.selection, payload);
     if (!result) return false;
     clearCoalesce();

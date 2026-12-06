@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCanvasStore } from "../store/canvasStore";
 import type { AutosaveStatus } from "../hooks/useAutosave";
 import type { PublisherStatus } from "../hooks/usePreviewPublisher";
@@ -7,6 +7,12 @@ import { DevicePreviewToggle } from "./DevicePreviewToggle";
 import { HistoryMenu } from "./HistoryMenu";
 import { PageSwitcher } from "./PageSwitcher";
 import { RevisionHistory } from "./RevisionHistory";
+
+const CLIPBOARD_KIND_LABEL: Record<"row" | "cell" | "widget", string> = {
+  row: "satır",
+  cell: "hücre",
+  widget: "widget",
+};
 
 export function Toolbar(props: {
   previewUrl?: string;
@@ -17,9 +23,12 @@ export function Toolbar(props: {
   /** Immersive Close → liste / returnUrl (Page Studio in-context). */
   closeUrl?: string;
   immersive?: boolean;
+  /** Debounce beklemeden taslak kaydet (Save ≠ Publish). */
+  onSaveDraft?: () => Promise<void>;
 }) {
   const pageId = useCanvasStore((s) => s.pageId);
   const dirty = useCanvasStore((s) => s.dirty);
+  const hasUnpublishedChanges = useCanvasStore((s) => s.hasUnpublishedChanges);
   const latestRevisionNumber = useCanvasStore((s) => s.latestRevisionNumber);
   const pastLength = useCanvasStore((s) => s.past.length);
   const futureLength = useCanvasStore((s) => s.future.length);
@@ -32,6 +41,18 @@ export function Toolbar(props: {
   const pasteStructure = useCanvasStore((s) => s.pasteStructure);
   const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
   const [revisionsOpen, setRevisionsOpen] = useState(false);
+  const [savingManual, setSavingManual] = useState(false);
+  const [clipHint, setClipHint] = useState<string | null>(null);
+
+  const canCopy =
+    selection != null &&
+    (selection.kind === "row" || selection.kind === "widget");
+
+  useEffect(() => {
+    if (!clipHint) return;
+    const t = window.setTimeout(() => setClipHint(null), 1800);
+    return () => window.clearTimeout(t);
+  }, [clipHint]);
 
   const statusLabel =
     props.publisherStatus === "connected"
@@ -45,7 +66,7 @@ export function Toolbar(props: {
             : "Preview kapalı";
 
   const autosaveLabel =
-    props.autosaveStatus === "saving"
+    props.autosaveStatus === "saving" || savingManual
       ? "Kaydediliyor…"
       : props.autosaveStatus === "pending"
         ? "Autosave bekliyor"
@@ -56,6 +77,66 @@ export function Toolbar(props: {
             : dirty
               ? "Kaydedilmedi"
               : "Taslak hazır";
+
+  const dirtyBadgeClass =
+    props.autosaveStatus === "error"
+      ? "zc-badge is-error"
+      : props.autosaveStatus === "saved" ||
+          (!dirty && props.autosaveStatus !== "pending")
+        ? "zc-badge is-live"
+        : dirty || props.autosaveStatus === "pending"
+          ? "zc-badge is-dirty"
+          : "zc-badge";
+
+  const saveDraft = async () => {
+    if (!props.onSaveDraft || savingManual) return;
+    setSavingManual(true);
+    try {
+      await props.onSaveDraft();
+    } finally {
+      setSavingManual(false);
+    }
+  };
+
+  const focusPublish = () => {
+    const form =
+      document.querySelector<HTMLFormElement>(".zest-pages-publish") ??
+      document.querySelector<HTMLFormElement>(
+        'form[action*="/publish"]',
+      );
+    if (!form) {
+      window.alert(
+        "Yayınla host şeridinde. Kaydet yayınlamaz — üstteki Yayınla’yı kullanın.",
+      );
+      return;
+    }
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const btn =
+      form.querySelector<HTMLButtonElement>('button[type="submit"]') ??
+      form.querySelector<HTMLButtonElement>("button");
+    btn?.focus();
+  };
+
+  const onCopy = () => {
+    if (!canCopy) return;
+    if (copyStructure()) {
+      const kind = selection?.kind;
+      setClipHint(
+        kind === "row" || kind === "widget"
+          ? `Kopyalandı (${CLIPBOARD_KIND_LABEL[kind]})`
+          : "Kopyalandı",
+      );
+    }
+  };
+
+  const onPaste = () => {
+    if (!structureClipboard) return;
+    if (pasteStructure()) {
+      setClipHint(
+        `Yapıştırıldı (${CLIPBOARD_KIND_LABEL[structureClipboard.kind]})`,
+      );
+    }
+  };
 
   return (
     <div className="zc-toolbar-wrap">
@@ -74,19 +155,32 @@ export function Toolbar(props: {
           )}
           {props.studioMode ? <AreaSwitcher /> : null}
           <span className="zc-muted">pageId: {pageId || "—"}</span>
-          <span
-            className={
-              props.autosaveStatus === "error"
-                ? "zc-badge is-error"
-                : props.autosaveStatus === "saved" || (!dirty && props.autosaveStatus !== "pending")
-                  ? "zc-badge is-live"
-                  : dirty || props.autosaveStatus === "pending"
-                    ? "zc-badge is-dirty"
-                    : "zc-badge"
-            }
-            title={props.autosaveDetail}
-          >
+          <span className={dirtyBadgeClass} title={props.autosaveDetail}>
             {autosaveLabel}
+          </span>
+          {dirty ? (
+            <span
+              className="zc-badge is-dirty"
+              title="Yerel değişiklik henüz taslağa yazılmadı"
+              data-zest-dirty="1"
+            >
+              Kaydedilmedi
+            </span>
+          ) : null}
+          {hasUnpublishedChanges && !dirty ? (
+            <span
+              className="zc-badge is-unpublished"
+              title="Taslak canlıdan farklı — Yayınla ayrı adımdır"
+              data-zest-unpublished="1"
+            >
+              Yayınlanmamış
+            </span>
+          ) : null}
+          <span
+            className="zc-toolbar-sep-hint"
+            title="Kaydet taslağı yazar; Yayınla canlıya alır"
+          >
+            Kaydet ≠ Yayınla
           </span>
           <span
             className={
@@ -98,6 +192,11 @@ export function Toolbar(props: {
             {statusLabel}
           </span>
           <span className="zc-badge">Rev #{latestRevisionNumber}</span>
+          {clipHint ? (
+            <span className="zc-badge is-live" role="status" data-zest-clip-hint>
+              {clipHint}
+            </span>
+          ) : null}
         </div>
         <div className="zc-toolbar-actions">
           {props.closeUrl ? (
@@ -108,7 +207,7 @@ export function Toolbar(props: {
                 if (
                   dirty &&
                   !window.confirm(
-                    "Kaydedilmemiş değişiklikler olabilir. Page Studio’dan çıkılsın mı?",
+                    "Kaydedilmemiş değişiklikler var. Çıkarsanız kaybolabilir. Page Studio’dan çıkılsın mı?\n(Kaydet ≠ Yayınla — önce Kaydet’e basabilirsiniz.)",
                   )
                 ) {
                   return;
@@ -121,6 +220,25 @@ export function Toolbar(props: {
               Close
             </button>
           ) : null}
+          <button
+            type="button"
+            className="zc-btn zc-btn-secondary"
+            disabled={!dirty || savingManual || !props.onSaveDraft}
+            onClick={() => void saveDraft()}
+            title="Taslağı şimdi kaydet (Save ≠ Publish)"
+            data-zest-save-draft
+          >
+            Kaydet
+          </button>
+          <button
+            type="button"
+            className="zc-btn zc-btn-secondary"
+            onClick={focusPublish}
+            title="Yayınla host şeridinde — kaydetmez, yayınlar"
+            data-zest-focus-publish
+          >
+            Yayınla…
+          </button>
           <DevicePreviewToggle />
           <button
             type="button"
@@ -144,9 +262,9 @@ export function Toolbar(props: {
           <button
             type="button"
             className="zc-btn zc-btn-secondary"
-            disabled={!selection}
-            onClick={() => copyStructure()}
-            title="Yapıyı kopyala (Ctrl+C)"
+            disabled={!canCopy}
+            onClick={onCopy}
+            title="Satır veya widget kopyala (Ctrl/Cmd+C)"
           >
             Kopyala
           </button>
@@ -154,17 +272,21 @@ export function Toolbar(props: {
             type="button"
             className="zc-btn zc-btn-secondary"
             disabled={!structureClipboard}
-            onClick={() => pasteStructure()}
-            title="Yapıştır (Ctrl+V)"
+            onClick={onPaste}
+            title="Yapıştır (Ctrl/Cmd+V)"
           >
             Yapıştır
           </button>
           <button
             type="button"
             className="zc-btn zc-btn-secondary"
-            disabled={!selection}
-            onClick={() => duplicateStructure()}
-            title="Çoğalt (Ctrl+D)"
+            disabled={!canCopy}
+            onClick={() => {
+              if (duplicateStructure()) {
+                setClipHint("Çoğaltıldı");
+              }
+            }}
+            title="Çoğalt (Ctrl/Cmd+D)"
           >
             Çoğalt
           </button>

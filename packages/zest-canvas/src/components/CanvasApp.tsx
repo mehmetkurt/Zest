@@ -15,6 +15,7 @@ import { FallbackShell, StudioShell } from "../modes";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
 import { widgetRegistry } from "../widgets/registry";
+import { AreaBanner } from "./AreaBanner";
 import { AreaBridgeBoard } from "./AreaBridgeBoard";
 import { RowBlock } from "./RowBlock";
 import { SettingsDrawer } from "./SettingsDrawer";
@@ -102,10 +103,12 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   const {
     status: autosaveStatus,
     detail: autosaveDetail,
+    flush: flushDraft,
   } = useAutosave({
     enabled: Boolean(pageId && hydrated),
   });
 
+  const dirty = useCanvasStore((s) => s.dirty);
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
@@ -114,6 +117,17 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
   const deleteSelection = useCanvasStore((s) => s.deleteSelection);
   const drawerOpen = selection != null;
+
+  // Kaydedilmedi uyarısı — tarayıcı kapat / yenile (Save ≠ Publish)
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -171,14 +185,15 @@ export function CanvasApp(props: CanvasAppProps = {}) {
         event.preventDefault();
         redo();
       } else if (lower === "c") {
-        event.preventDefault();
-        copyStructure();
+        // Başarısızsa OS metin kopyasına izin ver
+        if (copyStructure()) event.preventDefault();
       } else if (lower === "v") {
-        event.preventDefault();
-        pasteStructure();
+        if (pasteStructure()) event.preventDefault();
       } else if (lower === "d") {
+        if (duplicateStructure()) event.preventDefault();
+      } else if (lower === "s") {
         event.preventDefault();
-        duplicateStructure();
+        void flushDraft();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -191,6 +206,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     duplicateStructure,
     deleteSelection,
     select,
+    flushDraft,
   ]);
 
   const sensors = useCanvasDndSensors();
@@ -292,6 +308,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
       studioMode={studioMode}
       closeUrl={props.closeUrl}
       immersive={props.immersive}
+      onSaveDraft={flushDraft}
     />
   );
 
@@ -303,9 +320,17 @@ export function CanvasApp(props: CanvasAppProps = {}) {
 
   const contentBoard = (
     <>
+      <AreaBanner
+        area="content"
+        empty={rows.length === 0}
+        rowCount={rows.length}
+      />
       {rows.length === 0 ? (
-        <div className="zc-empty-board">
-          <p>Henüz satır yok. Boş satır ekleyin veya soldan bir kalıp seçin.</p>
+        <div className="zc-empty-board zc-area-empty" data-area="content">
+          <p className="zc-area-empty-lead">
+            <code>main</code> Area boş — henüz satır yok.
+          </p>
+          <p>Boş satır ekleyin veya soldan bir Yapı / kalıp seçin.</p>
           <button type="button" className="zc-btn" onClick={addRow}>
             İlk satırı ekle
           </button>

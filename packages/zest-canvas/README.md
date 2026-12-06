@@ -24,11 +24,17 @@ Admin Razor host:
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
 Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
 
+## v0.10.16 (Dirty / clipboard / Area polish)
+
+- **Dirty + Kaydet ≠ Yayınla:** toolbar **Kaydet** (flush) · **Yayınla…** (host şeridine odak) · `Kaydedilmedi` / `Yayınlanmamış` rozetleri · `beforeunload` · Ctrl/Cmd+S
+- **Kopyala/yapıştır:** satır veya widget · Ctrl/Cmd+C/V/D · hücre/area kopyası yok · başarısızda OS clipboard’a izin
+- **Area switcher:** header / main / footer / pane kısa etiket + banner + boş state (kabuk Area → Ana’ya dön)
+
 ## v0.10.15 (Stil chrome + medya UX + klavye)
 
 - **Satır stil chrome:** arka plan · padding · hizalama · gap/visibility — properties + canvas görünümü (draft’a yazılır)
 - **Medya UX:** image widget URL/alt polish; canvas’ta «Medyadan seç» + Admin `/admin/api/media` picker
-- **Klavye:** Delete/Backspace seçimi sil · Esc clear · Ctrl/Cmd+Z undo · Shift+Z / Ctrl+Shift+Z redo (input/dialog çakışması yok)
+- **Klavye:** Delete/Backspace seçimi sil · Esc clear · Ctrl/Cmd+Z undo · Shift+Z / Ctrl/Shift+Z redo (input/dialog çakışması yok)
 
 ## v0.10.14 (Inline edit + snippet derinliği)
 
