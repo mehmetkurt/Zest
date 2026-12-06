@@ -1,5 +1,15 @@
 import { create } from "zustand";
 import { createId } from "../lib/ids";
+import {
+  emptyNestedRow,
+  findWidgetDeep,
+  hostWidgetTypeForRow,
+  patchWidgetInTree,
+  removeRowInTree,
+  removeWidgetInTree,
+  updateCellInTree,
+  updateHostNestedRows,
+} from "../lib/nestedRows";
 import { fetchPageDraft } from "../lib/pagesApi";
 import {
   extractStructure,
@@ -110,8 +120,16 @@ interface CanvasState {
     rowId: string,
     cellId: string,
     widgetId: string,
-    patch: Partial<Pick<CanvasWidget, "type" | "configJson">>,
+    patch: Partial<Pick<CanvasWidget, "type" | "configJson" | "nestedRows">>,
   ) => void;
+  /** Host widget altına boş NestedRows satırı ekler. */
+  addNestedRow: (
+    hostRowId: string,
+    hostCellId: string,
+    hostWidgetId: string,
+  ) => void;
+  /** NestedRows satırını siler (kök veya iç). */
+  removeNestedRow: (nestedRowId: string) => void;
   reorderWidgets: (rowId: string, cellId: string, orderedIds: string[]) => void;
   moveWidget: (
     from: { rowId: string; cellId: string; widgetId: string },
@@ -305,7 +323,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
 
   removeRow: (rowId) =>
     withHistory(set, get, (state) => ({
-      rows: state.rows.filter((r) => r.id !== rowId),
+      rows: removeRowInTree(state.rows, rowId),
       selection:
         state.selection &&
         "rowId" in state.selection &&
@@ -319,8 +337,9 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     withHistory(set, get, (state) => {
       const definition = widgetRegistry.get(type);
       if (!definition) return state;
-      // StudioDropPolicy — aktif Layout Area × cell root parent
-      if (!canDrop(definition, state.activeArea, null)) {
+
+      const parentType = hostWidgetTypeForRow(state.rows, rowId);
+      if (!canDrop(definition, state.activeArea, parentType)) {
         return state;
       }
       const widget: CanvasWidget = {
@@ -331,27 +350,19 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       return {
         dirty: true,
         selection: { kind: "widget", rowId, cellId, widgetId: widget.id },
-        rows: state.rows.map((row) =>
-          row.id !== rowId
-            ? row
-            : {
-                ...row,
-                cells: row.cells.map((cell) => {
-                  if (cell.id !== cellId) return cell;
-                  const widgets = [...cell.widgets];
-                  const at =
-                    typeof index === "number" && index >= 0
-                      ? Math.min(index, widgets.length)
-                      : widgets.length;
-                  widgets.splice(at, 0, widget);
-                  return { ...cell, widgets };
-                }),
-              },
-        ),
+        rows: updateCellInTree(state.rows, rowId, cellId, (cell) => {
+          const widgets = [...cell.widgets];
+          const at =
+            typeof index === "number" && index >= 0
+              ? Math.min(index, widgets.length)
+              : widgets.length;
+          widgets.splice(at, 0, widget);
+          return { ...cell, widgets };
+        }),
       };
     }),
 
-  removeWidget: (rowId, cellId, widgetId) =>
+  removeWidget: (_rowId, _cellId, widgetId) =>
     withHistory(set, get, (state) => ({
       dirty: true,
       selection:
@@ -359,49 +370,52 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         state.selection.widgetId === widgetId
           ? null
           : state.selection,
-      rows: state.rows.map((row) =>
-        row.id !== rowId
-          ? row
-          : {
-              ...row,
-              cells: row.cells.map((cell) =>
-                cell.id !== cellId
-                  ? cell
-                  : {
-                      ...cell,
-                      widgets: cell.widgets.filter((w) => w.id !== widgetId),
-                    },
-              ),
-            },
-      ),
+      rows: removeWidgetInTree(state.rows, widgetId),
     })),
 
-  updateWidget: (rowId, cellId, widgetId, patch) =>
+  updateWidget: (_rowId, _cellId, widgetId, patch) =>
     withHistory(
       set,
       get,
       (state) => ({
         dirty: true,
-        rows: state.rows.map((row) =>
-          row.id !== rowId
-            ? row
-            : {
-                ...row,
-                cells: row.cells.map((cell) =>
-                  cell.id !== cellId
-                    ? cell
-                    : {
-                        ...cell,
-                        widgets: cell.widgets.map((w) =>
-                          w.id !== widgetId ? w : { ...w, ...patch },
-                        ),
-                      },
-                ),
-              },
-        ),
+        rows: patchWidgetInTree(state.rows, widgetId, patch),
       }),
       `widget:${widgetId}`,
     ),
+
+  addNestedRow: (hostRowId, hostCellId, hostWidgetId) =>
+    withHistory(set, get, (state) => {
+      const loc = findWidgetDeep(state.rows, hostWidgetId);
+      if (!loc) return state;
+      const nested = emptyNestedRow();
+      return {
+        dirty: true,
+        selection: {
+          kind: "row",
+          rowId: nested.id,
+        },
+        rows: updateHostNestedRows(
+          state.rows,
+          hostRowId,
+          hostCellId,
+          hostWidgetId,
+          (current) => [...current, nested],
+        ),
+      };
+    }),
+
+  removeNestedRow: (nestedRowId) =>
+    withHistory(set, get, (state) => ({
+      dirty: true,
+      selection:
+        state.selection &&
+        "rowId" in state.selection &&
+        state.selection.rowId === nestedRowId
+          ? null
+          : state.selection,
+      rows: removeRowInTree(state.rows, nestedRowId),
+    })),
 
   reorderWidgets: (rowId, cellId, orderedIds) =>
     withHistory(set, get, (state) => ({

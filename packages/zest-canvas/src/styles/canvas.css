@@ -578,6 +578,54 @@
   @apply flex flex-col gap-2;
 }
 
+.zc-nested {
+  @apply mt-2 rounded-md border border-dashed border-zest-line bg-zest-panel/80 p-2;
+}
+
+.zc-nested-head {
+  @apply mb-2 flex flex-wrap items-center justify-between gap-2;
+}
+
+.zc-nested-title {
+  @apply text-xs font-semibold uppercase tracking-[0.08em] text-zest-navy;
+}
+
+.zc-nested-empty {
+  @apply m-0 text-xs;
+}
+
+.zc-nested-list {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+}
+
+.zc-nested-row {
+  @apply rounded-md border border-zest-line bg-zest-surface p-2;
+}
+
+.zc-nested-cell {
+  @apply mt-2 rounded border border-zest-line/80 bg-zest-panel p-2;
+}
+
+.zc-nested-widgets {
+  @apply m-0 flex list-none flex-col gap-1 p-0;
+}
+
+.zc-nested-widget {
+  @apply flex items-center gap-1 rounded border border-transparent px-1 py-0.5;
+}
+
+.zc-nested-widget.is-selected {
+  @apply border-zest-navy bg-zest-gold-soft/40;
+}
+
+.zc-nested-widget-btn {
+  @apply flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-1 text-left text-sm text-zest-ink;
+}
+
+.zc-nested-add {
+  @apply mt-2;
+}
+
 .zc-icon-btn {
   @apply border-0 bg-transparent text-lg leading-none text-zest-muted hover:text-zest-ink;
 }

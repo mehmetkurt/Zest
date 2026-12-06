@@ -2,6 +2,7 @@ import {
   LAYOUT_AREA_LABELS,
   type LayoutArea,
 } from "../core/layoutAreas";
+import { findWidgetDeep } from "./nestedRows";
 import type { CanvasRow } from "../types/canvas";
 import type { Selection } from "../types/selection";
 import { widgetRegistry } from "../widgets/registry";
@@ -61,27 +62,67 @@ export function selectionPath(
     ];
   }
 
+  const loc = findWidgetDeep(rows, selection.widgetId);
+  const widget = loc?.widget;
   const ri = rows.findIndex((r) => r.id === selection.rowId);
-  const row = ri >= 0 ? rows[ri] : undefined;
-  const ci = row?.cells.findIndex((c) => c.id === selection.cellId) ?? -1;
-  const cell = ci >= 0 ? row?.cells[ci] : undefined;
-  const widget = cell?.widgets.find((w) => w.id === selection.widgetId);
-  return [
-    root,
-    {
+  const topRi =
+    loc?.hostWidgetId != null
+      ? rows.findIndex((r) =>
+          r.cells.some((c) =>
+            c.widgets.some((w) => w.id === loc.hostWidgetId),
+          ),
+        )
+      : ri;
+  const segments: PathSegment[] = [root];
+
+  if (loc?.hostWidgetId) {
+    const host = findWidgetDeep(rows, loc.hostWidgetId);
+    segments.push({
+      kind: "row",
+      id: host?.rowId ?? selection.rowId,
+      label: topRi >= 0 ? `Satır ${topRi + 1}` : "Satır",
+    });
+    segments.push({
+      kind: "cell",
+      id: host?.cellId ?? selection.cellId,
+      label: "Hücre",
+    });
+    segments.push({
+      kind: "widget",
+      id: loc.hostWidgetId,
+      label: host
+        ? widgetRegistry.labelFor(host.widget.type)
+        : "Host",
+    });
+    segments.push({
+      kind: "row",
+      id: selection.rowId,
+      label: "İç satır",
+    });
+    segments.push({
+      kind: "cell",
+      id: selection.cellId,
+      label: "İç hücre",
+    });
+  } else {
+    const row = ri >= 0 ? rows[ri] : undefined;
+    const ci = row?.cells.findIndex((c) => c.id === selection.cellId) ?? -1;
+    segments.push({
       kind: "row",
       id: selection.rowId,
       label: ri >= 0 ? `Satır ${ri + 1}` : "Satır",
-    },
-    {
+    });
+    segments.push({
       kind: "cell",
       id: selection.cellId,
       label: ci >= 0 ? `Hücre ${ci + 1}` : "Hücre",
-    },
-    {
-      kind: "widget",
-      id: selection.widgetId,
-      label: widget ? widgetRegistry.labelFor(widget.type) : "Widget",
-    },
-  ];
+    });
+  }
+
+  segments.push({
+    kind: "widget",
+    id: selection.widgetId,
+    label: widget ? widgetRegistry.labelFor(widget.type) : "Widget",
+  });
+  return segments;
 }
