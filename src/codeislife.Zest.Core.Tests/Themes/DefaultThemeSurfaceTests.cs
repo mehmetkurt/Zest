@@ -24,7 +24,7 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains(theme.Manifest.Assets, a =>
             a.Kind == ZestAssetKind.Css &&
             a.Surface == ZestAssetSurface.Public &&
-            a.Path.Contains("/themes/default/", StringComparison.Ordinal));
+            a.Path == "public/css/theme.css");
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains("data-zone-id=\"Content\"", html, StringComparison.Ordinal);
         Assert.Contains("data-zone-id=\"Sidebar\"", html, StringComparison.Ordinal);
         Assert.Contains("data-zone-id=\"Footer\"", html, StringComparison.Ordinal);
-        Assert.Contains("/themes/default/theme.css", html, StringComparison.Ordinal);
+        Assert.Contains("/_content/codeislife.Zest.Theme.Default/public/css/theme.css?v=0.3.0", html, StringComparison.Ordinal);
         Assert.Contains("Zest", html, StringComparison.Ordinal);
         Assert.Contains("code is life", html, StringComparison.Ordinal);
     }
@@ -81,7 +81,7 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Equal("Zest.Theme.Harbor", registry.ActiveThemeId);
         Assert.Equal("Zest.Theme.Harbor", active.Manifest.Id);
         Assert.Contains(active.Manifest.Zones, z => z.Id == "Aside");
-        Assert.Contains(active.Manifest.Assets, a => a.Path.Contains("/themes/harbor/", StringComparison.Ordinal));
+        Assert.Contains(active.Manifest.Assets, a => a.Path == "public/css/theme.css");
     }
 
     [Fact]
@@ -91,14 +91,14 @@ public sealed class DefaultThemeSurfaceTests
 
         Assert.Equal("Zest.Theme.UstaYapi", theme.Manifest.Id);
         Assert.Equal("UstaYapi", theme.Manifest.Name);
-        Assert.Equal("0.2.4", theme.Manifest.Version);
+        Assert.Equal("0.3.0", theme.Manifest.Version);
         Assert.Equal(["Header", "Content", "Footer", "FloatingContact"], theme.Manifest.ZoneIds);
         Assert.Contains(theme.Manifest.Zones, z => z.Id == "FloatingContact" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
         Assert.Contains(theme.Manifest.Assets, a =>
             a.Kind == ZestAssetKind.Css &&
             a.Surface == ZestAssetSurface.Public &&
-            a.Path.Contains("/themes/ustayapi/", StringComparison.Ordinal));
+            a.Path == "public/css/theme.css");
         Assert.Contains(theme.Manifest.Assets, a =>
             a.Kind == ZestAssetKind.Css &&
             a.Path.Contains("fonts.googleapis.com", StringComparison.OrdinalIgnoreCase) &&
@@ -145,7 +145,7 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains("href=\"#zest-content\"", html, StringComparison.Ordinal);
         Assert.Contains("fonts.googleapis.com", html, StringComparison.Ordinal);
         Assert.Contains("rel=\"preconnect\"", html, StringComparison.Ordinal);
-        Assert.Contains("/themes/ustayapi/theme.css", html, StringComparison.Ordinal);
+        Assert.Contains("/_content/codeislife.Zest.Theme.UstaYapi/public/css/theme.css?v=0.3.0", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-zone-id=\"Sidebar\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-zone-id=\"Aside\"", html, StringComparison.Ordinal);
     }
@@ -156,10 +156,11 @@ public sealed class DefaultThemeSurfaceTests
         var cssPath = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory,
             "..", "..", "..", "..",
-            "codeislife.Zest.Web.Public",
+            "Themes",
+            "codeislife.Zest.Theme.UstaYapi",
             "wwwroot",
-            "themes",
-            "ustayapi",
+            "public",
+            "css",
             "theme.css"));
 
         Assert.True(File.Exists(cssPath), $"Missing skin CSS at {cssPath}");

@@ -133,7 +133,7 @@ public sealed class PublicLivePageRendererTests
         Assert.Contains(">LIVE</h1>", html, StringComparison.Ordinal);
         Assert.DoesNotContain("DRAFT-ONLY", html, StringComparison.Ordinal);
         Assert.Contains("<title>Kampanya — Zest</title>", html, StringComparison.Ordinal);
-        Assert.Contains("/themes/default/theme.css", html, StringComparison.Ordinal);
+        Assert.Contains("/_content/codeislife.Zest.Theme.Default/public/css/theme.css", html, StringComparison.Ordinal);
         Assert.Empty(live!.DraftRows);
     }
 

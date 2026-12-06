@@ -1,9 +1,9 @@
 {
   "id": "Zest.Theme.UstaYapi",
   "name": "UstaYapi",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "requiresZest": ">=0.1.0",
-  "description": "Müşteri teması — Galvaniz atölye Public skin (charcoal/steel + accent #C8102E); Header/Content/Footer + FloatingContact; skip-link/a11y + font display=swap; callout + hero-slideshow override + trust/project/faq/testimonial skin; Theme.Forge/base değil; marketplace yok",
+  "description": "Müşteri teması — Galvaniz atölye Public skin (charcoal/steel + accent #C8102E); Header/Content/Footer + FloatingContact; skip-link/a11y + font display=swap; callout + hero-slideshow override + trust/project/faq/testimonial skin; public CSS SWA; Theme.Forge/base değil; marketplace yok",
   "zones": [
     { "id": "Header", "displayName": "Header", "role": "header" },
     { "id": "Content", "displayName": "Content", "role": "content" },
@@ -12,6 +12,6 @@
   ],
   "assets": [
     { "path": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap", "kind": "css", "surface": "public", "order": 0 },
-    { "path": "/themes/ustayapi/theme.css", "kind": "css", "surface": "public", "order": 10 }
+    { "path": "public/css/theme.css", "kind": "css", "surface": "public", "order": 10 }
   ]
 }

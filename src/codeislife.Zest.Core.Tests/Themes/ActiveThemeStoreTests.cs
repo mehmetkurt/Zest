@@ -73,7 +73,7 @@ public sealed class ActiveThemeStoreTests
         var html = new DefaultThemePageRenderer()
             .Render(publicHost.GetActiveTheme(), DefaultThemeZoneContent.Build(publicHost.GetActiveTheme()));
         Assert.Contains("data-theme-id=\"Zest.Theme.Harbor\"", html, StringComparison.Ordinal);
-        Assert.Contains("/themes/harbor/", html, StringComparison.Ordinal);
+        Assert.Contains("/_content/codeislife.Zest.Theme.Harbor/public/css/theme.css", html, StringComparison.Ordinal);
     }
 
     [Fact]

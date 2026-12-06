@@ -37,7 +37,7 @@ public static class ZestAssetConventions
 
     /// <summary>
     /// Path’in conventional surface köküyle başlayıp başlamadığını kontrol eder.
-    /// Mutlak URL (<c>http</c>/<c>https</c>) veya kök-mutlak (<c>/</c>) tema geçiş path’leri kabul edilir (henüz SWA değil).
+    /// Conventional <c>admin|public/…</c>, mutlak <c>http(s)</c> veya kök-mutlak <c>/</c> (eski host path) kabul.
     /// </summary>
     public static bool IsConventionalOrLegacyPath(string path)
     {
