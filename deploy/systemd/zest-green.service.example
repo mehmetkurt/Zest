@@ -1,0 +1,17 @@
+# Zest green slot (CPH-P1) — şablon; prod deploy yok.
+[Unit]
+Description=Zest CMS green slot
+After=network.target
+
+[Service]
+Type=notify
+WorkingDirectory=/opt/zest/releases/green
+ExecStart=/usr/bin/dotnet /opt/zest/releases/green/codeislife.Zest.Web.Public.dll
+Environment=ASPNETCORE_URLS=http://127.0.0.1:8082
+Environment=ZEST_SLOT=green
+Restart=on-failure
+KillSignal=SIGTERM
+TimeoutStopSec=45
+
+[Install]
+WantedBy=multi-user.target
