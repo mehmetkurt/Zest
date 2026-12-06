@@ -22,6 +22,11 @@ public interface IPageDraftEditor
 
     Task<DynamicPageDocument?> GetDraftAsync(Guid pageId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Slug ile draft — Public Studio köprüsü (ID drift / ayrı DB seed 404’sünü önler).
+    /// </summary>
+    Task<DynamicPageDocument?> GetDraftBySlugAsync(string slug, CancellationToken cancellationToken = default);
+
     /// <summary>Admin liste — draft + durum meta; live Content API değil.</summary>
     Task<IReadOnlyList<DynamicPageDocument>> ListDraftsAsync(CancellationToken cancellationToken = default);
 

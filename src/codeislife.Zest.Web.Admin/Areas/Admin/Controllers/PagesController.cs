@@ -75,21 +75,26 @@ public sealed class PagesController(
     public async Task<IActionResult> Edit(
         Guid pageId,
         [FromQuery] string? returnUrl,
+        [FromQuery] string? slug = null,
         CancellationToken cancellationToken = default)
     {
         var page = await drafts.GetDraftAsync(pageId, cancellationToken).ConfigureAwait(false);
+        // Public deep-link: GUID Admin DB’de yoksa slug ile kurtar (open-studio asıl yol).
+        if (page is null && !string.IsNullOrWhiteSpace(slug))
+            page = await drafts.GetDraftBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
         if (page is null)
             return NotFound();
 
+        var resolvedId = page.Id;
         // Her edit yüklemesinde kısa ömürlü imzalı token (Save ≠ Publish).
-        var token = previewTokens.Issue(pageId.ToString("D"));
+        var token = previewTokens.Issue(resolvedId.ToString("D"));
         var studioActive = ZestStudioAvailability.IsMountEnabled(features);
         ViewData["Title"] = page.Title;
         ViewData["Nav"] = "pages";
-        ViewData["PageId"] = pageId.ToString("D");
+        ViewData["PageId"] = resolvedId.ToString("D");
         ViewData["DraftToken"] = token;
-        ViewData["PreviewUrl"] = Url.Action(nameof(Preview), new { pageId, token })
-            ?? $"/admin/pages/{pageId:D}/preview?token={Uri.EscapeDataString(token)}";
+        ViewData["PreviewUrl"] = Url.Action(nameof(Preview), new { pageId = resolvedId, token })
+            ?? $"/admin/pages/{resolvedId:D}/preview?token={Uri.EscapeDataString(token)}";
         ViewData["CanPublish"] = User.CanPublish();
         // B1: Feature yok/deaktif → data-studio=0 (fallback); IsActivated kayıt yokken fırlatmaz.
         ViewData["StudioActive"] = studioActive;
@@ -97,6 +102,33 @@ public sealed class PagesController(
         ViewData["StudioImmersive"] = studioActive;
         ViewData["StudioCloseUrl"] = ResolveCloseUrl(returnUrl);
         return View(page);
+    }
+
+    /// <summary>
+    /// Public Studio CTA köprüsü — slug (+ opsiyonel pageId) → immersive edit.
+    /// GUID Admin’de yoksa slug ile draft bulunur (ayrı seed / CWD DB drift 404’sünü keser).
+    /// </summary>
+    [HttpGet("open-studio")]
+    public async Task<IActionResult> OpenStudio(
+        [FromQuery] string? slug,
+        [FromQuery] Guid? pageId,
+        [FromQuery] string? returnUrl,
+        CancellationToken cancellationToken = default)
+    {
+        DynamicPageDocument? page = null;
+        if (pageId is { } id && id != Guid.Empty)
+            page = await drafts.GetDraftAsync(id, cancellationToken).ConfigureAwait(false);
+
+        if (page is null)
+        {
+            var key = string.IsNullOrWhiteSpace(slug) ? "home" : slug.Trim();
+            page = await drafts.GetDraftBySlugAsync(key, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (page is null)
+            return NotFound();
+
+        return RedirectToAction(nameof(Edit), new { pageId = page.Id, returnUrl });
     }
 
     /// <summary>

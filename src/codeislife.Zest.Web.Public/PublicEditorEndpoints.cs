@@ -81,7 +81,8 @@ internal static class PublicEditorEndpoints
             path += request.QueryString.Value;
         var absoluteReturn = ZestStudioReturnUrls.CombinePublic(publicRoot, path);
         var studio = ZestStudioAvailability.IsMountEnabled(features);
-        var editUrl = PublicEditorChrome.BuildAdminEditUrl(adminRoot, page.Id, absoluteReturn, studio);
+        var editUrl = PublicEditorChrome.BuildAdminEditUrl(
+            adminRoot, page.Id, absoluteReturn, studio, page.Slug);
         var exitUrl = "/_zest/editor/exit?return=" + Uri.EscapeDataString(
             showingDraft
                 ? path.Replace("?" + PublicEditorChrome.DraftQuery + "=1", "", StringComparison.OrdinalIgnoreCase)
