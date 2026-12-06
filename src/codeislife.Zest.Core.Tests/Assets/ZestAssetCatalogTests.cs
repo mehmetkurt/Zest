@@ -109,6 +109,7 @@ public sealed class ZestAssetCatalogTests
             Features.FirstOrDefault(f => f.Manifest.Id == featureId);
         public ZestFeatureState GetState(string featureId) => ZestFeatureState.Activated;
         public bool IsActivated(string featureId) => true;
+        public bool IsLive(string featureId) => true;
     }
 
     private sealed class FakeFeature(string id, string version, IReadOnlyList<ZestAssetDocument> assets) : IZestFeature

@@ -67,7 +67,8 @@ public sealed class ZestStudioAvailabilityTests
         await lifecycle.StopAsync(CancellationToken.None);
 
         Assert.False(ZestStudioAvailability.IsMountEnabled(registry));
-        Assert.Equal(ZestFeatureState.Deactivated, registry.GetState(ZestStudioAvailability.FeatureId));
+        // CP5: StopAsync = Drain → Deactivate → Retire
+        Assert.Equal(ZestFeatureState.Retired, registry.GetState(ZestStudioAvailability.FeatureId));
     }
 
     [Fact]

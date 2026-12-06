@@ -13,4 +13,7 @@ public interface IZestFeatureRegistry
     ZestFeatureState GetState(string featureId);
 
     bool IsActivated(string featureId);
+
+    /// <summary>Activated veya Draining — process hâlâ paketi taşıyor (asset/serve).</summary>
+    bool IsLive(string featureId);
 }

@@ -11,8 +11,9 @@ public sealed class ZestAssetCatalogHostSmokeTests
         var root = FindRepoRoot();
         var admin = File.ReadAllText(Path.Combine(root, "src", "codeislife.Zest.Web.Admin", "Program.cs"));
         var pub = File.ReadAllText(Path.Combine(root, "src", "codeislife.Zest.Web.Public", "Program.cs"));
-        Assert.Contains("AddZestAssetCatalog", admin, StringComparison.Ordinal);
-        Assert.Contains("AddZestAssetCatalog", pub, StringComparison.Ordinal);
+        // CP8: Asset catalog AddZestPackageStack içinde
+        Assert.Contains("AddZestPackageStack", admin, StringComparison.Ordinal);
+        Assert.Contains("AddZestPackageStack", pub, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -6,7 +6,8 @@ namespace codeislife.Zest.Infrastructure.Updates;
 
 /// <summary>
 /// Preflight: Feature bağımlılıkları + aktif tema validator.
-/// RequiresZest / imza kontrolleri sonraki faz.
+/// Paket pin / checksum / widget çakışma: <c>IZestReleasePreflight</c> (Control Plane CP6) ile çapraz.
+/// RequiresZest imza sonraki faz.
 /// </summary>
 public sealed class FeatureAwareUpdatePreflight(
     IZestFeatureRegistry? features = null,

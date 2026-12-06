@@ -1,7 +1,8 @@
 namespace codeislife.Zest.Core.Assets;
 
 /// <summary>
-/// Aktif Module + kayıtlı Widget <c>assets[]</c> → surface filtresi.
+/// Aktif paket <c>assets[]</c> → surface filtresi.
+/// CP4+: birincil upstream Control Plane catalog; yoksa Feature/Widget registry.
 /// </summary>
 public interface IZestAssetCatalog
 {
@@ -16,4 +17,11 @@ public interface IZestAssetCatalog
 
     /// <summary>Verilen yüzey için en az bir css/js asset var mı?</summary>
     bool HasSurface(ZestAssetSurface hostSurface);
+
+    /// <summary>
+    /// Readiness warm-up — yüzeydeki kritik css/js URL listesi (sıralı, tekil).
+    /// </summary>
+    Task<IReadOnlyList<string>> GetWarmupUrlsAsync(
+        ZestAssetSurface hostSurface,
+        CancellationToken cancellationToken = default);
 }

@@ -12,32 +12,13 @@ using codeislife.Zest.Core.Widgets;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Installation;
 using codeislife.Zest.Infrastructure.Sites;
-using codeislife.Zest.Modules.Contents;
+using codeislife.Zest.Hosting;
 using codeislife.Zest.Modules.Contents.Recipes;
-using codeislife.Zest.Modules.Forms;
-using codeislife.Zest.Modules.Media;
-using codeislife.Zest.Modules.PageBuilder;
-using codeislife.Zest.Modules.Studio;
-using codeislife.Zest.Modules.Payments;
-using codeislife.Zest.Modules.WidgetKit;
-using codeislife.Zest.Theme.Default;
-using codeislife.Zest.Theme.Harbor;
-using codeislife.Zest.Theme.UstaYapi;
 using codeislife.Zest.Web.Admin.Admin;
 using codeislife.Zest.Web.Admin.Api;
 using codeislife.Zest.Web.Admin.Auth;
 using codeislife.Zest.Web.Admin.Hubs;
 using codeislife.Zest.Web.Admin.Installation;
-using codeislife.Zest.Widget.Callout;
-using codeislife.Zest.Widget.CategoryTiles;
-using codeislife.Zest.Widget.Faq;
-using codeislife.Zest.Widget.Hero;
-using codeislife.Zest.Widget.ProductGrid;
-using codeislife.Zest.Widget.ProjectGallery;
-using codeislife.Zest.Widget.SpecList;
-using codeislife.Zest.Widget.QuoteForm;
-using codeislife.Zest.Widget.Testimonial;
-using codeislife.Zest.Widget.TrustCounters;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -87,40 +68,20 @@ builder.Services.AddSingleton<IPublicEditorSessionService>(sp =>
 }
 
 builder.Services.AddZestInfrastructure(builder.Configuration);
-builder.Services.AddZestThemesFromAssemblies(
-    typeof(DefaultZestTheme).Assembly,
-    typeof(HarborZestTheme).Assembly,
-    typeof(UstaYapiZestTheme).Assembly);
 builder.Services.Configure<ZestRecipeOptions>(options =>
 {
     options.RootPath ??= Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "recipes"));
 });
 builder.Services.AddSingleton<IContentSeedHook, ContentsContentSeedHook>();
-builder.Services.AddZestFeaturesFromAssemblies(
-    typeof(ContentsFeature).Assembly,
-    typeof(MediaFeature).Assembly,
-    typeof(FormsFeature).Assembly,
-    typeof(PageBuilderFeature).Assembly,
-    typeof(StudioFeature).Assembly,
-    typeof(PaymentsStubFeature).Assembly,
-    typeof(WidgetKitFeature).Assembly);
+// CP8 — thin bootstrap: Themes + Features + Widgets + Asset + Control Plane
+builder.Services.AddZestPackageStack(
+    ZestStandardPackageAssemblies.Features,
+    ZestStandardPackageAssemblies.Widgets,
+    ZestStandardPackageAssemblies.Themes);
 builder.Services.AddZestAdminMenu();
 builder.Services.AddZestAdminMenuContributor<ZestAdminShellMenuContributor>();
 builder.Services.AddZestAdminHelp();
 builder.Services.AddZestAdminHelpContributor<ZestAdminShellHelpContributor>();
-builder.Services.AddZestWidgetStrategiesFromAssemblies(
-    typeof(CalloutWidgetStrategy).Assembly,
-    typeof(HeroSlideshowWidgetStrategy).Assembly,
-    typeof(CategoryTilesWidgetStrategy).Assembly,
-    typeof(QuoteFormWidgetStrategy).Assembly,
-    typeof(TrustCountersWidgetStrategy).Assembly,
-    typeof(ProjectGalleryWidgetStrategy).Assembly,
-    typeof(FaqWidgetStrategy).Assembly,
-    typeof(TestimonialWidgetStrategy).Assembly,
-    typeof(ProductGridWidgetStrategy).Assembly,
-    typeof(SpecListWidgetStrategy).Assembly);
-builder.Services.AddZestAssetCatalog();
-builder.Services.AddZestPackageControlPlane();
 builder.Services.AddZestAdminAuth(builder.Configuration);
 
 var app = builder.Build();
@@ -142,6 +103,16 @@ app.UseAuthorization();
 app.UseZestFirstRunGate();
 
 app.MapGet("/", () => Results.Redirect("/admin"));
+
+// CP7 — liveness / readiness (process Blue-Green; hot-swap OUT)
+app.MapGet("/health/live", () => Results.Ok(new { status = "live" }));
+app.MapGet("/health/ready", async (IZestReadinessProbe probe, CancellationToken ct) =>
+{
+    var result = await probe.CheckAsync(ct);
+    return result.Ready
+        ? Results.Ok(result)
+        : Results.Json(result, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
 
 // Admin API ≠ Content API — kimlikli yönetim (draft/publish; edit ≠ publish)
 app.MapZestAdminApi();

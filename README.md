@@ -46,10 +46,10 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 - Recipe: `IZestRecipe` / `IZestRecipeExecutor` + `*.zest.json` (baseline içerik/tema; marketplace yok)
 - Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`; **markup şablon** `templates/widgets/{id}.html` (+ `.item` / partial) + tema override; **global** `zest.settings.json` (`IZestSettings` + EF overlay) widget defaults + **`chrome.brand` / `headerNav` / `footerNav` / `disclosureBand` / `organization` / `floatingContact`**
 - Feature keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
-- **Control Plane:** `AddZestPackageControlPlane` / `UseZestPackageControlPlane` — unified package catalog + registry facade (`Core/ControlPlane/`); marketplace / hot-swap OUT
+- **Control Plane (CP0–CP9):** `AddZestPackageStack` + `AddZestPackageControlPlane` / `UseZestPackageControlPlane` — catalog + registry + asset upstream + Drain/Retired + release preflight + `/health/ready`; marketplace / hot-swap OUT
 - Tema keşif: `AddZestThemes` / `AddZestTheme<T>` / `AddZestThemesFromAssemblies` / `UseZestThemes` + `IZestThemeRegistry.SetActive` (aktif Default; Harbor örnek; `Theme.UstaYapi` müşteri; marketplace yok)
 - Recipe: `AddZestRecipes` + `Zest:Recipes:RootPath` / `ApplyOnStartup` (boş = kör auto-apply yok)
-- Yaşam döngüsü: Install → Activate → Deactivate (host `IHostedService` + `UseZestFeatures`)
+- Yaşam döngüsü: Install → Activate → Drain → Deactivate → Retire (host `IHostedService` + `UseZestFeatures`)
 - Public canvas: strategy registry → HTML; canvas FE registry ayrı kalır (tip id coexist); **widget marketplace yok**
 
 ### Durum (MVP iskelet)
@@ -57,7 +57,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Parça | Durum |
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/Studio/PageBuilder/Payments/WidgetKit Activate |
-| **Module + Widget Control Plane** | `IZestPackageControlPlane` / Catalog (module+widget+theme RO) + Registry (`IsActive` / enablement); Admin+Public `AddZestPackageControlPlane`; `GET /_zest/packages`; Asset upstream / Release / Drain sonraki; hot-swap OUT; Studio Karar B |
+| **Module + Widget Control Plane** | **CP0–CP9 COMPLETE** — Catalog + Registry + Asset upstream (`GetWarmupUrlsAsync`) + Lifecycle Drain/Retired + `ZestReleaseManifest`/`IZestReleasePreflight` + `IZestReadinessProbe` `/health/ready`·`/live`; host `AddZestPackageStack` + `ZestStandardPackageAssemblies`; `GET /_zest/packages`; process Blue-Green; hot-swap OUT; Studio Karar B |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
 | **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.1** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (sütun resize/presets · NestedRows polish · dirty/Kaydet≠Yayınla · clipboard · Area · stil · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · public Edit · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.18** (properties offcanvas selection fix); Odoo yalnız UX ilhamı (parity yok); NestedRows · C6 · Area bridge · hydrate · Studio/fallback · DnD; legacy PageBuilder **0.3.1** → `/admin/studio` |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
@@ -301,9 +301,10 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + tema SWA + Studio M7 self-contained
 - [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme SWA `wwwroot/public` + UrlBuilder (M6)
 - [x] **Plan `zest-module-asset-loader`** — §11 tüm kutular; frontmatter to-do completed
-- [x] **Plan / Context `zest-module-widget-control-plane`** — CP0–CP3 (Catalog + Registry facade); CP4+ pending
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Control Plane notu
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — `AddZestPackageControlPlane`
+- [x] **Plan / Context `zest-module-widget-control-plane`** — CP0–CP9 COMPLETE (Asset/Lifecycle/Release/ZD/Host/docs)
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Control Plane CP0–CP9
+- [x] **Context `docs/zest-agent-rules/02-modules.md`** — `AddZestPackageStack` / Drain
+- [x] **Context `docs/zest-agent-rules/06-update-backup.md`** — Release preflight çapraz
 - [ ] **Solution hijyeni** — dokunulmadı
 - [ ] **Context Installation** — dokunulmadı
 
