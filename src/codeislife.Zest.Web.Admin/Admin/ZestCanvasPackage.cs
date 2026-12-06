@@ -7,5 +7,5 @@ namespace codeislife.Zest.Web.Admin.Admin;
 public static class ZestCanvasPackage
 {
     public const string Name = "@codeislife/zest-canvas";
-    public const string Version = "0.10.8";
+    public const string Version = "0.10.9";
 }

@@ -14,6 +14,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // C6: focusTrap.dom.test.ts → @vitest-environment happy-dom
   },
   build: {
     // Cross-browser baseline — package.json browserslist ile uyumlu modern ESM

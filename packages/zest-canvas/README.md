@@ -20,6 +20,12 @@ Admin Razor host:
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.  
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Studio (B6); island sürümü değişmez.
 
+## v0.10.9 (C6 cross-browser smoke)
+
+- Playwright harness: Desktop Chromium / Firefox / WebKit + iPhone Safari emulation
+- Vitest C6 baseline + focusTrap DOM; `BROWSER_SMOKE.md`
+- `npm run test:smoke` (Admin host gerekmez)
+
 ## v0.10.8 (NestedRows temel UI)
 
 - `NestedRowsBoard` — seçili/host widget altında iç satır ekle / widget ekle / sil

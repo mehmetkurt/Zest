@@ -1,6 +1,6 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.10.8",
+  "version": "0.10.9",
   "private": true,
   "type": "module",
   "description": "Zest canvas/Studio island — schema-driven propertyControls, Studio mode, host widget hydrate, Pointer/Touch/Keyboard DnD, Area chrome, autosave, PreviewHub",
@@ -16,6 +16,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "test:smoke": "playwright test",
     "preview": "vite preview"
   },
   "exports": {
@@ -37,11 +38,13 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@tailwindcss/vite": "^4.1.17",
     "@types/node": "^22.20.7",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
+    "happy-dom": "^20.0.10",
     "tailwindcss": "^4.1.17",
     "typescript": "^5.9.3",
     "vite": "^6.4.1",
