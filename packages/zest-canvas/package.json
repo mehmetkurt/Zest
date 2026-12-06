@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.10.13",
+  "version": "0.10.14",
   "private": true,
   "type": "module",
-  "description": "Zest canvas / Page Studio island \u2014 Website Edit depth (device frames, labeled undo), WYSIWYG, structure palette, selection chrome, immersive Close",
+  "description": "Zest canvas / Page Studio island — Website Edit depth (device frames, labeled undo), WYSIWYG, structure palette, selection chrome, immersive Close",
   "license": "UNLICENSED",
   "browserslist": [
     "last 2 Chrome versions",

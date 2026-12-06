@@ -7,7 +7,12 @@ import { widgetRegistry } from "../widgets/registry";
 import { ChromeActions } from "./ChromeActions";
 import { ChromeBar } from "./ChromeBar";
 import { NestedRowsBoard } from "./NestedRowsBoard";
+import { supportsInlineEdit } from "../lib/inlineEditFields";
 import { WidgetLivePreview } from "./WidgetLivePreview";
+
+function supportsInlineHint(type: string): "1" | "0" {
+  return supportsInlineEdit(type) ? "1" : "0";
+}
 
 interface WidgetCardProps {
   widget: CanvasWidget;
@@ -86,8 +91,13 @@ export function WidgetCard({
           deleteLabel="Widget sil"
         />
       </ChromeBar>
-      <div className="zc-widget-live">
-        <WidgetLivePreview widget={widget} />
+      <div className="zc-widget-live" data-supports-inline={supportsInlineHint(widget.type)}>
+        <WidgetLivePreview
+          widget={widget}
+          rowId={rowId}
+          cellId={cellId}
+          selected={selected}
+        />
       </div>
       {selected || (widget.nestedRows?.length ?? 0) > 0 ? (
         <NestedRowsBoard

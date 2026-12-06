@@ -157,6 +157,198 @@ export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
       },
     ],
   },
+  {
+    id: "structure-callout",
+    label: "Vurgu bandı",
+    description: "Callout — dikkat bandı (building block)",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "callout",
+                config: {
+                  title: "Önemli not",
+                  text: "Ziyaretçiye kısa uyarı veya bilgilendirme — içeriği düzenleyin.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-media-text",
+    label: "Görsel + metin",
+    description: "Media-Text — 6/6 görsel solda",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 6,
+            widgets: [
+              {
+                type: "image",
+                config: { alt: "Bölüm görseli", src: "", mediaId: "" },
+              },
+            ],
+          },
+          {
+            span: 6,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Görsel yanında başlık" },
+              },
+              {
+                type: "text",
+                config: {
+                  text: "Medya + metin bloğu — görseli medya kütüphanesinden seçin.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-text-media",
+    label: "Metin + görsel",
+    description: "Text-Media — 6/6 görsel sağda",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 6,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Metin yanında görsel" },
+              },
+              {
+                type: "text",
+                config: {
+                  text: "Metin + medya bloğu — sağ hücreye görsel ekleyin.",
+                },
+              },
+            ],
+          },
+          {
+            span: 6,
+            widgets: [
+              {
+                type: "image",
+                config: { alt: "Bölüm görseli", src: "", mediaId: "" },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-cta",
+    label: "CTA şeridi",
+    description: "Form/CTA — teklif quote-form bandı",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "quote-form",
+                config: {
+                  heading: "Harekete geçin",
+                  lead: "Kısa CTA şeridi — form alanlarını ayarlardan düzenleyin.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-faq",
+    label: "SSS bloğu",
+    description: "FAQ — sık sorulanlar iskeleti",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "faq",
+                config: {
+                  heading: "Sıkça sorulan sorular",
+                  lead: "SSS bloğu — maddeleri ayarlardan düzenleyin.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-trust",
+    label: "Güven şeridi",
+    description: "Trust — sayaç / kanıt bandı",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "trust-counters",
+                config: {
+                  heading: "Neden biz?",
+                  lead: "Güven şeridi — sayaç yuvalarını düzenleyin.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-quote",
+    label: "Alıntı / referans",
+    description: "Quote — testimonial iskeleti",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "testimonial",
+                config: {
+                  heading: "Müşteri görüşü",
+                  lead: "Alıntı bloğu — maddeleri ayarlardan düzenleyin.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
   // —— İçerik kalıpları ——
   {
     id: "hero-tiles",
