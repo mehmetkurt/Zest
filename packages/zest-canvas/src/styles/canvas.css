@@ -69,6 +69,22 @@
   }
 }
 
+.zc-area-switcher {
+  @apply flex flex-wrap items-center gap-1;
+}
+
+.zc-area-chip {
+  @apply rounded-md border border-zest-line bg-zest-surface px-2 py-1 text-xs font-medium text-zest-muted transition hover:border-zest-gold;
+}
+
+.zc-area-chip.is-active {
+  @apply border-zest-gold bg-zest-navy text-white;
+}
+
+.zc-area-banner {
+  @apply mb-3 rounded-md border border-zest-line bg-zest-surface px-3 py-2 text-sm text-zest-muted;
+}
+
 .zc-toolbar {
   @apply flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zest-line bg-zest-panel px-4 py-3;
 }
