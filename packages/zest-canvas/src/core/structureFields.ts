@@ -60,7 +60,7 @@ export const CELL_STRUCTURE_FIELDS: WidgetField[] = [
     label: "Genişlik (span)",
     kind: "number",
     group: "Düzen",
-    hint: "1–12 grid birimi",
+    hint: "1–12 · canvas’ta sürükle veya oran presets (1/2, 1/3…)",
   },
   {
     key: "align",

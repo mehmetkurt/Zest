@@ -547,6 +547,55 @@
   @apply grid gap-4;
 }
 
+.zc-cell-slot {
+  @apply relative min-w-0;
+}
+
+.zc-row-layout-tools {
+  @apply mb-2 flex flex-wrap items-center gap-2;
+}
+
+.zc-col-presets {
+  @apply flex flex-wrap items-center gap-1;
+}
+
+.zc-col-preset {
+  @apply rounded border border-zest-line bg-zest-surface px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-zest-navy transition hover:border-zest-gold hover:bg-zest-gold-soft/40;
+}
+
+.zc-col-preset.is-active {
+  @apply border-zest-gold bg-zest-gold-soft/60 text-zest-navy;
+}
+
+.zc-chip-quiet {
+  @apply border border-dashed border-zest-line bg-transparent text-zest-muted hover:border-zest-gold hover:text-zest-navy;
+}
+
+.zc-col-resize {
+  @apply absolute top-0 z-20 flex w-3 cursor-col-resize items-stretch justify-center border-0 bg-transparent p-0;
+  right: -0.5rem;
+  bottom: 0;
+  touch-action: none;
+}
+
+.zc-col-resize-grip {
+  @apply my-2 w-0.5 rounded-full bg-zest-line transition;
+}
+
+.zc-col-resize:hover .zc-col-resize-grip,
+.zc-col-resize:focus-visible .zc-col-resize-grip,
+.zc-chrome-host.is-selected .zc-col-resize-grip {
+  @apply bg-zest-gold;
+}
+
+.zc-col-resize:focus-visible {
+  @apply outline-none;
+}
+
+.zc-col-resize:focus-visible .zc-col-resize-grip {
+  @apply ring-2 ring-zest-gold/50;
+}
+
 .zc-cell {
   @apply relative rounded-md border border-dashed border-transparent bg-transparent p-2 transition;
   min-width: 0;
@@ -984,24 +1033,49 @@
   @apply mb-2 flex flex-wrap items-center justify-between gap-2;
 }
 
+.zc-nested-head-text {
+  @apply flex min-w-0 flex-col gap-0.5;
+}
+
 .zc-nested-title {
   @apply text-xs font-semibold uppercase tracking-[0.08em] text-zest-navy;
+}
+
+.zc-nested-sub {
+  @apply text-[0.65rem];
 }
 
 .zc-nested-empty {
   @apply m-0 text-xs;
 }
 
+.zc-nested-empty-card {
+  @apply mb-2 flex flex-col items-start gap-2 rounded-md border border-dashed border-zest-line/80 bg-zest-surface/60 px-3 py-3;
+}
+
 .zc-nested-list {
-  @apply m-0 flex list-none flex-col gap-2 p-0;
+  @apply m-0 flex list-none flex-col gap-3 p-0;
 }
 
 .zc-nested-row {
   @apply rounded-md border border-zest-line bg-zest-surface p-2;
 }
 
+.zc-nested-tools {
+  @apply mb-2;
+}
+
+.zc-nested-grid {
+  @apply gap-3;
+}
+
 .zc-nested-cell {
-  @apply mt-2 rounded border border-zest-line/80 bg-zest-panel p-2;
+  @apply rounded border border-zest-line/80 bg-zest-panel p-2;
+  min-width: 0;
+}
+
+.zc-nested-cell.is-selected {
+  @apply border-zest-gold/70 ring-1 ring-zest-gold/25;
 }
 
 .zc-nested-widgets {

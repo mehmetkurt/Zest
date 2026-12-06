@@ -24,6 +24,12 @@ Admin Razor host:
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
 Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
 
+## v0.10.17 (Sütun resize + NestedRows polish)
+
+- **Sütun genişlik:** hücreler arası drag handle · oran presets `1/1` · `1/2` · `1/3·2/3` · `2/3·1/3` · `1/3` · `1/4…` · `+ Sütun` (max 4)
+- **NestedRows polish:** iç düzen grid = kök satır; presets/resize; boş state CTA; boş hücre sil
+- Store: `setRowCellSpans` · `applyColumnPreset` · `addCellToRow` · `removeCellFromRow`
+
 ## v0.10.16 (Dirty / clipboard / Area polish)
 
 - **Dirty + Kaydet ≠ Yayınla:** toolbar **Kaydet** (flush) · **Yayınla…** (host şeridine odak) · `Kaydedilmedi` / `Yayınlanmamış` rozetleri · `beforeunload` · Ctrl/Cmd+S

@@ -1,7 +1,12 @@
+import { useRef } from "react";
+import { rowGridStyle } from "../lib/structureStyle";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
 import { listWidgetOptions, widgetRegistry } from "../widgets/registry";
+import { ChromeActions } from "./ChromeActions";
 import { ChromeBar } from "./ChromeBar";
+import { ColumnPresetsBar } from "./ColumnPresetsBar";
+import { ColumnResizeHandle } from "./ColumnResizeHandle";
 
 export type NestedRowsBoardProps = {
   hostRowId: string;
@@ -10,8 +15,8 @@ export type NestedRowsBoardProps = {
 };
 
 /**
- * NestedRows temel UI — host widget altında iç satır / hücre / widget.
- * Tam DnD yok; ekle / seç / sil.
+ * NestedRows polish — host altında iç satır grid, oran presets, resize handle.
+ * Tam DnD yok; ekle / seç / sil / sütun oranı.
  */
 export function NestedRowsBoard({
   hostRowId,
@@ -25,12 +30,15 @@ export function NestedRowsBoard({
   const removeNestedRow = useCanvasStore((s) => s.removeNestedRow);
   const addWidget = useCanvasStore((s) => s.addWidget);
   const removeWidget = useCanvasStore((s) => s.removeWidget);
+  const addCellToRow = useCanvasStore((s) => s.addCellToRow);
+  const removeCellFromRow = useCanvasStore((s) => s.removeCellFromRow);
+  const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
   const activeArea = useCanvasStore((s) => s.activeArea);
+  const gridRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
 
   const nestableTypes = listWidgetOptions(activeArea).filter((opt) => {
     const def = widgetRegistry.get(opt.type);
     if (!def) return false;
-    // Parent = host widget type (nested drop)
     const parents = def.allowedParents;
     if (parents == null) return true;
     if (parents.length === 0) return false;
@@ -44,26 +52,39 @@ export function NestedRowsBoard({
     <div
       className="zc-nested"
       data-host-widget={hostWidget.id}
+      data-nested-count={nested.length}
       onClick={(e) => e.stopPropagation()}
     >
       <header className="zc-nested-head">
-        <span className="zc-nested-title">İç satırlar (NestedRows)</span>
+        <div className="zc-nested-head-text">
+          <span className="zc-nested-title">İç düzen</span>
+          <span className="zc-muted zc-nested-sub">
+            Satır · sütun · widget (NestedRows)
+          </span>
+        </div>
         <button
           type="button"
           className="zc-chip"
-          onClick={() =>
-            addNestedRow(hostRowId, hostCellId, hostWidget.id)
-          }
+          onClick={() => addNestedRow(hostRowId, hostCellId, hostWidget.id)}
         >
           İç satır ekle
         </button>
       </header>
 
       {nested.length === 0 ? (
-        <p className="zc-muted zc-nested-empty">
-          Bu widget altında satır yok. İçerik blokları eklemek için iç satır
-          oluşturun.
-        </p>
+        <div className="zc-nested-empty-card">
+          <p className="zc-muted zc-nested-empty">
+            Bu widget altında iç satır yok. Sütunlu içerik için iç satır ekleyin;
+            oranlar ve sürükle-genişlet kök satırlarla aynı.
+          </p>
+          <button
+            type="button"
+            className="zc-chip"
+            onClick={() => addNestedRow(hostRowId, hostCellId, hostWidget.id)}
+          >
+            İlk iç satırı ekle
+          </button>
+        </div>
       ) : null}
 
       <ul className="zc-nested-list">
@@ -74,6 +95,8 @@ export function NestedRowsBoard({
             <li
               key={row.id}
               className={`zc-nested-row zc-chrome-host${rowSelected ? " is-selected" : ""}`}
+              data-nested-row={row.id}
+              data-cell-count={row.cells.length}
             >
               <ChromeBar
                 kind="row"
@@ -82,39 +105,58 @@ export function NestedRowsBoard({
               >
                 <button
                   type="button"
-                  className="zc-chip"
+                  className="zc-chip zc-chip-quiet"
                   onClick={() => select({ kind: "row", rowId: row.id })}
                 >
                   Seç
                 </button>
-                <button
-                  type="button"
-                  className="zc-icon-btn"
-                  aria-label="İç satırı sil"
-                  onClick={() => removeNestedRow(row.id)}
-                >
-                  ×
-                </button>
+                <ChromeActions
+                  onDuplicate={() => {
+                    select({ kind: "row", rowId: row.id });
+                    duplicateStructure();
+                  }}
+                  onDelete={() => removeNestedRow(row.id)}
+                  deleteLabel="İç satırı sil"
+                />
               </ChromeBar>
 
-              {row.cells.map((cell, ci) => {
-                const cellSelected =
-                  selection?.kind === "cell" &&
-                  selection.rowId === row.id &&
-                  selection.cellId === cell.id;
-                return (
-                  <div
-                    key={cell.id}
-                    className={`zc-nested-cell zc-chrome-host${cellSelected ? " is-selected" : ""}`}
+              <div className="zc-row-layout-tools zc-nested-tools">
+                <ColumnPresetsBar rowId={row.id} cells={row.cells} compact />
+                {row.cells.length < 4 ? (
+                  <button
+                    type="button"
+                    className="zc-chip zc-chip-quiet"
+                    title="Sütun ekle"
+                    onClick={() => addCellToRow(row.id)}
                   >
-                    <ChromeBar
-                      kind="cell"
-                      label={`Hücre ${ci + 1} · span ${cell.span}`}
-                      selected={cellSelected}
+                    + Sütun
+                  </button>
+                ) : null}
+              </div>
+
+              <div
+                ref={(el) => {
+                  gridRefs.current.set(row.id, el);
+                }}
+                className="zc-row-grid zc-nested-grid"
+                style={rowGridStyle(row)}
+              >
+                {row.cells.map((cell, ci) => {
+                  const cellSelected =
+                    selection?.kind === "cell" &&
+                    selection.rowId === row.id &&
+                    selection.cellId === cell.id;
+                  const span = cell.span > 0 ? cell.span : 12;
+                  return (
+                    <div
+                      key={cell.id}
+                      className="zc-cell-slot"
+                      data-span={span}
                     >
-                      <button
-                        type="button"
-                        className="zc-chip"
+                      <div
+                        className={`zc-nested-cell zc-chrome-host${cellSelected ? " is-selected" : ""}`}
+                        data-span={span}
+                        style={{ ["--zest-span" as string]: span }}
                         onClick={() =>
                           select({
                             kind: "cell",
@@ -123,82 +165,119 @@ export function NestedRowsBoard({
                           })
                         }
                       >
-                        Seç
-                      </button>
-                    </ChromeBar>
-
-                    <ul className="zc-nested-widgets">
-                      {cell.widgets.map((w) => {
-                        const wSelected =
-                          selection?.kind === "widget" &&
-                          selection.widgetId === w.id;
-                        return (
-                          <li
-                            key={w.id}
-                            className={`zc-nested-widget${wSelected ? " is-selected" : ""}`}
-                          >
-                            <button
-                              type="button"
-                              className="zc-nested-widget-btn"
-                              onClick={() =>
-                                select({
-                                  kind: "widget",
-                                  rowId: row.id,
-                                  cellId: cell.id,
-                                  widgetId: w.id,
-                                })
-                              }
-                            >
-                              <span>{widgetRegistry.labelFor(w.type)}</span>
-                              <span className="zc-muted">{w.type}</span>
-                            </button>
+                        <ChromeBar
+                          kind="cell"
+                          label={`Hücre ${ci + 1} · span ${span}`}
+                          selected={cellSelected}
+                        >
+                          {cell.widgets.length === 0 &&
+                          row.cells.length > 1 ? (
                             <button
                               type="button"
                               className="zc-icon-btn"
-                              aria-label="Widget sil"
-                              onClick={() =>
-                                removeWidget(row.id, cell.id, w.id)
-                              }
+                              aria-label="Boş hücreyi sil"
+                              title="Boş hücreyi sil"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeCellFromRow(row.id, cell.id);
+                              }}
                             >
                               ×
                             </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                          ) : null}
+                        </ChromeBar>
 
-                    {nestableTypes.length > 0 ? (
-                      <div className="zc-nested-add">
-                        <label className="zc-field">
-                          <span className="zc-field-hint">Widget ekle</span>
-                          <select
-                            defaultValue=""
-                            onChange={(e) => {
-                              const type = e.target.value;
-                              e.target.value = "";
-                              if (!type) return;
-                              addWidget(row.id, cell.id, type);
-                            }}
-                          >
-                            <option value="" disabled>
-                              Seçin…
-                            </option>
-                            {nestableTypes.map((opt) => (
-                              <option key={opt.type} value={opt.type}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
+                        <ul className="zc-nested-widgets">
+                          {cell.widgets.map((w) => {
+                            const wSelected =
+                              selection?.kind === "widget" &&
+                              selection.widgetId === w.id;
+                            return (
+                              <li
+                                key={w.id}
+                                className={`zc-nested-widget${wSelected ? " is-selected" : ""}`}
+                              >
+                                <button
+                                  type="button"
+                                  className="zc-nested-widget-btn"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    select({
+                                      kind: "widget",
+                                      rowId: row.id,
+                                      cellId: cell.id,
+                                      widgetId: w.id,
+                                    });
+                                  }}
+                                >
+                                  <span>
+                                    {widgetRegistry.labelFor(w.type)}
+                                  </span>
+                                  <span className="zc-muted">{w.type}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="zc-icon-btn"
+                                  aria-label="Widget sil"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeWidget(row.id, cell.id, w.id);
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+
+                        {nestableTypes.length > 0 ? (
+                          <div className="zc-nested-add">
+                            <label className="zc-field">
+                              <span className="zc-field-hint">Widget ekle</span>
+                              <select
+                                defaultValue=""
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => {
+                                  const type = e.target.value;
+                                  e.target.value = "";
+                                  if (!type) return;
+                                  addWidget(row.id, cell.id, type);
+                                }}
+                              >
+                                <option value="" disabled>
+                                  Seçin…
+                                </option>
+                                {nestableTypes.map((opt) => (
+                                  <option key={opt.type} value={opt.type}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
+                        ) : (
+                          <p className="zc-muted">
+                            Bu host altına düşebilen widget yok
+                            (allowedParents).
+                          </p>
+                        )}
                       </div>
-                    ) : (
-                      <p className="zc-muted">
-                        Bu host altına düşebilen widget yok (allowedParents).
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
+
+                      {ci < row.cells.length - 1 ? (
+                        <ColumnResizeHandle
+                          rowId={row.id}
+                          leftCell={cell}
+                          rightCell={row.cells[ci + 1]!}
+                          getRowWidth={() =>
+                            gridRefs.current.get(row.id)?.clientWidth ?? 0
+                          }
+                        />
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </li>
           );
         })}

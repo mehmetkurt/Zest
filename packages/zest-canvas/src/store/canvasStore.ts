@@ -1,6 +1,12 @@
 import { create } from "zustand";
 import { createId } from "../lib/ids";
 import {
+  applySpansToRow,
+  COLUMN_PRESETS,
+  emptyCell,
+  equalSpans,
+} from "../lib/columnResize";
+import {
   emptyNestedRow,
   findRowDeep,
   findWidgetDeep,
@@ -149,6 +155,22 @@ interface CanvasState {
     cellId: string,
     patch: Partial<Pick<CanvasCell, "span" | "align">>,
   ) => void;
+  /**
+   * Aynı satırda birden fazla hücrenin span’ini günceller (drag resize).
+   * Hücre sayısı değişmez; bilinmeyen cellId yok sayılır.
+   */
+  setRowCellSpans: (
+    rowId: string,
+    spans: { cellId: string; span: number }[],
+    label?: string,
+    coalesce?: string | null,
+  ) => void;
+  /** Oran preset uygula (gerekirse hücre sayısı reshape). */
+  applyColumnPreset: (rowId: string, presetId: string) => boolean;
+  /** Satıra eşit paylı boş hücre ekler (max 4). */
+  addCellToRow: (rowId: string) => boolean;
+  /** Boş hücreyi siler; widget’lıysa birleştirmeyi reddeder (son hücre hariç). */
+  removeCellFromRow: (rowId: string, cellId: string) => boolean;
   addWidget: (
     rowId: string,
     cellId: string,
@@ -452,6 +474,125 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       "Hücre stil",
       `cell-style:${rowId}:${cellId}`,
     ),
+
+  setRowCellSpans: (rowId, spans, label = "Sütun genişliği", coalesce = null) =>
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const found = findRowDeep(state.rows, rowId);
+        if (!found) return state;
+        const map = new Map(
+          spans.map((s) => [
+            s.cellId,
+            Math.min(12, Math.max(1, Math.round(s.span))),
+          ]),
+        );
+        if (map.size === 0) return state;
+        let changed = false;
+        const nextCells = found.row.cells.map((cell) => {
+          const span = map.get(cell.id);
+          if (span == null || span === cell.span) return cell;
+          changed = true;
+          return { ...cell, span };
+        });
+        if (!changed) return state;
+        return {
+          dirty: true,
+          rows: updateRowInTree(state.rows, rowId, (row) => ({
+            ...row,
+            cells: nextCells,
+          })),
+        };
+      },
+      label,
+      coalesce,
+    ),
+
+  applyColumnPreset: (rowId, presetId) => {
+    const preset = COLUMN_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return false;
+    let applied = false;
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const found = findRowDeep(state.rows, rowId);
+        if (!found) return state;
+        const next = applySpansToRow(found.row, preset.spans);
+        applied = true;
+        return {
+          dirty: true,
+          selection: { kind: "row", rowId },
+          rows: updateRowInTree(state.rows, rowId, () => next),
+        };
+      },
+      `Sütun oranı · ${preset.label}`,
+    );
+    return applied;
+  },
+
+  addCellToRow: (rowId) => {
+    let ok = false;
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const found = findRowDeep(state.rows, rowId);
+        if (!found || found.row.cells.length >= 4) return state;
+        const count = found.row.cells.length + 1;
+        const spans = equalSpans(count);
+        const withNew = {
+          ...found.row,
+          cells: [...found.row.cells, emptyCell(spans[spans.length - 1]!)],
+        };
+        const next = applySpansToRow(withNew, spans);
+        ok = true;
+        return {
+          dirty: true,
+          selection: {
+            kind: "cell",
+            rowId,
+            cellId: next.cells[next.cells.length - 1]!.id,
+          },
+          rows: updateRowInTree(state.rows, rowId, () => next),
+        };
+      },
+      "Hücre ekle",
+    );
+    return ok;
+  },
+
+  removeCellFromRow: (rowId, cellId) => {
+    let ok = false;
+    withHistory(
+      set,
+      get,
+      (state) => {
+        const found = findRowDeep(state.rows, rowId);
+        if (!found || found.row.cells.length <= 1) return state;
+        const target = found.row.cells.find((c) => c.id === cellId);
+        if (!target) return state;
+        if (target.widgets.length > 0) return state;
+        const remaining = found.row.cells.filter((c) => c.id !== cellId);
+        const spans = equalSpans(remaining.length);
+        const next = applySpansToRow({ ...found.row, cells: remaining }, spans);
+        ok = true;
+        return {
+          dirty: true,
+          selection:
+            state.selection?.kind === "cell" &&
+            state.selection.rowId === rowId &&
+            state.selection.cellId === cellId
+              ? { kind: "row", rowId }
+              : state.selection,
+          rows: updateRowInTree(state.rows, rowId, () => next),
+        };
+      },
+      "Hücre sil",
+    );
+    return ok;
+  },
 
   addWidget: (rowId, cellId, type, index) =>
     withHistory(
