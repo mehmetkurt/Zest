@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Seo;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Themes;
@@ -48,7 +49,7 @@ public sealed class DefaultThemePageRenderer(IZestSettings? injectedSettings = n
         AppendSeoMeta(sb, seo, title, ogSiteName);
         AppendJsonLd(sb, seo);
 
-        var cssAssets = manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Css).ToList();
+        var cssAssets = manifest.Assets.Where(a => a.Kind == ZestAssetKind.Css).ToList();
         if (cssAssets.Any(a => a.Path.Contains("fonts.googleapis.com", StringComparison.OrdinalIgnoreCase)))
         {
             sb.Append("  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n");
@@ -116,7 +117,7 @@ public sealed class DefaultThemePageRenderer(IZestSettings? injectedSettings = n
 
         AppendDisclosureBand(sb, settings.GetDisclosureBand());
 
-        foreach (var asset in manifest.Assets.Where(a => a.Kind == ZestThemeAssetKind.Js))
+        foreach (var asset in manifest.Assets.Where(a => a.Kind == ZestAssetKind.Js))
         {
             sb.Append("  <script src=\"")
                 .Append(Encode(asset.Path))

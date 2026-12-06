@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Themes;
@@ -21,7 +22,8 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
         Assert.Contains(theme.Manifest.Zones, z => z.Id == "Sidebar" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Contains(theme.Manifest.Assets, a =>
-            a.Kind == ZestThemeAssetKind.Css &&
+            a.Kind == ZestAssetKind.Css &&
+            a.Surface == ZestAssetSurface.Public &&
             a.Path.Contains("/themes/default/", StringComparison.Ordinal));
     }
 
@@ -94,10 +96,11 @@ public sealed class DefaultThemeSurfaceTests
         Assert.Contains(theme.Manifest.Zones, z => z.Id == "FloatingContact" && z.Role == ZestThemeZoneRole.Pane);
         Assert.Contains(theme.Manifest.Zones, z => z.Role == ZestThemeZoneRole.Content);
         Assert.Contains(theme.Manifest.Assets, a =>
-            a.Kind == ZestThemeAssetKind.Css &&
+            a.Kind == ZestAssetKind.Css &&
+            a.Surface == ZestAssetSurface.Public &&
             a.Path.Contains("/themes/ustayapi/", StringComparison.Ordinal));
         Assert.Contains(theme.Manifest.Assets, a =>
-            a.Kind == ZestThemeAssetKind.Css &&
+            a.Kind == ZestAssetKind.Css &&
             a.Path.Contains("fonts.googleapis.com", StringComparison.OrdinalIgnoreCase) &&
             a.Path.Contains("display=swap", StringComparison.OrdinalIgnoreCase));
         Assert.Contains("Galvaniz", theme.Manifest.Description, StringComparison.OrdinalIgnoreCase);

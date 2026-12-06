@@ -17,6 +17,7 @@ public static class ZestModuleManifestLoader
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
@@ -88,5 +89,11 @@ public static class ZestModuleManifestLoader
             throw new InvalidOperationException("zest.module.json: 'name' zorunlu.");
         if (string.IsNullOrWhiteSpace(manifest.Version))
             throw new InvalidOperationException("zest.module.json: 'version' zorunlu.");
+
+        foreach (var asset in manifest.Assets)
+        {
+            if (string.IsNullOrWhiteSpace(asset.Path))
+                throw new InvalidOperationException("zest.module.json: asset 'path' zorunlu.");
+        }
     }
 }

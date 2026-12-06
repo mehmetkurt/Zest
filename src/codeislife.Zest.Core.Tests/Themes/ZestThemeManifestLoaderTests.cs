@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Themes;
 using Xunit;
 
@@ -21,7 +22,7 @@ public sealed class ZestThemeManifestLoaderTests
                 { "id": "Footer", "displayName": "Footer", "role": "footer" }
               ],
               "assets": [
-                { "path": "/themes/default/theme.css", "kind": "css" }
+                { "path": "/themes/default/theme.css", "kind": "css", "surface": "public", "order": 5 }
               ]
             }
             """;
@@ -36,7 +37,9 @@ public sealed class ZestThemeManifestLoaderTests
         Assert.Equal(ZestThemeZoneRole.Content, manifest.Zones[1].Role);
         Assert.Single(manifest.Assets);
         Assert.Equal("/themes/default/theme.css", manifest.Assets[0].Path);
-        Assert.Equal(ZestThemeAssetKind.Css, manifest.Assets[0].Kind);
+        Assert.Equal(ZestAssetKind.Css, manifest.Assets[0].Kind);
+        Assert.Equal(ZestAssetSurface.Public, manifest.Assets[0].Surface);
+        Assert.Equal(5, manifest.Assets[0].Order);
     }
 
     [Fact]

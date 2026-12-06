@@ -11,6 +11,6 @@
     { "id": "Footer", "displayName": "Footer", "role": "footer" }
   ],
   "assets": [
-    { "path": "/themes/harbor/theme.css", "kind": "css" }
+    { "path": "/themes/harbor/theme.css", "kind": "css", "surface": "public", "order": 0 }
   ]
 }
