@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.10.11",
+  "version": "0.10.12",
   "private": true,
   "type": "module",
-  "description": "Zest canvas / Page Studio island — in-context immersive Close, schema-driven propertyControls, Studio mode, host widget hydrate, Pointer/Touch/Keyboard DnD, Area chrome, autosave, PreviewHub",
+  "description": "Zest canvas / Page Studio island — WYSIWYG live preview, structure palette (title/cover/columns), selection chrome move/duplicate/delete, dropzone clarity, immersive Close, schema-driven propertyControls",
   "license": "UNLICENSED",
   "browserslist": [
     "last 2 Chrome versions",

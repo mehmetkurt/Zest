@@ -16,6 +16,12 @@ import {
   pasteStructureBelow,
   type StructureClipboardPayload,
 } from "../lib/structureClipboard";
+import {
+  canMoveRootRow,
+  canMoveWidgetRelative,
+  moveRootRow,
+  moveWidgetRelative,
+} from "../lib/structureMove";
 import { buildPatternRows, getCanvasPattern } from "../patterns";
 import {
   DEFAULT_LAYOUT_AREA,
@@ -143,6 +149,12 @@ interface CanvasState {
   pasteStructure: () => boolean;
   /** Kopyala + hemen altına yapıştır. */
   duplicateStructure: () => boolean;
+  /** Kök satırı yukarı/aşağı (−1 / +1). */
+  moveRow: (rowId: string, delta: -1 | 1) => boolean;
+  /** Seçili/verilen widget’ı hücre içinde yukarı/aşağı. */
+  moveWidgetById: (widgetId: string, delta: -1 | 1) => boolean;
+  canMoveRow: (rowId: string, delta: -1 | 1) => boolean;
+  canMoveWidgetById: (widgetId: string, delta: -1 | 1) => boolean;
 }
 
 function emptyRow(): CanvasRow {
@@ -548,6 +560,39 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     if (!copied) return false;
     return get().pasteStructure();
   },
+
+  moveRow: (rowId, delta) => {
+    const state = get();
+    const next = moveRootRow(state.rows, rowId, delta);
+    if (!next) return false;
+    clearCoalesce();
+    set({
+      rows: next,
+      dirty: true,
+      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      future: [],
+    });
+    return true;
+  },
+
+  moveWidgetById: (widgetId, delta) => {
+    const state = get();
+    const next = moveWidgetRelative(state.rows, widgetId, delta);
+    if (!next) return false;
+    clearCoalesce();
+    set({
+      rows: next,
+      dirty: true,
+      past: [...state.past, cloneRows(state.rows)].slice(-MAX_HISTORY),
+      future: [],
+    });
+    return true;
+  },
+
+  canMoveRow: (rowId, delta) => canMoveRootRow(get().rows, rowId, delta),
+
+  canMoveWidgetById: (widgetId, delta) =>
+    canMoveWidgetRelative(get().rows, widgetId, delta),
 }));
 
 /** Admin API’den draft hydrate; başarısızsa yerel demo satırlar (Save ≠ Publish). */

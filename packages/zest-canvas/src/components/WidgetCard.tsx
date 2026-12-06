@@ -2,9 +2,12 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { CSSProperties } from "react";
 import type { CanvasWidget } from "../types/canvas";
+import { useCanvasStore } from "../store/canvasStore";
 import { widgetRegistry } from "../widgets/registry";
+import { ChromeActions } from "./ChromeActions";
 import { ChromeBar } from "./ChromeBar";
 import { NestedRowsBoard } from "./NestedRowsBoard";
+import { WidgetLivePreview } from "./WidgetLivePreview";
 
 interface WidgetCardProps {
   widget: CanvasWidget;
@@ -39,25 +42,17 @@ export function WidgetCard({
   };
 
   const label = widgetRegistry.labelFor(widget.type);
-  const preview = widgetRegistry.previewText(widget.type, widget.configJson);
-
-  let thumbSrc = "";
-  if (widget.type === "image") {
-    try {
-      const cfg = widget.configJson
-        ? (JSON.parse(widget.configJson) as { src?: string })
-        : {};
-      thumbSrc = cfg.src ?? "";
-    } catch {
-      thumbSrc = "";
-    }
-  }
+  const moveWidgetById = useCanvasStore((s) => s.moveWidgetById);
+  const canMoveWidgetById = useCanvasStore((s) => s.canMoveWidgetById);
+  const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
+  const select = useCanvasStore((s) => s.select);
 
   return (
     <article
       ref={setNodeRef}
       style={style}
-      className={`zc-widget zc-chrome-host${selected ? " is-selected" : ""}`}
+      className={`zc-widget zc-chrome-host zc-widget--live${selected ? " is-selected" : ""}`}
+      data-widget-type={widget.type}
       onClick={(e) => {
         e.stopPropagation();
         onSelect();
@@ -73,25 +68,27 @@ export function WidgetCard({
         >
           ⋮⋮
         </button>
-        <button
-          type="button"
-          className="zc-icon-btn"
-          aria-label="Widget sil"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove();
+        <ChromeActions
+          canMoveUp={canMoveWidgetById(widget.id, -1)}
+          canMoveDown={canMoveWidgetById(widget.id, 1)}
+          onMoveUp={() => moveWidgetById(widget.id, -1)}
+          onMoveDown={() => moveWidgetById(widget.id, 1)}
+          onDuplicate={() => {
+            select({
+              kind: "widget",
+              rowId,
+              cellId,
+              widgetId: widget.id,
+            });
+            duplicateStructure();
           }}
-        >
-          ×
-        </button>
+          onDelete={onRemove}
+          deleteLabel="Widget sil"
+        />
       </ChromeBar>
-      {thumbSrc ? (
-        <div className="zc-widget-thumb">
-          <img src={thumbSrc} alt="" />
-        </div>
-      ) : (
-        <p className="zc-widget-preview">{preview}</p>
-      )}
+      <div className="zc-widget-live">
+        <WidgetLivePreview widget={widget} />
+      </div>
       {selected || (widget.nestedRows?.length ?? 0) > 0 ? (
         <NestedRowsBoard
           hostRowId={rowId}

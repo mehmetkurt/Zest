@@ -52,7 +52,10 @@
 }
 
 .zc-studio-board {
-  @apply overflow-auto rounded-lg border border-zest-line bg-zest-surface/60 p-3;
+  @apply overflow-auto rounded-lg border border-zest-line p-4;
+  /* Public sayfa ruhu — sıcak yüzey yerine temiz sayfa zemini */
+  background:
+    linear-gradient(180deg, #faf9f6 0%, #f3f1eb 100%);
 }
 
 .zc-studio-properties {
@@ -401,35 +404,56 @@
 
 .zc-chrome .zc-icon-btn,
 .zc-chrome .zc-drag {
-  @apply text-white/80 hover:text-white;
+  @apply text-white/80 hover:text-white disabled:opacity-30;
 }
 
 .zc-row {
-  @apply rounded-lg border border-zest-line bg-zest-panel p-3 transition;
+  @apply rounded-none border-0 border-b border-zest-line/80 bg-transparent px-1 py-4 transition;
 }
 
 .zc-row.is-selected {
-  @apply border-zest-gold ring-1 ring-zest-gold/40;
+  @apply rounded-md border border-solid border-zest-gold bg-zest-panel/80 px-2 ring-1 ring-zest-gold/40;
 }
 
 .zc-row-grid {
-  @apply grid gap-3;
+  @apply grid gap-4;
 }
 
 .zc-cell {
-  @apply rounded-md border border-dashed border-zest-line bg-zest-surface/70 p-3 transition;
+  @apply relative rounded-md border border-dashed border-transparent bg-transparent p-2 transition;
+  min-width: 0;
 }
 
 .zc-cell.is-selected {
-  @apply border-solid border-zest-gold ring-1 ring-zest-gold/30;
+  @apply border-solid border-zest-gold/70 bg-zest-panel/50 ring-1 ring-zest-gold/25;
 }
 
 .zc-cell.is-over {
-  @apply border-zest-gold bg-zest-gold-soft/20;
+  @apply border-zest-gold border-solid bg-zest-gold-soft/30 ring-2 ring-zest-gold/50;
 }
 
 .zc-cell-drop {
-  @apply flex min-h-16 flex-col gap-2;
+  @apply relative flex min-h-20 flex-col gap-2;
+}
+
+.zc-cell-drop.is-empty {
+  @apply min-h-24 justify-center rounded-md border border-dashed border-zest-line/90 bg-white/40;
+}
+
+.zc-cell-drop.is-drop-target {
+  @apply border-solid border-zest-gold bg-zest-gold-soft/25;
+}
+
+.zc-drop-indicator {
+  @apply pointer-events-none absolute inset-x-2 top-1 z-20 flex justify-center;
+}
+
+.zc-drop-indicator span {
+  @apply rounded-full bg-zest-navy px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-white shadow;
+}
+
+.zc-dropzone-empty {
+  @apply text-center text-xs text-zest-muted;
 }
 
 .zc-cell-actions {
@@ -437,11 +461,15 @@
 }
 
 .zc-widget {
-  @apply cursor-pointer rounded-md border border-zest-line bg-zest-panel px-3 py-2 shadow-sm transition;
+  @apply cursor-pointer rounded-md border border-transparent bg-transparent px-1 py-1 transition;
+}
+
+.zc-widget--live {
+  @apply px-0 py-0;
 }
 
 .zc-widget.is-selected {
-  @apply border-zest-navy ring-1 ring-zest-navy/30;
+  @apply border-zest-navy/40 bg-zest-panel px-2 py-2 ring-1 ring-zest-navy/25;
 }
 
 .zc-widget.is-overlay {
@@ -450,6 +478,102 @@
 
 .zc-widget-preview {
   @apply m-0 line-clamp-2 text-sm text-zest-ink/90;
+}
+
+.zc-widget-live {
+  @apply min-w-0;
+}
+
+/* —— WYSIWYG canlı önizleme (public tema ruhu) —— */
+.zc-live-heading {
+  @apply m-0 text-2xl font-semibold tracking-tight text-zest-navy;
+}
+
+.zc-live-text {
+  @apply m-0 text-sm leading-relaxed text-zest-ink/85;
+}
+
+.zc-live-muted {
+  @apply m-0 text-xs text-zest-muted;
+}
+
+.zc-live-figure {
+  @apply m-0;
+}
+
+.zc-live-image {
+  @apply block max-h-56 w-full rounded-md object-cover;
+  border: 1px solid var(--color-zest-line);
+}
+
+.zc-live-callout {
+  @apply rounded-md border border-zest-line bg-zest-surface px-3 py-2;
+}
+
+.zc-live-callout-title {
+  @apply block text-sm font-semibold text-zest-navy;
+}
+
+.zc-live-callout-text {
+  @apply m-0 mt-1 text-sm text-zest-ink/80;
+}
+
+.zc-live-hero {
+  @apply relative flex min-h-40 items-end overflow-hidden rounded-md bg-zest-navy px-4 py-5 text-white;
+  background-size: cover;
+  background-position: center;
+}
+
+.zc-live-hero[data-has-media="1"] {
+  @apply before:absolute before:inset-0 before:bg-zest-navy/55 before:content-[""];
+}
+
+.zc-live-hero-inner {
+  @apply relative z-10 flex max-w-xl flex-col gap-1.5;
+}
+
+.zc-live-hero-eyebrow {
+  @apply m-0 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-zest-gold-soft;
+}
+
+.zc-live-hero-headline {
+  @apply m-0 text-xl font-semibold leading-tight tracking-tight;
+}
+
+.zc-live-hero-support {
+  @apply m-0 text-sm text-white/85;
+}
+
+.zc-live-hero-actions {
+  @apply mt-2 flex flex-wrap gap-2;
+}
+
+.zc-live-cta {
+  @apply inline-flex rounded-md px-2.5 py-1 text-xs font-semibold;
+}
+
+.zc-live-cta--primary {
+  @apply bg-zest-gold text-zest-navy;
+}
+
+.zc-live-cta--secondary {
+  @apply border border-white/50 text-white;
+}
+
+.zc-live-fallback {
+  @apply rounded-md border border-dashed border-zest-line bg-zest-panel/80 px-3 py-2;
+}
+
+.zc-live-fallback-label {
+  @apply text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-zest-muted;
+}
+
+.zc-live-fallback-preview {
+  @apply m-0 mt-1 line-clamp-3 text-sm text-zest-ink/90;
+}
+
+.zc-palette-section {
+  @apply mb-4 border-b border-zest-line/70 pb-3 last:mb-0 last:border-b-0 last:pb-0;
 }
 
 .zc-drag {

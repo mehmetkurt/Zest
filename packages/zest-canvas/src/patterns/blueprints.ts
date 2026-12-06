@@ -7,10 +7,162 @@ import type { CanvasPatternDefinition } from "./types";
  * Phase 8: testimonial+trust · project-gallery+CTA · article-list stub
  */
 export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
+  // —— Yapı (Odoo Website Edit: Title / Cover / Columns ruhu) ——
+  {
+    id: "structure-title",
+    label: "Başlık bloğu",
+    description: "Title — tek satır heading + metin",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "heading",
+                config: {
+                  text: "Bölüm başlığı",
+                  titleAlign: "left",
+                },
+              },
+              {
+                type: "text",
+                config: {
+                  text: "Kısa destek cümlesi — içeriği düzenleyin.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-cover",
+    label: "Kapak (Cover)",
+    description: "Full-bleed hero — cover ruhu",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 12,
+            widgets: [
+              {
+                type: "hero-slideshow",
+                config: {
+                  eyebrow: "Zest",
+                  headline: "Kapak başlığı",
+                  support: "Hero cover — CTA ve görseli ayarlardan düzenleyin.",
+                  ctaPrimaryLabel: "Keşfet",
+                  ctaPrimaryHref: "/",
+                  ctaSecondaryLabel: "İletişim",
+                  ctaSecondaryHref: "/iletisim",
+                  alt: "Kapak görseli",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-columns-2",
+    label: "2 sütun",
+    description: "Columns — 6/6 heading + metin",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 6,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Sol sütun" },
+              },
+              {
+                type: "text",
+                config: { text: "İki sütunlu düzen — sol hücre." },
+              },
+            ],
+          },
+          {
+            span: 6,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Sağ sütun" },
+              },
+              {
+                type: "text",
+                config: { text: "İki sütunlu düzen — sağ hücre." },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "structure-columns-3",
+    label: "3 sütun",
+    description: "Columns — 4/4/4 kart iskeleti",
+    category: "structure",
+    rows: [
+      {
+        cells: [
+          {
+            span: 4,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Sütun 1" },
+              },
+              {
+                type: "text",
+                config: { text: "Üç sütun — birinci." },
+              },
+            ],
+          },
+          {
+            span: 4,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Sütun 2" },
+              },
+              {
+                type: "text",
+                config: { text: "Üç sütun — ikinci." },
+              },
+            ],
+          },
+          {
+            span: 4,
+            widgets: [
+              {
+                type: "heading",
+                config: { text: "Sütun 3" },
+              },
+              {
+                type: "text",
+                config: { text: "Üç sütun — üçüncü." },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  // —— İçerik kalıpları ——
   {
     id: "hero-tiles",
     label: "Hero + kategoriler",
     description: "Hero slideshow + category-tiles satırı",
+    category: "content",
     rows: [
       {
         cells: [
@@ -45,6 +197,7 @@ export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
     id: "catalog-cta",
     label: "Katalog + CTA",
     description: "product-grid + teklif quote-form",
+    category: "content",
     rows: [
       {
         cells: [
@@ -84,6 +237,7 @@ export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
     id: "faq-quote",
     label: "SSS + teklif",
     description: "faq + quote-form satırı",
+    category: "content",
     rows: [
       {
         cells: [
@@ -114,6 +268,7 @@ export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
     id: "testimonial-trust",
     label: "Referans + güven",
     description: "testimonial + trust-counters (sahte yıldız yok)",
+    category: "content",
     rows: [
       {
         cells: [
@@ -153,6 +308,7 @@ export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
     id: "project-gallery-cta",
     label: "Projeler + CTA",
     description: "project-gallery + teklif quote-form",
+    category: "content",
     rows: [
       {
         cells: [
@@ -193,6 +349,7 @@ export const BUILTIN_CANVAS_PATTERNS: CanvasPatternDefinition[] = [
     id: "article-list-stub",
     label: "Yazı listesi (stub)",
     description: "heading + text stub → /yazi (article-grid widget yok)",
+    category: "content",
     rows: [
       {
         cells: [

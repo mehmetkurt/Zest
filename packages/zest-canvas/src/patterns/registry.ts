@@ -45,3 +45,9 @@ export function getCanvasPattern(
 export function listCanvasPatterns(): CanvasPatternDefinition[] {
   return patternRegistry.list();
 }
+
+export function listCanvasPatternsByCategory(
+  category: "structure" | "content",
+): CanvasPatternDefinition[] {
+  return patternRegistry.list().filter((p) => (p.category ?? "content") === category);
+}
