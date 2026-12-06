@@ -226,9 +226,15 @@ button:focus-visible,
   gap: var(--zest-space-4);
 }
 
+.zest-row[data-row-visibility="hidden"] {
+  display: none !important;
+}
+
 .zest-cell {
   flex: 0 1 calc(100% * var(--zest-span, 12) / 12);
   min-width: min(100%, 12rem);
+  display: flex;
+  flex-direction: column;
 }
 
 .zest-widget {

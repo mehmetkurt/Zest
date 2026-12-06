@@ -17,6 +17,31 @@ function applyCanvasMountChrome(root) {
   }
 }
 
+function wirePublishFlush(doc = document) {
+  // Kaydet ≠ Yayınla: host Yayınla, pending canvas autosave’i flush etmeden post etmesin.
+  doc.querySelectorAll("form.zest-pages-publish").forEach((form) => {
+    if (form.dataset.zestPublishFlushBound === "1") return;
+    form.dataset.zestPublishFlushBound = "1";
+    form.addEventListener("submit", (event) => {
+      if (form.dataset.zestFlushed === "1") return;
+      event.preventDefault();
+      const flush = window.__zestCanvasFlushDraft;
+      Promise.resolve(typeof flush === "function" ? flush() : undefined)
+        .catch(() => {
+          /* flush hata → yine de publish denensin; sunucu mevcut draft’ı kullanır */
+        })
+        .finally(() => {
+          form.dataset.zestFlushed = "1";
+          if (typeof form.requestSubmit === "function") {
+            form.requestSubmit();
+          } else {
+            HTMLFormElement.prototype.submit.call(form);
+          }
+        });
+    });
+  });
+}
+
 export function initStudioShell(doc = document) {
   const hub = doc.querySelector(".zest-studio");
   if (hub) {
@@ -27,6 +52,8 @@ export function initStudioShell(doc = document) {
   if (canvas) {
     applyCanvasMountChrome(canvas);
   }
+
+  wirePublishFlush(doc);
 }
 
 window.initStudioShell = initStudioShell;

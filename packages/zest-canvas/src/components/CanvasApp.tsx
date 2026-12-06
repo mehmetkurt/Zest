@@ -108,6 +108,19 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     enabled: Boolean(pageId && hydrated),
   });
 
+  // Host Yayınla formu submit öncesi flush (studio-shell.js köprüsü).
+  useEffect(() => {
+    const w = window as Window & {
+      __zestCanvasFlushDraft?: () => Promise<void>;
+    };
+    w.__zestCanvasFlushDraft = flushDraft;
+    return () => {
+      if (w.__zestCanvasFlushDraft === flushDraft) {
+        delete w.__zestCanvasFlushDraft;
+      }
+    };
+  }, [flushDraft]);
+
   const dirty = useCanvasStore((s) => s.dirty);
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
   const undo = useCanvasStore((s) => s.undo);

@@ -28,10 +28,13 @@ Feature kapalıysa normal Admin shell + klasik düzenle yolu bozulmaz.
 | Eylem | Etki | Yetki |
 |-------|------|--------|
 | **Kaydet** | Draft’ı yazar; canlı site değişmez | `zest.edit` |
-| **Yayınla** | Draft → live | `zest.publish` |
+| **Yayınla** | Draft → live (**zorunlu** canlı için) | `zest.publish` |
 
 - Kirli durum (dirty) + tarayıcı kapanış uyarısı (beforeunload) vardır.  
-- Yayınlamadan kaydetmek ziyaretçiye görünmez.  
+- Yayınlamadan kaydetmek ziyaretçiye görünmez — Public’te **Taslağı göster** veya `?zest_draft=1` (editör çerezi).  
+- **Yayınla…** (canvas) önce taslağı flush eder, sonra host şeridindeki **Yayınla**’ya odaklanır.  
+- Close → Public returnUrl ve yayınlanmamış draft varsa `?zest_draft=1` önerilir.  
+- Satır stil (bg/padding/gap/align) kaydedilir ve Public HTML’de render edilir.  
 - Geri alma / Geçmiş canvas araç çubuğundadır; yayın geçmişi revision API ile ayrıdır.
 
 ## Website Edit (kısa)

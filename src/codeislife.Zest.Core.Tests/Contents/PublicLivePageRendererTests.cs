@@ -48,6 +48,46 @@ public sealed class PublicLivePageRendererTests
     }
 
     [Fact]
+    public void Canvas_html_emits_row_structure_styles()
+    {
+        using var provider = BuildProvider();
+        var canvas = provider.GetRequiredService<ICanvasHtmlRenderer>();
+
+        var html = canvas.RenderBody(
+        [
+            new CanvasRow
+            {
+                Id = "r-style",
+                Gap = "sm",
+                Padding = "lg",
+                Align = "center",
+                Background = "#0f172a",
+                Visibility = "hidden",
+                Cells =
+                [
+                    new CanvasCell
+                    {
+                        Span = 4,
+                        Align = "left",
+                        Widgets =
+                        [
+                            new CanvasWidget { Type = "heading", ConfigJson = "{\"text\":\"Gizli\"}" }
+                        ]
+                    }
+                ]
+            }
+        ]);
+
+        Assert.Contains("data-row-gap=\"sm\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-row-padding=\"lg\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-row-align=\"center\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-row-visibility=\"hidden\"", html, StringComparison.Ordinal);
+        Assert.Contains("background:#0f172a", html, StringComparison.Ordinal);
+        Assert.Contains("padding-block:2.5rem", html, StringComparison.Ordinal);
+        Assert.Contains("data-cell-align=\"left\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Canvas_html_encodes_config_text()
     {
         using var provider = BuildProvider();
