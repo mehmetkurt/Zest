@@ -23,6 +23,7 @@ using codeislife.Zest.Modules.Contents.Recipes;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
 using codeislife.Zest.Modules.PageBuilder;
+using codeislife.Zest.Modules.Studio;
 using codeislife.Zest.Modules.Payments;
 using codeislife.Zest.Modules.WidgetKit;
 using codeislife.Zest.Theme.Default;
@@ -58,6 +59,7 @@ builder.Services.AddZestFeaturesFromAssemblies(
     typeof(MediaFeature).Assembly,
     typeof(FormsFeature).Assembly,
     typeof(PageBuilderFeature).Assembly,
+    typeof(StudioFeature).Assembly,
     typeof(PaymentsStubFeature).Assembly,
     typeof(WidgetKitFeature).Assembly);
 builder.Services.AddZestWidgetStrategiesFromAssemblies(

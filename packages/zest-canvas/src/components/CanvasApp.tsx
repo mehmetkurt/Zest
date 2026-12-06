@@ -1,17 +1,17 @@
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
   closestCenter,
-  useSensor,
-  useSensors,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useCanvasDndSensors } from "../dnd/sensors";
 import { useAutosave } from "../hooks/useAutosave";
 import { usePreviewPublisher } from "../hooks/usePreviewPublisher";
+import { selectionPath } from "../lib/selectionPath";
+import { FallbackShell, StudioShell } from "../modes";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
 import { widgetRegistry } from "../widgets/registry";
@@ -24,6 +24,8 @@ export interface CanvasAppProps {
   hubUrl?: string;
   draftToken?: string;
   previewUrl?: string;
+  /** Zest.Studio aktif → immersive studio chrome; aksi halde fallback */
+  studioMode?: boolean;
 }
 
 type ActiveDrag =
@@ -104,7 +106,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   const copyStructure = useCanvasStore((s) => s.copyStructure);
   const pasteStructure = useCanvasStore((s) => s.pasteStructure);
   const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
-  const drawerOpen = selection?.kind === "widget";
+  const drawerOpen = selection != null;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -142,9 +144,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, redo, copyStructure, pasteStructure, duplicateStructure]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-  );
+  const sensors = useCanvasDndSensors();
 
   const onDragStart = (event: DragStartEvent) => {
     const id = String(event.active.id);
@@ -228,19 +228,108 @@ export function CanvasApp(props: CanvasAppProps = {}) {
         ? widgetRegistry.labelFor(activeDrag.widget.type)
         : null;
 
+  const studioMode = props.studioMode === true;
+  const path = useMemo(
+    () => selectionPath(rows, selection),
+    [rows, selection],
+  );
+
+  const toolbar = (
+    <Toolbar
+      previewUrl={props.previewUrl}
+      publisherStatus={publisherStatus}
+      autosaveStatus={autosaveStatus}
+      autosaveDetail={autosaveDetail}
+      studioMode={studioMode}
+    />
+  );
+
+  const hydrateBanner = hydrateError ? (
+    <p className="zc-hydrate-error" role="status">
+      Taslak yüklenemedi: {hydrateError}. Yerel demo satırlar gösteriliyor.
+    </p>
+  ) : null;
+
+  const board = (
+    <div className="zc-board">
+      {rows.length === 0 ? (
+        <div className="zc-empty-board">
+          <p>Henüz satır yok. Boş satır ekleyin veya soldan bir kalıp seçin.</p>
+          <button type="button" className="zc-btn" onClick={addRow}>
+            İlk satırı ekle
+          </button>
+        </div>
+      ) : (
+        rows.map((row) => (
+          <RowBlock
+            key={row.id}
+            row={row}
+            selected={selection?.kind === "row" && selection.rowId === row.id}
+            selectedCellId={
+              selection && "cellId" in selection ? selection.cellId : null
+            }
+            selectedWidgetId={
+              selection?.kind === "widget" ? selection.widgetId : null
+            }
+            onSelectRow={() => select({ kind: "row", rowId: row.id })}
+            onRemoveRow={() => removeRow(row.id)}
+            onSelectCell={(cellId) =>
+              select({ kind: "cell", rowId: row.id, cellId })
+            }
+            onSelectWidget={(cellId, widgetId) =>
+              select({
+                kind: "widget",
+                rowId: row.id,
+                cellId,
+                widgetId,
+              })
+            }
+            onRemoveWidget={(cellId, widgetId) =>
+              removeWidget(row.id, cellId, widgetId)
+            }
+          />
+        ))
+      )}
+    </div>
+  );
+
+  const breadcrumb = (
+    <ol className="zc-path-list">
+      {path.map((seg, i) => (
+        <li key={`${seg.kind}-${seg.id}`}>
+          {i > 0 ? <span className="zc-path-sep">/</span> : null}
+          <span data-kind={seg.kind}>{seg.label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+
+  const body = studioMode ? (
+    <StudioShell
+      toolbar={toolbar}
+      breadcrumb={breadcrumb}
+      status={hydrateBanner}
+      palette={<WidgetPalette />}
+      board={board}
+      properties={<SettingsDrawer />}
+    />
+  ) : (
+    <FallbackShell toolbar={toolbar}>
+      {hydrateBanner}
+      <div className={`zc-body${drawerOpen ? " is-drawer-open" : ""}`}>
+        <WidgetPalette />
+        {board}
+        <SettingsDrawer />
+      </div>
+    </FallbackShell>
+  );
+
   return (
-    <div className="zc-root" onClick={() => select(null)}>
-      <Toolbar
-        previewUrl={props.previewUrl}
-        publisherStatus={publisherStatus}
-        autosaveStatus={autosaveStatus}
-        autosaveDetail={autosaveDetail}
-      />
-      {hydrateError ? (
-        <p className="zc-hydrate-error" role="status">
-          Taslak yüklenemedi: {hydrateError}. Yerel demo satırlar gösteriliyor.
-        </p>
-      ) : null}
+    <div
+      className={`zc-root${studioMode ? " zc-root--studio" : " zc-root--fallback"}`}
+      data-studio={studioMode ? "1" : "0"}
+      onClick={() => select(null)}
+    >
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -248,56 +337,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
         onDragEnd={onDragEnd}
         onDragCancel={() => setActiveDrag(null)}
       >
-        <div
-          className={`zc-body${drawerOpen ? " is-drawer-open" : ""}`}
-        >
-          <WidgetPalette />
-          <div className="zc-board">
-            {rows.length === 0 ? (
-              <div className="zc-empty-board">
-                <p>Henüz satır yok. Boş satır ekleyin veya soldan bir kalıp seçin.</p>
-                <button type="button" className="zc-btn" onClick={addRow}>
-                  İlk satırı ekle
-                </button>
-              </div>
-            ) : (
-              rows.map((row) => (
-                <RowBlock
-                  key={row.id}
-                  row={row}
-                  selected={
-                    selection?.kind === "row" && selection.rowId === row.id
-                  }
-                  selectedCellId={
-                    selection && "cellId" in selection
-                      ? selection.cellId
-                      : null
-                  }
-                  selectedWidgetId={
-                    selection?.kind === "widget" ? selection.widgetId : null
-                  }
-                  onSelectRow={() => select({ kind: "row", rowId: row.id })}
-                  onRemoveRow={() => removeRow(row.id)}
-                  onSelectCell={(cellId) =>
-                    select({ kind: "cell", rowId: row.id, cellId })
-                  }
-                  onSelectWidget={(cellId, widgetId) =>
-                    select({
-                      kind: "widget",
-                      rowId: row.id,
-                      cellId,
-                      widgetId,
-                    })
-                  }
-                  onRemoveWidget={(cellId, widgetId) =>
-                    removeWidget(row.id, cellId, widgetId)
-                  }
-                />
-              ))
-            )}
-          </div>
-          <SettingsDrawer />
-        </div>
+        {body}
         <DragOverlay dropAnimation={null}>
           {overlayLabel ? (
             <div

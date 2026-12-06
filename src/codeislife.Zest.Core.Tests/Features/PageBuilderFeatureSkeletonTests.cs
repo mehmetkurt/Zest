@@ -11,19 +11,18 @@ using Xunit;
 
 namespace codeislife.Zest.Core.Tests.Features;
 
-/// <summary>PageBuilder opsiyonel Feature — menü + Contents bağımlılığı + studio hub sürümü.</summary>
+/// <summary>PageBuilder legacy Feature — menü boş (Studio’ya absorbe); Contents bağımlılığı korunur.</summary>
 public sealed class PageBuilderFeatureSkeletonTests
 {
     [Fact]
-    public void Manifest_loads_with_contents_dependency_and_admin_menu()
+    public void Manifest_loads_with_contents_dependency_and_empty_admin_menu()
     {
         var feature = new PageBuilderFeature();
 
         Assert.Equal("Zest.PageBuilder", feature.Manifest.Id);
-        Assert.Equal("0.2.0", feature.Manifest.Version);
+        Assert.Equal("0.3.0", feature.Manifest.Version);
         Assert.Contains("Zest.Contents", feature.Manifest.Dependencies);
-        Assert.Contains(feature.Manifest.AdminMenu, i => i.Id == "pagebuilder.studio");
-        Assert.Equal("/admin/page-builder", feature.Manifest.AdminMenu.Single(i => i.Id == "pagebuilder.studio").Href);
+        Assert.Empty(feature.Manifest.AdminMenu);
     }
 
     [Fact]
@@ -70,27 +69,6 @@ public sealed class PageBuilderFeatureSkeletonTests
 
         var marker = provider.GetRequiredService<IPageBuilderFeatureMarker>();
         Assert.True(marker.IsActive);
-
-        var menu = provider.GetRequiredService<IZestAdminMenuRegistry>();
-        Assert.Contains(menu.GetItems(), i => i.Id == "pagebuilder.studio");
-    }
-
-    [Fact]
-    public void Admin_menu_registry_includes_pagebuilder_with_modules()
-    {
-        var services = new ServiceCollection();
-        services.AddZestFeaturesFromAssemblies(
-            typeof(ContentsFeature).Assembly,
-            typeof(MediaFeature).Assembly,
-            typeof(FormsFeature).Assembly,
-            typeof(PageBuilderFeature).Assembly);
-        services.AddZestAdminMenu();
-        using var provider = services.BuildServiceProvider();
-        provider.GetRequiredService<IZestFeatureRegistry>();
-
-        var items = provider.GetRequiredService<IZestAdminMenuRegistry>().GetItems();
-        Assert.Contains(items, i => i.Id == "pagebuilder.studio");
-        Assert.Contains(items, i => i.Id == "contents.pages");
     }
 
     [Fact]

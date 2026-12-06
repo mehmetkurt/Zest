@@ -368,7 +368,7 @@ const productGrid: WidgetDefinition = {
     kategori: "",
     q: "",
     sirala: "tarih",
-    limit: "6",
+    limit: 6,
     productsJson: `[
   {"title": "Örnek ürün A", "slug": "ornek-urun-a", "summary": "Kısa özet", "imageSrc": "", "imageAlt": "Örnek ürün A", "price": "", "showPrice": false},
   {"title": "Örnek ürün B", "slug": "ornek-urun-b", "summary": "Kısa özet", "imageSrc": "", "imageAlt": "Örnek ürün B", "price": "", "showPrice": false}
@@ -385,7 +385,13 @@ const productGrid: WidgetDefinition = {
       kind: "boolean",
       hint: "Açıkken ürün CT sorgusu; kapalıysa productsJson.",
     },
-    { key: "kategori", label: "Kategori slug (query)", kind: "text" },
+    {
+      key: "kategori",
+      label: "Kategori",
+      kind: "relation",
+      relation: "product-category",
+      hint: "Kategori slug (catalog)",
+    },
     { key: "q", label: "Arama (query)", kind: "text" },
     {
       key: "sirala",
@@ -397,8 +403,20 @@ const productGrid: WidgetDefinition = {
         { value: "sort-order", label: "Sıra" },
       ],
     },
-    { key: "limit", label: "Limit (query)", kind: "text" },
-    { key: "productsJson", label: "Ürün listesi (JSON)", kind: "textarea" },
+    { key: "limit", label: "Limit (query)", kind: "number" },
+    {
+      key: "featuredProductPath",
+      label: "Öne çıkan alan yolu",
+      kind: "related",
+      relation: "product",
+      hint: "örn. product.title (kolon üretmez)",
+    },
+    {
+      key: "productsJson",
+      label: "Ürün listesi",
+      kind: "list",
+      hint: "JSON dizi — tekrarlayan kartlar",
+    },
   ],
   preview: (config) => String(config.heading ?? "Ürünler"),
 };
@@ -421,7 +439,12 @@ const faq: WidgetDefinition = {
   fields: [
     { key: "heading", label: "Başlık", kind: "text" },
     { key: "lead", label: "Destek metni", kind: "textarea" },
-    { key: "itemsJson", label: "Soru listesi (JSON)", kind: "textarea" },
+    {
+      key: "itemsJson",
+      label: "Soru listesi",
+      kind: "list",
+      hint: "JSON dizi — question/answer",
+    },
   ],
   preview: (config) => String(config.heading ?? "SSS"),
 };

@@ -1,0 +1,37 @@
+@model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.StudioAdminViewModel
+@{
+    ViewData["Title"] = "Studio";
+    ViewData["Nav"] = "studio";
+}
+
+<section class="zest-forms zest-studio">
+    <p class="zest-lead">
+        Studio — Area tabanlı sayfa tasarımcısı. Kaydetmek yayınlamak değildir.
+        Feature kapalıysa sayfa editörü düz designer (fallback) olarak açılır.
+    </p>
+
+    <dl class="zest-meta">
+        <div>
+            <dt>Feature</dt>
+            <dd><code>@Model.FeatureId</code> · @Model.FeatureName v@(Model.Version)</dd>
+        </div>
+        <div>
+            <dt>Kayıt</dt>
+            <dd>@(Model.IsRegistered ? "host registry’de" : "kayıtlı değil")</dd>
+        </div>
+        <div>
+            <dt>Activate</dt>
+            <dd>@(Model.IsActive ? "aktif (Studio mode)" : "pasif / fallback designer")</dd>
+        </div>
+        <div>
+            <dt>Canvas</dt>
+            <dd><code>@Model.CanvasPackage</code> · @Model.CanvasVersion</dd>
+        </div>
+    </dl>
+
+    <h2 class="zest-section-title">Düzenleme</h2>
+    <p class="zest-meta">
+        <a class="zest-btn zest-btn-primary" href="@Model.PagesUrl">Sayfalar</a>
+        · descriptor: <code>GET /admin/api/studio/pages/&#123;id&#125;/descriptor</code>
+    </p>
+</section>

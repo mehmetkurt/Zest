@@ -1,0 +1,20 @@
+{
+  "id": "Zest.Studio",
+  "name": "Studio",
+  "version": "0.1.0",
+  "requiresZest": ">=0.1.0",
+  "dependencies": ["Zest.Contents"],
+  "description": "Opsiyonel Area sayfa tasarımcısı — StudioElementDocument descriptor, şema-driven properties, Contents draft; Feature yoksa düz designer fallback",
+  "adminMenu": [
+    {
+      "id": "studio.workspace",
+      "label": "Studio",
+      "href": "/admin/studio",
+      "navKey": "studio",
+      "section": "main",
+      "order": 25,
+      "permission": "zest.edit",
+      "icon": "pages"
+    }
+  ]
+}

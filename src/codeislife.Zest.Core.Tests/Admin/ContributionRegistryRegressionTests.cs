@@ -7,7 +7,7 @@ using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Modules.Contents;
 using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
-using codeislife.Zest.Modules.PageBuilder;
+using codeislife.Zest.Modules.Studio;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -46,7 +46,7 @@ public sealed class ContributionRegistryRegressionTests
             typeof(ContentsFeature).Assembly,
             typeof(MediaFeature).Assembly,
             typeof(FormsFeature).Assembly,
-            typeof(PageBuilderFeature).Assembly);
+            typeof(StudioFeature).Assembly);
         services.AddZestAdminMenu();
         services.AddZestAdminMenuContributor<Phase8ShellContributor>();
         using var provider = services.BuildServiceProvider();
@@ -56,7 +56,7 @@ public sealed class ContributionRegistryRegressionTests
         var items = registry.GetItems();
 
         Assert.Contains(items, i => i.Id == "contents.products");
-        Assert.Contains(items, i => i.Id == "pagebuilder.studio");
+        Assert.Contains(items, i => i.Id == "studio.workspace");
         Assert.Contains(items, i => i.Id == "media.library");
         Assert.Contains(items, i => i.Id == "forms.inbox");
         Assert.Contains(items, i => i.Id == "shell.settings.sites");

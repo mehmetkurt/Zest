@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Zest Studio optional Feature — Area page designer, descriptor composer, adminMenu; Contents draft persistence; zest-canvas island UX.</Description>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="zest.module.json" />
+  </ItemGroup>
+</Project>

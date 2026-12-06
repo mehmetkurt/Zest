@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { attachFocusTrap } from "../a11y/focusTrap";
 import { useCanvasStore } from "../store/canvasStore";
 import { listWidgetOptions, widgetRegistry } from "../widgets/registry";
+import type { WidgetField } from "../widgets/types";
 import type { MediaAssetDto } from "../lib/mediaApi";
 import { MediaPicker } from "./MediaPicker";
 import { WidgetFieldControl } from "./WidgetFieldControl";
@@ -17,18 +19,71 @@ function parseConfig(configJson?: string | null): Record<string, unknown> {
   }
 }
 
-/** Sağ ayar çekmecesi — şema-driven alanlar (align/boolean/color/select/icon); media picker. */
+const ROW_FIELDS: WidgetField[] = [
+  {
+    key: "gap",
+    label: "Boşluk",
+    kind: "select",
+    group: "Düzen",
+    options: [
+      { value: "none", label: "Yok" },
+      { value: "sm", label: "Küçük" },
+      { value: "md", label: "Orta" },
+      { value: "lg", label: "Büyük" },
+    ],
+  },
+  {
+    key: "visibility",
+    label: "Görünürlük",
+    kind: "select",
+    group: "Düzen",
+    options: [
+      { value: "visible", label: "Görünür" },
+      { value: "hidden", label: "Gizli" },
+    ],
+  },
+];
+
+const CELL_FIELDS: WidgetField[] = [
+  {
+    key: "span",
+    label: "Genişlik (span)",
+    kind: "number",
+    group: "Düzen",
+    hint: "1–12 grid birimi",
+  },
+  {
+    key: "align",
+    label: "Hizalama",
+    kind: "align",
+    group: "Düzen",
+  },
+];
+
+/** Sağ ayar çekmecesi — şema-driven; row/cell/widget inspectable. */
 export function SettingsDrawer() {
   const selection = useCanvasStore((s) => s.selection);
   const updateWidget = useCanvasStore((s) => s.updateWidget);
   const select = useCanvasStore((s) => s.select);
   const rows = useCanvasStore((s) => s.rows);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const open = selection?.kind === "widget";
+  const [structureConfig, setStructureConfig] = useState<
+    Record<string, unknown>
+  >({});
+  const panelRef = useRef<HTMLDivElement>(null);
+  const open = selection != null;
 
   useEffect(() => {
     if (!open) setPickerOpen(false);
-  }, [open]);
+    setStructureConfig({});
+  }, [open, selection?.kind]);
+
+  useEffect(() => {
+    if (!open || !panelRef.current) return;
+    return attachFocusTrap(panelRef.current, {
+      onEscape: () => select(null),
+    });
+  }, [open, select]);
 
   const widget =
     selection?.kind === "widget"
@@ -39,11 +94,21 @@ export function SettingsDrawer() {
       : undefined;
 
   const definition = widget ? widgetRegistry.get(widget.type) : undefined;
-  const config = widget ? parseConfig(widget.configJson) : {};
+  const config = widget ? parseConfig(widget.configJson) : structureConfig;
   const options = listWidgetOptions();
 
+  const structureFields =
+    selection?.kind === "row"
+      ? ROW_FIELDS
+      : selection?.kind === "cell"
+        ? CELL_FIELDS
+        : null;
+
   const fieldGroups = useMemo(() => {
-    const fields = definition?.fields ?? [];
+    const fields =
+      selection?.kind === "widget"
+        ? (definition?.fields ?? [])
+        : (structureFields ?? []);
     const groups: { title: string | null; fields: typeof fields }[] = [];
     for (const field of fields) {
       const title = field.group?.trim() || null;
@@ -55,16 +120,20 @@ export function SettingsDrawer() {
       }
     }
     return groups;
-  }, [definition]);
+  }, [definition, selection?.kind, structureFields]);
 
   const patchConfig = (next: Record<string, unknown>) => {
-    if (selection?.kind !== "widget") return;
-    updateWidget(selection.rowId, selection.cellId, selection.widgetId, {
-      configJson: JSON.stringify(next),
-    });
+    if (selection?.kind === "widget") {
+      updateWidget(selection.rowId, selection.cellId, selection.widgetId, {
+        configJson: JSON.stringify(next),
+      });
+      return;
+    }
+    setStructureConfig(next);
   };
 
   const onMediaSelect = (asset: MediaAssetDto) => {
+    if (selection?.kind !== "widget") return;
     patchConfig({
       ...config,
       mediaId: asset.id,
@@ -73,15 +142,22 @@ export function SettingsDrawer() {
     });
   };
 
+  const title =
+    selection?.kind === "row"
+      ? "Satır"
+      : selection?.kind === "cell"
+        ? "Hücre"
+        : "Widget";
+
   return (
     <aside
       className={`zc-drawer${open ? " is-open" : ""}`}
-      aria-label="Widget ayarları"
+      aria-label="Özellikler"
       aria-hidden={!open}
     >
-      <div className="zc-drawer-panel">
+      <div className="zc-drawer-panel" ref={panelRef}>
         <header className="zc-drawer-head">
-          <h2 className="zc-drawer-title">Ayarlar</h2>
+          <h2 className="zc-drawer-title">{title} ayarları</h2>
           <button
             type="button"
             className="zc-icon-btn"
@@ -93,11 +169,11 @@ export function SettingsDrawer() {
           </button>
         </header>
 
-        {!open || !widget || selection?.kind !== "widget" ? (
+        {!open ? (
           <p className="zc-muted zc-drawer-empty">
-            Düzenlemek için bir widget seçin veya paletten sürükleyin.
+            Düzenlemek için satır, hücre veya widget seçin.
           </p>
-        ) : (
+        ) : selection?.kind === "widget" && widget ? (
           <div className="zc-drawer-body">
             <label className="zc-field">
               <span>Tür</span>
@@ -151,8 +227,8 @@ export function SettingsDrawer() {
             ) : null}
 
             <p className="zc-hint">
-              Save ≠ Publish — yerel draft + PreviewHub. Medya: Admin{" "}
-              <code>/admin/api/media</code>. Marketplace field builder yok.
+              Save ≠ Publish — yerel draft + PreviewHub. Marketplace field
+              builder yok.
             </p>
 
             <MediaPicker
@@ -160,6 +236,32 @@ export function SettingsDrawer() {
               onClose={() => setPickerOpen(false)}
               onSelect={onMediaSelect}
             />
+          </div>
+        ) : (
+          <div className="zc-drawer-body">
+            <p className="zc-muted">
+              Yapı özellikleri (StudioElementDocument structure DTO mirror).
+              Kalıcılık widget ConfigJson dışı; taslak satır meta sonraki
+              faz.
+            </p>
+            {fieldGroups.map((group, index) => (
+              <section
+                key={`${group.title ?? "default"}-${index}`}
+                className="zc-field-group"
+              >
+                {group.title ? (
+                  <h3 className="zc-field-group-title">{group.title}</h3>
+                ) : null}
+                {group.fields.map((field) => (
+                  <WidgetFieldControl
+                    key={field.key}
+                    field={field}
+                    config={config}
+                    onPatch={patchConfig}
+                  />
+                ))}
+              </section>
+            ))}
           </div>
         )}
       </div>

@@ -12,9 +12,21 @@ Admin Razor host:
   data-page-id="…"
   data-draft-token="…"
   data-preview-url="/admin/pages/…/preview?token=…"
-  data-hub-url="/hubs/preview"></div>
+  data-hub-url="/hubs/preview"
+  data-studio="1"></div>
 <script type="module" src="~/assets/zest-canvas.js"></script>
 ```
+
+`data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.
+
+## v0.10.0 (Studio)
+
+- **Modes** — `modes/studio` + `modes/fallback`; path breadcrumb; row/cell/widget inspect
+- **Controls registry** — kind → modül (`relation` / `related` / `list` dahil)
+- **Host hydrate** — `GET /admin/api/settings/widgets` Fields + defaultConfig + placement
+- **DnD** — Pointer + Touch + Keyboard; browserslist + Vite `build.target`
+- **a11y** — focus trap, `prefers-reduced-motion`
+- **Exports** — `./controls` · `./core/studioTypes` · `./registry` · `./modes` · `./a11y`
 
 ## Mount — draft preview
 

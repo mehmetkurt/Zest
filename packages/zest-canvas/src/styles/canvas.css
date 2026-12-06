@@ -15,6 +15,58 @@
 
 .zc-root {
   @apply flex min-h-[28rem] flex-col gap-4 font-sans text-zest-ink;
+  touch-action: manipulation;
+}
+
+.zc-root--studio {
+  @apply min-h-[min(70vh,40rem)];
+}
+
+.zc-studio-shell {
+  @apply flex flex-col gap-3;
+}
+
+.zc-studio-panels {
+  @apply grid gap-3;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) minmax(14rem, 18rem);
+}
+
+@media (max-width: 960px) {
+  .zc-studio-panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zc-studio-breadcrumb,
+.zc-path-list {
+  @apply flex flex-wrap items-center gap-1 text-xs text-zest-muted;
+}
+
+.zc-path-list {
+  @apply m-0 list-none p-0;
+}
+
+.zc-path-list li {
+  @apply inline-flex items-center gap-1;
+}
+
+.zc-path-sep {
+  @apply text-zest-line;
+}
+
+.zc-fallback-shell {
+  @apply flex flex-col gap-4;
+}
+
+.zc-root--fallback .zc-palette {
+  @apply max-w-[11rem];
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zc-root * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .zc-toolbar {

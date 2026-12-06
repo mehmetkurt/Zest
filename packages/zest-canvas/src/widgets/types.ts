@@ -1,7 +1,7 @@
-/** Widget tanımları — `zest.widget.json` şeması ile uyumlu runtime kayıt. */
+/** Widget tanımları — `zest.widget.json` / Core `ZestWidgetFieldKind` ile uyumlu. */
 
 /**
- * Ayar alanı türleri — HtmlContent-benzeri polish (align/boolean/color/select).
+ * Ayar alanı türleri — Core enum mirror (camelCase).
  * Marketplace field builder OUT.
  */
 export type WidgetFieldKind =
@@ -12,7 +12,12 @@ export type WidgetFieldKind =
   | "boolean"
   | "color"
   | "align"
-  | "icon";
+  | "icon"
+  | "number"
+  | "url"
+  | "relation"
+  | "related"
+  | "list";
 
 export interface WidgetFieldOption {
   value: string;
@@ -31,6 +36,8 @@ export interface WidgetField {
   resetLabel?: string;
   /** boolean false / color boş için yardımcı metin */
   hint?: string;
+  /** relation/related hedef (product, page, …) */
+  relation?: string;
 }
 
 export interface WidgetDefinition {

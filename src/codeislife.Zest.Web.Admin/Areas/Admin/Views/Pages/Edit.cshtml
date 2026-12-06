@@ -7,6 +7,7 @@
     var draftToken = ViewData["DraftToken"] as string ?? "";
     var previewUrl = ViewData["PreviewUrl"] as string ?? "";
     var canPublish = ViewData["CanPublish"] as bool? == true;
+    var studioActive = ViewData["StudioActive"] as bool? == true;
     var statusLabel = Model.Status switch
     {
         codeislife.Zest.Core.Canvas.PagePublicationStatus.Published => "yayında",
@@ -70,8 +71,9 @@
         data-draft-token="@draftToken"
         data-preview-url="@previewUrl"
         data-hub-url="/hubs/preview"
-        class="zest-canvas-mount"
-        aria-label="Zest canvas"></div>
+        data-studio="@(studioActive ? "1" : "0")"
+        class="zest-canvas-mount@(studioActive ? " zest-canvas-mount--studio" : " zest-canvas-mount--fallback")"
+        aria-label="@(studioActive ? "Zest Studio" : "Zest canvas")"></div>
     <p class="zest-meta">
         PreviewHub: <code>/hubs/preview</code>
         · imzalı token (kısa ömürlü)

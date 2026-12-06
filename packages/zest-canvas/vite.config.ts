@@ -16,6 +16,8 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
   },
   build: {
+    // Cross-browser baseline — package.json browserslist ile uyumlu modern ESM
+    target: ["es2022", "chrome109", "firefox115", "safari16"],
     outDir: adminAssets,
     emptyOutDir: false,
     // Ayrı manifest — admin-core .vite/manifest.json üzerine yazılmaz
