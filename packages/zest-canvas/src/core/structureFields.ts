@@ -1,0 +1,66 @@
+import type { LayoutArea } from "./layoutAreas";
+import { LAYOUT_AREA_LABELS } from "./layoutAreas";
+import type { WidgetField } from "../widgets/types";
+
+/** Core `StudioStructureProperties.ForRow` mirror. */
+export const ROW_STRUCTURE_FIELDS: WidgetField[] = [
+  {
+    key: "gap",
+    label: "Boşluk",
+    kind: "select",
+    group: "Düzen",
+    options: [
+      { value: "none", label: "Yok" },
+      { value: "sm", label: "Küçük" },
+      { value: "md", label: "Orta" },
+      { value: "lg", label: "Büyük" },
+    ],
+  },
+  {
+    key: "visibility",
+    label: "Görünürlük",
+    kind: "select",
+    group: "Düzen",
+    options: [
+      { value: "visible", label: "Görünür" },
+      { value: "hidden", label: "Gizli" },
+    ],
+  },
+];
+
+/** Core `StudioStructureProperties.ForCell` mirror. */
+export const CELL_STRUCTURE_FIELDS: WidgetField[] = [
+  {
+    key: "span",
+    label: "Genişlik (span)",
+    kind: "number",
+    group: "Düzen",
+    hint: "1–12 grid birimi",
+  },
+  {
+    key: "align",
+    label: "Hizalama",
+    kind: "align",
+    group: "Düzen",
+  },
+];
+
+/** Core `StudioStructureProperties.ForArea` mirror. */
+export function areaStructureFields(area: LayoutArea): WidgetField[] {
+  return [
+    {
+      key: "area",
+      label: "Bölge",
+      kind: "text",
+      group: "Area",
+      hint: `${LAYOUT_AREA_LABELS[area]} (${area})`,
+    },
+    {
+      key: "label",
+      label: "Etiket",
+      kind: "text",
+      group: "Area",
+      hint: "Studio kabuk etiketi (kalıcılık B5+)",
+    },
+  ];
+}

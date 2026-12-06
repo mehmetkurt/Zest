@@ -15,18 +15,25 @@ const rows: CanvasRow[] = [
   },
 ];
 
-describe("selectionPath", () => {
-  it("defaults to content area", () => {
-    expect(selectionPath(rows, null)[0]?.kind).toBe("area");
+describe("selectionPath (B4)", () => {
+  it("area-only selection", () => {
+    const path = selectionPath(rows, { kind: "area", area: "footer" }, "footer");
+    expect(path).toHaveLength(1);
+    expect(path[0]?.kind).toBe("area");
+    expect(path[0]?.id).toBe("footer");
   });
 
-  it("builds widget breadcrumb", () => {
-    const path = selectionPath(rows, {
-      kind: "widget",
-      rowId: "r1",
-      cellId: "c1",
-      widgetId: "w1",
-    });
+  it("builds widget breadcrumb under active area", () => {
+    const path = selectionPath(
+      rows,
+      {
+        kind: "widget",
+        rowId: "r1",
+        cellId: "c1",
+        widgetId: "w1",
+      },
+      "content",
+    );
     expect(path.map((p) => p.kind)).toEqual([
       "area",
       "row",
