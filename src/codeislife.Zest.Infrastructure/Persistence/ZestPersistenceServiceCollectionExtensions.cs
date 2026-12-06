@@ -63,6 +63,9 @@ public static class ZestPersistenceServiceCollectionExtensions
                      ? DefaultSqliteConnection
                      : null);
 
+        if (options.Provider == ZestPersistenceProvider.Sqlite)
+            cs = ZestSqliteConnectionString.CoerceSharedDefault(cs);
+
         if (string.IsNullOrWhiteSpace(cs))
         {
             throw new InvalidOperationException(

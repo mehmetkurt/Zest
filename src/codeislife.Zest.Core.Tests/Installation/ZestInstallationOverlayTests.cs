@@ -141,6 +141,80 @@ public sealed class ZestInstallationOverlayTests
     }
 
     [Fact]
+    public async Task Writer_legacy_zest_db_coerces_to_shared()
+    {
+        using var dir = new TempDir();
+        var overlayPath = Path.Combine(dir.Path, "appsettings.Installation.json");
+        var writer = new FileZestInstallationConfigWriter(
+            new FileZestInstallationState(Path.Combine(dir.Path, "m.json")),
+            overlayPath);
+
+        await writer.WritePendingRestartAsync(new ZestInstallationWriteRequest
+        {
+            PersistenceProvider = "Sqlite",
+            ConnectionString = "Data Source=zest.db",
+            AuthMode = "CookieStub"
+        });
+
+        var config = new ConfigurationBuilder()
+            .AddJsonFile(overlayPath, optional: false)
+            .Build();
+        Assert.Equal(
+            ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection,
+            config["ConnectionStrings:Zest"]);
+    }
+
+    [Fact]
+    public void Legacy_overlay_rewrite_forces_shared_sqlite()
+    {
+        using var dir = new TempDir();
+        var dataDir = Path.Combine(dir.Path, "zest-data");
+        Directory.CreateDirectory(dataDir);
+        var overlay = Path.Combine(dataDir, "appsettings.Installation.json");
+        File.WriteAllText(overlay, """
+            {
+              "Zest": {
+                "Persistence": { "Provider": "Sqlite", "ConnectionStringName": "Zest" }
+              },
+              "ConnectionStrings": { "Zest": "Data Source=zest.db" }
+            }
+            """);
+
+        Assert.True(ZestInstallationOverlayLegacyFix.TryRewriteLegacySharedSqlite(overlay));
+
+        var config = new ConfigurationBuilder()
+            .AddZestInstallationOverlay(dir.Path, dataDir: dataDir)
+            .Build();
+        Assert.Equal(
+            ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection,
+            config["ConnectionStrings:Zest"]);
+        Assert.Contains(
+            "zest.shared.db",
+            File.ReadAllText(overlay),
+            StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(
+            "Data Source=zest.db",
+            File.ReadAllText(overlay),
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Legacy_overlay_rewrite_skips_non_sqlite()
+    {
+        using var dir = new TempDir();
+        var overlay = Path.Combine(dir.Path, "appsettings.Installation.json");
+        File.WriteAllText(overlay, """
+            {
+              "Zest": { "Persistence": { "Provider": "PostgreSql" } },
+              "ConnectionStrings": { "Zest": "Host=localhost;Database=zest" }
+            }
+            """);
+
+        Assert.False(ZestInstallationOverlayLegacyFix.TryRewriteLegacySharedSqlite(overlay));
+        Assert.Contains("Host=localhost", File.ReadAllText(overlay), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Writer_rejects_postgres_without_connection_string()
     {
         using var dir = new TempDir();

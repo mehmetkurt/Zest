@@ -4,6 +4,7 @@ using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Infrastructure.Auth.Identity;
 using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Hosting;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Npgsql;
@@ -12,8 +13,10 @@ namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
 /// Sqlite yol / Npgsql / Mongo ping + Identity CS mongo-vs-relational ayrımı.
+/// Sqlite göreli yol → ContentRoot normalize (CWD drift yok).
 /// </summary>
-public sealed class ZestInstallationConnectionProbe : IZestInstallationConnectionProbe
+public sealed class ZestInstallationConnectionProbe(IHostEnvironment? environment = null)
+    : IZestInstallationConnectionProbe
 {
     public const int DefaultTimeoutSeconds = 5;
 
@@ -36,11 +39,18 @@ public sealed class ZestInstallationConnectionProbe : IZestInstallationConnectio
             };
         }
 
-        var cs = string.IsNullOrWhiteSpace(request.ConnectionString)
-            ? (provider == ZestPersistenceProvider.Sqlite
-                ? ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection
-                : null)
-            : request.ConnectionString.Trim();
+        var cs = request.ConnectionString;
+        if (provider == ZestPersistenceProvider.Sqlite)
+        {
+            cs = ZestSqliteConnectionString.CoerceSharedDefault(cs);
+            var contentRoot = environment?.ContentRootPath;
+            if (!string.IsNullOrWhiteSpace(contentRoot))
+                cs = ZestSqliteConnectionString.Resolve(cs, contentRoot);
+        }
+        else if (!string.IsNullOrWhiteSpace(cs))
+        {
+            cs = cs.Trim();
+        }
 
         string persistenceMessage;
         bool persistenceOk;

@@ -26,6 +26,31 @@ public sealed class ZestInstallationProbeTests
     }
 
     [Fact]
+    public async Task Sqlite_legacy_zest_db_coerces_and_resolves_under_content_root()
+    {
+        using var dir = new TempDir();
+        var contentRoot = Path.Combine(dir.Path, "src", "codeislife.Zest.Web.Admin");
+        Directory.CreateDirectory(contentRoot);
+        var env = new FakeHostEnvironment(contentRoot);
+        var probe = new ZestInstallationConnectionProbe(env);
+
+        var result = await probe.ProbeAsync(new ZestInstallationProbeRequest
+        {
+            PersistenceProvider = "Sqlite",
+            ConnectionString = "Data Source=zest.db",
+            AuthMode = "CookieStub"
+        });
+
+        Assert.True(result.Ok);
+        Assert.True(result.PersistenceOk);
+        Assert.Contains("zest.shared.db", result.PersistenceMessage!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(
+            Path.GetFullPath(Path.Combine(dir.Path, "zest.shared.db")),
+            result.PersistenceMessage!,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Sqlite_file_path_ok()
     {
         using var dir = new TempDir();
@@ -158,5 +183,14 @@ public sealed class ZestInstallationProbeTests
                 // best-effort
             }
         }
+    }
+
+    private sealed class FakeHostEnvironment(string contentRoot) : Microsoft.Extensions.Hosting.IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = Microsoft.Extensions.Hosting.Environments.Development;
+        public string ApplicationName { get; set; } = "Zest.Web.Admin";
+        public string ContentRootPath { get; set; } = contentRoot;
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } =
+            new Microsoft.Extensions.FileProviders.PhysicalFileProvider(contentRoot);
     }
 }
