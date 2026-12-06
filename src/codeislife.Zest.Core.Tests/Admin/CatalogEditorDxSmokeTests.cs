@@ -32,13 +32,20 @@ public sealed class CatalogEditorDxSmokeTests
 
         var core = File.ReadAllText(adminCore);
         Assert.Contains("initCatalogEditors", core, StringComparison.Ordinal);
-        Assert.Contains("initMediaPicker", core, StringComparison.Ordinal);
+        // M2: media picker Modules.Media SWA — shell entry’de init yok
+        Assert.DoesNotContain("initMediaPicker", core, StringComparison.Ordinal);
+        Assert.Contains("Modules.Media", core, StringComparison.Ordinal);
 
         var editor = File.ReadAllText(catalogEditor);
         Assert.Contains("initSpecsBuilder", editor, StringComparison.Ordinal);
         Assert.Contains("initGalleryBuilder", editor, StringComparison.Ordinal);
         Assert.Contains("initBodyLite", editor, StringComparison.Ordinal);
         Assert.Contains("data-zest-media-picker-value", editor, StringComparison.Ordinal);
+
+        var mediaJs = Path.Combine(
+            root, "src", "Modules", "codeislife.Zest.Modules.Media",
+            "wwwroot", "admin", "js", "media-picker.js");
+        Assert.True(File.Exists(mediaJs), $"Eksik: {mediaJs}");
     }
 
     private static string FindRepoRoot()
