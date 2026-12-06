@@ -554,6 +554,30 @@
   @apply mb-2 flex flex-wrap gap-1;
 }
 
+.zc-list-repeater-head {
+  @apply mb-2 flex items-baseline justify-between gap-2;
+}
+
+.zc-list-repeater-list {
+  @apply m-0 mb-3 flex list-none flex-col gap-3 p-0;
+}
+
+.zc-list-repeater-item {
+  @apply rounded-md border border-zest-line bg-zest-surface/70 p-3;
+}
+
+.zc-list-repeater-item-head {
+  @apply mb-2 flex flex-wrap items-center justify-between gap-2;
+}
+
+.zc-list-repeater-item-title {
+  @apply text-sm font-semibold text-zest-navy;
+}
+
+.zc-list-repeater-fields {
+  @apply flex flex-col gap-2;
+}
+
 .zc-icon-btn {
   @apply border-0 bg-transparent text-lg leading-none text-zest-muted hover:text-zest-ink;
 }

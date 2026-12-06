@@ -1,6 +1,6 @@
 {
   "id": "testimonial",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "label": "Referans alıntı",
   "description": "Sözlü sosyal kanıt — alıntı / ad / rol; sahte yıldız yok",
   "requiresZest": ">=0.1.0",
@@ -22,8 +22,9 @@
     },
     {
       "key": "itemsJson",
-      "label": "Alıntı listesi (JSON)",
-      "kind": "textarea"
+      "label": "Alıntı listesi",
+      "kind": "list",
+      "hint": "quote / name / role — Studio list repeater"
     }
   ],
   "allowedParents": [],

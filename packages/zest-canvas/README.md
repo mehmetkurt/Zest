@@ -20,6 +20,12 @@ Admin Razor host:
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.  
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Studio (B6); island sürümü değişmez.
 
+## v0.10.7 (A6 List/repeater editor)
+
+- `list` kind → `ListRepeaterControl` (ekle / sırala / sil / alan edit)
+- `*Json` alanları string olarak kalır (faq/product-grid widget uyumu)
+- Ham JSON fallback; faq + testimonial host Fields `list`
+
 ## v0.10.6 (A5 Relation/Related picker)
 
 - `relation` — listeden seç (`GET /admin/api/studio/relations`); slug değeri

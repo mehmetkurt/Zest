@@ -24,8 +24,10 @@ public sealed class TestimonialWidgetTests
         var manifest = ZestWidgetManifestLoader.LoadFromAssembly(typeof(TestimonialWidgetStrategy).Assembly);
         Assert.Equal("testimonial", manifest.Id);
         Assert.Equal("Referans alıntı", manifest.Label);
-        Assert.Equal("0.1.0", manifest.Version);
-        Assert.Contains(manifest.Fields, f => f.Key == "itemsJson");
+        Assert.Equal("0.1.1", manifest.Version);
+        Assert.Contains(
+            manifest.Fields,
+            f => f.Key == "itemsJson" && f.Kind == ZestWidgetFieldKind.List);
         Assert.DoesNotContain(
             manifest.Description ?? string.Empty,
             "yıldız",

@@ -39,8 +39,9 @@ public sealed class TrustProjectFaqWidgetTests
 
         var faq = ZestWidgetManifestLoader.LoadFromAssembly(typeof(FaqWidgetStrategy).Assembly);
         Assert.Equal("faq", faq.Id);
+        Assert.Equal("0.1.1", faq.Version);
         Assert.Equal("SSS", faq.Label);
-        Assert.Contains(faq.Fields, f => f.Key == "itemsJson");
+        Assert.Contains(faq.Fields, f => f.Key == "itemsJson" && f.Kind == ZestWidgetFieldKind.List);
     }
 
     [Fact]
