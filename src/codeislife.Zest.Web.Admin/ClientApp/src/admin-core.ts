@@ -1,3 +1,4 @@
+import "../styles/tailwind.css";
 import "../styles/admin.scss";
 import { initCatalogEditors } from "./catalog-editor";
 import { initDataTables } from "./datatable";
@@ -8,7 +9,8 @@ import { initMobileNav } from "./mobile-nav";
 
 /**
  * Zest Admin shell entry (progressive enhancement).
- * SCSS design catalog + DataTable + media-picker + catalog-editor + form-builder + help + mobile nav.
+ * Tailwind utilities (@source Razor) + SCSS catalog + DataTable / media-picker /
+ * catalog-editor / form-builder / help / mobile nav.
  */
 const root = document.querySelector(".zest-admin");
 if (root) {

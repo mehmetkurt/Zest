@@ -62,7 +62,7 @@ code {
   box-shadow: var(--zest-shadow-card);
 }
 
-// .zest-page-block layout: Tailwind on _AdminLayout (flex / gap-6 / w-full)
+// .zest-page-block layout owned by _shell.scss (+ TW utilities on markup)
 .zest-page-block > .zest-lead {
   margin-bottom: 0;
 }

@@ -1,23 +1,8 @@
-// Zest Admin shell — SCSS design system + Tailwind utilities
+// Zest Admin shell — SCSS design catalog (navy/gold ownership).
 // Visual rhythm mapped from Light Able Bootstrap vanilla JS stage v1.2.0
 // (local templates/… reference only). No Bootstrap runtime in this bundle.
+// Tailwind utilities: see ./tailwind.css (plain CSS entry; @source for Razor).
 @import "./catalog/index";
-@import "tailwindcss";
-
-// Bridge catalog → Tailwind v4 theme (utilities may remain; ownership = SCSS)
-@theme {
-  --font-sans: var(--zest-font-sans);
-  --color-zest-navy: var(--zest-color-navy);
-  --color-zest-navy-soft: var(--zest-color-navy-soft);
-  --color-zest-gold: var(--zest-color-gold);
-  --color-zest-gold-soft: var(--zest-color-gold-soft);
-  --color-zest-ink: var(--zest-color-ink);
-  --color-zest-muted: var(--zest-color-muted);
-  --color-zest-surface: var(--zest-color-surface);
-  --color-zest-panel: var(--zest-color-panel);
-  --color-zest-line: var(--zest-color-line);
-}
-
 @import "./components/base";
 @import "./components/shell";
 @import "./components/buttons";

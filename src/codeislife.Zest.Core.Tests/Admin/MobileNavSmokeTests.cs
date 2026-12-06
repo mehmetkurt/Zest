@@ -66,17 +66,45 @@ public sealed class MobileNavSmokeTests
         Assert.Contains("zest-nav-is-open", scss, StringComparison.Ordinal);
         Assert.Contains("max-width: 960px", scss, StringComparison.Ordinal);
         Assert.Contains("zest-nav-backdrop", scss, StringComparison.Ordinal);
+        Assert.Contains("position: sticky", scss, StringComparison.Ordinal);
+        Assert.Contains("zest-nav-micon", scss, StringComparison.Ordinal);
+
+        var twCss = Path.Combine(
+            root,
+            "src",
+            "codeislife.Zest.Web.Admin",
+            "ClientApp",
+            "styles",
+            "tailwind.css");
+        Assert.True(File.Exists(twCss), $"Eksik: {twCss}");
+        var tw = File.ReadAllText(twCss);
+        Assert.Contains("@source", tw, StringComparison.Ordinal);
+        Assert.Contains("Areas/Admin/Views", tw, StringComparison.Ordinal);
+
+        var coreImport = File.ReadAllText(adminCore);
+        Assert.Contains("tailwind.css", coreImport, StringComparison.Ordinal);
+        Assert.Contains("admin.scss", coreImport, StringComparison.Ordinal);
 
         var layoutRazor = File.ReadAllText(layout);
         Assert.Contains("_AdminSidebar", layoutRazor, StringComparison.Ordinal);
         Assert.Contains("_AdminHeader", layoutRazor, StringComparison.Ordinal);
+        Assert.Contains("_AdminFooter", layoutRazor, StringComparison.Ordinal);
+        Assert.Contains("_AdminPageHeader", layoutRazor, StringComparison.Ordinal);
         Assert.Contains("data-zest-nav-backdrop", layoutRazor, StringComparison.Ordinal);
 
         var sidebarRazor = File.ReadAllText(sidebar);
         Assert.Contains("data-zest-nav-panel", sidebarRazor, StringComparison.Ordinal);
+        Assert.Contains("zest-sidebar-chrome", sidebarRazor, StringComparison.Ordinal);
+        Assert.Contains("zest-sidebar-user", sidebarRazor, StringComparison.Ordinal);
 
         var headerRazor = File.ReadAllText(header);
         Assert.Contains("data-zest-nav-open", headerRazor, StringComparison.Ordinal);
+
+        var menuNode = Path.Combine(shared, "_AdminMenuNode.cshtml");
+        Assert.True(File.Exists(menuNode), $"Eksik: {menuNode}");
+        var menuRazor = File.ReadAllText(menuNode);
+        Assert.Contains("zest-nav-micon", menuRazor, StringComparison.Ordinal);
+        Assert.Contains("zest-nav-mtext", menuRazor, StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()
