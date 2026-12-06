@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Installation;
 using codeislife.Zest.Core.Persistence;
+using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
@@ -70,7 +71,7 @@ public sealed class FileZestInstallationConfigWriter : IZestInstallationConfigWr
         }
 
         var connectionString = string.IsNullOrWhiteSpace(request.ConnectionString)
-            ? "Data Source=zest.db"
+            ? ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection
             : request.ConnectionString.Trim();
 
         var authNode = new JsonObject

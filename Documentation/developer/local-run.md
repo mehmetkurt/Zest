@@ -18,7 +18,7 @@
 | `ConnectionStrings:Zest` | Admin **ve** Public **aynı** değer |
 | `Zest:SharedCms` | Dual-host fingerprint (`IZestSharedCmsGuard`); drift ⇒ boot fail / ready 503 |
 | `Zest:Persistence:Provider` | Admin **ve** Public **aynı** (`Sqlite` · `PostgreSql` · `MongoDb`) |
-| Sqlite dosya | Host’lar `../../zest.shared.db` paylaşır; göreli yol **ContentRoot**’a çözülür (CWD drift → ayrı DB → Public Studio 404 riski) |
+| Sqlite dosya | Host’lar `../../zest.shared.db` paylaşır (kod + appsettings + Installation boş CS varsayılanı aynı); göreli yol **ContentRoot**’a çözülür. Per-host `Data Source=zest.db` → Admin=`…/Web.Admin/zest.db` ≠ Public=`…/Web.Public/zest.db` → Shared-CS guard fail / Studio 404 |
 | `ConnectionStrings:ZestIdentity` | Yalnız Admin; CMS’ten bağımsız olabilir |
 | Blob / backup / DataDir | `../../zest-blobs`, `../../zest-backups`, `../../zest-data` paylaşılır |
 
@@ -28,7 +28,9 @@
 [Identity] → Admin-only
 ```
 
-**Farklı CS:** Admin draft/publish bir store’a yazar; Public başka store okur → canlı site eski/boş; Save≠Publish yanılsaması kırılır. Control Plane readiness bugün CS drift’i **garanti etmez**.
+**Farklı CS:** Admin draft/publish bir store’a yazar; Public başka store okur → canlı site eski/boş; Save≠Publish yanılsaması kırılır. `Zest:SharedCms` (CPH-DB0) fingerprint drift’i boot fail veya `/health/ready` 503 ile yakalar.
+
+**Local green checklist:** Admin + Public aynı `ConnectionStrings:Zest` + aynı `Zest:Persistence:Provider`; Development overlay’de de shared path; Installation wizard boş Sqlite CS → `../../zest.shared.db`. Prod deploy bu fix’in parçası değil.
 
 ## Bootstrap (kısa)
 

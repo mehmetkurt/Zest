@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Installation;
 using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Infrastructure.Installation;
+using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -112,6 +113,31 @@ public sealed class ZestInstallationOverlayTests
         });
 
         Assert.Null(marker.PendingRecipe);
+    }
+
+    [Fact]
+    public async Task Writer_empty_sqlite_cs_uses_shared_default()
+    {
+        using var dir = new TempDir();
+        var overlayPath = Path.Combine(dir.Path, "appsettings.Installation.json");
+        var writer = new FileZestInstallationConfigWriter(
+            new FileZestInstallationState(Path.Combine(dir.Path, "m.json")),
+            overlayPath);
+
+        await writer.WritePendingRestartAsync(new ZestInstallationWriteRequest
+        {
+            PersistenceProvider = "Sqlite",
+            ConnectionString = "  ",
+            AuthMode = "CookieStub"
+        });
+
+        var config = new ConfigurationBuilder()
+            .AddJsonFile(overlayPath, optional: false)
+            .Build();
+        Assert.Equal(
+            ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection,
+            config["ConnectionStrings:Zest"]);
+        Assert.Contains("zest.shared.db", config["ConnectionStrings:Zest"]!, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

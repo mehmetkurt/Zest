@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Installation;
 using codeislife.Zest.Core.Persistence;
+using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -253,7 +254,9 @@ public sealed class SetupController(
             PersistenceProvider = persistence.Provider.ToString(),
             AuthMode = "CookieStub",
             IdentityStore = "Relational",
-            ConnectionString = "",
+            ConnectionString = persistence.Provider == ZestPersistenceProvider.Sqlite
+                ? ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection
+                : "",
             IdentityConnectionString = "",
             SeedAdminPassword = "",
             ApplyRecipe = false,

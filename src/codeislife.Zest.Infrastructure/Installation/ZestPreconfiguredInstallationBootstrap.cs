@@ -88,7 +88,7 @@ public sealed class ZestPreconfiguredInstallationBootstrap(
         if (!string.IsNullOrWhiteSpace(cs))
             return true;
 
-        // Sqlite: AddZestPersistence varsayılan Data Source=zest.db kullanır.
+        // Sqlite: AddZestPersistence varsayılan ../../zest.shared.db (shared CMS) kullanır.
         return persistence.Provider == ZestPersistenceProvider.Sqlite;
     }
 }

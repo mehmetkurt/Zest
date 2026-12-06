@@ -240,7 +240,7 @@
                             <input type="text"
                                    name="ConnectionString"
                                    value="@Model.ConnectionString"
-                                   placeholder="@(Model.PersistenceProvider?.Equals("Sqlite", StringComparison.OrdinalIgnoreCase) == true ? "Boş bırakılabilir (varsayılan dosya)" : "ör. Host=…;Database=…;Username=…;Password=…")"
+                                   placeholder="@(Model.PersistenceProvider?.Equals("Sqlite", StringComparison.OrdinalIgnoreCase) == true ? "Varsayılan: Data Source=../../zest.shared.db (Admin∥Public ortak)" : "ör. Host=…;Database=…;Username=…;Password=…")"
                                    autocomplete="off" />
                         </label>
                         <p class="zest-meta">Seçilen depo: <strong>@ProviderLabel(Model.PersistenceProvider ?? "Sqlite")</strong></p>

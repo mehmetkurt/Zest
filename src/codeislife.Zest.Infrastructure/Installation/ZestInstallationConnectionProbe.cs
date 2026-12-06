@@ -2,6 +2,7 @@ using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Installation;
 using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Infrastructure.Auth.Identity;
+using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -36,7 +37,9 @@ public sealed class ZestInstallationConnectionProbe : IZestInstallationConnectio
         }
 
         var cs = string.IsNullOrWhiteSpace(request.ConnectionString)
-            ? (provider == ZestPersistenceProvider.Sqlite ? "Data Source=zest.db" : null)
+            ? (provider == ZestPersistenceProvider.Sqlite
+                ? ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection
+                : null)
             : request.ConnectionString.Trim();
 
         string persistenceMessage;
