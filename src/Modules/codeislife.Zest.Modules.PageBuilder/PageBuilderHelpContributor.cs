@@ -3,7 +3,7 @@ using codeislife.Zest.Core.Admin.Help;
 namespace codeislife.Zest.Modules.PageBuilder;
 
 /// <summary>
-/// PageBuilder studio hub bağlamsal yardım — <c>page-builder</c> NavKey.
+/// Legacy <c>page-builder</c> NavKey yardımı — birincil yüzey <c>Zest.Studio</c> (/admin/studio).
 /// </summary>
 public sealed class PageBuilderHelpContributor : IZestAdminHelpContributor
 {
@@ -17,26 +17,25 @@ public sealed class PageBuilderHelpContributor : IZestAdminHelpContributor
     {
         PageId = "page-builder",
         Culture = "tr-TR",
-        Title = "Page builder nasıl kullanılır?",
-        Summary = "Opsiyonel Feature özeti. Asıl tasarım Contents canvas’ta (Save ≠ Publish).",
+        Title = "Page builder → Studio",
+        Summary = "Bu Feature legacy’dir. Sayfa tasarımı Zest.Studio hub’ında (/admin/studio). Save ≠ Publish.",
         Sections =
         [
             new ZestAdminHelpSection
             {
-                Title = "Bu ekranın işi",
+                Title = "Nereye gittim?",
                 BodyMarkdown = """
-                    Burada Feature durumu ve landed yetenekler listelenir. Sayfa düzenlemek için **Sayfalar**’a gidin;
-                    editör `#zest-canvas` island’ıdır.
+                    `/admin/page-builder` kalıcı olarak **Studio**’ya yönlendirilir (`301` → `/admin/studio`).
+                    Menü katkısı boştur; birincil hub `Zest.Studio` Feature’ındadır.
                     """
             },
             new ZestAdminHelpSection
             {
-                Title = "Canvas’ta neler var?",
+                Title = "Ne yapmalıyım?",
                 BodyMarkdown = """
-                    - **Area chrome** — satır / hücre / widget bar (hit-area, sticky seçim)
-                    - **Yapı panosu** — kopyala / yapıştır / çoğalt + undo (Ctrl+C/V/D)
-                    - **Sayfa geçişi** — aranabilir lookup; dirty ise «Geç (sil)»
-                    - **Widget ayarları** — align / boolean / color / select / icon
+                    - **Studio** menüsü veya `/admin/studio` — sayfa listesi / designer girişi
+                    - **Sayfalar** → edit — `#zest-canvas` island (`data-studio` Studio açıkken)
+                    - Pane atamaları — `/admin/panes` (header/footer/pane Area köprüsü)
                     """
             },
             new ZestAdminHelpSection
@@ -53,26 +52,25 @@ public sealed class PageBuilderHelpContributor : IZestAdminHelpContributor
     {
         PageId = "page-builder",
         Culture = "en-US",
-        Title = "How to use Page builder",
-        Summary = "Optional Feature overview. Design happens in the Contents canvas (Save ≠ Publish).",
+        Title = "Page builder → Studio",
+        Summary = "This Feature is legacy. Design lives in the Zest.Studio hub (/admin/studio). Save ≠ Publish.",
         Sections =
         [
             new ZestAdminHelpSection
             {
-                Title = "What this screen does",
+                Title = "Where did this go?",
                 BodyMarkdown = """
-                    Shows Feature status and landed capabilities. To edit a page, open **Pages**;
-                    the designer is the `#zest-canvas` island.
+                    `/admin/page-builder` permanently redirects to **Studio** (`301` → `/admin/studio`).
+                    Admin menu is empty; the primary hub is the `Zest.Studio` Feature.
                     """
             },
             new ZestAdminHelpSection
             {
-                Title = "What is in the canvas?",
+                Title = "What should I use?",
                 BodyMarkdown = """
-                    - **Area chrome** — row / cell / widget bars (hit-area, sticky selection)
-                    - **Structure clipboard** — copy / paste / duplicate + undo (Ctrl+C/V/D)
-                    - **Page switcher** — searchable lookup; dirty confirm «Leave (discard)»
-                    - **Widget settings** — align / boolean / color / select / icon
+                    - **Studio** menu or `/admin/studio` — page list / designer entry
+                    - **Pages** → edit — `#zest-canvas` island (`data-studio` when Studio is on)
+                    - Pane assignments — `/admin/panes` (header/footer/pane Area bridge)
                     """
             },
             new ZestAdminHelpSection

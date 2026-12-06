@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Modules.PageBuilder;
 
 /// <summary>
-/// Opsiyonel PageBuilder Feature — paket + Admin menü/studio hub.
-/// Designer UX <c>@codeislife/zest-canvas</c> içinde; kalıcılık Contents (Save ≠ Publish).
+/// Legacy PageBuilder Feature — menü boş; hub <c>/admin/page-builder</c> → Studio.
+/// Birincil designer: <c>Zest.Studio</c> + <c>@codeislife/zest-canvas</c>; kalıcılık Contents (Save ≠ Publish).
 /// </summary>
 public sealed class PageBuilderFeature : ZestFeatureBase, IPageBuilderFeatureMarker
 {

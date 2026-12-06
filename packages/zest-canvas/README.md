@@ -17,7 +17,8 @@ Admin Razor host:
 <script type="module" src="~/assets/zest-canvas.js"></script>
 ```
 
-`data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.
+`data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.  
+Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Studio (B6); island sürümü değişmez.
 
 ## v0.10.5 (B5 Area bridge)
 

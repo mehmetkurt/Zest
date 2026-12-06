@@ -20,7 +20,7 @@ public sealed class PageBuilderFeatureSkeletonTests
         var feature = new PageBuilderFeature();
 
         Assert.Equal("Zest.PageBuilder", feature.Manifest.Id);
-        Assert.Equal("0.3.0", feature.Manifest.Version);
+        Assert.Equal("0.3.1", feature.Manifest.Version);
         Assert.Contains("Zest.Contents", feature.Manifest.Dependencies);
         Assert.Empty(feature.Manifest.AdminMenu);
     }
@@ -88,9 +88,13 @@ public sealed class PageBuilderFeatureSkeletonTests
 
         Assert.NotNull(tr);
         Assert.Equal("page-builder", tr.PageId);
+        Assert.Contains("Studio", tr.Title, StringComparison.Ordinal);
+        Assert.Contains(tr.Sections, s =>
+            s.BodyMarkdown.Contains("/admin/studio", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(tr.Sections, s => s.Title.Contains("Save", StringComparison.OrdinalIgnoreCase)
             || s.Title.Contains("Publish", StringComparison.OrdinalIgnoreCase));
         Assert.NotNull(en);
         Assert.Equal("en-US", en.Culture);
+        Assert.Contains("Studio", en.Title, StringComparison.Ordinal);
     }
 }
