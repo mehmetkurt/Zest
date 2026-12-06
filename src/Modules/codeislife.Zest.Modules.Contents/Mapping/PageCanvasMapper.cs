@@ -47,7 +47,15 @@ internal static class PageCanvasMapper
 
     private static PageRow ToDomain(CanvasRow row)
     {
-        var domain = new PageRow { Id = row.Id };
+        var domain = new PageRow
+        {
+            Id = row.Id,
+            Gap = NormalizeToken(row.Gap),
+            Visibility = NormalizeToken(row.Visibility),
+            Background = NormalizeCss(row.Background),
+            Padding = NormalizeToken(row.Padding),
+            Align = NormalizeToken(row.Align)
+        };
         foreach (var cell in row.Cells)
             domain.Cells.Add(ToDomain(cell));
         return domain;
@@ -55,7 +63,12 @@ internal static class PageCanvasMapper
 
     private static PageCell ToDomain(CanvasCell cell)
     {
-        var domain = new PageCell { Id = cell.Id, Span = cell.Span };
+        var domain = new PageCell
+        {
+            Id = cell.Id,
+            Span = cell.Span,
+            Align = NormalizeToken(cell.Align)
+        };
         foreach (var widget in cell.Widgets)
             domain.Widgets.Add(ToDomain(widget));
         return domain;
@@ -82,6 +95,11 @@ internal static class PageCanvasMapper
         => new()
         {
             Id = row.Id,
+            Gap = row.Gap,
+            Visibility = row.Visibility,
+            Background = row.Background,
+            Padding = row.Padding,
+            Align = row.Align,
             Cells = row.Cells.Select(ToDocument).ToList()
         };
 
@@ -90,8 +108,30 @@ internal static class PageCanvasMapper
         {
             Id = cell.Id,
             Span = cell.Span,
+            Align = cell.Align,
             Widgets = cell.Widgets.Select(ToDocument).ToList()
         };
+
+    private static string? NormalizeToken(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+        return value.Trim();
+    }
+
+    private static string? NormalizeCss(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+        // Inline style enjeksiyonunu sınırla — ; { } yasak.
+        var t = value.Trim();
+        if (t.Contains(';', StringComparison.Ordinal)
+            || t.Contains('{', StringComparison.Ordinal)
+            || t.Contains('}', StringComparison.Ordinal)
+            || t.Contains('<', StringComparison.Ordinal))
+            return null;
+        return t;
+    }
 
     private static CanvasWidget ToDocument(PageWidget widget)
         => new()

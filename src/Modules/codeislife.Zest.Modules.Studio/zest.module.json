@@ -1,10 +1,10 @@
 {
   "id": "Zest.Studio",
   "name": "Page Studio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "requiresZest": ">=0.1.0",
   "dependencies": ["Zest.Contents"],
-  "description": "CMS Page Studio (Sayfa stüdyosu) — in-context immersive edit (Toggle Studio ruhu); hub RCL + admin CSS/JS SWA; şema-driven properties + DnD + üç panel; Contents draft (Save ≠ Publish). Odoo yalnız UX ilhamı (parity yok). Shared packages/zest-canvas island mount; Feature yoksa düz designer fallback.",
+  "description": "CMS Page Studio (Sayfa stüdyosu) — in-context immersive edit (Toggle Studio ruhu); hub RCL + admin CSS/JS SWA; şema-driven properties + DnD + üç panel; Contents draft (Save ≠ Publish; Yayınla flush + Public ?zest_draft). Odoo yalnız UX ilhamı (parity yok). Shared packages/zest-canvas island mount; Feature yoksa düz designer fallback.",
   "adminMenu": [
     {
       "id": "studio.workspace",

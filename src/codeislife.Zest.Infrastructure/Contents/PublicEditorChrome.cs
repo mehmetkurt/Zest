@@ -38,10 +38,12 @@ public static class PublicEditorChrome
     public static string BuildBar(Model model)
     {
         var cta = model.StudioActive ? "Studio’yu aç" : "Düzenle";
-        var mode = model.ShowingDraft ? "Taslak önizleme" : "Canlı sayfa";
+        var mode = model.ShowingDraft
+            ? "Taslak önizleme (Save ≠ Publish)"
+            : "Canlı sayfa — taslak için ?zest_draft=1";
         var draftToggle = model.ShowingDraft
             ? $"<a class=\"zest-pe-link\" href=\"{Encode(StripDraftQuery(model.PublicPath))}\">Canlıya dön</a>"
-            : $"<a class=\"zest-pe-link\" href=\"{Encode(WithDraftQuery(model.PublicPath))}\">Taslağı göster</a>";
+            : $"<a class=\"zest-pe-link\" href=\"{Encode(WithDraftQuery(model.PublicPath))}\" title=\"Kaydedilmiş taslağı göster — Yayınla olmadan canlı değişmez\">Taslağı göster (?zest_draft)</a>";
 
         var exit = string.IsNullOrWhiteSpace(model.ExitUrl)
             ? ""

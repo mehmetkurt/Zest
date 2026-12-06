@@ -20,9 +20,32 @@ public sealed class PageRow
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public List<PageCell> Cells { get; } = [];
 
+    /// <summary>Hücreler arası boşluk token’ı (none|sm|md|lg).</summary>
+    public string? Gap { get; set; }
+
+    /// <summary>visible|hidden — gizli satır Public’te gizlenir.</summary>
+    public string? Visibility { get; set; }
+
+    /// <summary>Arka plan rengi (#hex veya CSS değeri).</summary>
+    public string? Background { get; set; }
+
+    /// <summary>Dikey padding token’ı (none|sm|md|lg).</summary>
+    public string? Padding { get; set; }
+
+    /// <summary>İçerik hizası (left|center|right).</summary>
+    public string? Align { get; set; }
+
     public PageRow Clone()
     {
-        var clone = new PageRow { Id = Id };
+        var clone = new PageRow
+        {
+            Id = Id,
+            Gap = Gap,
+            Visibility = Visibility,
+            Background = Background,
+            Padding = Padding,
+            Align = Align
+        };
         foreach (var cell in Cells)
             clone.Cells.Add(cell.Clone());
         return clone;
@@ -36,9 +59,12 @@ public sealed class PageCell
     public int Span { get; set; } = 12;
     public List<PageWidget> Widgets { get; } = [];
 
+    /// <summary>Hücre içerik hizası (left|center|right).</summary>
+    public string? Align { get; set; }
+
     public PageCell Clone()
     {
-        var clone = new PageCell { Id = Id, Span = Span };
+        var clone = new PageCell { Id = Id, Span = Span, Align = Align };
         foreach (var widget in Widgets)
             clone.Widgets.Add(widget.Clone());
         return clone;

@@ -15,7 +15,7 @@ public sealed class StudioAssetPilotTests
     public void Manifest_declares_admin_assets()
     {
         var manifest = new StudioFeature().Manifest;
-        Assert.Equal("0.2.1", manifest.Version);
+        Assert.Equal("0.2.2", manifest.Version);
         Assert.Equal(2, manifest.Assets.Count);
         Assert.Contains(manifest.Assets, a =>
             a.Path == "admin/css/studio.css" &&

@@ -23,6 +23,8 @@ public sealed class PublicEditorChromeTests
         Assert.Contains("data-zest-public-editor=\"1\"", next, StringComparison.Ordinal);
         Assert.Contains("Studio’yu a&#231;", next, StringComparison.Ordinal);
         Assert.Contains("data-zest-studio-open", next, StringComparison.Ordinal);
+        Assert.Contains("zest_draft", next, StringComparison.Ordinal);
+        Assert.Contains("Canlı sayfa", next, StringComparison.Ordinal);
         Assert.EndsWith("</html>", next.TrimEnd(), StringComparison.Ordinal);
         Assert.Contains("</aside>\n</body>", next, StringComparison.Ordinal);
     }

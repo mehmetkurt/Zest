@@ -24,6 +24,12 @@ Admin Razor host:
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
 Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
 
+## v0.10.19 (Studio→Public structure + Publish UX)
+
+- **Fix:** Close Public returnUrl → yayınlanmamışsa `?zest_draft=1` (Save ≠ Publish)
+- **Yayınla…** önce draft flush; host form publish flush köprüsü (`__zestCanvasFlushDraft`)
+- Domain/mapper/Public HTML satır stil round-trip host tarafında (bu paket Close/flush UX)
+
 ## v0.10.18 (Properties offcanvas selection fix)
 
 - **Fix:** özellik rail/drawer içi tık seçimi temizlemiyor / paneli kapatmıyor (kök `zc-root` click-outside → board-only F3)

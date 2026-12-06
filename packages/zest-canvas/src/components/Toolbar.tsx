@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useCanvasStore } from "../store/canvasStore";
 import type { AutosaveStatus } from "../hooks/useAutosave";
 import type { PublisherStatus } from "../hooks/usePreviewPublisher";
+import { withDraftQueryIfNeeded } from "../lib/publicReturnUrl";
 import { AreaSwitcher } from "./AreaSwitcher";
 import { DevicePreviewToggle } from "./DevicePreviewToggle";
 import { HistoryMenu } from "./HistoryMenu";
@@ -98,7 +99,17 @@ export function Toolbar(props: {
     }
   };
 
-  const focusPublish = () => {
+  const focusPublish = async () => {
+    // Yayınlamadan önce pending autosave flush — aksi halde eski draft live’a gider.
+    if (props.onSaveDraft && (dirty || props.autosaveStatus === "pending")) {
+      setSavingManual(true);
+      try {
+        await props.onSaveDraft();
+      } finally {
+        setSavingManual(false);
+      }
+    }
+
     const form =
       document.querySelector<HTMLFormElement>(".zest-pages-publish") ??
       document.querySelector<HTMLFormElement>(
@@ -106,7 +117,7 @@ export function Toolbar(props: {
       );
     if (!form) {
       window.alert(
-        "Yayınla host şeridinde. Kaydet yayınlamaz — üstteki Yayınla’yı kullanın.",
+        "Yayınla zorunlu (Kaydet ≠ Yayınla). Host şeridindeki Yayınla’yı kullanın — Kaydet yalnız taslak yazar; canlı site değişmez.",
       );
       return;
     }
@@ -115,6 +126,42 @@ export function Toolbar(props: {
       form.querySelector<HTMLButtonElement>('button[type="submit"]') ??
       form.querySelector<HTMLButtonElement>("button");
     btn?.focus();
+    window.alert(
+      "Taslak kaydedildi. Canlıya almak için host şeridindeki Yayınla’ya basın.\n(Public’te taslak önizleme: ?zest_draft=1)",
+    );
+  };
+
+  const closeStudio = () => {
+    if (!props.closeUrl) return;
+    const target = withDraftQueryIfNeeded(
+      props.closeUrl,
+      hasUnpublishedChanges,
+      dirty,
+    );
+    const draftHint =
+      target.includes("zest_draft=") && target !== props.closeUrl
+        ? "\nYayınlanmamış taslak → Public ?zest_draft=1 (canlı için Yayınla zorunlu)."
+        : "";
+    if (
+      dirty &&
+      !window.confirm(
+        "Kaydedilmemiş değişiklikler var. Çıkarsanız kaybolabilir. Page Studio’dan çıkılsın mı?\n(Kaydet ≠ Yayınla — önce Kaydet’e basabilirsiniz.)" +
+          draftHint,
+      )
+    ) {
+      return;
+    }
+    if (
+      !dirty &&
+      draftHint &&
+      !window.confirm(
+        "Yayınlanmamış taslak var. Public taslak önizlemeye (?zest_draft=1) dönülsün mü?\nCanlı site değişmez — Yayınla zorunlu.",
+      )
+    ) {
+      window.location.assign(props.closeUrl);
+      return;
+    }
+    window.location.assign(target);
   };
 
   const onCopy = () => {
@@ -203,18 +250,8 @@ export function Toolbar(props: {
             <button
               type="button"
               className="zc-btn zc-btn-secondary zc-toolbar-close"
-              onClick={() => {
-                if (
-                  dirty &&
-                  !window.confirm(
-                    "Kaydedilmemiş değişiklikler var. Çıkarsanız kaybolabilir. Page Studio’dan çıkılsın mı?\n(Kaydet ≠ Yayınla — önce Kaydet’e basabilirsiniz.)",
-                  )
-                ) {
-                  return;
-                }
-                window.location.assign(props.closeUrl!);
-              }}
-              title="Page Studio’yu kapat — liste / önceki sayfa"
+              onClick={closeStudio}
+              title="Page Studio’yu kapat — liste / önceki sayfa (?zest_draft ile taslak)"
               data-zest-studio-close
             >
               Close
@@ -233,8 +270,8 @@ export function Toolbar(props: {
           <button
             type="button"
             className="zc-btn zc-btn-secondary"
-            onClick={focusPublish}
-            title="Yayınla host şeridinde — kaydetmez, yayınlar"
+            onClick={() => void focusPublish()}
+            title="Önce taslak flush, sonra host Yayınla (Save ≠ Publish)"
             data-zest-focus-publish
           >
             Yayınla…
