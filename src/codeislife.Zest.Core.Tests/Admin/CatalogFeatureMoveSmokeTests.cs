@@ -32,9 +32,9 @@ public sealed class CatalogFeatureMoveSmokeTests
         var root = FindRepoRoot();
         var feature = File.ReadAllText(Path.Combine(
             root, "src", "Modules", "codeislife.Zest.Modules.Contents", "ContentsFeature.cs"));
-        Assert.Contains("ApplicationPartManager", feature, StringComparison.Ordinal);
-        Assert.Contains("AssemblyPart", feature, StringComparison.Ordinal);
-        Assert.Contains("TryRegisterAdminMvcPart", feature, StringComparison.Ordinal);
+        Assert.Contains("AddZestFeatureMvcPart", feature, StringComparison.Ordinal);
+        Assert.DoesNotContain("TryRegisterAdminMvcPart", feature, StringComparison.Ordinal);
+        Assert.DoesNotContain("ApplicationPartManager", feature, StringComparison.Ordinal);
     }
 
     [Fact]

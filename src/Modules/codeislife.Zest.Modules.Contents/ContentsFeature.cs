@@ -6,7 +6,6 @@ using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Modules.Contents.ContentTypes;
 using codeislife.Zest.Modules.Contents.Persistence;
 using codeislife.Zest.Modules.Contents.Services;
-using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -15,7 +14,8 @@ namespace codeislife.Zest.Modules.Contents;
 /// <summary>
 /// Contents Feature — DynamicPage Row/Cell/Widget çekirdeği + draft≠live + Admin katalog MVC + CT seed contribution.
 /// Host <c>AddZestPersistence</c> ile EF repo kaydettiyse in-memory fallback eklenmez.
-/// Admin MVC ApplicationPart yalnızca host <c>AddControllersWithViews</c> sonrası kaydedilir (Public atlanır).
+/// Admin MVC ApplicationPart <see cref="ZestFeatureMvcPartExtensions.AddZestFeatureMvcPart"/> ile
+/// (Public host’ta no-op).
 /// </summary>
 public sealed class ContentsFeature : ZestFeatureBase
 {
@@ -27,23 +27,6 @@ public sealed class ContentsFeature : ZestFeatureBase
         services.AddSingleton<IPagePublisher, PagePublisher>();
         services.AddZestAdminHelpContributor<ContentsHelpContributor>();
         services.AddZestContentTypeSeedContributor<ContentsContentTypeSeedContributor>();
-        TryRegisterAdminMvcPart(services);
-    }
-
-    /// <summary>
-    /// Katalog + tip-özel thin redirect controller/view’ları Feature assembly’den keşfet.
-    /// Public host MVC kaydetmediği için no-op kalır.
-    /// </summary>
-    private static void TryRegisterAdminMvcPart(IServiceCollection services)
-    {
-        var descriptor = services.FirstOrDefault(sd => sd.ServiceType == typeof(ApplicationPartManager));
-        if (descriptor?.ImplementationInstance is not ApplicationPartManager manager)
-            return;
-
-        var assembly = typeof(ContentsFeature).Assembly;
-        if (manager.ApplicationParts.OfType<AssemblyPart>().Any(p => p.Assembly == assembly))
-            return;
-
-        manager.ApplicationParts.Add(new AssemblyPart(assembly));
+        services.AddZestFeatureMvcPart(typeof(ContentsFeature).Assembly);
     }
 }
