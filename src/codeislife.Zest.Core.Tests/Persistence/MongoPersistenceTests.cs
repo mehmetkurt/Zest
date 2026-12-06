@@ -14,7 +14,9 @@ using codeislife.Zest.Modules.Contents.ContentTypes;
 using EphemeralMongo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Xunit;
@@ -194,6 +196,8 @@ public sealed class MongoPersistenceTests
             {
                 var initializer = new MongoZestInitializer(
                     provider.GetRequiredService<IServiceScopeFactory>(),
+                    Options.Create(new ZestMigrationOptions { RunMigrationsOnStartup = true, MigratorHostId = "" }),
+                    Options.Create(new ZestSharedCmsOptions { HostId = "Admin" }),
                     provider.GetRequiredService<ILogger<MongoZestInitializer>>());
                 await initializer.StartAsync(CancellationToken.None).ConfigureAwait(false);
             }

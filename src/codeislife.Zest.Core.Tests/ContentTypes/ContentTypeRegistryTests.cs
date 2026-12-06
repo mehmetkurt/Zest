@@ -7,7 +7,9 @@ using codeislife.Zest.Infrastructure.Persistence.Repositories;
 using codeislife.Zest.Modules.Contents.ContentTypes;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -142,6 +144,8 @@ public sealed class ContentTypeRegistryTests
             {
                 var initializer = new ZestDbInitializer(
                     provider.GetRequiredService<IServiceScopeFactory>(),
+                    Options.Create(new ZestMigrationOptions { RunMigrationsOnStartup = true, MigratorHostId = "" }),
+                    Options.Create(new ZestSharedCmsOptions { HostId = "Admin" }),
                     provider.GetRequiredService<ILogger<ZestDbInitializer>>());
                 await initializer.StartAsync(CancellationToken.None);
             }
