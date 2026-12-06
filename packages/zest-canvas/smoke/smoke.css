@@ -1,0 +1,78 @@
+:root {
+  color: #0f172a;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+}
+
+.smoke-app {
+  max-width: 32rem;
+  margin: 1.5rem auto;
+  padding: 1rem;
+}
+
+.smoke-head h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.smoke-list {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.smoke-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  touch-action: none;
+}
+
+.smoke-drag {
+  border: 0;
+  background: #e2e8f0;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  cursor: grab;
+}
+
+.smoke-order {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.smoke-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(15 23 42 / 0.4);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.smoke-drawer {
+  width: min(20rem, 100%);
+  height: 100%;
+  background: #fff;
+  padding: 1rem;
+  box-shadow: -4px 0 16px rgb(15 23 42 / 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
