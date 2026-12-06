@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.ContentTypes;
 using codeislife.Zest.Core.Forms;
+using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Domain.Contents;
 using codeislife.Zest.Domain.ContentTypes;
@@ -17,19 +18,40 @@ namespace codeislife.Zest.Infrastructure.Persistence;
 /// <summary>
 /// Startup: EF <c>Migrate</c> (EnsureCreated yok) + Contents/Forms/ContentTypes/Catalog/PaneAssignments/ActiveTheme seed.
 /// Kör update-pipeline / schema auto-update yok.
+/// CPH-M1: migrate opt-in + dual-host tek migrator (<see cref="ZestMigrationOptions"/>).
 /// </summary>
 public sealed class ZestDbInitializer(
     IServiceScopeFactory scopeFactory,
+    IOptions<ZestMigrationOptions> migrationOptions,
+    IOptions<ZestSharedCmsOptions> sharedCmsOptions,
     ILogger<ZestDbInitializer> logger) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
+        var runMigrate = ZestStartupMigrationGate.ShouldRunMigrations(
+            migrationOptions.Value,
+            sharedCmsOptions.Value,
+            logger);
+
+        if (!runMigrate && !migrationOptions.Value.RunSeedWhenSkippingMigrate)
+        {
+            logger.LogInformation("ZestDbInitializer atlandı (migrate+seed — non-migrator host).");
+            return;
+        }
+
         await using var scope = scopeFactory.CreateAsyncScope();
         var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<ZestDbContext>>();
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
-        logger.LogInformation("Applying EF migrations for ZestDbContext…");
-        await db.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
+        if (runMigrate)
+        {
+            logger.LogInformation("Applying EF migrations for ZestDbContext…");
+            await db.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            logger.LogInformation("EF Migrate atlandı — yalnız seed (RunSeedWhenSkippingMigrate).");
+        }
 
         var pages = scope.ServiceProvider.GetRequiredService<IDynamicPageRepository>();
         var forms = scope.ServiceProvider.GetRequiredService<IFormDefinitionRepository>();

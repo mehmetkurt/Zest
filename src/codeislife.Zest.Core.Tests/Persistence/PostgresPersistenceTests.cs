@@ -11,7 +11,9 @@ using codeislife.Zest.Domain.Themes;
 using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MysticMind.PostgresEmbed;
@@ -157,6 +159,8 @@ public sealed class PostgresPersistenceTests
             {
                 var initializer = new ZestDbInitializer(
                     provider.GetRequiredService<IServiceScopeFactory>(),
+                    Options.Create(new ZestMigrationOptions { RunMigrationsOnStartup = true, MigratorHostId = "" }),
+                    Options.Create(new ZestSharedCmsOptions { HostId = "Admin" }),
                     provider.GetRequiredService<ILogger<ZestDbInitializer>>());
                 await initializer.StartAsync(CancellationToken.None).ConfigureAwait(false);
             }

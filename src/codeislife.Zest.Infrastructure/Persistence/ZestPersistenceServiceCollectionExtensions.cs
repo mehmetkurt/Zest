@@ -31,9 +31,15 @@ public static class ZestPersistenceServiceCollectionExtensions
         });
 
         if (configuration is not null)
+        {
             services.Configure<ZestSharedCmsOptions>(configuration.GetSection(ZestSharedCmsOptions.SectionName));
+            services.Configure<ZestMigrationOptions>(configuration.GetSection(ZestMigrationOptions.SectionName));
+        }
         else
+        {
             services.Configure<ZestSharedCmsOptions>(_ => { });
+            services.Configure<ZestMigrationOptions>(_ => { });
+        }
 
         services.TryAddSingleton<IZestSharedCmsGuard, FileZestSharedCmsGuard>();
         services.TryAddEnumerable(

@@ -16,7 +16,9 @@ using codeislife.Zest.Modules.Forms;
 using codeislife.Zest.Modules.Media;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Xunit;
@@ -280,6 +282,8 @@ public sealed class EfPersistenceTests
             {
                 var initializer = new ZestDbInitializer(
                     provider.GetRequiredService<IServiceScopeFactory>(),
+                    Options.Create(new ZestMigrationOptions { RunMigrationsOnStartup = true, MigratorHostId = "" }),
+                    Options.Create(new ZestSharedCmsOptions { HostId = "Admin" }),
                     provider.GetRequiredService<ILogger<ZestDbInitializer>>());
                 await initializer.StartAsync(CancellationToken.None);
             }
