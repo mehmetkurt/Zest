@@ -4,14 +4,14 @@ import { initCatalogEditors } from "./catalog-editor";
 import { initDataTables } from "./datatable";
 import { initFormBuilder } from "./form-builder";
 import { initHelpPanel } from "./help-panel";
-import { initMediaLibrary, initMediaPicker } from "./media-picker";
 import { initMobileNav } from "./mobile-nav";
 import { initNavMenu } from "./nav-menu";
 
 /**
  * Zest Admin shell entry (progressive enhancement).
- * Tailwind utilities (@source Razor) + SCSS catalog + DataTable / media-picker /
+ * Tailwind utilities (@source Razor) + SCSS catalog + DataTable /
  * catalog-editor / form-builder / help / mobile nav / nested nav.
+ * Media picker/library → Modules.Media SWA (catalog inject; M2).
  */
 const root = document.querySelector(".zest-admin");
 if (root) {
@@ -19,8 +19,6 @@ if (root) {
 }
 
 initDataTables();
-initMediaPicker();
-initMediaLibrary();
 initCatalogEditors();
 initFormBuilder();
 initHelpPanel();

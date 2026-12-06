@@ -1,8 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>Zest Media Feature package (disk blob library).</Description>
+    <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
+    <Description>Zest Media Feature package (disk blob library + admin CSS/JS SWA).</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
     <ProjectReference Include="..\..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />

@@ -26,7 +26,7 @@ npm run build
 ## Notlar
 
 - Entry: `src/admin-core.ts` (progressive enhancement)
-- Shell modules: `datatable.ts` (`data-zest-datatable`), `media-picker.ts`, `form-builder.ts`
+- Shell modules: `datatable.ts` (`data-zest-datatable`), `form-builder.ts` · Media picker → `Modules.Media` SWA (M2)
 - Stil: `styles/admin.scss` — `catalog/` renk + token kaynağı; `components/` shell/DataTable/CRUD; Tailwind utility köprüsü
 - Canvas: `#zest-canvas` → `~/assets/zest-canvas.js` (React 19 island)
 - Lazy page entries / api-client sonraki faz

@@ -1,10 +1,10 @@
 {
   "id": "Zest.Media",
   "name": "Media",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "Medya kütüphanesi + disk IBlobStorage + ImageSharp WebP thumb/medium + on-demand regenerate + Admin picker; metadata EF; Admin menü contribution + icon",
+  "description": "Medya kütüphanesi + disk IBlobStorage + ImageSharp WebP + Admin picker; admin CSS/JS SWA (wwwroot/admin); metadata EF; Admin menü contribution + icon",
   "adminMenu": [
     {
       "id": "media.library",
@@ -15,6 +15,20 @@
       "order": 85,
       "permission": "zest.media",
       "icon": "media"
+    }
+  ],
+  "assets": [
+    {
+      "path": "admin/css/media.css",
+      "kind": "css",
+      "surface": "admin",
+      "order": 20
+    },
+    {
+      "path": "admin/js/media-picker.js",
+      "kind": "js",
+      "surface": "admin",
+      "order": 20
     }
   ]
 }

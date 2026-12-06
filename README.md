@@ -288,7 +288,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Module manifest** — Contents `0.5.0` CT seed contribution (önceki)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.9** (C6 cross-browser smoke)
-- [x] **Breaking API / sözleşme** — L1–L5 asset stack; Callout widget **0.2.0** `assets[]` + SWA public CSS (M1)
+- [x] **Breaking API / sözleşme** — Callout **0.2.0**; Media **0.6.0** admin CSS/JS SWA (shell’den koparıldı, M2)
 - [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + versioning (M0)
 - [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme assets → `ZestAssetDocument` hizası
 - [ ] **Solution hijyeni** — dokunulmadı
