@@ -27,7 +27,7 @@ public sealed class ProductGridWidgetTests
         var manifest = ZestWidgetManifestLoader.LoadFromAssembly(typeof(ProductGridWidgetStrategy).Assembly);
         Assert.Equal("product-grid", manifest.Id);
         Assert.Equal("Ürün ızgarası", manifest.Label);
-        Assert.Equal("0.2.0", manifest.Version);
+        Assert.Equal("0.2.1", manifest.Version);
         Assert.Contains(manifest.Fields, f => f.Key == "productsJson");
         Assert.Contains(manifest.Fields, f => f.Key == "viewAllHref");
         Assert.Contains(manifest.Fields, f => f.Key == "queryMode");

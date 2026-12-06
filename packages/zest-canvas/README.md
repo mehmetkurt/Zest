@@ -20,6 +20,12 @@ Admin Razor host:
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.  
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Studio (B6); island sürümü değişmez.
 
+## v0.10.6 (A5 Relation/Related picker)
+
+- `relation` — listeden seç (`GET /admin/api/studio/relations`); slug değeri
+- `related` — path chip önerileri (`/relations/paths`); kolon üretmez
+- product-grid host Fields: kategori relation + featuredProductPath related
+
 ## v0.10.5 (B5 Area bridge)
 
 - Header/Footer/Pane → descriptor children from pane assignments

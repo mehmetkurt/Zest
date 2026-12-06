@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { RelationPicker } from "../components/RelationPicker";
+import { relatedPathSuggestions } from "../lib/relatedPaths";
+import { fetchRelatedPaths } from "../lib/relationApi";
 import { ALIGN_OPTIONS } from "../widgets/types";
 import { propertyControls } from "./registry";
 import type { Config, PropertyControlProps } from "./types";
@@ -71,39 +75,105 @@ function mediaControl({ field, config, onPatch, onOpenMedia }: PropertyControlPr
   );
 }
 
-function relationControl({ field, config, onPatch }: PropertyControlProps) {
+function RelationControl({ field, config, onPatch }: PropertyControlProps) {
   const key = field.key;
   const relation = field.relation ?? "catalog";
+  const value = asString(config[key]);
+  const [open, setOpen] = useState(false);
+
   return (
-    <label className="zc-field">
+    <div className="zc-field">
       <span>
         {field.label}
         <span className="zc-field-hint"> · {relation}</span>
       </span>
+      <p className="zc-media-meta-line">
+        {value ? `Seçili: ${value}` : "Kayıt seçilmedi"}
+      </p>
+      <div className="zc-field-actions">
+        <button
+          type="button"
+          className="zc-btn zc-btn-secondary"
+          onClick={() => setOpen(true)}
+        >
+          Listeden seç
+        </button>
+        {value ? (
+          <button
+            type="button"
+            className="zc-chip"
+            onClick={() => onPatch({ ...config, [key]: "" })}
+          >
+            Temizle
+          </button>
+        ) : null}
+      </div>
       <input
-        value={asString(config[key])}
-        placeholder="slug veya id"
+        className="zc-relation-manual"
+        value={value}
+        placeholder="slug (manuel)"
         onChange={(e) => onPatch({ ...config, [key]: e.target.value })}
+        aria-label={`${field.label} slug`}
       />
       {field.hint ? <span className="zc-field-hint">{field.hint}</span> : null}
-    </label>
+      <RelationPicker
+        open={open}
+        target={relation}
+        title={`${field.label} seç`}
+        onClose={() => setOpen(false)}
+        onSelect={(item) => onPatch({ ...config, [key]: item.value })}
+      />
+    </div>
   );
 }
 
-function relatedControl({ field, config, onPatch }: PropertyControlProps) {
+function RelatedControl({ field, config, onPatch }: PropertyControlProps) {
   const key = field.key;
+  const relation = field.relation ?? "product";
+  const value = asString(config[key]);
+  const [paths, setPaths] = useState<string[]>(() =>
+    relatedPathSuggestions(relation),
+  );
+
+  useEffect(() => {
+    const ac = new AbortController();
+    void fetchRelatedPaths(relation, ac.signal)
+      .then((list) => {
+        if (!ac.signal.aborted && list.length > 0) setPaths(list);
+      })
+      .catch(() => {
+        /* FE fallback already set */
+      });
+    return () => ac.abort();
+  }, [relation]);
+
   return (
-    <label className="zc-field">
+    <div className="zc-field">
       <span>{field.label}</span>
+      <div className="zc-related-paths" role="listbox" aria-label={field.label}>
+        {paths.map((path) => (
+          <button
+            key={path}
+            type="button"
+            role="option"
+            aria-selected={value === path}
+            className={`zc-chip${value === path ? " is-active" : ""}`}
+            onClick={() => onPatch({ ...config, [key]: path })}
+          >
+            {path}
+          </button>
+        ))}
+      </div>
       <input
-        value={asString(config[key])}
+        value={value}
         placeholder="örn. product.slug"
         onChange={(e) => onPatch({ ...config, [key]: e.target.value })}
+        aria-label={`${field.label} yolu`}
       />
       <span className="zc-field-hint">
-        {field.hint ?? "Noktalı alan yolu (kolon üretmez)"}
+        {field.hint ?? "Noktalı alan yolu (kolon üretmez; model builder yok)"}
       </span>
-    </label>
+    </div>
   );
 }
 
@@ -250,8 +320,8 @@ export function registerBuiltinPropertyControls(): void {
       {field.hint ? <span className="zc-field-hint">{field.hint}</span> : null}
     </label>
   ));
-  propertyControls.register("relation", relationControl);
-  propertyControls.register("related", relatedControl);
+  propertyControls.register("relation", (props) => <RelationControl {...props} />);
+  propertyControls.register("related", (props) => <RelatedControl {...props} />);
   propertyControls.register("list", listControl);
 }
 

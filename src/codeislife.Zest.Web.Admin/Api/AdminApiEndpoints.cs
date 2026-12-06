@@ -62,6 +62,56 @@ public static class AdminApiEndpoints
             var doc = await composer.ComposeAsync(pageId, cancellationToken).ConfigureAwait(false);
             return doc is null ? Results.NotFound() : Results.Json(doc);
         });
+
+        // A5 — Relation picker lookup (CanEdit; katalog CT yetkisi gerekmez)
+        studio.MapGet("/relations", async (
+            string? target,
+            IPageDraftEditor drafts,
+            ICatalogStore catalog,
+            CancellationToken cancellationToken) =>
+        {
+            var relation = string.IsNullOrWhiteSpace(target) ? "catalog" : target.Trim();
+            if (StudioRelationLookup.IsPageTarget(relation))
+            {
+                var pages = await drafts.ListDraftsAsync(cancellationToken).ConfigureAwait(false);
+                var pageItems = pages.Select(p => new StudioRelationLookupItemDocument
+                {
+                    Id = p.Id.ToString("D"),
+                    Label = p.Title,
+                    Value = p.Slug,
+                    Secondary = p.Status.ToString(),
+                    Kind = StudioRelationLookup.TargetPage
+                });
+                return Results.Json(new { target = StudioRelationLookup.TargetPage, items = pageItems });
+            }
+
+            var typeFilter = StudioRelationLookup.CatalogTypeFilter(relation);
+            var entries = await catalog.ListAsync(typeFilter, publishedOnly: false, cancellationToken)
+                .ConfigureAwait(false);
+            var items = entries.Select(e => new StudioRelationLookupItemDocument
+            {
+                Id = e.Id.ToString("D"),
+                Label = e.Title,
+                Value = e.Slug,
+                Secondary = e.ContentTypeAlias,
+                Kind = "catalog"
+            });
+            return Results.Json(new
+            {
+                target = typeFilter ?? StudioRelationLookup.TargetCatalog,
+                items
+            });
+        });
+
+        studio.MapGet("/relations/paths", (string? target) =>
+        {
+            var relation = string.IsNullOrWhiteSpace(target) ? "product" : target.Trim();
+            return Results.Json(new
+            {
+                target = relation,
+                paths = StudioRelationLookup.RelatedPathSuggestions(relation)
+            });
+        });
     }
 
     private static void MapMe(RouteGroupBuilder api)
