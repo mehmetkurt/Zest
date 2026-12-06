@@ -41,18 +41,45 @@ function textControl({ field, config, onPatch }: PropertyControlProps) {
 }
 
 function mediaControl({ field, config, onPatch, onOpenMedia }: PropertyControlProps) {
-  const src = asString(config.src);
+  const key = field.key;
+  const src = asString(config[key] ?? config.src);
   const mediaId = asString(config.mediaId);
+  const alt = asString(config.alt);
   return (
-    <div className="zc-field">
+    <div className="zc-field zc-field-media">
       <span>{field.label}</span>
       {src ? (
         <div className="zc-media-preview">
-          <img src={src} alt={asString(config.alt)} />
+          <img src={src} alt={alt || "Önizleme"} />
         </div>
-      ) : null}
+      ) : (
+        <p className="zc-media-empty-hint">
+          Görsel yok — kütüphaneden seçin veya URL yapıştırın.
+        </p>
+      )}
+      <label className="zc-media-url-field">
+        <span className="zc-field-hint">URL</span>
+        <input
+          type="url"
+          value={src}
+          placeholder="https://… veya /media/…"
+          onChange={(e) =>
+            onPatch({
+              ...config,
+              [key]: e.target.value,
+              // Manuel URL → mediaId bağını kopar
+              mediaId: e.target.value === src ? mediaId : "",
+            })
+          }
+          aria-label={`${field.label} URL`}
+        />
+      </label>
       <p className="zc-media-meta-line">
-        {mediaId ? `Seçili: ${mediaId.slice(0, 8)}…` : "Medya seçilmedi"}
+        {mediaId
+          ? `Kütüphane: ${mediaId.slice(0, 8)}…`
+          : src
+            ? "Harici / manuel URL"
+            : "Medya seçilmedi"}
       </p>
       <div className="zc-field-actions">
         <button
@@ -66,12 +93,13 @@ function mediaControl({ field, config, onPatch, onOpenMedia }: PropertyControlPr
           <button
             type="button"
             className="zc-chip"
-            onClick={() => onPatch({ ...config, src: "", mediaId: "" })}
+            onClick={() => onPatch({ ...config, [key]: "", mediaId: "" })}
           >
             Temizle
           </button>
         ) : null}
       </div>
+      {field.hint ? <span className="zc-field-hint">{field.hint}</span> : null}
     </div>
   );
 }

@@ -1,7 +1,10 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { CanvasWidget } from "../types/canvas";
+import type { MediaAssetDto } from "../lib/mediaApi";
+import { useCanvasStore } from "../store/canvasStore";
 import { widgetRegistry } from "../widgets/registry";
 import { InlineEditable } from "./InlineEditable";
+import { MediaPicker } from "./MediaPicker";
 
 function parseConfig(configJson?: string | null): Record<string, unknown> {
   if (!configJson) return {};
@@ -113,15 +116,15 @@ export function WidgetLivePreview({
   }
 
   if (type === "image") {
-    const src = str(config, "src");
-    const alt = str(config, "alt", "Görsel");
-    if (!src) {
-      return <p className="zc-live-muted">Görsel yok — medya seçin</p>;
-    }
     return (
-      <figure className="zc-live-figure">
-        <img className="zc-live-image" src={src} alt={alt} />
-      </figure>
+      <ImageLivePreview
+        widget={widget}
+        rowId={rowId}
+        cellId={cellId}
+        config={config}
+        selected={selected}
+        canInline={canInline}
+      />
     );
   }
 
@@ -193,5 +196,88 @@ export function WidgetLivePreview({
       <span className="zc-live-fallback-label">{label}</span>
       <p className="zc-live-fallback-preview">{preview}</p>
     </div>
+  );
+}
+
+function ImageLivePreview(props: {
+  widget: CanvasWidget;
+  rowId?: string;
+  cellId?: string;
+  config: Record<string, unknown>;
+  selected: boolean;
+  canInline: boolean;
+}) {
+  const { widget, rowId, cellId, config, selected, canInline } = props;
+  const updateWidget = useCanvasStore((s) => s.updateWidget);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const src = str(config, "src");
+  const alt = str(config, "alt", "Görsel");
+
+  const applyAsset = (asset: MediaAssetDto) => {
+    if (!rowId || !cellId) return;
+    updateWidget(rowId, cellId, widget.id, {
+      configJson: JSON.stringify({
+        ...config,
+        src: asset.contentUrl,
+        mediaId: asset.id,
+        alt: asset.altText || asset.fileName || alt,
+      }),
+    });
+  };
+
+  if (!src) {
+    return (
+      <div className="zc-live-image-empty" data-selected={selected ? "1" : "0"}>
+        <p className="zc-live-muted">Görsel yok</p>
+        {canInline ? (
+          <>
+            <button
+              type="button"
+              className="zc-btn zc-btn-secondary"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPickerOpen(true);
+              }}
+            >
+              Medyadan seç
+            </button>
+            <p className="zc-field-hint">veya sağ panelde URL / alt</p>
+            <MediaPicker
+              open={pickerOpen}
+              onClose={() => setPickerOpen(false)}
+              onSelect={applyAsset}
+            />
+          </>
+        ) : (
+          <p className="zc-field-hint">Özelliklerden medya seçin</p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <figure className="zc-live-figure">
+      <img className="zc-live-image" src={src} alt={alt} />
+      {selected && canInline ? (
+        <figcaption className="zc-live-image-meta">
+          <span className="zc-field-hint">{alt}</span>
+          <button
+            type="button"
+            className="zc-chip"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPickerOpen(true);
+            }}
+          >
+            Değiştir
+          </button>
+          <MediaPicker
+            open={pickerOpen}
+            onClose={() => setPickerOpen(false)}
+            onSelect={applyAsset}
+          />
+        </figcaption>
+      ) : null}
+    </figure>
   );
 }

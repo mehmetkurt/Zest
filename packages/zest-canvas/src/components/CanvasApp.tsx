@@ -112,6 +112,7 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   const copyStructure = useCanvasStore((s) => s.copyStructure);
   const pasteStructure = useCanvasStore((s) => s.pasteStructure);
   const duplicateStructure = useCanvasStore((s) => s.duplicateStructure);
+  const deleteSelection = useCanvasStore((s) => s.deleteSelection);
   const drawerOpen = selection != null;
 
   useEffect(() => {
@@ -126,29 +127,71 @@ export function CanvasApp(props: CanvasAppProps = {}) {
       ) {
         return;
       }
+      // Medya / relation dialog açıkken Esc/Delete dialog’a bırak
+      const dialogOpen = Boolean(
+        document.querySelector(
+          ".zc-media-backdrop, .zc-relation-backdrop, [role='dialog'][aria-modal='true']",
+        ),
+      );
+      if (dialogOpen) return;
+
+      const key = event.key;
+      const lower = key.toLowerCase();
       const mod = event.ctrlKey || event.metaKey;
-      if (!mod) return;
-      const key = event.key.toLowerCase();
-      if (key === "z" && !event.shiftKey) {
+
+      if (key === "Escape") {
         event.preventDefault();
-        undo();
-      } else if (key === "y" || (key === "z" && event.shiftKey)) {
+        select(null);
+        return;
+      }
+
+      if (
+        (key === "Delete" || key === "Backspace") &&
+        !mod &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        deleteSelection();
+        return;
+      }
+
+      // Shift+Z (mod yok) → redo; Ctrl/Cmd+Z → undo; Ctrl/Cmd+Shift+Z|Y → redo
+      if (!mod && event.shiftKey && lower === "z" && !event.altKey) {
         event.preventDefault();
         redo();
-      } else if (key === "c") {
+        return;
+      }
+
+      if (!mod) return;
+
+      if (lower === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+      } else if (lower === "y" || (lower === "z" && event.shiftKey)) {
+        event.preventDefault();
+        redo();
+      } else if (lower === "c") {
         event.preventDefault();
         copyStructure();
-      } else if (key === "v") {
+      } else if (lower === "v") {
         event.preventDefault();
         pasteStructure();
-      } else if (key === "d") {
+      } else if (lower === "d") {
         event.preventDefault();
         duplicateStructure();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, copyStructure, pasteStructure, duplicateStructure]);
+  }, [
+    undo,
+    redo,
+    copyStructure,
+    pasteStructure,
+    duplicateStructure,
+    deleteSelection,
+    select,
+  ]);
 
   const sensors = useCanvasDndSensors();
 

@@ -105,8 +105,20 @@ const image: WidgetDefinition = {
   description: "Admin medya kütüphanesinden seçilen görsel",
   defaultConfig: { alt: "Görsel", src: "", mediaId: "" },
   fields: [
-    { key: "alt", label: "Alt metin", kind: "text" },
-    { key: "src", label: "Kaynak", kind: "media" },
+    {
+      key: "src",
+      label: "Görsel",
+      kind: "media",
+      group: "Medya",
+      hint: "Admin /admin/api/media — Medyadan seç veya URL",
+    },
+    {
+      key: "alt",
+      label: "Alt metin",
+      kind: "text",
+      group: "Medya",
+      hint: "Erişilebilirlik — picker seçiminde dosya adından doldurulabilir",
+    },
   ],
   preview: (config) => {
     const alt = String(config.alt ?? "");

@@ -51,6 +51,8 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
                 Title = "Özellikler",
                 BodyMarkdown = """
                     Seçili satır, hücre veya widget sağ panelde şema-driven alanlarla düzenlenir.
+                    Satır: arka plan / padding / hizalama (canvas’ta görünür). Görsel: URL + alt + Medyadan seç.
+                    Klavye: Delete sil · Esc seçimi temizle · Ctrl/Cmd+Z geri · Shift+Z ileri.
                     Relation / Related alanlar katalog veya sayfa referansı seçer (model builder / kolon üretimi yok).
                     """
             }
@@ -96,6 +98,8 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
                 Title = "Properties",
                 BodyMarkdown = """
                     Selected row, cell, or widget uses schema-driven fields in the side rail.
+                    Row: background / padding / align (visible on canvas). Image: URL + alt + media picker.
+                    Keyboard: Delete removes · Esc clears · Ctrl/Cmd+Z undo · Shift+Z redo.
                     Relation / Related pickers reference catalog or pages (no model builder / schema columns).
                     """
             }
