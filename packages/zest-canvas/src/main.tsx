@@ -4,6 +4,7 @@ import { CanvasApp } from "./components/CanvasApp";
 import { registerBuiltinPropertyControls } from "./controls/registerBuiltinControls";
 import { registerBuiltinCanvasPatterns } from "./patterns";
 import { bootstrapCanvas } from "./store/canvasStore";
+import { isStudioMode } from "./lib/studioMount";
 import { fetchHostWidgets, hostWidgetToDefinition } from "./lib/widgetsApi";
 import { registerBuiltinWidgets } from "./widgets/builtins";
 import { widgetRegistry } from "./widgets/registry";
@@ -35,7 +36,7 @@ if (mount) {
   const draftToken = mount.dataset.draftToken ?? "";
   const previewUrl = mount.dataset.previewUrl ?? "";
   const hubUrl = mount.dataset.hubUrl ?? "/hubs/preview";
-  const studioMode = mount.dataset.studio === "1";
+  const studioMode = isStudioMode(mount.dataset.studio);
 
   void (async () => {
     await hydrateWidgetsFromHost();
