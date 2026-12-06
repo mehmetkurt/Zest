@@ -1,6 +1,6 @@
 {
   "id": "product-grid",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "label": "Ürün ızgarası",
   "description": "Seçili katalog ürün kartları veya queryMode ile canlı katalog — show-price, Teklif CTA, Tümü → /urunler; sepet yok",
   "requiresZest": ">=0.1.0",
@@ -39,13 +39,16 @@
     },
     {
       "key": "queryMode",
-      "label": "Canlı katalog (queryMode true/false)",
-      "kind": "text"
+      "label": "Canlı katalog (queryMode)",
+      "kind": "boolean",
+      "hint": "Açıkken ürün CT sorgusu; kapalıysa productsJson."
     },
     {
       "key": "kategori",
-      "label": "Kategori slug (query)",
-      "kind": "text"
+      "label": "Kategori",
+      "kind": "relation",
+      "relation": "product-category",
+      "hint": "Kategori slug — Studio Relation picker"
     },
     {
       "key": "q",
@@ -54,18 +57,31 @@
     },
     {
       "key": "sirala",
-      "label": "Sırala (ad|sort-order|tarih)",
-      "kind": "text"
+      "label": "Sırala",
+      "kind": "select",
+      "options": [
+        { "value": "tarih", "label": "Tarih" },
+        { "value": "ad", "label": "Ad" },
+        { "value": "sort-order", "label": "Sıra" }
+      ]
     },
     {
       "key": "limit",
       "label": "Limit (query)",
-      "kind": "text"
+      "kind": "number"
+    },
+    {
+      "key": "featuredProductPath",
+      "label": "Öne çıkan alan yolu",
+      "kind": "related",
+      "relation": "product",
+      "hint": "örn. product.title (kolon üretmez)"
     },
     {
       "key": "productsJson",
-      "label": "Ürün listesi (JSON)",
-      "kind": "textarea"
+      "label": "Ürün listesi",
+      "kind": "list",
+      "hint": "JSON dizi — tekrarlayan kartlar"
     }
   ],
   "allowedParents": [],
