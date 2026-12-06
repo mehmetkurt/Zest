@@ -95,14 +95,18 @@
                     </button>
                     <h1 class="zest-header-title">@ViewData["Title"]</h1>
                 </div>
-                <partial name="_AdminHelpPanel" />
+                <div class="zest-header-actions">
+                    <partial name="_AdminHelpPanel" />
+                </div>
             </header>
             <main class="zest-content">
                 @if (TempData["Warning"] is string layoutWarning)
                 {
                     <p class="zest-flash zest-flash-warn" role="status">@layoutWarning</p>
                 }
-                @RenderBody()
+                <div class="zest-page-block">
+                    @RenderBody()
+                </div>
             </main>
         </div>
     </div>

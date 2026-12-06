@@ -11,8 +11,9 @@
   gap: var(--zest-space-2);
   border-right: 1px solid var(--zest-color-navy-soft);
   background: var(--zest-color-navy);
-  padding: var(--zest-space-6) var(--zest-space-5);
+  padding: var(--zest-space-5) var(--zest-space-4) var(--zest-space-6);
   color: var(--zest-color-white);
+  box-shadow: var(--zest-shadow-sidebar);
 }
 
 .zest-sidebar-chrome {
@@ -20,7 +21,9 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--zest-space-3);
-  margin-bottom: var(--zest-space-6);
+  min-height: calc(var(--zest-header-height) - var(--zest-space-4));
+  margin-bottom: var(--zest-space-4);
+  padding: 0 var(--zest-space-2);
 }
 
 .zest-sidebar-brand-block {
@@ -105,15 +108,25 @@
   gap: var(--zest-space-3);
 }
 
+.zest-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--zest-space-2);
+}
+
 .zest-nav {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--zest-space-1);
+  gap: 0.125rem;
+  overflow-y: auto;
+  padding: 0 var(--zest-space-1);
 }
 
 .zest-nav-group {
   margin: var(--zest-space-4) 0 var(--zest-space-1);
-  padding: 0 var(--zest-space-3);
+  padding: 0 var(--zest-space-4);
   font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -123,16 +136,28 @@
 
 .zest-nav-link,
 .zest-nav-label {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--zest-space-2);
+  gap: var(--zest-space-3);
   border-radius: var(--zest-radius-md);
-  padding: var(--zest-space-2) var(--zest-space-3);
+  padding: 0.875rem 1.1rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--zest-color-white-80);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease;
+}
+
+.zest-nav-link::after {
+  content: "";
+  position: absolute;
+  inset: 0.125rem;
+  border-radius: var(--zest-radius-md);
+  background: transparent;
+  opacity: 0.12;
+  pointer-events: none;
+  transition: background-color 0.15s ease;
 }
 
 .zest-nav-label {
@@ -141,23 +166,35 @@
 }
 
 .zest-nav-link:hover {
-  background: var(--zest-color-white-10);
   color: var(--zest-color-white);
 }
 
+.zest-nav-link:hover::after {
+  background: var(--zest-color-white);
+}
+
 .zest-nav-link.is-active {
-  background: var(--zest-color-white-10);
+  font-weight: 500;
   color: var(--zest-color-gold);
+}
+
+.zest-nav-link.is-active::after {
+  background: var(--zest-color-gold);
+}
+
+.zest-nav-link > * {
+  position: relative;
+  z-index: 1;
 }
 
 .zest-nav-children {
   display: flex;
   flex-direction: column;
-  gap: var(--zest-space-1);
+  gap: 0.125rem;
   margin: 0 0 var(--zest-space-1);
   padding-left: var(--zest-space-2);
   border-left: 1px solid var(--zest-color-white-10);
-  margin-left: var(--zest-space-3);
+  margin-left: var(--zest-space-4);
 }
 
 .zest-nav-depth-1 {
@@ -210,9 +247,14 @@
 }
 
 .zest-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: var(--zest-header-height);
   border-bottom: 1px solid var(--zest-color-line);
-  background: var(--zest-color-panel);
-  padding: var(--zest-space-5) var(--zest-space-8);
+  background: rgb(255 255 255 / 78%);
+  padding: 0 var(--zest-space-8);
+  backdrop-filter: blur(7px);
 }
 
 .zest-header-title {
@@ -224,8 +266,9 @@
 }
 
 .zest-content {
+  // Light Able .pc-content ≈ 40px horizontal / 20px top
   flex: 1;
-  padding: var(--zest-space-8);
+  padding: 1.25rem 2.5rem 2.5rem;
 }
 
 .zest-sidebar-user {
@@ -234,7 +277,9 @@
   flex-direction: column;
   gap: var(--zest-space-1);
   border-top: 1px solid var(--zest-color-white-10);
-  padding-top: var(--zest-space-4);
+  border-radius: var(--zest-radius-lg);
+  background: var(--zest-color-navy-soft);
+  padding: var(--zest-space-4);
 }
 
 .zest-sidebar-user-name {
@@ -288,7 +333,8 @@
   padding: var(--zest-space-4);
   color: var(--zest-color-navy);
   text-decoration: none;
-  transition: border-color 0.15s ease;
+  box-shadow: var(--zest-shadow-card);
+  transition: border-color 0.15s ease, box-shadow 0.2s ease;
 }
 
 .zest-dashboard-link-icon {
@@ -298,6 +344,7 @@
 
 .zest-dashboard-link:hover {
   border-color: var(--zest-color-gold);
+  box-shadow: 0 10px 28px rgb(11 31 58 / 12%);
 }
 
 .zest-dashboard-link strong {
@@ -353,7 +400,7 @@
   }
 
   .zest-header {
-    padding: var(--zest-space-4) var(--zest-space-4);
+    padding: 0 var(--zest-space-4);
   }
 
   .zest-content {

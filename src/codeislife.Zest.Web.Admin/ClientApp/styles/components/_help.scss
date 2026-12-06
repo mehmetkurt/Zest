@@ -13,6 +13,7 @@
 
 .zest-help-trigger {
   flex-shrink: 0;
+  min-height: 2.75rem;
   cursor: pointer;
   border: 1px solid var(--zest-color-line);
   border-radius: var(--zest-radius-md);
@@ -22,7 +23,8 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--zest-color-navy);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  box-shadow: 0 1px 0 rgb(11 31 58 / 4%);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .zest-help-trigger:hover,
