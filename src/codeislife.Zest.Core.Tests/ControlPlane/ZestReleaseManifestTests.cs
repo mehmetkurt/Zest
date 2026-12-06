@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.ControlPlane;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Core.Widgets;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -144,6 +145,68 @@ public sealed class ZestReleaseManifestTests
         var cycleResult = await sp.GetRequiredService<IZestReleasePreflight>().RunAsync(cycle);
         Assert.False(cycleResult.Passed);
         Assert.Contains(cycleResult.Messages, m => m.Contains("Circular", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Preflight_enforces_requiredSchemaVersion_against_ledger()
+    {
+        var services = new ServiceCollection();
+        services.AddZestPackageControlPlane();
+        services.AddSingleton<IMigrationLedger>(new FakeLedger(["20261206-expand"]));
+        await using var sp = services.BuildServiceProvider();
+
+        var okManifest = new ZestReleaseManifest
+        {
+            ReleaseId = "r1",
+            HostVersion = "1.0.0",
+            RequiredSchemaVersion = "20261206-expand"
+        };
+        var ok = await sp.GetRequiredService<IZestReleasePreflight>().RunAsync(okManifest);
+        Assert.True(ok.Passed, string.Join("; ", ok.Messages));
+
+        var badManifest = new ZestReleaseManifest
+        {
+            ReleaseId = "r2",
+            HostVersion = "1.0.0",
+            RequiredSchemaVersion = "missing-schema"
+        };
+        var bad = await sp.GetRequiredService<IZestReleasePreflight>().RunAsync(badManifest);
+        Assert.False(bad.Passed);
+        Assert.Contains(bad.Messages, m => m.Contains("requiredSchemaVersion", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task Preflight_fails_when_schema_required_but_ledger_missing()
+    {
+        var services = new ServiceCollection();
+        services.AddZestPackageControlPlane();
+        await using var sp = services.BuildServiceProvider();
+
+        var manifest = new ZestReleaseManifest
+        {
+            ReleaseId = "r3",
+            HostVersion = "1.0.0",
+            RequiredSchemaVersion = "20261206-expand"
+        };
+        var result = await sp.GetRequiredService<IZestReleasePreflight>().RunAsync(manifest);
+        Assert.False(result.Passed);
+        Assert.Contains(result.Messages, m => m.Contains("IMigrationLedger", StringComparison.Ordinal));
+    }
+
+    private sealed class FakeLedger(IReadOnlyList<string> ids) : IMigrationLedger
+    {
+        public Task<IReadOnlyList<MigrationLedgerEntry>> ListAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<MigrationLedgerEntry>>(
+                ids.Select(id => new MigrationLedgerEntry(id, id, DateTimeOffset.UtcNow)).ToArray());
+
+        public Task<bool> HasAsync(string id, CancellationToken cancellationToken = default) =>
+            Task.FromResult(ids.Contains(id, StringComparer.OrdinalIgnoreCase));
+
+        public Task RecordAsync(string id, string version, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
+        public Task RemoveAsync(string id, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
     }
 
     private sealed class FakeFeatureRegistry(IReadOnlyList<IZestFeature> features) : IZestFeatureRegistry

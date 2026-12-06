@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Core.Widgets;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,7 +8,7 @@ namespace codeislife.Zest.Core.ControlPlane;
 /// <inheritdoc cref="IZestReleasePreflight" />
 public sealed class ZestReleasePreflight(IServiceProvider services) : IZestReleasePreflight
 {
-    public Task<ZestReleasePreflightResult> RunAsync(
+    public async Task<ZestReleasePreflightResult> RunAsync(
         ZestReleaseManifest manifest,
         CancellationToken cancellationToken = default)
     {
@@ -32,14 +33,17 @@ public sealed class ZestReleasePreflight(IServiceProvider services) : IZestRelea
         }
 
         messages.Add($"Release {manifest.ReleaseId} · host {manifest.HostVersion} · contracts {manifest.ContractsVersion}");
-        if (!string.IsNullOrWhiteSpace(manifest.RequiredSchemaVersion))
-            messages.Add($"requiredSchemaVersion: {manifest.RequiredSchemaVersion}");
+
+        // CPH-S1 — requiredSchemaVersion enforce (log-only değil)
+        passed &= await ValidateRequiredSchemaAsync(manifest, messages, cancellationToken)
+            .ConfigureAwait(false);
 
         var plane = services.GetService<IZestPackageControlPlane>();
         if (plane is null)
         {
             messages.Add("Control Plane yok — paket pin doğrulaması atlandı.");
-            return Task.FromResult(new ZestReleasePreflightResult(passed, messages));
+            messages.Add(passed ? "Release preflight geçti." : "Release preflight başarısız.");
+            return new ZestReleasePreflightResult(passed, messages);
         }
 
         passed &= ValidatePins(
@@ -61,7 +65,46 @@ public sealed class ZestReleasePreflight(IServiceProvider services) : IZestRelea
         passed &= DetectDuplicateIds(manifest, messages);
 
         messages.Add(passed ? "Release preflight geçti." : "Release preflight başarısız.");
-        return Task.FromResult(new ZestReleasePreflightResult(passed, messages));
+        return new ZestReleasePreflightResult(passed, messages);
+    }
+
+    private async Task<bool> ValidateRequiredSchemaAsync(
+        ZestReleaseManifest manifest,
+        List<string> messages,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(manifest.RequiredSchemaVersion))
+        {
+            messages.Add("requiredSchemaVersion yok — atlandı.");
+            return true;
+        }
+
+        var required = manifest.RequiredSchemaVersion.Trim();
+        var ledger = services.GetService<IMigrationLedger>();
+        if (ledger is null)
+        {
+            messages.Add(
+                $"requiredSchemaVersion={required} ama IMigrationLedger yok — enforce FAIL (CPH-S1).");
+            return false;
+        }
+
+        if (await ledger.HasAsync(required, cancellationToken).ConfigureAwait(false))
+        {
+            messages.Add($"requiredSchemaVersion OK (ledger id): {required}");
+            return true;
+        }
+
+        var entries = await ledger.ListAsync(cancellationToken).ConfigureAwait(false);
+        if (entries.Any(e =>
+                string.Equals(e.Id, required, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(e.Version, required, StringComparison.OrdinalIgnoreCase)))
+        {
+            messages.Add($"requiredSchemaVersion OK (ledger version): {required}");
+            return true;
+        }
+
+        messages.Add($"requiredSchemaVersion uyuşmuyor / eksik: {required} (CPH-S1 enforce).");
+        return false;
     }
 
     private static bool ValidatePins(
