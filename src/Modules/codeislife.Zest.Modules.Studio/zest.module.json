@@ -1,14 +1,14 @@
 {
   "id": "Zest.Studio",
-  "name": "Studio",
+  "name": "Page Studio",
   "version": "0.1.0",
   "requiresZest": ">=0.1.0",
   "dependencies": ["Zest.Contents"],
-  "description": "Opsiyonel Area sayfa tasarımcısı — StudioElementDocument descriptor, şema-driven properties, Contents draft; Feature yoksa düz designer fallback",
+  "description": "CMS Page Studio (Sayfa stüdyosu) — Area/layout canvas; şema-driven properties + DnD + üç panel; Contents draft (Save ≠ Publish). Odoo yalnız UX ilhamı (model/view/automation parity yok). Feature yoksa düz designer fallback.",
   "adminMenu": [
     {
       "id": "studio.workspace",
-      "label": "Studio",
+      "label": "Sayfa stüdyosu",
       "href": "/admin/studio",
       "navKey": "studio",
       "section": "main",

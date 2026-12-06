@@ -1,12 +1,14 @@
 @model codeislife.Zest.Web.Admin.Areas.Admin.Controllers.StudioAdminViewModel
 @{
-    ViewData["Title"] = "Studio";
+    ViewData["Title"] = "Sayfa stüdyosu";
     ViewData["Nav"] = "studio";
 }
 
 <section class="zest-forms zest-studio">
     <p class="zest-lead">
-        Studio — Area tabanlı sayfa tasarımcısı. Kaydetmek yayınlamak değildir.
+        <strong>Page Studio</strong> (Sayfa stüdyosu) — CMS sayfa / layout tasarımcısı.
+        Her element tanınır; şema-driven properties; DnD; üç panel (Palette · Canvas · Properties).
+        Kaydetmek yayınlamak değildir. Odoo Studio model/view/automation parity yoktur — yalnız UX ilhamı.
         Feature kapalıysa sayfa editörü düz designer (fallback) olarak açılır.
     </p>
 
@@ -21,7 +23,7 @@
         </div>
         <div>
             <dt>Activate</dt>
-            <dd>@(Model.IsActive ? "aktif (Studio mode)" : "pasif / fallback designer")</dd>
+            <dd>@(Model.IsActive ? "aktif (Page Studio mode)" : "pasif / fallback designer")</dd>
         </div>
         <div>
             <dt>Canvas</dt>

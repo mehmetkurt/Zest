@@ -17,24 +17,24 @@ public sealed class PageBuilderHelpContributor : IZestAdminHelpContributor
     {
         PageId = "page-builder",
         Culture = "tr-TR",
-        Title = "Page builder → Studio",
-        Summary = "Bu Feature legacy’dir. Sayfa tasarımı Zest.Studio hub’ında (/admin/studio). Save ≠ Publish.",
+        Title = "Page builder → Page Studio",
+        Summary = "Bu Feature legacy’dir. Sayfa tasarımı Page Studio hub’ında (`Zest.Studio`, /admin/studio). Save ≠ Publish.",
         Sections =
         [
             new ZestAdminHelpSection
             {
                 Title = "Nereye gittim?",
                 BodyMarkdown = """
-                    `/admin/page-builder` kalıcı olarak **Studio**’ya yönlendirilir (`301` → `/admin/studio`).
-                    Menü katkısı boştur; birincil hub `Zest.Studio` Feature’ındadır.
+                    `/admin/page-builder` kalıcı olarak **Page Studio**’ya yönlendirilir (`301` → `/admin/studio`).
+                    Menü katkısı boştur; birincil hub `Zest.Studio` (display: Page Studio / Sayfa stüdyosu).
                     """
             },
             new ZestAdminHelpSection
             {
                 Title = "Ne yapmalıyım?",
                 BodyMarkdown = """
-                    - **Studio** menüsü veya `/admin/studio` — sayfa listesi / designer girişi
-                    - **Sayfalar** → edit — `#zest-canvas` island (`data-studio` Studio açıkken)
+                    - **Sayfa stüdyosu** menüsü veya `/admin/studio` — durum + Sayfalar deep-link
+                    - **Sayfalar** → edit — `#zest-canvas` island (`data-studio` Page Studio açıkken)
                     - Pane atamaları — `/admin/panes` (header/footer/pane Area köprüsü)
                     """
             },
@@ -52,24 +52,24 @@ public sealed class PageBuilderHelpContributor : IZestAdminHelpContributor
     {
         PageId = "page-builder",
         Culture = "en-US",
-        Title = "Page builder → Studio",
-        Summary = "This Feature is legacy. Design lives in the Zest.Studio hub (/admin/studio). Save ≠ Publish.",
+        Title = "Page builder → Page Studio",
+        Summary = "This Feature is legacy. Design lives in the Page Studio hub (`Zest.Studio`, /admin/studio). Save ≠ Publish.",
         Sections =
         [
             new ZestAdminHelpSection
             {
                 Title = "Where did this go?",
                 BodyMarkdown = """
-                    `/admin/page-builder` permanently redirects to **Studio** (`301` → `/admin/studio`).
-                    Admin menu is empty; the primary hub is the `Zest.Studio` Feature.
+                    `/admin/page-builder` permanently redirects to **Page Studio** (`301` → `/admin/studio`).
+                    Admin menu is empty; the primary hub is the `Zest.Studio` Feature (display: Page Studio).
                     """
             },
             new ZestAdminHelpSection
             {
                 Title = "What should I use?",
                 BodyMarkdown = """
-                    - **Studio** menu or `/admin/studio` — page list / designer entry
-                    - **Pages** → edit — `#zest-canvas` island (`data-studio` when Studio is on)
+                    - **Page Studio** menu or `/admin/studio` — status + Pages deep-link
+                    - **Pages** → edit — `#zest-canvas` island (`data-studio` when Page Studio is on)
                     - Pane assignments — `/admin/panes` (header/footer/pane Area bridge)
                     """
             },
