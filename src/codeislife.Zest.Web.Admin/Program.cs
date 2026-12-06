@@ -3,6 +3,7 @@ using codeislife.Zest.Core.Admin.Help;
 using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
+using codeislife.Zest.Core.ControlPlane;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Studio;
 using codeislife.Zest.Core.Recipes;
@@ -119,6 +120,7 @@ builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(ProductGridWidgetStrategy).Assembly,
     typeof(SpecListWidgetStrategy).Assembly);
 builder.Services.AddZestAssetCatalog();
+builder.Services.AddZestPackageControlPlane();
 builder.Services.AddZestAdminAuth(builder.Configuration);
 
 var app = builder.Build();
@@ -126,6 +128,7 @@ app.UseZestFeatures();
 app.UseZestSiteAndCulture();
 app.UseZestThemes();
 app.UseZestWidgets();
+app.UseZestPackageControlPlane();
 
 if (!app.Environment.IsDevelopment())
 {

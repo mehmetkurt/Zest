@@ -1,0 +1,39 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+
+namespace codeislife.Zest.Core.ControlPlane;
+
+/// <summary>Control Plane DI — Catalog + Registry facade.</summary>
+public static class ZestPackageControlPlaneServiceCollectionExtensions
+{
+    /// <summary>
+    /// <see cref="IZestPackageControlPlane"/> / <see cref="IZestPackageCatalog"/> kaydı.
+    /// Feature / Widget / Theme registry yoksa ilgili dilimler boş kalır (breaking yok).
+    /// </summary>
+    public static IServiceCollection AddZestPackageControlPlane(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.TryAddSingleton<ZestPackageControlPlane>();
+        services.TryAddSingleton<IZestPackageControlPlane>(sp =>
+            sp.GetRequiredService<ZestPackageControlPlane>());
+        services.TryAddSingleton<IZestPackageCatalog>(sp =>
+            sp.GetRequiredService<ZestPackageControlPlane>());
+        return services;
+    }
+}
+
+/// <summary>Control Plane doğrulama / Use noktası.</summary>
+public static class ZestPackageControlPlaneHostApplicationExtensions
+{
+    /// <summary>
+    /// Control Plane’in DI’da olduğunu doğrular (WebApplication / Generic Host).
+    /// </summary>
+    public static THost UseZestPackageControlPlane<THost>(this THost host)
+        where THost : IHost
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        _ = host.Services.GetRequiredService<IZestPackageControlPlane>();
+        return host;
+    }
+}
