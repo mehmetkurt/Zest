@@ -3,14 +3,54 @@
     var nav = (string)(ViewData["Nav"] ?? "dashboard");
     var depth = ViewData["MenuDepth"] as int? ?? 0;
     var item = Model.Item;
+    var hasChildren = Model.Children.Count > 0;
     var depthClass = depth > 0 ? $"zest-nav-depth-{Math.Min(depth, 3)}" : null;
     var active = item.IsActive(nav) ? "is-active" : null;
+    var branchOpen = hasChildren && Model.IsActiveBranch(nav);
     var iconKey = SanitizeIcon(item.Icon);
+    var itemClasses = "zest-nav-item";
+    if (hasChildren)
+        itemClasses += " zest-nav-item--has-children";
+    if (branchOpen)
+        itemClasses += " is-open";
+    if (Model.IsActiveBranch(nav))
+        itemClasses += " is-active-branch";
 }
-@* Light Able map: .pc-link + .pc-micon / .pc-mtext (registry HTML hooks unchanged) *@
+@* Light Able map: .pc-item / .pc-hasmenu / .pc-link + .pc-micon / .pc-mtext / .pc-arrow / .pc-submenu
+   Headless registry + data-zest-nav-* hooks unchanged. *@
+<div class="@itemClasses"
+     data-zest-nav-item
+     @(hasChildren ? "data-zest-nav-has-children" : null)>
 @if (item.HasHref)
 {
-    <a class="zest-nav-link @depthClass @active" href="@item.Href">
+    <div class="zest-nav-item-head flex min-w-0 items-center">
+        <a class="zest-nav-link @depthClass @active flex min-w-0 flex-1 items-center" href="@item.Href">
+            @if (!string.IsNullOrEmpty(iconKey))
+            {
+                <span class="zest-nav-micon" aria-hidden="true">
+                    <span class="zest-nav-icon zest-nav-icon--@iconKey"></span>
+                </span>
+            }
+            <span class="zest-nav-mtext">@item.Label</span>
+        </a>
+        @if (hasChildren)
+        {
+            <button type="button"
+                    class="zest-nav-arrow"
+                    data-zest-nav-toggle
+                    aria-expanded="@(branchOpen ? "true" : "false")"
+                    aria-label="@item.Label alt menüsü">
+                <span class="zest-nav-chevron" aria-hidden="true"></span>
+            </button>
+        }
+    </div>
+}
+else if (hasChildren)
+{
+    <button type="button"
+            class="zest-nav-label zest-nav-toggle @depthClass flex w-full min-w-0 items-center"
+            data-zest-nav-toggle
+            aria-expanded="@(branchOpen ? "true" : "false")">
         @if (!string.IsNullOrEmpty(iconKey))
         {
             <span class="zest-nav-micon" aria-hidden="true">
@@ -18,11 +58,12 @@
             </span>
         }
         <span class="zest-nav-mtext">@item.Label</span>
-    </a>
+        <span class="zest-nav-chevron" aria-hidden="true"></span>
+    </button>
 }
 else
 {
-    <span class="zest-nav-label @depthClass">
+    <span class="zest-nav-label @depthClass flex min-w-0 items-center">
         @if (!string.IsNullOrEmpty(iconKey))
         {
             <span class="zest-nav-micon" aria-hidden="true">
@@ -32,16 +73,19 @@ else
         <span class="zest-nav-mtext">@item.Label</span>
     </span>
 }
-@if (Model.Children.Count > 0)
+@if (hasChildren)
 {
-    <div class="zest-nav-children" role="group">
-        @foreach (var child in Model.Children)
-        {
-            ViewData["MenuDepth"] = depth + 1;
-            <partial name="_AdminMenuNode" model="child" />
-        }
+    <div class="zest-nav-children" data-zest-nav-children role="group">
+        <div class="zest-nav-children-inner flex flex-col">
+            @foreach (var child in Model.Children)
+            {
+                ViewData["MenuDepth"] = depth + 1;
+                <partial name="_AdminMenuNode" model="child" />
+            }
+        </div>
     </div>
 }
+</div>
 @functions {
     private static string SanitizeIcon(string? icon)
     {
