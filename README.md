@@ -272,7 +272,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 
 - [x] **README durum tablosu** — Admin shell full modernize (nav scroll + mobil + Zest renk)
 - [ ] **Context `docs/zest-module-subtypes.md`** — dokunulmadı
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — `assets[]` + conventional `wwwroot/admin|public` (M0)
+- [x] **Context `docs/zest-agent-rules/02-modules.md`** — assets + layout (M0) + `AddZestFeatureMvcPart` (L4)
 - [x] **Context `docs/zest-page-builder-feature.md`** — B6 Studio absorbe / legacy redirect
 - [x] **Context `docs/zest-page-builder-tech-debt.md`** — B6 kapanış notu
 - [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — Studio + PB legacy help
@@ -288,7 +288,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Module manifest** — Contents `0.5.0` CT seed contribution (önceki)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.9** (C6 cross-browser smoke)
-- [x] **Breaking API / sözleşme** — L1 asset DTO; M0 `ZestAssetConventions` (layout/versioning helpers; breaking yok)
+- [x] **Breaking API / sözleşme** — L1 asset DTO; M0 conventions; L4 `AddZestFeatureMvcPart` (Contents private helper → Core)
 - [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + versioning (M0)
 - [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme assets → `ZestAssetDocument` hizası
 - [ ] **Solution hijyeni** — dokunulmadı
