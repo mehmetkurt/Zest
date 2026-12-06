@@ -30,7 +30,19 @@
 
 **Farklı CS:** Admin draft/publish bir store’a yazar; Public başka store okur → canlı site eski/boş; Save≠Publish yanılsaması kırılır. `Zest:SharedCms` (CPH-DB0) fingerprint drift’i boot fail veya `/health/ready` 503 ile yakalar.
 
-**Local green checklist:** Admin + Public aynı `ConnectionStrings:Zest` + aynı `Zest:Persistence:Provider`; Development overlay’de de shared path; Installation wizard boş Sqlite CS → `../../zest.shared.db`. Prod deploy bu fix’in parçası değil.
+**Local green checklist:** Admin + Public aynı `ConnectionStrings:Zest` + aynı `Zest:Persistence:Provider`; Development overlay’de de shared path; Installation wizard boş/legacy Sqlite CS → `../../zest.shared.db`. Prod deploy bu fix’in parçası değil.
+
+### Legacy overlay drift (#167 sonrası hâlâ ayrı `zest.db`)
+
+Eski Installation wizard `Data Source=zest.db` yazdıysa paylaşılan overlay her iki host’ta ContentRoot’a çözülür → Admin=`…/Web.Admin/zest.db`, Public=`…/Web.Public/zest.db`.
+
+Boot artık boş/legacy CS’yi shared’e coerce eder ve overlay’i yeniden yazar; yine de local’de temiz başlangıç için:
+
+1. **Sil (önerilen):** repo kökündeki `zest-data/appsettings.Installation.json`  
+   (`Zest:Installation:DataDir` = `../../zest-data` → ContentRoot’tan repo `zest-data/`)
+2. **veya override:** aynı dosyada `ConnectionStrings:Zest` = `Data Source=../../zest.shared.db`
+3. İsteğe bağlı: per-host artıkları sil — `src/codeislife.Zest.Web.Admin/zest.db`, `src/codeislife.Zest.Web.Public/zest.db`
+4. Admin + Public’i yeniden başlat; `/health/ready` yeşil, fingerprint’te `zest.shared.db` görünsün.
 
 ## Bootstrap (kısa)
 

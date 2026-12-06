@@ -14,13 +14,13 @@ public sealed class EfSqlitePersistenceRegistrar : IZestPersistenceRegistrar
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(context);
 
-        var configured = context.ConnectionString;
+        var configured = ZestSqliteConnectionString.CoerceSharedDefault(context.ConnectionString);
         services.AddDbContextFactory<ZestDbContext>((sp, options) =>
         {
             var env = sp.GetService<IHostEnvironment>();
             var cs = env is null
                 ? configured
-                : ZestSqliteConnectionString.Resolve(configured, env.ContentRootPath);
+                : ZestSqliteConnectionString.ResolveForHost(configured, env.ContentRootPath);
             options.UseZestSqlite(cs);
         });
         ZestPersistenceStoreRegistration.AddEfCmsStores(services);

@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Installation;
+using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -7,6 +8,7 @@ namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
 /// Host <c>AddJsonFile</c> — optional <c>appsettings.Installation.json</c> (D2).
+/// Legacy per-host <c>zest.db</c> overlay → shared <c>../../zest.shared.db</c> (rewrite + memory guard).
 /// </summary>
 public static class ZestInstallationConfigurationExtensions
 {
@@ -25,7 +27,9 @@ public static class ZestInstallationConfigurationExtensions
             overlayName,
             builder.Environment.ContentRootPath);
 
+        ZestInstallationOverlayLegacyFix.TryRewriteLegacySharedSqlite(path);
         builder.Configuration.AddJsonFile(path, optional: true, reloadOnChange: false);
+        ForceSharedSqliteIfLegacy(builder.Configuration);
         return builder;
     }
 
@@ -43,6 +47,40 @@ public static class ZestInstallationConfigurationExtensions
             dataDir,
             overlayFileName,
             contentRoot);
+        ZestInstallationOverlayLegacyFix.TryRewriteLegacySharedSqlite(path);
+        // Disk rewrite yeterli; WebApplicationBuilder yolu ayrıca memory guard ekler.
         return configuration.AddJsonFile(path, optional: true, reloadOnChange: false);
+    }
+
+    /// <summary>
+    /// Sqlite CS hâlâ boş/legacy ise memory overlay ile shared default zorla (rewrite başarısız olsa bile).
+    /// </summary>
+    public static void ForceSharedSqliteIfLegacy(IConfigurationManager configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        var overrides = BuildLegacySqliteOverride(configuration);
+        if (overrides.Count > 0)
+            configuration.AddInMemoryCollection(overrides);
+    }
+
+    private static Dictionary<string, string?> BuildLegacySqliteOverride(IConfiguration configuration)
+    {
+        var provider = configuration["Zest:Persistence:Provider"];
+        if (!ZestInstallationOverlayLegacyFix.IsSqliteOrDefault(provider))
+            return [];
+
+        var name = configuration["Zest:Persistence:ConnectionStringName"];
+        if (string.IsNullOrWhiteSpace(name))
+            name = ZestPersistenceServiceCollectionExtensions.DefaultConnectionName;
+
+        var cs = configuration.GetConnectionString(name);
+        if (!ZestSqliteConnectionString.IsLegacyPerHost(cs))
+            return [];
+
+        return new Dictionary<string, string?>
+        {
+            [$"ConnectionStrings:{name}"] =
+                ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection
+        };
     }
 }

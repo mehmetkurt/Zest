@@ -95,6 +95,32 @@ public sealed class ZestSharedCmsGuardTests
             hosted.StartAsync(CancellationToken.None));
     }
 
+    [Fact]
+    public async Task Legacy_zest_db_coerced_to_shared_is_consistent()
+    {
+        var repo = CreateTempDir();
+        var dataDir = Path.Combine(repo, "zest-data");
+        Directory.CreateDirectory(dataDir);
+        var adminRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Admin");
+        var publicRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Public");
+        Directory.CreateDirectory(adminRoot);
+        Directory.CreateDirectory(publicRoot);
+
+        var admin = BuildGuardAt("Admin", dataDir, "Data Source=zest.db", adminRoot);
+        var pub = BuildGuardAt("Public", dataDir, "Data Source=zest.db", publicRoot);
+
+        await admin.PublishAsync();
+        await pub.PublishAsync();
+
+        var adminResult = await admin.EvaluateAsync();
+        var pubResult = await pub.EvaluateAsync();
+
+        Assert.True(adminResult.Consistent);
+        Assert.True(pubResult.Consistent);
+        Assert.Equal(adminResult.Fingerprint, pubResult.Fingerprint);
+        Assert.Contains("zest.shared.db", adminResult.Fingerprint, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static string CreateTempDir()
     {
         var dir = Path.Combine(Path.GetTempPath(), "zest-shared-cms-" + Guid.NewGuid().ToString("N"));
@@ -109,6 +135,17 @@ public sealed class ZestSharedCmsGuardTests
         bool failFast = false)
     {
         var contentRoot = Path.Combine(dataDir, hostId);
+        Directory.CreateDirectory(contentRoot);
+        return BuildGuardAt(hostId, dataDir, connectionString, contentRoot, failFast);
+    }
+
+    private static IZestSharedCmsGuard BuildGuardAt(
+        string hostId,
+        string dataDir,
+        string connectionString,
+        string contentRoot,
+        bool failFast = false)
+    {
         Directory.CreateDirectory(contentRoot);
 
         var config = new ConfigurationBuilder()

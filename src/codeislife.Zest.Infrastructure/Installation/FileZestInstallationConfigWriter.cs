@@ -70,9 +70,10 @@ public sealed class FileZestInstallationConfigWriter : IZestInstallationConfigWr
                 $"Persistence Provider={provider} için ConnectionString zorunlu.");
         }
 
-        var connectionString = string.IsNullOrWhiteSpace(request.ConnectionString)
-            ? ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection
-            : request.ConnectionString.Trim();
+        // Sqlite: boş veya legacy per-host zest.db → shared ../../zest.shared.db
+        var connectionString = provider == ZestPersistenceProvider.Sqlite
+            ? ZestSqliteConnectionString.CoerceSharedDefault(request.ConnectionString)
+            : request.ConnectionString!.Trim();
 
         var authNode = new JsonObject
         {

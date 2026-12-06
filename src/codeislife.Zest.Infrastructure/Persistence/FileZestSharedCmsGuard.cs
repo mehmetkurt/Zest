@@ -135,9 +135,9 @@ public sealed class FileZestSharedCmsGuard(
                      : throw new InvalidOperationException(
                          $"Shared-CMS fingerprint için ConnectionStrings:{name} eksik."));
 
-        // Sqlite: efektif mutlak yol — registrar ile aynı ContentRoot çözümü
+        // Sqlite: legacy coerce + ContentRoot mutlak yol (peer fingerprint normalize)
         if (persistence.Provider == ZestPersistenceProvider.Sqlite)
-            cs = ZestSqliteConnectionString.Resolve(cs, environment.ContentRootPath);
+            cs = ZestSqliteConnectionString.ResolveForHost(cs, environment.ContentRootPath);
 
         return ZestSharedCmsFingerprint.Compute(
             persistence.Provider,
