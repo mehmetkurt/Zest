@@ -1,65 +1,52 @@
 # Module + Widget Control Plane
 
-**Durum:** CP0–CP9 **COMPLETE** (paket kontrol düzlemi).  
-**Sabit:** **CP0–CP9 kapalı ≠ ZD (zero-downtime) parity.**
+**Durum:** CP0–CP9 **COMPLETE** + **CPH-DB0→X1 hardening landed**.  
+**Sabit:** **CP0–CP9 kapalı ≠ tam ZD (zero-downtime) parity** — operatör cutover / prod deploy hâlâ OUT.
 
-Kod: `src/codeislife.Zest.Core/ControlPlane/`.
+Kod: `src/codeislife.Zest.Core/ControlPlane/` · şablon: `deploy/`.
 
 ## Ne land edildi?
 
 ```text
 Web.Admin / Web.Public
   └─ AddZestPackageStack(…)
-        Themes + Features + Widgets
-        AddZestAssetCatalog()            → IZestAssetCatalog
-        AddZestPackageControlPlane()     → Catalog · Registry · Drain · Release · Ready
-  /health/live · /health/ready
+        + IZestSharedCmsGuard (CPH-DB0)
+        + readiness DB/schema/warm-up (CPH-R1)
+        + ApplicationStopping drain (CPH-D1)
+        + Migration tek migrator (CPH-M1)
+        + requiredSchemaVersion enforce (CPH-S1)
+        + AddZestDataProtection (CPH-K1)
+        + UseZestReleaseLogScope (CPH-O1)
+  /health/live · /health/ready (503 sade)
   GET /_zest/packages
+deploy/nginx · deploy/systemd  (şablon; prod deploy yok)
 ```
 
-| Bileşen | Rol |
-|---------|-----|
-| Catalog | Feature / Widget / Theme keşfi |
-| Registry | Aktiflik, widget enablement, `IsDraining` |
-| Asset upstream | SWA / `assets[]` warm-up URL envanteri |
-| Lifecycle | Install → Activate → **Drain** → Deactivate → Retire |
-| Release | `ZestReleaseManifest` + `IZestReleasePreflight` |
-| Readiness | `IZestReadinessProbe` → `/health/ready` |
+| CPH | Rol |
+|-----|-----|
+| DB0 | Shared-CS/Provider fingerprint → boot fail / ready 503 |
+| R1 | DB ping · schema pin · warm-up GET · sade 503 |
+| D1 | Stopping → not-ready → Drain → grace → ShutdownTimeout |
+| M1 | `Zest:Migration` — Public migrate off; MigratorHostId=Admin |
+| S1 | Preflight `requiredSchemaVersion` ↔ ledger |
+| P1 | nginx/systemd Blue-Green şablon + [cutover](blue-green-cutover.md) |
+| K1 | Shared DP ApplicationName + KeyPath |
+| O1 | `zest.releaseId` / `zest.slot` log · [gates](observability-gates.md) |
+| X1 | Docs/README senkron |
 
-Process Blue-Green **doktrin** olarak birincil; **in-process hot-swap OUT**.
+Process Blue-Green **doktrin** birincil; **in-process hot-swap OUT**.
 
-## CP0–9 ≠ ZD parity (dürüst sınır)
+## CP0–9 ≠ tam ZD parity
 
-Control Plane, ZD rehberindeki *Release Registry + Module Engine + readiness/drain kancası* dilini process-içi iskelette land etti. Operasyonel ZD henüz yok:
-
-| Var (iskelet) | Yok (borç / OUT) |
-|---------------|------------------|
-| `/health/live`·`/ready`, Drain FSM, manifest/preflight | Reverse proxy Blue-Green cutover |
-| Paket catalog/registry | Shared-CS drift’in ready’de enforce’u |
-| Warm-up URL + HTTP GET (CPH-R1) | Metric gate / OTel |
-| Process stop içinde Drain | Proxy-öncesi not-ready + grace (CPH-D1) |
-| Admin ∥ Public iki process | Bunlar sürüm slotu değil; ürün yüzeyi |
-
-Admin + Public **aynı CMS CS** politikası: config + **CPH-DB0** `IZestSharedCmsGuard` (DataDir fingerprint; drift ⇒ boot fail / ready 503). CP connection string owner değildir. Ayrıntı: [local-run.md](local-run.md).
-
-**CPH-R1 readiness:** DB ping (`IZestCmsConnectivity`) · opsiyonel `RequiredSchemaVersion` ↔ `IMigrationLedger` · warm-up HTTP GET (`Zest:Readiness`) · `/health/ready` 503 gövdesi sade.
-
-## Host bootstrap
-
-```csharp
-// Her iki host Program.cs (özet)
-builder.Services.AddZestPackageStack(/* standard assemblies */);
-// stack içinde: AddZestPackageControlPlane + asset catalog
-app.UseZestPackageControlPlane();
-// Map /health/live + /health/ready
-```
-
-Lifecycle stop (**CPH-D1**): `ApplicationStopping` → process not-ready → `BeginDrain` → grace (`Zest:Drain:GracePeriodMs`) → `StopAsync` Drain→Deactivate→Retire; `HostOptions.ShutdownTimeout` = `Zest:Drain:ShutdownTimeoutSeconds`.
+| Landed | Hâlâ OUT / operatör |
+|--------|---------------------|
+| Ready/live, drain FSM, shared-CS enforce, warm-up GET | Canlı prod cutover (Mehmet onayı) |
+| Schema enforce + tek migrator | Immutable `/releases/{id}` host layout zorunluluğu |
+| deploy/ şablon | K8s probes, OTel collector, metric CI gate |
 
 ## OUT (bilinçli)
 
-- Prod deploy / marketplace / hot-swap birincil yol  
-- Theme müşteri Acceptance kapısı olarak Control Plane’e bağlama  
-- Odoo / Studio ürün parity iddiası  
+- Prod deploy / marketplace / hot-swap birincil  
+- Theme müşteri Acceptance · Studio ürün dalgası  
 
-Katkı akışı: [../../CONTRIBUTING.md](../../CONTRIBUTING.md) · ürün durumu: [../../README.md](../../README.md).
+Katkı: [../../CONTRIBUTING.md](../../CONTRIBUTING.md) · [../../README.md](../../README.md).

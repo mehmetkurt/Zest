@@ -18,6 +18,7 @@ using codeislife.Zest.Infrastructure.ContentTypes;
 using codeislife.Zest.Infrastructure.Forms;
 using codeislife.Zest.Infrastructure.Hosting;
 using codeislife.Zest.Infrastructure.Installation;
+using codeislife.Zest.Infrastructure.Observability;
 using codeislife.Zest.Infrastructure.Security;
 using codeislife.Zest.Infrastructure.Seo;
 using codeislife.Zest.Infrastructure.Sites;
@@ -44,6 +45,7 @@ builder.Services.AddSingleton<IPublicEditorSessionService>(sp =>
 
 builder.Services.AddZestInfrastructure(builder.Configuration);
 builder.Services.AddZestDataProtection(builder.Configuration, builder.Environment);
+builder.Services.AddZestObservability(builder.Configuration);
 builder.Services.ConfigureZestDrain(builder.Configuration);
 builder.Services.ConfigureZestReadiness(builder.Configuration);
 builder.Services.Configure<ZestRecipeOptions>(options =>
@@ -58,6 +60,7 @@ builder.Services.AddZestPackageStack(
     ZestStandardPackageAssemblies.Themes);
 
 var app = builder.Build();
+app.UseZestReleaseLogScope();
 app.UseZestFeatures();
 app.UseZestSiteAndCulture();
 app.UseZestThemes();
