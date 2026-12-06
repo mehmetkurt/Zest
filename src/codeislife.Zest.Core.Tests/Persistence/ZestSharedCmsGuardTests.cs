@@ -121,6 +121,70 @@ public sealed class ZestSharedCmsGuardTests
         Assert.Contains("zest.shared.db", adminResult.Fingerprint, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task Absolute_admin_zest_db_coerced_matches_public_shared_no_false_positive()
+    {
+        var repo = CreateTempDir();
+        var dataDir = Path.Combine(repo, "zest-data");
+        Directory.CreateDirectory(dataDir);
+        var adminRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Admin");
+        var publicRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Public");
+        Directory.CreateDirectory(adminRoot);
+        Directory.CreateDirectory(publicRoot);
+        // Silinmeyen leftover — path override; fingerprint’e karışmaz
+        File.WriteAllText(Path.Combine(adminRoot, "zest.db"), "leftover");
+
+        var adminAbs = "Data Source=" + Path.Combine(adminRoot, "zest.db");
+        var admin = BuildGuardAt("Admin", dataDir, adminAbs, adminRoot);
+        var pub = BuildGuardAt(
+            "Public",
+            dataDir,
+            ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection,
+            publicRoot);
+
+        await admin.PublishAsync();
+        await pub.PublishAsync();
+
+        var adminResult = await admin.EvaluateAsync();
+        var pubResult = await pub.EvaluateAsync();
+
+        Assert.True(adminResult.Consistent);
+        Assert.True(pubResult.Consistent);
+        Assert.Equal(adminResult.Fingerprint, pubResult.Fingerprint);
+        Assert.Contains("zest.shared.db", adminResult.Fingerprint, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(
+            "web.admin/zest.db",
+            adminResult.Fingerprint.Replace('\\', '/'),
+            StringComparison.OrdinalIgnoreCase);
+        Assert.True(File.Exists(Path.Combine(adminRoot, "zest.db")));
+    }
+
+    [Fact]
+    public async Task Relative_shared_fingerprints_match_across_hosts()
+    {
+        var repo = CreateTempDir();
+        var dataDir = Path.Combine(repo, "zest-data");
+        Directory.CreateDirectory(dataDir);
+        var adminRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Admin");
+        var publicRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Public");
+        Directory.CreateDirectory(adminRoot);
+        Directory.CreateDirectory(publicRoot);
+
+        var shared = ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection;
+        var admin = BuildGuardAt("Admin", dataDir, shared, adminRoot);
+        var pub = BuildGuardAt("Public", dataDir, shared, publicRoot);
+
+        await admin.PublishAsync();
+        await pub.PublishAsync();
+
+        var adminResult = await admin.EvaluateAsync();
+        var pubResult = await pub.EvaluateAsync();
+
+        Assert.True(adminResult.Consistent);
+        Assert.True(pubResult.Consistent);
+        Assert.Equal(adminResult.Fingerprint, pubResult.Fingerprint);
+    }
+
     private static string CreateTempDir()
     {
         var dir = Path.Combine(Path.GetTempPath(), "zest-shared-cms-" + Guid.NewGuid().ToString("N"));

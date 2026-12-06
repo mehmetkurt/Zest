@@ -70,7 +70,7 @@ public sealed class FileZestInstallationConfigWriter : IZestInstallationConfigWr
                 $"Persistence Provider={provider} için ConnectionString zorunlu.");
         }
 
-        // Sqlite: boş veya legacy per-host zest.db → shared ../../zest.shared.db
+        // Sqlite: boş/legacy/per-host (bare veya …/Web.*/zest.db) → göreli shared
         var connectionString = provider == ZestPersistenceProvider.Sqlite
             ? ZestSqliteConnectionString.CoerceSharedDefault(request.ConnectionString)
             : request.ConnectionString!.Trim();
