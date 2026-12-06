@@ -71,7 +71,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | **Admin auth / IdP iskeleti** | Varsayılan CookieStub (`AddZestAdminAuth` / `Zest:Auth`); capability’ler (`zest.edit` ≠ `zest.publish` + media/forms/ct/panes/updates/**settings**/**users**); **OpenIdConnect** iskeleti + ClaimMappings teşhis; **AspNetIdentity** + **`IdentityStore`** seçici (`Relational` = EF Sqlite/Postgres · `Mongo` = custom document store) + password/lockout/seed hygiene + Users disable/reset; **Installation** (`Zest:Installation` Faz 0–8: overlay + gate + probe + **user-friendly wizard** `/admin/setup` + **otomatik process restart** `IZestProcessRestarter` + recipe hook + AllowReconfigure/export); marketplace/data-migration OUT; canlı IdP CookieStub’ta gerekmez; MFA/Staff≠Audience OUT |
 | **i18n / multi-site iskelet** | Culture + association + **Admin siteler** (`/admin/settings/sites`); UI ≠ content; hostname→site stub (`default`/`demo`); Orchard Shell / i18n marketplace yok |
 | Admin host | Razor Area `/admin` shell-only (Dashboard/Settings/Users/Auth/Installation/Updates + Pages canvas mount + CT/Panes/Media/Forms host MVC); **katalog UI** Contents Feature’da (`/admin/catalog/{alias}`); **headless menü** (nested expand/collapse + aktif/hover) + **nav bağımsız scroll** (sticky brand chrome + thin scrollbar) + **mobil sidebar drawer** (≤960px hamburger + safe-area + body scroll lock + focus/ESC + overlay; help sağ paneliyle karşılıklı kapanma) + **bağlamsal yardım**; operatör lead’leri sade; seed parola / medya picker demosu **Development**; login; **Light Able v1.2.0 vertical shell** (partials + sticky rail + micon/mtext/arrow; navy/gold/surface token; `tailwind.css` `@source` Razor + SCSS katalog; Bootstrap runtime yok) + DataTable; canvas island; PreviewHub; `/admin/api/*` |
-| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
+| Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + **theme/module CSS SWA** (`MapZestStaticAssets`); FloatingContact; draft yok |
+| **Modül asset loader** | Ortak `assets[]` + surface `admin\|public\|both` + RCL SWA; catalog inject; pilots Media admin / Forms public / Callout public / Themes SWA (M6); Base/Widget/Payment package helpers; **seri kapalı** (M4/M5/M7 sonraki) |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** / `ProductGrid` **0.2.1** / `SpecList` / `Faq` **0.1.1** / `Testimonial` **0.1.1** (list Fields); marketplace yok |
 | `packages/zest-canvas` | React 19 island **0.10.9** — Studio modes + NestedRows + C6 Playwright smoke (Chrome/FF/WebKit/iOS emu) + Area bridge + Relation/List editors + control registry + host Fields hydrate + Pointer/Touch/Keyboard DnD + browserslist; autosave/revision/palette/patterns; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
@@ -271,10 +272,10 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 
 - [x] **README durum tablosu** — Admin shell full modernize (nav scroll + mobil + Zest renk)
 - [x] **Context `docs/zest-module-subtypes.md`** — asset + surface (W0); yukarıda
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — assets + layout + Media/Forms SWA + MVC Part
+- [x] **Context `docs/zest-agent-rules/02-modules.md`** — assets + layout + Media/Forms/Themes SWA + BaseModule helpers (seri kapanış)
 - [x] **Context `docs/zest-page-builder-feature.md`** — B6 Studio absorbe / legacy redirect
 - [x] **Context `docs/zest-page-builder-tech-debt.md`** — B6 kapanış notu
-- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — Studio + PB legacy help
+- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — Feature SWA + no-SPA / canvas loader dışı (seri kapanış)
 - [x] **Context `docs/zest-agent-rules/05-canvas.md`** — Studio 0.10.9 / C6 smoke
 - [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (önceki)
 - [x] **Context `docs/zest-admin-template-import.md`** — shell full modernize (scroll/safe-area)
@@ -282,16 +283,17 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [ ] **Context `docs/zest-admin-panel-audit.md` / remediation checklist** — coordinator günceller (dokunma)
 - [ ] **Context `docs/zest-installation-roadmap.md`** — dokunulmadı
 - [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Admin/Public `MapZestStaticAssets` + Public admin SWA block (L3)
+- [x] **Context `docs/zest-agent-rules/07-coding-standards.md`** — SWA convention + canvas loader dışı (seri kapanış)
 - [ ] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
 - [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
 - [x] **Module manifest** — Contents `0.5.0` CT seed contribution (önceki)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.9** (C6 cross-browser smoke)
-- [x] **Breaking API / sözleşme** — Media **0.6.0**; Forms **0.8.0**; W0 `AddZestBaseModulePackage` / Widget/Payment helpers
+- [x] **Breaking API / sözleşme** — Media **0.6.0**; Forms **0.8.0**; Themes **0.3.x** SWA; W0 helpers
 - [x] **Context `docs/zest-module-subtypes.md`** — asset + surface scaffold (W0)
-- [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + versioning (M0)
+- [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + tema SWA cutover (M6); seri kapalı
 - [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme SWA `wwwroot/public` + UrlBuilder (M6)
-- [x] **Context `docs/zest-module-asset-layout.md`** — tema SWA cutover (M6); legacy `/themes/` not
+- [x] **Plan `zest-module-asset-loader`** — §11 tüm kutular; frontmatter to-do completed
 - [ ] **Solution hijyeni** — dokunulmadı
 - [ ] **Context Installation** — dokunulmadı
 
