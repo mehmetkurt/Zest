@@ -19,6 +19,11 @@ Admin Razor host:
 
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.
 
+## v0.10.1 (B1 mount)
+
+- **Mount** — `isStudioMode(data-studio)`; Feature yok/`0` → fallback kesin
+- Smoke: Core `ZestStudioAvailability` + FE `studioMount` tests
+
 ## v0.10.0 (Studio)
 
 - **Modes** — `modes/studio` + `modes/fallback`; path breadcrumb; row/cell/widget inspect

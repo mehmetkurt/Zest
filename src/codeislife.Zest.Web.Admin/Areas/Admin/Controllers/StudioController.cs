@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Studio;
 using codeislife.Zest.Modules.Studio;
 using codeislife.Zest.Web.Admin.Admin;
 using Microsoft.AspNetCore.Authorization;
@@ -34,7 +35,7 @@ public sealed class StudioController(
             FeatureName = feature?.Manifest.Name ?? "Studio",
             Version = feature?.Manifest.Version ?? "—",
             IsRegistered = feature is not null,
-            IsActive = marker?.IsActive == true && features.IsActivated("Zest.Studio"),
+            IsActive = marker?.IsActive == true && ZestStudioAvailability.IsMountEnabled(features),
             PagesUrl = "/admin/pages",
             CanvasPackage = ZestCanvasPackage.Name,
             CanvasVersion = ZestCanvasPackage.Version,

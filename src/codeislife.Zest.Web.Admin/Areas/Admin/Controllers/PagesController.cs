@@ -3,6 +3,7 @@ using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
+using codeislife.Zest.Core.Studio;
 using codeislife.Zest.Web.Admin.Media;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -79,7 +80,8 @@ public sealed class PagesController(
         ViewData["PreviewUrl"] = Url.Action(nameof(Preview), new { pageId, token })
             ?? $"/admin/pages/{pageId:D}/preview?token={Uri.EscapeDataString(token)}";
         ViewData["CanPublish"] = User.CanPublish();
-        ViewData["StudioActive"] = features.IsActivated("Zest.Studio");
+        // B1: Feature yok/deaktif → data-studio=0 (fallback); IsActivated kayıt yokken fırlatmaz.
+        ViewData["StudioActive"] = ZestStudioAvailability.IsMountEnabled(features);
         return View(page);
     }
 
