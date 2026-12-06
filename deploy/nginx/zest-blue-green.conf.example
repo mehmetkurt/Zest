@@ -1,0 +1,42 @@
+# Zest Blue-Green nginx örneği (CPH-P1) — şablon; prod deploy yok.
+# Upstream slot’lar systemd unit portlarına bağlanır (ör. 8081 blue / 8082 green).
+
+upstream zest_blue {
+    server 127.0.0.1:8081;
+    keepalive 32;
+}
+
+upstream zest_green {
+    server 127.0.0.1:8082;
+    keepalive 32;
+}
+
+# Aktif slot — cutover’da blue ↔ green değiştirilir.
+map $cookie_zest_slot $zest_upstream {
+    default zest_blue;
+    green   zest_green;
+}
+
+server {
+    listen 80;
+    server_name example.invalid;
+
+    location /health/live {
+        proxy_pass http://$zest_upstream;
+    }
+
+    # Ready 503 iken upstream trafik alma — LB health check buraya bakar.
+    location /health/ready {
+        proxy_pass http://$zest_upstream;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+    }
+
+    location / {
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Connection "";
+        proxy_pass http://$zest_upstream;
+    }
+}
