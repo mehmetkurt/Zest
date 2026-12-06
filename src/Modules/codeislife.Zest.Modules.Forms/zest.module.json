@@ -1,10 +1,10 @@
 {
   "id": "Zest.Forms",
   "name": "Forms",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "requiresZest": ">=0.1.0",
   "dependencies": [],
-  "description": "Form tanımları + gönderim runtime + Admin builder/inbox filtre + teklif/partner seed + outbound notify; Admin menü contribution (nested inbox)",
+  "description": "Form tanımları + gönderim runtime + Admin builder/inbox + teklif/partner seed + notify; public CSS SWA (forms-public); Admin menü contribution (nested inbox)",
   "adminMenu": [
     {
       "id": "forms.definitions",
@@ -27,6 +27,14 @@
       "permission": "zest.forms",
       "parentId": "forms.definitions",
       "icon": "inbox"
+    }
+  ],
+  "assets": [
+    {
+      "path": "public/css/forms-public.css",
+      "kind": "css",
+      "surface": "public",
+      "order": 20
     }
   ]
 }

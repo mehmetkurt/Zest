@@ -1,0 +1,115 @@
+/* Forms public baseline — teklif / partner chrome (tema skin override edebilir) */
+.zest-quote-page,
+.zest-secondary-form-page,
+.zest-kvkk-page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.zest-widget-quote-form,
+.zest-secondary-form {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid #c9d2c4;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.zest-widget-quote-form__heading,
+.zest-secondary-form__heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: #1a1f16;
+}
+
+.zest-widget-quote-form__lead,
+.zest-secondary-form__lead {
+  margin: 0 0 1rem;
+  color: #5c6658;
+  line-height: 1.5;
+}
+
+.zest-widget-quote-form__flash,
+.zest-secondary-form__flash {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid #3d5a3c;
+  font-weight: 600;
+}
+
+.zest-widget-quote-form__flash--ok,
+.zest-secondary-form__flash--ok {
+  background: color-mix(in srgb, #3d5a3c 10%, #fff);
+  color: #2a3f29;
+}
+
+.zest-widget-quote-form__flash--error,
+.zest-secondary-form__flash--error {
+  background: color-mix(in srgb, #a33 10%, #fff);
+  color: #6b1d1d;
+}
+
+.zest-widget-quote-form__form,
+.zest-secondary-form form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.zest-widget-quote-form__field,
+.zest-secondary-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: #3d5a3c;
+}
+
+.zest-widget-quote-form__field input,
+.zest-widget-quote-form__field textarea,
+.zest-secondary-form input,
+.zest-secondary-form textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #c9d2c4;
+  border-radius: 0.375rem;
+  background: #f4f6f1;
+  color: #1a1f16;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.zest-widget-quote-form__field input:focus-visible,
+.zest-widget-quote-form__field textarea:focus-visible,
+.zest-secondary-form input:focus-visible,
+.zest-secondary-form textarea:focus-visible,
+.zest-widget-quote-form__submit:focus-visible,
+.zest-secondary-form__submit:focus-visible {
+  outline: 2px solid #3d5a3c;
+  outline-offset: 2px;
+}
+
+.zest-widget-quote-form__submit,
+.zest-secondary-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #3d5a3c;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zest-widget-quote-form__submit:hover,
+.zest-secondary-form__submit:hover {
+  background: #2a3f29;
+}
+
+.zest-kvkk-body {
+  line-height: 1.6;
+  color: #5c6658;
+}
