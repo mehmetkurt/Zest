@@ -8,7 +8,11 @@ namespace codeislife.Zest.Infrastructure.Persistence;
 public static class ZestPersistenceServiceCollectionExtensions
 {
     public const string DefaultConnectionName = "Zest";
-    public const string DefaultSqliteConnection = "Data Source=zest.db";
+    /// <summary>
+    /// Repo-default shared Sqlite — Admin∥Public ContentRoot’tan <c>../../zest.shared.db</c>
+    /// aynı mutlak dosyaya çözülür. Per-host <c>zest.db</c> → Shared-CS drift.
+    /// </summary>
+    public const string DefaultSqliteConnection = "Data Source=../../zest.shared.db";
 
     /// <summary>
     /// Pluggable CMS kalıcılık — <c>Zest:Persistence:Provider</c> ile seçilir.
