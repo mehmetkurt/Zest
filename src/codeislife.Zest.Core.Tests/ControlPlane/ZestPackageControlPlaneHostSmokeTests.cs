@@ -1,0 +1,32 @@
+using Xunit;
+
+namespace codeislife.Zest.Core.Tests.ControlPlane;
+
+public sealed class ZestPackageControlPlaneHostSmokeTests
+{
+    [Fact]
+    public void Admin_and_Public_wire_AddZestPackageControlPlane()
+    {
+        var root = FindRepoRoot();
+        var admin = File.ReadAllText(Path.Combine(root, "src", "codeislife.Zest.Web.Admin", "Program.cs"));
+        var pub = File.ReadAllText(Path.Combine(root, "src", "codeislife.Zest.Web.Public", "Program.cs"));
+
+        Assert.Contains("AddZestPackageControlPlane", admin, StringComparison.Ordinal);
+        Assert.Contains("AddZestPackageControlPlane", pub, StringComparison.Ordinal);
+        Assert.Contains("UseZestPackageControlPlane", admin, StringComparison.Ordinal);
+        Assert.Contains("UseZestPackageControlPlane", pub, StringComparison.Ordinal);
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "codeislife.Zest.slnx")))
+                return dir.FullName;
+            dir = dir.Parent;
+        }
+
+        throw new InvalidOperationException("Repo kökü bulunamadı.");
+    }
+}

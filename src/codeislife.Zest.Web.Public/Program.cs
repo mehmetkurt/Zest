@@ -2,6 +2,7 @@ using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.ContentTypes;
+using codeislife.Zest.Core.ControlPlane;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Localization;
@@ -89,12 +90,14 @@ builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(ProductGridWidgetStrategy).Assembly,
     typeof(SpecListWidgetStrategy).Assembly);
 builder.Services.AddZestAssetCatalog();
+builder.Services.AddZestPackageControlPlane();
 
 var app = builder.Build();
 app.UseZestFeatures();
 app.UseZestSiteAndCulture();
 app.UseZestThemes();
 app.UseZestWidgets();
+app.UseZestPackageControlPlane();
 // P5: Public’te /_content/…/admin/… sızıntısını kes (SWA + inject öncesi)
 app.UseZestPublicAdminAssetBlock();
 app.UseStaticFiles();
@@ -117,6 +120,24 @@ app.MapGet("/_zest/widgets", (IWidgetStrategyRegistry widgets) =>
         })
     });
 });
+
+// Teşhis — Unified Package Catalog / Control Plane (CP2–CP3)
+app.MapGet("/_zest/packages", (IZestPackageControlPlane plane) =>
+    Results.Json(new
+    {
+        note = "Control Plane catalog + registry facade; marketplace / hot-swap OUT.",
+        packages = plane.Packages.Select(p => new
+        {
+            id = p.Id,
+            kind = p.Kind.ToString().ToLowerInvariant(),
+            version = p.Version,
+            assembly = p.AssemblyName,
+            displayName = p.DisplayName,
+            moduleKind = p.ModuleKind?.ToString().ToLowerInvariant(),
+            active = plane.IsActive(p.Id),
+            assetCount = p.Assets.Count
+        })
+    }));
 
 app.MapGet("/_zest/patterns", (IZestCanvasPatternCatalog patterns) =>
     Results.Json(new
