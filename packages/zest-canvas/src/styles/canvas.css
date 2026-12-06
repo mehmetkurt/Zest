@@ -120,6 +120,34 @@
   @apply mb-3 rounded-md border border-zest-line bg-zest-surface px-3 py-2 text-sm text-zest-muted;
 }
 
+.zc-area-bridge {
+  @apply flex flex-col gap-3;
+}
+
+.zc-area-bridge-title {
+  @apply m-0 text-sm font-semibold text-zest-navy;
+}
+
+.zc-area-bridge-hint {
+  @apply m-0 text-sm text-zest-muted;
+}
+
+.zc-area-bridge-list {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+}
+
+.zc-area-bridge-item {
+  @apply flex flex-col gap-0.5 rounded-md border border-zest-line bg-zest-panel px-3 py-2;
+}
+
+.zc-area-bridge-label {
+  @apply text-sm font-medium text-zest-navy;
+}
+
+.zc-area-bridge-actions {
+  @apply m-0;
+}
+
 .zc-toolbar {
   @apply flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zest-line bg-zest-panel px-4 py-3;
 }

@@ -2,15 +2,21 @@ using System.Text.Json;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Studio;
+using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Widgets;
 
 namespace codeislife.Zest.Modules.Studio;
 
-/// <summary>Draft <see cref="DynamicPageDocument"/> → <see cref="StudioPageDocument"/>.</summary>
+/// <summary>
+/// Draft <see cref="DynamicPageDocument"/> → <see cref="StudioPageDocument"/>.
+/// B5: Header/Footer/Pane children ← pane assignment store.
+/// </summary>
 public sealed class ZestStudioDocumentComposer(
     IPageDraftEditor drafts,
     IWidgetStrategyRegistry widgets,
-    IZestStudioFeatureMarker studioMarker) : IZestStudioDocumentComposer
+    IZestStudioFeatureMarker studioMarker,
+    IPaneRegionAssignmentStore panes,
+    IZestTheme theme) : IZestStudioDocumentComposer
 {
     public async Task<StudioPageDocument?> ComposeAsync(
         Guid pageId,
@@ -37,40 +43,30 @@ public sealed class ZestStudioDocumentComposer(
             Children = contentChildren
         };
 
-        // Header/footer/pane Area kabukları — içerik pane store’da; Studio’da seçilebilir iskelet
+        var assignments = await panes.ListAsync(cancellationToken).ConfigureAwait(false);
+        var manifest = theme.Manifest;
+
         var areas = new List<StudioElementDocument>
         {
-            new()
-            {
-                Kind = StudioElementKind.Area,
-                Id = "area-header",
-                Type = ZestWidgetPlacement.AreaHeader,
-                Path = "header",
-                Label = "Üst bilgi",
-                Properties = StudioStructureProperties.ForArea(ZestWidgetPlacement.AreaHeader),
-                Children = []
-            },
+            BuildShellArea(
+                ZestWidgetPlacement.AreaHeader,
+                "area-header",
+                "Üst bilgi",
+                manifest,
+                assignments),
             contentArea,
-            new()
-            {
-                Kind = StudioElementKind.Area,
-                Id = "area-footer",
-                Type = ZestWidgetPlacement.AreaFooter,
-                Path = "footer",
-                Label = "Alt bilgi",
-                Properties = StudioStructureProperties.ForArea(ZestWidgetPlacement.AreaFooter),
-                Children = []
-            },
-            new()
-            {
-                Kind = StudioElementKind.Area,
-                Id = "area-pane",
-                Type = ZestWidgetPlacement.AreaPane,
-                Path = "pane",
-                Label = "Bölge (pane)",
-                Properties = StudioStructureProperties.ForArea(ZestWidgetPlacement.AreaPane),
-                Children = []
-            }
+            BuildShellArea(
+                ZestWidgetPlacement.AreaFooter,
+                "area-footer",
+                "Alt bilgi",
+                manifest,
+                assignments),
+            BuildShellArea(
+                ZestWidgetPlacement.AreaPane,
+                "area-pane",
+                "Bölge (pane)",
+                manifest,
+                assignments)
         };
 
         return new StudioPageDocument
@@ -80,6 +76,45 @@ public sealed class ZestStudioDocumentComposer(
             Slug = page.Slug,
             StudioActive = studioMarker.IsActive,
             Areas = areas
+        };
+    }
+
+    private static StudioElementDocument BuildShellArea(
+        string layoutArea,
+        string id,
+        string label,
+        ZestThemeManifest themeManifest,
+        IReadOnlyList<PaneAssignmentDocument> assignments)
+    {
+        var children = StudioAreaBridge.MapPaneChildren(themeManifest, layoutArea, assignments);
+        var zones = StudioAreaBridge.ZonesForLayoutArea(themeManifest, layoutArea);
+        var props = StudioStructureProperties.ForArea(layoutArea).ToList();
+        props.Add(new StudioPropertyFieldDocument
+        {
+            Key = "zoneCount",
+            Label = "Tema zone sayısı",
+            Kind = ZestWidgetFieldKind.Number,
+            Group = "Pane köprüsü",
+            Hint = zones.Count.ToString()
+        });
+        props.Add(new StudioPropertyFieldDocument
+        {
+            Key = "assignmentCount",
+            Label = "Atama sayısı",
+            Kind = ZestWidgetFieldKind.Number,
+            Group = "Pane köprüsü",
+            Hint = children.Count.ToString()
+        });
+
+        return new StudioElementDocument
+        {
+            Kind = StudioElementKind.Area,
+            Id = id,
+            Type = layoutArea,
+            Path = layoutArea,
+            Label = label,
+            Properties = props,
+            Children = children
         };
     }
 
