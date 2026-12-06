@@ -131,15 +131,55 @@
 }
 
 .zc-area-chip {
-  @apply rounded-md border border-zest-line bg-zest-surface px-2 py-1 text-xs font-medium text-zest-muted transition hover:border-zest-gold;
+  @apply inline-flex items-center gap-1.5 rounded-md border border-zest-line bg-zest-surface px-2 py-1 text-xs font-medium text-zest-muted transition hover:border-zest-gold;
 }
 
 .zc-area-chip.is-active {
   @apply border-zest-gold bg-zest-navy text-white;
 }
 
+.zc-area-chip.is-primary:not(.is-active) {
+  @apply border-zest-gold/40;
+}
+
+.zc-area-chip-short {
+  @apply rounded bg-black/5 px-1 font-mono text-[0.65rem] uppercase tracking-wide text-zest-navy;
+}
+
+.zc-area-chip.is-active .zc-area-chip-short {
+  @apply bg-white/15 text-white;
+}
+
+.zc-area-chip-label {
+  @apply whitespace-nowrap;
+}
+
 .zc-area-banner {
-  @apply mb-3 rounded-md border border-zest-line bg-zest-surface px-3 py-2 text-sm text-zest-muted;
+  @apply mb-3 rounded-md border border-zest-line bg-zest-surface/90 px-3 py-2 text-sm text-zest-muted;
+}
+
+.zc-area-banner.is-empty {
+  @apply border-dashed border-zest-gold/50;
+}
+
+.zc-area-banner-title {
+  @apply mb-1 flex flex-wrap items-center gap-2 text-zest-navy;
+}
+
+.zc-area-banner-code {
+  @apply rounded bg-zest-navy px-1.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-wide text-white;
+}
+
+.zc-area-banner-hint {
+  @apply m-0 text-xs leading-relaxed text-zest-muted;
+}
+
+.zc-area-empty-lead {
+  @apply m-0 text-sm font-medium text-zest-navy;
+}
+
+.zc-area-empty-actions {
+  @apply flex flex-wrap items-center gap-2;
 }
 
 .zc-area-bridge {
@@ -168,6 +208,14 @@
 
 .zc-area-bridge-actions {
   @apply m-0;
+}
+
+.zc-toolbar-sep-hint {
+  @apply text-[0.7rem] font-semibold uppercase tracking-wide text-zest-muted;
+}
+
+.zc-badge.is-unpublished {
+  @apply bg-amber-100 text-amber-950;
 }
 
 .zc-toolbar {

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_LAYOUT_AREA,
   LAYOUT_AREAS,
+  LAYOUT_AREA_LABELS,
+  LAYOUT_AREA_SHORT,
   isLayoutArea,
   normalizeLayoutArea,
 } from "./layoutAreas";
@@ -17,5 +19,12 @@ describe("layoutAreas (B2)", () => {
     expect(normalizeLayoutArea("nope")).toBe("content");
     expect(isLayoutArea("pane")).toBe(true);
     expect(isLayoutArea("main")).toBe(false);
+  });
+
+  it("exposes header/main/footer short labels for switcher", () => {
+    expect(LAYOUT_AREA_SHORT.content).toBe("main");
+    expect(LAYOUT_AREA_SHORT.header).toBe("header");
+    expect(LAYOUT_AREA_SHORT.footer).toBe("footer");
+    expect(LAYOUT_AREA_LABELS.content).toContain("main");
   });
 });

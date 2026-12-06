@@ -43,6 +43,9 @@
             </p>
         </div>
         <div class="zest-pages-edit-actions">
+            <span class="zest-meta zest-pages-edit-hint" title="Canvas Kaydet taslağı yazar; bu şerit Yayınla canlıya alır">
+                Kaydet ≠ Yayınla
+            </span>
             <a class="zest-btn" href="@previewUrl" target="zest-preview" rel="noopener">Önizleme</a>
             @if (canPublish)
             {
@@ -56,12 +59,12 @@
                 <form class="zest-pages-publish" method="post" asp-area="Admin" asp-controller="Pages" asp-action="Publish" asp-route-pageId="@pageId">
                     @Html.AntiForgeryToken()
                     <input type="text" name="note" placeholder="Yayın notu (opsiyonel)" />
-                    <button type="submit" class="zest-btn zest-btn-primary">Yayınla</button>
+                    <button type="submit" class="zest-btn zest-btn-primary" title="Canlıya yayınla — taslak kaydı değildir">Yayınla</button>
                 </form>
             }
             else
             {
-                <p class="zest-meta zest-pages-edit-hint">Yayınlama yetkisi yok (edit ≠ publish). Canvas kaydı taslak kalır.</p>
+                <p class="zest-meta zest-pages-edit-hint">Yayınlama yetkisi yok (edit ≠ publish). Canvas Kaydet yalnız taslak yazar.</p>
             }
         </div>
     </div>

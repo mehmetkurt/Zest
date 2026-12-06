@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
 import {
+  LAYOUT_AREA_HINTS,
   LAYOUT_AREA_LABELS,
+  LAYOUT_AREA_SHORT,
   type LayoutArea,
 } from "../core/layoutAreas";
 import type { StudioElementDocument } from "../core/studioTypes";
 import { fetchStudioDescriptor } from "../lib/studioApi";
 import { useCanvasStore } from "../store/canvasStore";
+import { AreaBanner } from "./AreaBanner";
 
 /** B5 — Header/Footer/Pane Area: pane assignment köprüsü (content canvas ayrı). */
 export function AreaBridgeBoard(props: { area: LayoutArea }) {
   const pageId = useCanvasStore((s) => s.pageId);
+  const setActiveArea = useCanvasStore((s) => s.setActiveArea);
   const [children, setChildren] = useState<StudioElementDocument[]>([]);
   const [zonesHint, setZonesHint] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -56,20 +60,15 @@ export function AreaBridgeBoard(props: { area: LayoutArea }) {
     };
   }, [pageId, props.area]);
 
+  const empty = !loading && !error && children.length === 0;
+
   return (
     <div className="zc-area-bridge" data-area={props.area}>
-      <header className="zc-area-bridge-head">
-        <h3 className="zc-area-bridge-title">
-          {LAYOUT_AREA_LABELS[props.area]} — pane köprüsü
-        </h3>
-        <p className="zc-area-bridge-hint">
-          Canvas gövde <strong>content</strong> Area’da kalır. Bu Area tema zone
-          + <code>IPaneRegionAssignmentStore</code> atamalarını gösterir.
-        </p>
-        {zonesHint ? (
-          <p className="zc-muted">{zonesHint}</p>
-        ) : null}
-      </header>
+      <AreaBanner area={props.area} empty={empty} />
+
+      {zonesHint ? (
+        <p className="zc-muted">{zonesHint}</p>
+      ) : null}
 
       {loading ? <p className="zc-muted">Yükleniyor…</p> : null}
       {error ? (
@@ -78,27 +77,52 @@ export function AreaBridgeBoard(props: { area: LayoutArea }) {
         </p>
       ) : null}
 
-      {!loading && !error && children.length === 0 ? (
-        <p className="zc-muted">
-          Bu Area için pane ataması yok. Tema zone’larına widget atamak için
-          Admin pane yüzeyini kullanın.
-        </p>
+      {empty ? (
+        <div className="zc-empty-board zc-area-empty" data-area={props.area}>
+          <p className="zc-area-empty-lead">
+            <code>{LAYOUT_AREA_SHORT[props.area]}</code> Area boş.
+          </p>
+          <p>{LAYOUT_AREA_HINTS[props.area]}</p>
+          <p className="zc-muted">
+            Satır / widget düzenlemek için{" "}
+            <strong>{LAYOUT_AREA_LABELS.content}</strong> Area’sına geçin.
+          </p>
+          <div className="zc-area-empty-actions">
+            <button
+              type="button"
+              className="zc-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveArea("content");
+              }}
+            >
+              Ana (main) Area’ya dön
+            </button>
+            <a className="zc-btn zc-btn-secondary" href="/admin/panes">
+              Pane atamaları
+            </a>
+          </div>
+        </div>
       ) : null}
 
-      <ul className="zc-area-bridge-list">
-        {children.map((child) => (
-          <li key={child.id} className="zc-area-bridge-item">
-            <span className="zc-area-bridge-label">{child.label}</span>
-            <span className="zc-muted">{child.path}</span>
-          </li>
-        ))}
-      </ul>
+      {!empty && children.length > 0 ? (
+        <ul className="zc-area-bridge-list">
+          {children.map((child) => (
+            <li key={child.id} className="zc-area-bridge-item">
+              <span className="zc-area-bridge-label">{child.label}</span>
+              <span className="zc-muted">{child.path}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-      <p className="zc-area-bridge-actions">
-        <a className="zc-btn zc-btn-secondary" href="/admin/panes">
-          Pane atamaları
-        </a>
-      </p>
+      {!empty ? (
+        <p className="zc-area-bridge-actions">
+          <a className="zc-btn zc-btn-secondary" href="/admin/panes">
+            Pane atamaları
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }
