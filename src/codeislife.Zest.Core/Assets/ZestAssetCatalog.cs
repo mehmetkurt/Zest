@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.ControlPlane;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Widgets;
 using Microsoft.Extensions.DependencyInjection;
@@ -5,6 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Core.Assets;
 
 /// <inheritdoc cref="IZestAssetCatalog" />
+/// <remarks>
+/// CP4: birincil upstream <see cref="IZestPackageControlPlane"/> (aktif paketler).
+/// Control Plane yoksa legacy Feature/Widget registry fallback (breaking yok).
+/// </remarks>
 public sealed class ZestAssetCatalog(
     IZestAssetUrlBuilder urlBuilder,
     IServiceProvider services) : IZestAssetCatalog
@@ -23,7 +28,64 @@ public sealed class ZestAssetCatalog(
         Collect(hostSurface).Any(a =>
             a.Asset.Kind is ZestAssetKind.Css or ZestAssetKind.Js);
 
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> GetWarmupUrlsAsync(
+        ZestAssetSurface hostSurface,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var urls = Collect(hostSurface)
+            .Where(a => a.Asset.Kind is ZestAssetKind.Css or ZestAssetKind.Js)
+            .Select(a => a.Url)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        return Task.FromResult<IReadOnlyList<string>>(urls);
+    }
+
     private List<ZestCatalogAsset> Collect(ZestAssetSurface hostSurface)
+    {
+        var plane = services.GetService<IZestPackageControlPlane>();
+        if (plane is not null)
+            return CollectFromControlPlane(plane, hostSurface);
+
+        return CollectLegacy(hostSurface);
+    }
+
+    private List<ZestCatalogAsset> CollectFromControlPlane(
+        IZestPackageControlPlane plane,
+        ZestAssetSurface hostSurface)
+    {
+        var list = new List<ZestCatalogAsset>();
+
+        foreach (var package in plane.Packages)
+        {
+            if (package.Kind is ZestPackageKind.Theme)
+                continue;
+
+            if (!plane.IsActive(package.Id))
+                continue;
+
+            var sourceKind = package.Kind switch
+            {
+                ZestPackageKind.Module => "module",
+                ZestPackageKind.Widget => "widget",
+                _ => package.Kind.ToString().ToLowerInvariant()
+            };
+
+            AppendAssets(
+                list,
+                package.Assets,
+                hostSurface,
+                sourceKind,
+                package.Id,
+                package.AssemblyName,
+                package.Version);
+        }
+
+        return Sort(list);
+    }
+
+    private List<ZestCatalogAsset> CollectLegacy(ZestAssetSurface hostSurface)
     {
         var list = new List<ZestCatalogAsset>();
 
@@ -65,12 +127,15 @@ public sealed class ZestAssetCatalog(
             }
         }
 
-        return list
+        return Sort(list);
+    }
+
+    private static List<ZestCatalogAsset> Sort(List<ZestCatalogAsset> list) =>
+        list
             .OrderBy(a => a.Asset.Order)
             .ThenBy(a => a.SourceId, StringComparer.OrdinalIgnoreCase)
             .ThenBy(a => a.Asset.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
-    }
 
     private void AppendAssets(
         List<ZestCatalogAsset> list,

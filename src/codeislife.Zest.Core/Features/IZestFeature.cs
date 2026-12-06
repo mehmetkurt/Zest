@@ -3,7 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Core.Features;
 
 /// <summary>
-/// Modüler Feature host sözleşmesi (Install → Activate → Deactivate → Uninstall).
+/// Modüler Feature host sözleşmesi
+/// (Install → Activate ⇄ Deactivate → Drain/Retire host state → Uninstall).
+/// Process Blue-Green birincil; in-process hot-swap OUT.
 /// </summary>
 public interface IZestFeature
 {

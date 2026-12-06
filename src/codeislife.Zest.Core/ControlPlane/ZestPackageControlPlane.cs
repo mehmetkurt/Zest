@@ -30,7 +30,7 @@ public sealed class ZestPackageControlPlane(IServiceProvider services) : IZestPa
         return descriptor.Kind switch
         {
             ZestPackageKind.Module =>
-                services.GetService<IZestFeatureRegistry>()?.IsActivated(id) == true,
+                services.GetService<IZestFeatureRegistry>()?.IsLive(id) == true,
             ZestPackageKind.Widget =>
                 IsWidgetEnabled(id),
             ZestPackageKind.Theme =>
@@ -51,6 +51,9 @@ public sealed class ZestPackageControlPlane(IServiceProvider services) : IZestPa
 
         return features.GetState(id);
     }
+
+    public bool IsDraining(string id) =>
+        GetModuleState(id) == ZestFeatureState.Draining;
 
     public string? ActiveVersion(string id) => Get(id)?.Version;
 

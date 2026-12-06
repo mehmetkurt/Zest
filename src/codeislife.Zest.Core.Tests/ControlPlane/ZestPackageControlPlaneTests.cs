@@ -98,6 +98,7 @@ public sealed class ZestPackageControlPlaneTests
         Assert.False(plane.IsActive("Zest.Media"));
         Assert.Equal(ZestFeatureState.Activated, plane.GetModuleState("Zest.Contents"));
         Assert.Equal(ZestFeatureState.Installed, plane.GetModuleState("Zest.Media"));
+        Assert.False(plane.IsDraining("Zest.Contents"));
         Assert.Null(plane.GetModuleState("callout"));
         Assert.Equal("0.5.0", plane.ActiveVersion("Zest.Contents"));
 
@@ -155,6 +156,12 @@ public sealed class ZestPackageControlPlaneTests
 
         public bool IsActivated(string featureId) =>
             GetState(featureId) == ZestFeatureState.Activated;
+
+        public bool IsLive(string featureId)
+        {
+            var state = GetState(featureId);
+            return state is ZestFeatureState.Activated or ZestFeatureState.Draining;
+        }
     }
 
     private sealed class FakeFeature(

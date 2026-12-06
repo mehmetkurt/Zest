@@ -67,6 +67,13 @@ public sealed class ZestFeatureHost : IZestFeatureRegistry
     public bool IsActivated(string featureId)
         => GetState(featureId) == ZestFeatureState.Activated;
 
+    /// <summary>Activated veya Draining — process hâlâ paketi taşıyor.</summary>
+    public bool IsLive(string featureId)
+    {
+        var state = GetState(featureId);
+        return state is ZestFeatureState.Activated or ZestFeatureState.Draining;
+    }
+
     public void ConfigureServices(IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -121,11 +128,30 @@ public sealed class ZestFeatureHost : IZestFeatureRegistry
         }
     }
 
+    /// <summary>
+    /// Activated → Draining (zero-downtime drain). Zaten draining olanlar atlanır.
+    /// </summary>
+    public Task BeginDrainAllAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        foreach (var feature in Features)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_states[feature.Manifest.Id] is not ZestFeatureState.Activated)
+                continue;
+
+            _states[feature.Manifest.Id] = ZestFeatureState.Draining;
+        }
+
+        return Task.CompletedTask;
+    }
+
     public async Task DeactivateAllAsync(CancellationToken cancellationToken = default)
     {
         foreach (var feature in Features.Reverse())
         {
-            if (_states[feature.Manifest.Id] is not ZestFeatureState.Activated)
+            var state = _states[feature.Manifest.Id];
+            if (state is not (ZestFeatureState.Activated or ZestFeatureState.Draining))
             {
                 continue;
             }
@@ -133,6 +159,23 @@ public sealed class ZestFeatureHost : IZestFeatureRegistry
             await feature.DeactivateAsync(cancellationToken).ConfigureAwait(false);
             _states[feature.Manifest.Id] = ZestFeatureState.Deactivated;
         }
+    }
+
+    /// <summary>Deactivated (veya Draining) → Retired.</summary>
+    public Task RetireAllAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        foreach (var feature in Features.Reverse())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var state = _states[feature.Manifest.Id];
+            if (state is not (ZestFeatureState.Deactivated or ZestFeatureState.Draining))
+                continue;
+
+            _states[feature.Manifest.Id] = ZestFeatureState.Retired;
+        }
+
+        return Task.CompletedTask;
     }
 
     internal IReadOnlyList<IZestFeature> OrderFeatures()
@@ -248,7 +291,9 @@ public sealed class ZestFeatureLifecycleHostedService : IHostedService
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Zest Feature lifecycle: Deactivate");
+        _logger.LogInformation("Zest Feature lifecycle: Drain → Deactivate → Retire");
+        await _host.BeginDrainAllAsync(cancellationToken).ConfigureAwait(false);
         await _host.DeactivateAllAsync(cancellationToken).ConfigureAwait(false);
+        await _host.RetireAllAsync(cancellationToken).ConfigureAwait(false);
     }
 }

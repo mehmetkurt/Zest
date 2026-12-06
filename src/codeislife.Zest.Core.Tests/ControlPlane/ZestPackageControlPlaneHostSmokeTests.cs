@@ -11,10 +11,16 @@ public sealed class ZestPackageControlPlaneHostSmokeTests
         var admin = File.ReadAllText(Path.Combine(root, "src", "codeislife.Zest.Web.Admin", "Program.cs"));
         var pub = File.ReadAllText(Path.Combine(root, "src", "codeislife.Zest.Web.Public", "Program.cs"));
 
-        Assert.Contains("AddZestPackageControlPlane", admin, StringComparison.Ordinal);
-        Assert.Contains("AddZestPackageControlPlane", pub, StringComparison.Ordinal);
+        Assert.Contains("AddZestPackageStack", admin, StringComparison.Ordinal);
+        Assert.Contains("AddZestPackageStack", pub, StringComparison.Ordinal);
+        Assert.Contains("ZestStandardPackageAssemblies", admin, StringComparison.Ordinal);
+        Assert.Contains("ZestStandardPackageAssemblies", pub, StringComparison.Ordinal);
         Assert.Contains("UseZestPackageControlPlane", admin, StringComparison.Ordinal);
         Assert.Contains("UseZestPackageControlPlane", pub, StringComparison.Ordinal);
+        Assert.Contains("/health/ready", admin, StringComparison.Ordinal);
+        Assert.Contains("/health/ready", pub, StringComparison.Ordinal);
+        Assert.Contains("/health/live", admin, StringComparison.Ordinal);
+        Assert.Contains("/health/live", pub, StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()

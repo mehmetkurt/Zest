@@ -4,11 +4,12 @@ using Microsoft.Extensions.Hosting;
 
 namespace codeislife.Zest.Core.ControlPlane;
 
-/// <summary>Control Plane DI — Catalog + Registry facade.</summary>
+/// <summary>Control Plane DI — Catalog + Registry + Release + Readiness.</summary>
 public static class ZestPackageControlPlaneServiceCollectionExtensions
 {
     /// <summary>
-    /// <see cref="IZestPackageControlPlane"/> / <see cref="IZestPackageCatalog"/> kaydı.
+    /// <see cref="IZestPackageControlPlane"/> / <see cref="IZestPackageCatalog"/> +
+    /// <see cref="IZestReleasePreflight"/> / <see cref="IZestReadinessProbe"/> kaydı.
     /// Feature / Widget / Theme registry yoksa ilgili dilimler boş kalır (breaking yok).
     /// </summary>
     public static IServiceCollection AddZestPackageControlPlane(this IServiceCollection services)
@@ -19,6 +20,8 @@ public static class ZestPackageControlPlaneServiceCollectionExtensions
             sp.GetRequiredService<ZestPackageControlPlane>());
         services.TryAddSingleton<IZestPackageCatalog>(sp =>
             sp.GetRequiredService<ZestPackageControlPlane>());
+        services.TryAddSingleton<IZestReleasePreflight, ZestReleasePreflight>();
+        services.TryAddSingleton<IZestReadinessProbe, ZestControlPlaneReadinessProbe>();
         return services;
     }
 }

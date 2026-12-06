@@ -57,8 +57,32 @@ public sealed class ZestFeatureHostLifecycleTests
 
         await lifecycle.StopAsync(CancellationToken.None);
 
-        Assert.Equal(ZestFeatureState.Deactivated, featureHost.GetState("Zest.Contents"));
+        Assert.Equal(ZestFeatureState.Retired, featureHost.GetState("Zest.Contents"));
         Assert.Equal(1, feature.DeactivateCalls);
+        Assert.False(featureHost.IsLive("Zest.Contents"));
+    }
+
+    [Fact]
+    public async Task BeginDrain_marks_activated_as_draining()
+    {
+        var featureHost = new ZestFeatureHost();
+        featureHost.AddFeature(new FakeFeature("Zest.Contents"));
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        featureHost.ConfigureServices(services);
+        await using var provider = services.BuildServiceProvider();
+
+        var lifecycle = provider.GetServices<IHostedService>()
+            .OfType<ZestFeatureLifecycleHostedService>()
+            .Single();
+
+        await lifecycle.StartAsync(CancellationToken.None);
+        await featureHost.BeginDrainAllAsync(CancellationToken.None);
+
+        Assert.Equal(ZestFeatureState.Draining, featureHost.GetState("Zest.Contents"));
+        Assert.True(featureHost.IsLive("Zest.Contents"));
+        Assert.False(featureHost.IsActivated("Zest.Contents"));
     }
 
     [Fact]
