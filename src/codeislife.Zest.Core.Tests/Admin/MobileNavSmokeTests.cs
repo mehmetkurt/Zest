@@ -75,6 +75,9 @@ public sealed class MobileNavSmokeTests
         Assert.Contains("zest:nav-opened", nav, StringComparison.Ordinal);
         Assert.Contains("zest:help-opened", nav, StringComparison.Ordinal);
         Assert.Contains("max-width: 960px", nav, StringComparison.Ordinal);
+        Assert.Contains("zest-nav-scroll-lock", nav, StringComparison.Ordinal);
+        Assert.Contains("Tab", nav, StringComparison.Ordinal);
+        Assert.Contains("inert", nav, StringComparison.Ordinal);
 
         var scss = File.ReadAllText(shellScss);
         Assert.Contains("zest-nav-is-open", scss, StringComparison.Ordinal);
@@ -85,6 +88,24 @@ public sealed class MobileNavSmokeTests
         Assert.Contains("zest-nav-item--has-children", scss, StringComparison.Ordinal);
         Assert.Contains("zest-nav-chevron", scss, StringComparison.Ordinal);
         Assert.Contains("data-zest-nav-ready", scss, StringComparison.Ordinal);
+        Assert.Contains("scrollbar-width: thin", scss, StringComparison.Ordinal);
+        Assert.Contains("overscroll-behavior: contain", scss, StringComparison.Ordinal);
+        Assert.Contains("100dvh", scss, StringComparison.Ordinal);
+        Assert.Contains("zest-safe-top", scss, StringComparison.Ordinal);
+        Assert.Contains("zest-color-gold-tint", scss, StringComparison.Ordinal);
+        Assert.Contains("zest-color-header-glass", scss, StringComparison.Ordinal);
+
+        var tokensScss = Path.Combine(
+            root,
+            "src",
+            "codeislife.Zest.Web.Admin",
+            "ClientApp",
+            "styles",
+            "catalog",
+            "_tokens.scss");
+        Assert.True(File.Exists(tokensScss), $"Eksik: {tokensScss}");
+        var tokens = File.ReadAllText(tokensScss);
+        Assert.Contains("safe-area-inset-top", tokens, StringComparison.Ordinal);
 
         var twCss = Path.Combine(
             root,
@@ -108,6 +129,10 @@ public sealed class MobileNavSmokeTests
         Assert.Contains("_AdminFooter", layoutRazor, StringComparison.Ordinal);
         Assert.Contains("_AdminPageHeader", layoutRazor, StringComparison.Ordinal);
         Assert.Contains("data-zest-nav-backdrop", layoutRazor, StringComparison.Ordinal);
+        Assert.Contains("viewport-fit=cover", layoutRazor, StringComparison.Ordinal);
+
+        var nestedScroll = File.ReadAllText(navMenu);
+        Assert.Contains("scrollIntoView", nestedScroll, StringComparison.Ordinal);
 
         var sidebarRazor = File.ReadAllText(sidebar);
         Assert.Contains("data-zest-nav-panel", sidebarRazor, StringComparison.Ordinal);

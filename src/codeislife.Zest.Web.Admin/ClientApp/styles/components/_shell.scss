@@ -5,19 +5,21 @@
 .zest-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .zest-sidebar {
-  // Light Able .pc-sidebar: fixed full-height rail
+  // Light Able .pc-sidebar: fixed full-height rail — chrome + user pinned; nav scrolls alone
   position: sticky;
   top: 0;
   z-index: 40;
   display: flex;
   width: var(--zest-sidebar-width);
   height: 100vh;
+  height: 100dvh;
   flex-shrink: 0;
   flex-direction: column;
-  gap: var(--zest-space-2);
+  gap: 0;
   overflow: hidden;
   border-right: 1px solid var(--zest-color-navy-soft);
   background: var(--zest-color-navy);
@@ -27,7 +29,10 @@
 }
 
 .zest-sidebar-chrome {
-  // Light Able .m-header — height matches sticky header
+  // Light Able .m-header — height matches sticky header; never scrolls with menu
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,6 +41,8 @@
   height: var(--zest-header-height);
   min-height: var(--zest-header-height);
   margin-bottom: 0;
+  border-bottom: 1px solid var(--zest-color-white-10);
+  background: var(--zest-color-navy);
   padding: var(--zest-space-4) var(--zest-space-6);
 }
 
@@ -49,6 +56,10 @@
   letter-spacing: -0.02em;
   color: var(--zest-color-gold);
   text-decoration: none;
+}
+
+.zest-brand:hover {
+  color: var(--zest-color-gold-soft);
 }
 
 .zest-brand-sub {
@@ -78,6 +89,11 @@
   color: var(--zest-color-gold);
 }
 
+.zest-nav-close:focus-visible {
+  outline: 2px solid var(--zest-color-gold);
+  outline-offset: 2px;
+}
+
 .zest-nav-menu-btn {
   display: none;
   flex-shrink: 0;
@@ -92,13 +108,19 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--zest-color-navy);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .zest-nav-menu-btn:hover,
 .zest-nav-menu-btn[aria-expanded="true"] {
   border-color: var(--zest-color-gold);
   background: var(--zest-color-gold-soft);
+  box-shadow: 0 1px 0 rgb(11 31 58 / 4%);
+}
+
+.zest-nav-menu-btn:focus-visible {
+  outline: 2px solid var(--zest-color-gold);
+  outline-offset: 2px;
 }
 
 .zest-nav-menu-icon {
@@ -129,15 +151,37 @@
 }
 
 .zest-nav {
-  // Light Able .navbar-content — scrollable middle; user card pinned below
+  // Light Able .navbar-content — independent scroller; chrome + user card stay pinned
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 0.125rem;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: var(--zest-space-2) var(--zest-space-3) var(--zest-space-4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--zest-nav-scrollbar-thumb) transparent;
+  touch-action: pan-y;
+}
+
+.zest-nav::-webkit-scrollbar {
+  width: var(--zest-nav-scrollbar-size);
+}
+
+.zest-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.zest-nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--zest-nav-scrollbar-thumb);
+}
+
+.zest-nav::-webkit-scrollbar-thumb:hover {
+  background: var(--zest-nav-scrollbar-thumb-hover);
 }
 
 .zest-nav-group {
@@ -221,13 +265,13 @@
 }
 
 .zest-nav-link::after {
-  // Light Able .pc-link soft tint overlay
+  // Light Able .pc-link soft tint overlay — gold on active, white on hover
   content: "";
   position: absolute;
   inset: 0.125rem;
   border-radius: var(--zest-radius-md);
   background: transparent;
-  opacity: 0.12;
+  opacity: 1;
   pointer-events: none;
   transition: background-color 0.15s ease;
 }
@@ -252,7 +296,12 @@ button.zest-nav-toggle {
 }
 
 .zest-nav-link:hover::after {
-  background: var(--zest-color-white);
+  background: var(--zest-color-white-16);
+}
+
+.zest-nav-toggle:hover {
+  color: var(--zest-color-white);
+  background: var(--zest-color-white-16);
 }
 
 .zest-nav-link.is-active {
@@ -261,7 +310,11 @@ button.zest-nav-toggle {
 }
 
 .zest-nav-link.is-active::after {
-  background: var(--zest-color-gold);
+  background: var(--zest-color-gold-tint);
+}
+
+.zest-nav-item.is-open > .zest-nav-toggle {
+  color: var(--zest-color-white);
 }
 
 .zest-nav-link:focus-visible,
@@ -318,7 +371,7 @@ button.zest-nav-toggle {
 }
 
 .zest-nav-arrow:hover {
-  background: rgb(255 255 255 / 8%);
+  background: var(--zest-color-white-16);
   color: var(--zest-color-white);
 }
 
@@ -453,6 +506,7 @@ button.zest-nav-toggle {
   min-width: 0;
   flex: 1;
   flex-direction: column;
+  background: var(--zest-color-surface);
 }
 
 .zest-container {
@@ -472,9 +526,11 @@ button.zest-nav-toggle {
   gap: var(--zest-space-4);
   min-height: var(--zest-header-height);
   border-bottom: 1px solid var(--zest-color-line);
-  background: rgb(255 255 255 / 78%);
+  background: var(--zest-color-header-glass);
   padding: 0 1.5625rem; // Light Able header-wrapper ≈ 25px
+  padding-top: var(--zest-safe-top);
   backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
 }
 
 .zest-header-title {
@@ -538,16 +594,17 @@ button.zest-nav-toggle {
 }
 
 .zest-sidebar-user {
-  // Light Able .pc-user-card — pinned bottom
+  // Light Able .pc-user-card — pinned bottom; outside nav scroller
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
   gap: var(--zest-space-1);
-  margin-top: auto;
+  margin-top: 0;
   border-top: 1px solid var(--zest-color-white-10);
   border-radius: 0;
-  background: transparent;
+  background: var(--zest-color-navy-deep);
   padding: 0.9375rem var(--zest-space-5);
+  padding-bottom: calc(0.9375rem + var(--zest-safe-bottom));
 }
 
 .zest-sidebar-user-name {
@@ -583,6 +640,11 @@ button.zest-nav-toggle {
   text-decoration: underline;
 }
 
+.zest-sidebar-logout:focus-visible {
+  outline: 2px solid var(--zest-color-gold);
+  outline-offset: 2px;
+}
+
 .zest-footer {
   flex-shrink: 0;
   background: transparent;
@@ -597,6 +659,7 @@ button.zest-nav-toggle {
   justify-content: space-between;
   gap: var(--zest-space-2);
   padding: 0.9375rem 2.5rem;
+  padding-bottom: calc(0.9375rem + var(--zest-safe-bottom));
   font-size: 0.875rem;
   color: var(--zest-color-muted);
 }
@@ -668,16 +731,26 @@ button.zest-nav-toggle {
     top: 0;
     left: 0;
     z-index: 50;
-    width: min(var(--zest-sidebar-width), 85vw);
+    width: min(var(--zest-sidebar-width), calc(100vw - 3rem));
+    max-width: 20rem;
     height: 100vh;
-    overflow-y: auto;
+    height: 100dvh;
+    // Keep overflow hidden so chrome/user stay pinned; only .zest-nav scrolls
+    overflow: hidden;
+    padding-top: var(--zest-safe-top);
+    padding-left: var(--zest-safe-left);
     transform: translateX(-105%);
-    transition: transform 0.2s ease;
+    transition: transform 0.22s ease;
     box-shadow: 8px 0 24px rgb(11 31 58 / 18%);
   }
 
   body.zest-nav-is-open .zest-sidebar {
     transform: translateX(0);
+  }
+
+  .zest-sidebar-chrome {
+    // Safe-area already on sidebar; keep chrome height stable
+    padding-top: var(--zest-space-4);
   }
 
   .zest-nav-backdrop {
@@ -686,22 +759,30 @@ button.zest-nav-toggle {
     inset: 0;
     z-index: 40;
     background: var(--zest-color-overlay);
+    -webkit-tap-highlight-color: transparent;
   }
 
   .zest-nav-backdrop[hidden] {
     display: none;
   }
 
-  body.zest-nav-is-open {
+  body.zest-nav-is-open,
+  body.zest-nav-scroll-lock {
     overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
   }
 
   .zest-header {
     padding: 0 var(--zest-space-4);
+    padding-top: var(--zest-safe-top);
+    padding-right: calc(var(--zest-space-4) + var(--zest-safe-right));
+    padding-left: calc(var(--zest-space-4) + var(--zest-safe-left));
   }
 
   .zest-content {
     padding: var(--zest-space-5) var(--zest-space-4);
+    padding-bottom: calc(var(--zest-space-5) + var(--zest-safe-bottom));
   }
 
   .zest-header-title {
@@ -709,6 +790,21 @@ button.zest-nav-toggle {
   }
 
   .zest-footer-inner {
-    padding-inline: var(--zest-space-4);
+    padding-inline: calc(var(--zest-space-4) + var(--zest-safe-left))
+      calc(var(--zest-space-4) + var(--zest-safe-right));
+  }
+
+  .zest-dashboard-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zest-sidebar,
+  .zest-nav-children,
+  .zest-nav-chevron,
+  .zest-nav-link,
+  .zest-nav-arrow {
+    transition: none;
   }
 }

@@ -13,10 +13,10 @@
 }
 @* Light Able map: nav.pc-sidebar → zest-sidebar (m-header + navbar-content + pc-user-card) *@
 <aside id="zest-sidebar"
-       class="zest-sidebar flex w-[var(--zest-sidebar-width)] shrink-0 flex-col"
+       class="zest-sidebar flex w-[var(--zest-sidebar-width)] shrink-0 flex-col overflow-hidden"
        data-zest-nav-panel
        aria-label="Admin menü">
-    <div class="zest-sidebar-chrome flex items-center justify-between gap-3">
+    <div class="zest-sidebar-chrome flex shrink-0 items-center justify-between gap-3">
         <div class="zest-sidebar-brand-block min-w-0">
             <a class="zest-brand" href="/admin">Zest</a>
             <p class="zest-brand-sub">code is life</p>
@@ -29,7 +29,7 @@
             Kapat
         </button>
     </div>
-    <nav class="zest-nav flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <nav class="zest-nav flex min-h-0 flex-1 flex-col overflow-y-auto" tabindex="-1">
 @{
     string? lastSection = null;
     foreach (var node in menuTree)
@@ -50,7 +50,7 @@
     }
 }
     </nav>
-    <div class="zest-sidebar-user flex flex-col gap-1">
+    <div class="zest-sidebar-user flex shrink-0 flex-col gap-1">
         <p class="zest-sidebar-user-name">@displayName</p>
         <p class="zest-sidebar-user-caps" title="@string.Join(", ", caps)">
             @capsLabel

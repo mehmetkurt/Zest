@@ -38,10 +38,14 @@
   display: flex;
   width: min(24rem, 100vw);
   height: 100vh;
+  height: 100dvh;
   flex-direction: column;
   border-left: 1px solid var(--zest-color-line);
   background: var(--zest-color-panel);
   box-shadow: -8px 0 24px rgb(11 31 58 / 12%);
+  padding-top: var(--zest-safe-top);
+  padding-right: var(--zest-safe-right);
+  padding-bottom: var(--zest-safe-bottom);
   transform: translateX(0);
 }
 
@@ -99,8 +103,14 @@
 
 .zest-help-panel-body {
   flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: var(--zest-space-5);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(11 31 58 / 22%) transparent;
 }
 
 .zest-help-summary {
