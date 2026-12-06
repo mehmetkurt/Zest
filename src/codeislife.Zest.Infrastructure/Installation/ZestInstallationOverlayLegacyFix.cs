@@ -5,7 +5,8 @@ using codeislife.Zest.Infrastructure.Persistence;
 namespace codeislife.Zest.Infrastructure.Installation;
 
 /// <summary>
-/// Disk overlay’de legacy <c>Data Source=zest.db</c> → shared <c>../../zest.shared.db</c> (boot).
+/// Disk overlay’de legacy <c>Data Source=zest.db</c> (veya mutlak per-host)
+/// → shared <c>../../zest.shared.db</c> (boot, her host).
 /// </summary>
 public static class ZestInstallationOverlayLegacyFix
 {
@@ -16,9 +17,10 @@ public static class ZestInstallationOverlayLegacyFix
 
     /// <summary>
     /// Overlay varsa ve Sqlite CS boş/legacy per-host ise dosyayı shared default’a yeniden yazar.
+    /// Overlay’e göreli shared yazılır (taşınabilir); runtime ContentRoot ile mutlaklaşır.
     /// </summary>
     /// <returns><c>true</c> yazıldıysa.</returns>
-    public static bool TryRewriteLegacySharedSqlite(string overlayPath)
+    public static bool TryRewriteLegacySharedSqlite(string overlayPath, string? contentRoot = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(overlayPath);
         if (!File.Exists(overlayPath))
@@ -48,11 +50,12 @@ public static class ZestInstallationOverlayLegacyFix
 
         var connectionStrings = root["ConnectionStrings"] as JsonObject;
         var current = connectionStrings?[csName!]?.GetValue<string>();
-        if (!ZestSqliteConnectionString.IsLegacyPerHost(current))
+        if (!ZestSqliteConnectionString.IsLegacyPerHost(current, contentRoot))
             return false;
 
         connectionStrings ??= new JsonObject();
         root["ConnectionStrings"] = connectionStrings;
+        // Disk’te göreli shared — Admin∥Public ContentRoot’tan aynı mutlak dosya.
         connectionStrings[csName!] =
             ZestPersistenceServiceCollectionExtensions.DefaultSqliteConnection;
 

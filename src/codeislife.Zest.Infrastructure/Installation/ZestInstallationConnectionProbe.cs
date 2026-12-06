@@ -42,10 +42,10 @@ public sealed class ZestInstallationConnectionProbe(IHostEnvironment? environmen
         var cs = request.ConnectionString;
         if (provider == ZestPersistenceProvider.Sqlite)
         {
-            cs = ZestSqliteConnectionString.CoerceSharedDefault(cs);
             var contentRoot = environment?.ContentRootPath;
-            if (!string.IsNullOrWhiteSpace(contentRoot))
-                cs = ZestSqliteConnectionString.Resolve(cs, contentRoot);
+            cs = string.IsNullOrWhiteSpace(contentRoot)
+                ? ZestSqliteConnectionString.CoerceSharedDefault(cs)
+                : ZestSqliteConnectionString.ResolveForHost(cs, contentRoot);
         }
         else if (!string.IsNullOrWhiteSpace(cs))
         {

@@ -14,6 +14,8 @@ public sealed class EfSqlitePersistenceRegistrar : IZestPersistenceRegistrar
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(context);
 
+        // DI build sırasında ContentRoot yoksa göreli coerce; factory’de ResolveForHost
+        // mutlak per-host zest.db’yi de shared’e çevirir (silinmeyen dosya boot kırmaz).
         var configured = ZestSqliteConnectionString.CoerceSharedDefault(context.ConnectionString);
         services.AddDbContextFactory<ZestDbContext>((sp, options) =>
         {

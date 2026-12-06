@@ -160,7 +160,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 ### Veritabanı (pluggable persistence)
 
 - Seçim: `Zest:Persistence:Provider` (`Sqlite` varsayılan/dev · `PostgreSql` · `MongoDb` first-class CMS) + `ConnectionStringName` (varsayılan `Zest`)
-- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=../../zest.shared.db` — Admin∥Public ortak; göreli `Data Source` **ContentRoot**’a çözülür, process CWD’ye değil. Per-host `zest.db` → Shared-CS drift. Postgres örn. `Host=…;Database=zest;Username=…;Password=…`; Mongo örn. `mongodb://localhost:27017/zest`)
+- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=../../zest.shared.db` — Admin∥Public ortak; göreli `Data Source` **ContentRoot**’a çözülür, process CWD’ye değil. Bare/mutlak per-host `…/Web.*/zest.db` boot’ta shared’e coerce; leftover `Web.Admin/zest.db` dosyası boot kırmaz. Postgres örn. `Host=…;Database=zest;Username=…;Password=…`; Mongo örn. `mongodb://localhost:27017/zest`)
 - Registrar: `EfSqlitePersistenceRegistrar` · `EfPostgreSqlPersistenceRegistrar` (Npgsql) · `MongoPersistenceRegistrar` (MongoDB.Driver; Domain repos; EF `ZestDbContext` yok)
 - Startup: EF `Database.Migrate()` + seed (`ZestDbInitializer`) **veya** Mongo indexes + aynı seed (`MongoZestInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Migrations: Sqlite → `Persistence/Migrations`; Postgres → `Persistence/Migrations/PostgreSql` (`ZEST_EF_PROVIDER=PostgreSql dotnet ef migrations add … --context ZestDbContext --output-dir Persistence/Migrations/PostgreSql`); Mongo schema = indexes + ledger (EF migrate yok)
@@ -169,7 +169,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 ### Admin + Public shared connection-string politikası
 
-- **Aynı ad:** her iki host `ConnectionStrings:Zest` + `Zest:Persistence:Provider` / `ConnectionStringName` paylaşır (appsettings’te Sqlite → `../../zest.shared.db`, ContentRoot-relative).
+- **Aynı ad:** her iki host `ConnectionStrings:Zest` + `Zest:Persistence:Provider` / `ConnectionStringName` paylaşır (appsettings’te Sqlite → `../../zest.shared.db`, ContentRoot-relative; Installation overlay + memory guard her boot’ta legacy’yi shared’e yazar).
 - **Aynı sunucu/DB:** Postgres ve Mongo’da Admin ile Public **aynı** connection string’i kullanmalı; aksi halde draft/live ayrışır. Public Studio CTA `open-studio?slug=` ile ID drift’te bile Admin draft’ı slug’dan açar.
 - **Identity ayrı:** `ConnectionStrings:ZestIdentity` yalnız Admin; CMS Mongo + `IdentityStore=Relational` iken Identity Sqlite/Postgres dosya/DB’si CMS’ten bağımsız kalabilir.
 - **Blob/Backup/DataDir** kökleri host’lar arasında paylaşılır (`../../zest-blobs`, `../../zest-backups`, `../../zest-data`).

@@ -215,6 +215,64 @@ public sealed class ZestInstallationOverlayTests
     }
 
     [Fact]
+    public void Absolute_admin_zest_db_overlay_rewritten_on_both_host_roots()
+    {
+        using var dir = new TempDir();
+        var repo = dir.Path;
+        var dataDir = Path.Combine(repo, "zest-data");
+        Directory.CreateDirectory(dataDir);
+        var adminRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Admin");
+        var publicRoot = Path.Combine(repo, "src", "codeislife.Zest.Web.Public");
+        Directory.CreateDirectory(adminRoot);
+        Directory.CreateDirectory(publicRoot);
+        File.WriteAllText(Path.Combine(adminRoot, "zest.db"), "leftover");
+
+        var overlay = Path.Combine(dataDir, "appsettings.Installation.json");
+        var absAdmin = Path.Combine(adminRoot, "zest.db").Replace('\\', '/');
+        File.WriteAllText(overlay, $$"""
+            {
+              "Zest": {
+                "Persistence": { "Provider": "Sqlite", "ConnectionStringName": "Zest" }
+              },
+              "ConnectionStrings": { "Zest": "Data Source={{absAdmin}}" }
+            }
+            """);
+
+        // Public host boot — peer’in mutlak Admin zest.db’sini de rewrite eder
+        Assert.True(ZestInstallationOverlayLegacyFix.TryRewriteLegacySharedSqlite(overlay, publicRoot));
+        Assert.Contains(
+            "zest.shared.db",
+            File.ReadAllText(overlay),
+            StringComparison.OrdinalIgnoreCase);
+
+        // Admin host: memory guard + leftover dosya kalsın
+        File.WriteAllText(overlay, $$"""
+            {
+              "Zest": {
+                "Persistence": { "Provider": "Sqlite", "ConnectionStringName": "Zest" }
+              },
+              "ConnectionStrings": { "Zest": "Data Source={{absAdmin}}" }
+            }
+            """);
+
+        var adminConfig = new ConfigurationBuilder()
+            .AddZestInstallationOverlay(adminRoot, dataDir: dataDir)
+            .Build();
+        var resolved = ZestSqliteConnectionString.ResolveForHost(
+            adminConfig["ConnectionStrings:Zest"],
+            adminRoot);
+        var adminDs = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(resolved).DataSource;
+        Assert.Equal(
+            Path.GetFullPath(Path.Combine(repo, "zest.shared.db")),
+            Path.GetFullPath(adminDs));
+        Assert.Contains(
+            "zest.shared.db",
+            adminConfig["ConnectionStrings:Zest"]!,
+            StringComparison.OrdinalIgnoreCase);
+        Assert.True(File.Exists(Path.Combine(adminRoot, "zest.db")));
+    }
+
+    [Fact]
     public async Task Writer_rejects_postgres_without_connection_string()
     {
         using var dir = new TempDir();

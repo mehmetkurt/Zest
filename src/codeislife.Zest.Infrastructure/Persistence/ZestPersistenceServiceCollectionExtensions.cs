@@ -63,6 +63,8 @@ public static class ZestPersistenceServiceCollectionExtensions
                      ? DefaultSqliteConnection
                      : null);
 
+        // ContentRoot burada yok; bare/host-folder legacy → göreli shared.
+        // Host runtime ResolveForHost ContentRoot-aware absolute coerce yapar.
         if (options.Provider == ZestPersistenceProvider.Sqlite)
             cs = ZestSqliteConnectionString.CoerceSharedDefault(cs);
 
