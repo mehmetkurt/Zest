@@ -1,7 +1,7 @@
 namespace codeislife.Zest.Modules.PageBuilder;
 
 /// <summary>
-/// Host/Admin’in PageBuilder Feature’ın DI’da kayıtlı olduğunu görmesi için ince marker.
+/// Legacy PageBuilder Feature marker — host DI keşfi; birincil yüzey Zest.Studio.
 /// Canvas mount’u değiştirmez; opsiyonel enable teşhisi.
 /// </summary>
 public interface IPageBuilderFeatureMarker

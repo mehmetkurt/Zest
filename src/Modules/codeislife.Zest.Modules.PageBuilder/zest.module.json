@@ -1,9 +1,9 @@
 {
   "id": "Zest.PageBuilder",
   "name": "PageBuilder",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "requiresZest": ">=0.1.0",
   "dependencies": ["Zest.Contents"],
-  "description": "Legacy PageBuilder hub — /admin/page-builder → /admin/studio yönlendirir; birincil yüzey Zest.Studio. Menü Studio Feature’da.",
+  "description": "Legacy PageBuilder (B6) — menü boş; /admin/page-builder → /admin/studio 301; birincil yüzey Zest.Studio.",
   "adminMenu": []
 }
