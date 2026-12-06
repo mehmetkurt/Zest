@@ -35,7 +35,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
 | `Modules.Contents` / `Media` / `Forms` / `Studio` / `PageBuilder` / `Payments` / `WidgetKit` | Feature paketleri + `zest.module.json`; Page Studio (`Zest.Studio`) birincil designer; PageBuilder legacy redirect |
-| `Theme.Default` / `Theme.Harbor` / `Theme.UstaYapi` | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + müşteri UstaYapi) |
+| `Theme.Default` / `Theme.Harbor` / müşteri tema paketi | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + isteğe bağlı müşteri) |
 | `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `ProductGrid` / `SpecList` / `Faq` / `Testimonial` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
 | `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
 
@@ -46,8 +46,8 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 - Recipe: `IZestRecipe` / `IZestRecipeExecutor` + `*.zest.json` (baseline içerik/tema; marketplace yok)
 - Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`; **markup şablon** `templates/widgets/{id}.html` (+ `.item` / partial) + tema override; **global** `zest.settings.json` (`IZestSettings` + EF overlay) widget defaults + **`chrome.brand` / `headerNav` / `footerNav` / `disclosureBand` / `organization` / `floatingContact`**
 - Feature keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
-- **Control Plane (CP0–CP9):** `AddZestPackageStack` + `AddZestPackageControlPlane` / `UseZestPackageControlPlane` — catalog + registry + asset upstream + Drain/Retired + release preflight + `/health/ready`; marketplace / hot-swap OUT
-- Tema keşif: `AddZestThemes` / `AddZestTheme<T>` / `AddZestThemesFromAssemblies` / `UseZestThemes` + `IZestThemeRegistry.SetActive` (aktif Default; Harbor örnek; `Theme.UstaYapi` müşteri; marketplace yok)
+- **Control Plane (CP0–CP9 COMPLETE):** `AddZestPackageStack` + `AddZestPackageControlPlane` / `UseZestPackageControlPlane` — catalog + registry + asset upstream + Drain/Retired + release preflight + `/health/ready`; marketplace / hot-swap OUT. **CP0–CP9 kapalı ≠ ZD (zero-downtime) parity** — özet: [`Documentation/developer/control-plane.md`](Documentation/developer/control-plane.md)
+- Tema keşif: `AddZestThemes` / `AddZestTheme<T>` / `AddZestThemesFromAssemblies` / `UseZestThemes` + `IZestThemeRegistry.SetActive` (aktif Default; Harbor örnek; isteğe bağlı müşteri tema paketi; marketplace yok)
 - Recipe: `AddZestRecipes` + `Zest:Recipes:RootPath` / `ApplyOnStartup` (boş = kör auto-apply yok)
 - Yaşam döngüsü: Install → Activate → Drain → Deactivate → Retire (host `IHostedService` + `UseZestFeatures`)
 - Public canvas: strategy registry → HTML; canvas FE registry ayrı kalır (tip id coexist); **widget marketplace yok**
@@ -57,15 +57,15 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Parça | Durum |
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/Studio/PageBuilder/Payments/WidgetKit Activate |
-| **Module + Widget Control Plane** | **CP0–CP9 COMPLETE** — Catalog + Registry + Asset upstream (`GetWarmupUrlsAsync`) + Lifecycle Drain/Retired + `ZestReleaseManifest`/`IZestReleasePreflight` + `IZestReadinessProbe` `/health/ready`·`/live`; host `AddZestPackageStack` + `ZestStandardPackageAssemblies`; `GET /_zest/packages`; process Blue-Green; hot-swap OUT; Studio Karar B |
+| **Module + Widget Control Plane** | **CP0–CP9 COMPLETE** — Catalog + Registry + Asset upstream (`GetWarmupUrlsAsync`) + Lifecycle Drain/Retired + `ZestReleaseManifest`/`IZestReleasePreflight` + `IZestReadinessProbe` `/health/ready`·`/live`; host `AddZestPackageStack` + `ZestStandardPackageAssemblies`; `GET /_zest/packages`; process Blue-Green doktrin; hot-swap OUT. **≠ ZD parity** (proxy cutover / shared-CS enforce / warm-up fetch yok — [`Documentation/developer/control-plane.md`](Documentation/developer/control-plane.md)) |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
-| **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.1** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (sütun resize/presets · NestedRows polish · dirty/Kaydet≠Yayınla · clipboard · Area · stil · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · public Edit · `open-studio` slug köprüsü · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.18** (properties offcanvas selection fix); Odoo yalnız UX ilhamı (parity yok); NestedRows · C6 · Area bridge · hydrate · Studio/fallback · DnD; legacy PageBuilder **0.3.1** → `/admin/studio` |
+| **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.1** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (sütun resize/presets · NestedRows · dirty/**Kaydet≠Yayınla** · clipboard · Area · stil · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · **Sitede Edit** · Public **`/admin/pages/open-studio`** slug köprüsü · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.18**; Odoo yalnız UX ilhamı (parity yok); legacy PageBuilder **0.3.1** → `/admin/studio`. Kullanıcı: [`Documentation/user/page-studio.md`](Documentation/user/page-studio.md) |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; platform seed `page`; katalog CT (`article` / `product` / `product-category` / `project`) **Contents Feature** `IContentTypeSeedContributor` (**0.5.0**); `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` Contents MVC (RCL + ApplicationPart; menü + tip-özel thin redirect; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` + **`/projeler`** + **`/yazi`**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
 | Forms runtime | `IFormRuntime` + `FormDefinition`/`FormSubmission`; Admin `/admin/forms` + builder UI (alan/adım/koşul) + **Gönderim kutusu** `/admin/forms/inbox?form=` (teklif/partner/iletisim filtre, DataTable) + `/admin/api/forms`; seed `iletisim` + **`teklif`** (telefon + KVKK) + **`partner`** (işbirliği şablonu, markasız); Public Content `GET/POST /api/forms/{slug}` + HTML `POST /teklif` + **`POST /partner`**; quote-form widget coexist; submit yalnızca görünür alanları doğrular; **outbound notify** Admin `/admin/settings/forms-notify` overlay + `Zest:Forms:Notify` (webhook/SMTP, best-effort); **EF SQLite kalıcı** |
-| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.3.0** (Header/Content/Footer/**Sidebar**; CSS SWA `wwwroot/public/css/theme.css`) + örnek `Theme.Harbor` **0.2.0** (Header/Content/**Aside**/Footer; SWA) + müşteri `Theme.UstaYapi` **0.3.0** (Galvaniz atölye Public skin — charcoal/steel + accent `#C8102E`; Header/Content/Footer/**FloatingContact**; skip-link/a11y + font `display=swap`; **callout + hero-slideshow markup override** + trust/project/faq/**testimonial** skin; SCSS → paket SWA); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free; cookie değil); Public live HTML; marketplace yok; Theme.Forge/base değil |
-| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.3.0** (Harbor + home/katalog/urun-ornek/**referanslar**/**icerik**/iletisim/kvkk; **product-grid queryMode** / **project-gallery** / **testimonial** / **spec-list**) + opsiyonel `usta-baseline` müşteri örneği; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
+| Theme (`IZestTheme`, Themes/ paketleri) | `Theme.Default` **0.3.0** (Header/Content/Footer/**Sidebar**; CSS SWA) + örnek `Theme.Harbor` **0.2.0** (Header/Content/**Aside**/Footer; SWA) + isteğe bağlı müşteri tema paketi (FloatingContact / markup override örnekleri); keşif/aktivasyon; **`IActiveThemeStore`** (EF `ActiveThemes` — Admin SetActive → Public restart-free); Public live HTML; marketplace yok |
+| **Recipe / seed iskeleti** | `IZestRecipeCatalog` / `IZestRecipeExecutor` + **`recipes/baseline.zest.json` 0.3.0** (Harbor + home/katalog/ürün/proje/yazı/iletisim/kvkk stub’ları; product-grid queryMode / project-gallery / testimonial / spec-list) + opsiyonel müşteri baseline recipe; `theme`/`panes`/`content` adımları; Public `GET/POST /_zest/recipes`; kör auto-apply yok |
 | **Global pane/region assignment** | `IPaneRegionAssignmentStore` + EF `PaneAssignments`; Admin `/admin/panes` + `/admin/api/panes`; Public render atanmış zone HTML (Content canvas birincil kalır); marketplace yok |
 | Update/Backup pipeline | `IUpdatePipeline`: Preflight → **Disk** Backup (`DiskBackupService` / `Zest:Backup:RootPath` — DB+blob+content dosya) → Lock → Migrate(**EF ledger**) → Verify; Restore gerçek dosya; failure: Down/restore + quarantine; Admin `/admin/updates` + `/admin/api/updates/*` **manuel tetik**; kör auto-update yok |
 | **Persistans DB** | Pluggable (`Zest:Persistence:Provider` = `Sqlite` \| `PostgreSql` \| `MongoDb`; `IZestPersistenceRegistrar`); **Sqlite + PostgreSQL** (EF `Migrate` + seed; ayrı migration set’leri) + **MongoDB** document CMS (`MongoPersistenceRegistrar` / `ZestMongoContext`, EF yok); Pages/Media/Forms/CT/Catalog/Panes/ActiveThemes/SiteSettings/FormsNotify/Ledger; EnsureCreated yok |
@@ -84,47 +84,28 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 ```text
 .
 ├── .github/workflows/ci.yml      # restore/build/test + pack (no publish)
+├── CONTRIBUTING.md               # geliştirici giriş + branch/PR
 ├── Directory.Build.props         # TFM + NuGet metadata (Version 0.1.0-preview.1)
+├── Documentation/                # public-safe kullanıcı + developer rehberleri
+│   ├── user/page-studio.md
+│   └── developer/{local-run,control-plane}.md
 ├── README.md
 ├── codeislife.Zest.slnx
 ├── packages/zest-canvas/
 ├── recipes/
-│   ├── baseline.zest.json        # markasız Harbor baseline 0.3.0 (katalog/proje/yazı stub)
-│   └── usta-baseline.zest.json   # UstaYapi + panes + canvas stubs (manuel run)
+│   ├── baseline.zest.json        # markasız Harbor baseline 0.3.0
+│   └── …                         # opsiyonel müşteri baseline (manuel)
 └── src/
-    ├── codeislife.Zest.Core/
+    ├── codeislife.Zest.Core/          # + ControlPlane/
     ├── codeislife.Zest.Core.Tests/
     ├── codeislife.Zest.Domain/
     ├── codeislife.Zest.Infrastructure/
-    │   └── Persistence/          # EF DbContext, repos, migrations, ledger
-    ├── codeislife.Zest.Web.Admin/
-    │   ├── Areas/Admin/          # Razor shell + pages CRUD + canvas edit host
-    │   ├── ClientApp/            # SCSS katalog + Tailwind utility + Vite (admin-core / DataTable)
-    │   └── wwwroot/assets/       # admin-core + zest-canvas build çıktısı
-    ├── codeislife.Zest.Web.Public/   # ince host; tema CSS host’ta yok (SWA)
-    ├── Modules/
-│   ├── codeislife.Zest.Modules.Contents/
-│   ├── codeislife.Zest.Modules.Media/
-│   ├── codeislife.Zest.Modules.Forms/
-│   ├── codeislife.Zest.Modules.Studio/
-│   ├── codeislife.Zest.Modules.PageBuilder/
-│   ├── codeislife.Zest.Modules.Payments/     # PaymentModule stub
-│   └── codeislife.Zest.Modules.WidgetKit/    # WidgetModule iskelet
-    ├── Themes/
-    │   ├── codeislife.Zest.Theme.Default/   # wwwroot/public/css (SWA)
-    │   ├── codeislife.Zest.Theme.Harbor/    # örnek ikinci tema + SWA
-    │   └── codeislife.Zest.Theme.UstaYapi/  # müşteri — Galvaniz skin + FloatingContact + SWA
-    └── Widgets/
-        ├── codeislife.Zest.Widget.Callout/        # örnek paket
-        ├── codeislife.Zest.Widget.Hero/           # hero-slideshow (CTA zorunlu → /teklif)
-        ├── codeislife.Zest.Widget.CategoryTiles/  # category-tiles mozaik
-        ├── codeislife.Zest.Widget.QuoteForm/      # quote-form (ürün prefıll + KVKK)
-        ├── codeislife.Zest.Widget.TrustCounters/  # trust-counters (gerçek yuvalar)
-        ├── codeislife.Zest.Widget.ProjectGallery/ # project-gallery
-        ├── codeislife.Zest.Widget.ProductGrid/    # product-grid 0.2.1 (kartlar + queryMode + relation Fields)
-        ├── codeislife.Zest.Widget.SpecList/       # spec-list (ürün detay özellik listesi)
-        ├── codeislife.Zest.Widget.Faq/            # faq (sevkiyat/özel ölçü)
-        └── codeislife.Zest.Widget.Testimonial/    # testimonial (quote/name/role; yıldız yok)
+    │   └── Persistence/               # EF + Sqlite ContentRoot CS + Mongo
+    ├── codeislife.Zest.Web.Admin/     # :5289 — shell + canvas + open-studio
+    ├── codeislife.Zest.Web.Public/    # :5122 — live + Edit şeridi
+    ├── Modules/                       # Contents Media Forms Studio PageBuilder Payments WidgetKit
+    ├── Themes/                        # Default · Harbor · müşteri paketi örneği
+    └── Widgets/                       # Callout Hero CategoryTiles QuoteForm …
 ```
 
 > Solution disk layout: Mehmet’in kök/`slnx` düzenine uyulur; agent `/src/` solution-folder eklemez / taşımaz (`/Modules/`, `/Themes/`, `/Widgets/`, `/tests/` solution-folder OK).
@@ -188,7 +169,8 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 - **Aynı ad:** her iki host `ConnectionStrings:Zest` + `Zest:Persistence:Provider` / `ConnectionStringName` paylaşır (appsettings’te Sqlite → `../../zest.shared.db`, ContentRoot-relative).
 - **Aynı sunucu/DB:** Postgres ve Mongo’da Admin ile Public **aynı** connection string’i kullanmalı; aksi halde draft/live ayrışır. Public Studio CTA `open-studio?slug=` ile ID drift’te bile Admin draft’ı slug’dan açar.
 - **Identity ayrı:** `ConnectionStrings:ZestIdentity` yalnız Admin; CMS Mongo + `IdentityStore=Relational` iken Identity Sqlite/Postgres dosya/DB’si CMS’ten bağımsız kalabilir.
-- **Blob/Backup kökleri** de host’lar arasında paylaşılır (`../../zest-blobs`, `../../zest-backups`).
+- **Blob/Backup/DataDir** kökleri host’lar arasında paylaşılır (`../../zest-blobs`, `../../zest-backups`, `../../zest-data`).
+- Rehber: [`Documentation/developer/local-run.md`](Documentation/developer/local-run.md).
 
 ### Medya blob (disk) + prod kurallar
 
@@ -233,7 +215,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 | `ConnectionStrings:ZestIdentity` | Admin | Identity EF (Sqlite dosya veya Postgres CS) |
 | `Zest:Recipes:RootPath` / `ApplyOnStartup` | Admin + Public | Disk recipe; **ApplyOnStartup boş** (kör auto-apply yok) |
 
-Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog + referanslar/icerik stub’ları) · `usta-baseline` müşteri örneği (zorunlu değil).
+Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog + referanslar/icerik stub’ları) · opsiyonel müşteri baseline (zorunlu değil).
 
 ### Admin auth / prod IdP iskeleti
 
@@ -264,52 +246,37 @@ Recipe: `POST /_zest/recipes/baseline/run` (Harbor 0.3.0 — queryMode katalog +
 
 ## Belgeler
 
-MVP, agent rules ve mimari karar belgeleri **public repoda yoktur** (`docs/` gitignore’da). Kaynak: Project **Context** store (`docs/` + `zest-agent-rules/`).
+| Yer | İçerik |
+|-----|--------|
+| [`Documentation/`](Documentation/) | **Public-safe** son kullanıcı + developer rehberleri (git’te) |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branch/PR, local green, kırmızı çizgiler |
+| [`Documentation/user/page-studio.md`](Documentation/user/page-studio.md) | Studio açma · Sitede Edit · Kaydet ≠ Yayınla |
+| [`Documentation/developer/local-run.md`](Documentation/developer/local-run.md) | Admin **:5289** · Public **:5122** · shared CS |
+| [`Documentation/developer/control-plane.md`](Documentation/developer/control-plane.md) | CP0–CP9 · **≠ ZD parity** |
 
-Operatör **platform runbook** (markasız; Provider/IdentityStore/backup §0.1 + recipe/katalog/inbox/settings/WebP/SEO): Context `docs/zest-platform-operator-runbook.md` (**Phase 9 COMPLETE**). Müşteri örnekli Phase 5: `docs/usta-yapi-admin-content-runbook.md`.
+Derin agent rules / plan / audit (`docs/` **gitignore**) Context store’da kalır; README ve `Documentation/` Context path’lerine link vermez — public-safe özetler repoda tutulur.
 
 ## Her geliştirmede güncellenmesi gerekenler
 
-Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri aynı PR’da (ve Context `docs/`’ta) güncelle:
+Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan maddeleri **aynı PR’da** güncelle (`Documentation/` + gerekirse Context):
 
-- [x] **README durum tablosu** — Admin shell full modernize (nav scroll + mobil + Zest renk)
-- [x] **Context `docs/zest-module-subtypes.md`** — asset + surface (W0); yukarıda
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — assets + layout + Media/Forms/Themes SWA + BaseModule helpers (seri kapanış)
-- [x] **Context `docs/zest-page-builder-feature.md`** — B6 Studio absorbe / legacy redirect
-- [x] **Context `docs/zest-page-builder-tech-debt.md`** — B6 kapanış notu
-- [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — Feature SWA + no-SPA / canvas loader dışı (seri kapanış)
-- [x] **Context `docs/zest-agent-rules/05-canvas.md`** — Page Studio 0.10.18 properties offcanvas selection fix
-- [x] **Context `docs/zest-studio-feature.md`** — Website Edit + `open-studio` slug köprüsü (Public Studio 404)
-- [x] **Context `docs/zest-studio-user-action-tests.md`** — I2 open-studio slug; F3 board-only clear
-- [x] **Context `docs/zest-studio-odoo-gap-analysis.md`** — Mehmet karar **B** kilit
-- [x] **Plan `zest-studio-page-builder`** — checklist notu in-context ZES-172
-- [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (önceki)
-- [x] **Context `docs/zest-admin-template-import.md`** — shell full modernize (scroll/safe-area)
-- [x] **Context `docs/zest-admin-shell-modernize.md`** — bu PR özeti
-- [ ] **Context `docs/zest-admin-panel-audit.md` / remediation checklist** — coordinator günceller (dokunma)
-- [ ] **Context `docs/zest-installation-roadmap.md`** — dokunulmadı
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Admin/Public `MapZestStaticAssets` + Public admin SWA block (L3)
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — Zest.Studio = Page Studio display
-- [x] **Context `docs/zest-agent-rules/07-coding-standards.md`** — SWA convention + canvas loader dışı (seri kapanış)
-- [x] **Context `docs/zest-platform-operator-runbook.md`** — Sqlite ContentRoot-relative shared DB
-- [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
-- [x] **Module manifest** — Studio **0.2.1** display **Page Studio** / immersive shell SWA (id `Zest.Studio`)
+- [x] **README durum tablosu** — Page Studio · CP0–9 ≠ ZD · open-studio · shared DB · `Documentation/` linkleri
+- [x] **`CONTRIBUTING.md` + `Documentation/`** — kullanıcı + developer git dokümantasyon sistemi (bu PR)
+- [x] **`Documentation/user/page-studio.md`** — Studio / Sitede Edit / Kaydet≠Yayınla
+- [x] **`Documentation/developer/local-run.md`** — :5289 / :5122 · shared CS · ContentRoot Sqlite
+- [x] **`Documentation/developer/control-plane.md`** — CP0–CP9 COMPLETE · ≠ ZD parity
+- [x] **Module + Widget Control Plane** — CP0–CP9 landed; ZD parity ayrı borç
+- [x] **Page Studio / open-studio** — Public slug köprüsü (#156)
+- [x] **Shared Admin/Public DB notu** — ContentRoot-relative Sqlite
+- [ ] **Context agent-rules / audit** — bu PR dokunmadı (Context-only)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.18** paylaşılan island (properties offcanvas selection fix · sütun resize/presets · NestedRows; loader dışı)
-- [x] **Breaking API / sözleşme** — Media **0.6.0**; Forms **0.8.0**; Themes **0.3.x** SWA; Studio **0.2.1** in-context; W0 helpers
-- [x] **Context `docs/zest-module-subtypes.md`** — asset + surface scaffold (W0)
-- [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + tema SWA + Studio M7 self-contained
-- [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme SWA `wwwroot/public` + UrlBuilder (M6)
-- [x] **Plan `zest-module-asset-loader`** — §11 tüm kutular; frontmatter to-do completed
-- [x] **Plan / Context `zest-module-widget-control-plane`** — CP0–CP9 COMPLETE (Asset/Lifecycle/Release/ZD/Host/docs)
-- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Control Plane CP0–CP9
-- [x] **Context `docs/zest-agent-rules/02-modules.md`** — `AddZestPackageStack` / Drain
-- [x] **Context `docs/zest-agent-rules/06-update-backup.md`** — Release preflight çapraz
 - [ ] **Solution hijyeni** — dokunulmadı
-- [ ] **Context Installation** — dokunulmadı
+- [x] **`packages/zest-canvas` sürüm** — **0.10.18** (önceki)
+- [x] **Module manifest** — Studio **0.2.1** Page Studio (önceki)
 
 ## Notlar
 
-- **Merge** ve **prod deploy** yalnızca Mehmet’in açık onayıyla.
-- Agent otomatik merge/deploy yapmaz.
-- Public repo; `docs/` gitignore’da — AI/docs Context’te tutulur.
+- **Local green** PR’lar merge edilir; merge sonrası feature branch silinir.
+- **Prod deploy** yalnızca ürün sahibinin açık onayıyla; agent otomatik deploy yapmaz.
+- Public repo; `docs/` gitignore — Context. Public özetler → `Documentation/` + `CONTRIBUTING.md`.
+- Branch: `feature/` · `bug/` · `chore/` — **`cursor/` öneki yok**.

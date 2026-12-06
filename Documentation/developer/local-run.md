@@ -1,0 +1,67 @@
+# Yerel çalıştırma (Admin + Public)
+
+## Portlar
+
+| Host | Proje | Dev URL |
+|------|--------|---------|
+| **Admin** | `codeislife.Zest.Web.Admin` | `http://localhost:5289` |
+| **Public** | `codeislife.Zest.Web.Public` | `http://localhost:5122` |
+
+`launchSettings.json` HTTPS profilleri ayrıca 7070 (Admin) / 7030 (Public) dinleyebilir; günlük smoke için HTTP portları yeterlidir.
+
+## Shared CMS connection string
+
+İki process **ürün yüzeyi** ayrımıdır (yönetim vs site); ikisi de **aynı CMS store**’a bakmalıdır.
+
+| Anahtar | Kural |
+|---------|--------|
+| `ConnectionStrings:Zest` | Admin **ve** Public **aynı** değer |
+| `Zest:Persistence:Provider` | Admin **ve** Public **aynı** (`Sqlite` · `PostgreSql` · `MongoDb`) |
+| Sqlite dosya | Host’lar `../../zest.shared.db` paylaşır; göreli yol **ContentRoot**’a çözülür (CWD drift → ayrı DB → Public Studio 404 riski) |
+| `ConnectionStrings:ZestIdentity` | Yalnız Admin; CMS’ten bağımsız olabilir |
+| Blob / backup / DataDir | `../../zest-blobs`, `../../zest-backups`, `../../zest-data` paylaşılır |
+
+```text
+[Editör] → Admin :5289 ──┐
+                         ├──► tek CMS store (Zest CS) ◄── Public :5122 ← [Ziyaretçi]
+[Identity] → Admin-only
+```
+
+**Farklı CS:** Admin draft/publish bir store’a yazar; Public başka store okur → canlı site eski/boş; Save≠Publish yanılsaması kırılır. Control Plane readiness bugün CS drift’i **garanti etmez**.
+
+## Bootstrap (kısa)
+
+Her host `Program.cs` içinde paket yığını + Control Plane:
+
+- `AddZestPackageStack` / `ZestStandardPackageAssemblies`  
+- `AddZestPackageControlPlane` + `UseZestPackageControlPlane`  
+- Health: `/health/live` · `/health/ready`  
+- Teşhis: `GET /_zest/packages` (yüzeye göre)
+
+Ayrıntı: [control-plane.md](control-plane.md).
+
+## Build / test
+
+```bash
+dotnet build codeislife.Zest.slnx
+dotnet test src/codeislife.Zest.Core.Tests/codeislife.Zest.Core.Tests.csproj
+```
+
+Page Studio / Public Edit odaklı filtre örneği:
+
+```bash
+dotnet test src/codeislife.Zest.Core.Tests --filter \
+  "FullyQualifiedName~Studio|FullyQualifiedName~PageBuilder|FullyQualifiedName~PublicEditor|FullyQualifiedName~ZestSqliteConnectionString"
+```
+
+## Auth (dev)
+
+Varsayılan `Zest:Auth:Mode=CookieStub`. Stub hesaplar: `editor` / `publisher` / `admin` / `media` (capability’ler README’de).  
+`zest.edit` ≠ `zest.publish`.
+
+## Public Studio köprüsü
+
+Public sticky **Studio’yu aç** → Admin `GET /admin/pages/open-studio?slug=&pageId=&returnUrl=`.  
+Slug fallback + shared Sqlite ContentRoot çözümlemesi #156 ile land edilmiştir.
+
+Kullanıcı akışı: [../user/page-studio.md](../user/page-studio.md).
