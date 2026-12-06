@@ -286,6 +286,8 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
       aria-hidden={isRail ? false : !open}
       data-variant={variant}
       data-selection-kind={selection?.kind ?? "none"}
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
     >
       <div
         className={isRail ? "zc-properties-rail-panel" : "zc-drawer-panel"}

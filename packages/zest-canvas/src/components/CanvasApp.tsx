@@ -373,6 +373,10 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     <div
       className={`zc-device-frame zc-device-frame--${previewDevice}`}
       data-preview-device={previewDevice}
+      onClick={() => {
+        // F3: yalnız board boş tık — properties/palette root’ta değil (Mehmet offcanvas bug)
+        select(null);
+      }}
     >
       <div className="zc-board" data-area={activeArea}>
         {activeArea === "content" ? (
@@ -419,7 +423,6 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     <div
       className={`zc-root${studioMode ? " zc-root--studio" : " zc-root--fallback"}`}
       data-studio={studioMode ? "1" : "0"}
-      onClick={() => select(null)}
     >
       <DndContext
         sensors={sensors}
