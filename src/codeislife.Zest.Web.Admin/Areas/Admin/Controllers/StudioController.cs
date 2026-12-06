@@ -10,8 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
 
 /// <summary>
-/// Studio Admin hub — Feature durumu + sayfa düzenlemeye deep-link.
-/// Asıl designer <c>#zest-canvas</c> island (data-studio=1).
+/// Page Studio Admin hub — Feature durumu + sayfa düzenlemeye deep-link.
+/// Asıl designer <c>#zest-canvas</c> island (data-studio=1). Feature id <c>Zest.Studio</c>.
 /// </summary>
 [Area("Admin")]
 [Route("admin/studio")]
@@ -24,7 +24,7 @@ public sealed class StudioController(
     [HttpGet("index")]
     public IActionResult Index()
     {
-        ViewData["Title"] = "Studio";
+        ViewData["Title"] = "Sayfa stüdyosu";
         ViewData["Nav"] = "studio";
 
         var feature = features.GetFeature("Zest.Studio");
@@ -32,7 +32,7 @@ public sealed class StudioController(
         var model = new StudioAdminViewModel
         {
             FeatureId = feature?.Manifest.Id ?? "Zest.Studio",
-            FeatureName = feature?.Manifest.Name ?? "Studio",
+            FeatureName = feature?.Manifest.Name ?? "Page Studio",
             Version = feature?.Manifest.Version ?? "—",
             IsRegistered = feature is not null,
             IsActive = marker?.IsActive == true && ZestStudioAvailability.IsMountEnabled(features),

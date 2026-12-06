@@ -17,8 +17,14 @@ Admin Razor host:
 <script type="module" src="~/assets/zest-canvas.js"></script>
 ```
 
-`data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.  
-Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Studio (B6); island sürümü değişmez.
+`data-studio="1"` → Page Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` (display: Page Studio) aktifliği.  
+Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
+Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
+
+## v0.10.10 (Page Studio display)
+
+- Toolbar / badge: **Page Studio** (Feature id `Zest.Studio` değişmedi)
+- Ürün cümlesi hizası: CMS sayfa/layout stüdyosu; Odoo parity yok
 
 ## v0.10.9 (C6 cross-browser smoke)
 

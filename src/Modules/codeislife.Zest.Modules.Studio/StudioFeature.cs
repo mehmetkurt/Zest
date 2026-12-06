@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Modules.Studio;
 
 /// <summary>
-/// Opsiyonel Studio Feature — descriptor composer + Admin menü; kalıcılık Contents.
+/// Opsiyonel Page Studio Feature (<c>Zest.Studio</c>) — CMS sayfa/layout; descriptor + Admin menü; kalıcılık Contents.
 /// </summary>
 public sealed class StudioFeature : ZestFeatureBase, IZestStudioFeatureMarker
 {

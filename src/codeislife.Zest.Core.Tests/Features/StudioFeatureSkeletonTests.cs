@@ -18,10 +18,13 @@ public sealed class StudioFeatureSkeletonTests
         var feature = new StudioFeature();
 
         Assert.Equal("Zest.Studio", feature.Manifest.Id);
+        Assert.Equal("Page Studio", feature.Manifest.Name);
         Assert.Equal("0.1.0", feature.Manifest.Version);
         Assert.Contains("Zest.Contents", feature.Manifest.Dependencies);
         Assert.Contains(feature.Manifest.AdminMenu, i => i.Id == "studio.workspace");
-        Assert.Equal("/admin/studio", feature.Manifest.AdminMenu.Single(i => i.Id == "studio.workspace").Href);
+        var menu = feature.Manifest.AdminMenu.Single(i => i.Id == "studio.workspace");
+        Assert.Equal("/admin/studio", menu.Href);
+        Assert.Equal("Sayfa stüdyosu", menu.Label);
     }
 
     [Fact]

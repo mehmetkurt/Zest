@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.10.9",
+  "version": "0.10.10",
   "private": true,
   "type": "module",
-  "description": "Zest canvas/Studio island — schema-driven propertyControls, Studio mode, host widget hydrate, Pointer/Touch/Keyboard DnD, Area chrome, autosave, PreviewHub",
+  "description": "Zest canvas / Page Studio island — schema-driven propertyControls, Studio mode, host widget hydrate, Pointer/Touch/Keyboard DnD, Area chrome, autosave, PreviewHub",
   "license": "UNLICENSED",
   "browserslist": [
     "last 2 Chrome versions",

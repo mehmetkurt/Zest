@@ -2,7 +2,7 @@ using codeislife.Zest.Core.Admin.Help;
 
 namespace codeislife.Zest.Modules.Studio;
 
-/// <summary>Studio workspace bağlamsal yardım — <c>studio</c> PageId/NavKey.</summary>
+/// <summary>Page Studio bağlamsal yardım — <c>studio</c> PageId/NavKey. Feature id <c>Zest.Studio</c>.</summary>
 public sealed class StudioHelpContributor : IZestAdminHelpContributor
 {
     public IReadOnlyList<ZestAdminHelpDocument> Contribute() =>
@@ -15,10 +15,19 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
     {
         PageId = "studio",
         Culture = "tr-TR",
-        Title = "Studio nasıl kullanılır?",
-        Summary = "Area tabanlı sayfa tasarımcısı. Save ≠ Publish. Feature yoksa düz designer fallback.",
+        Title = "Page Studio (Sayfa stüdyosu) nasıl kullanılır?",
+        Summary = "CMS sayfa / layout stüdyosu. Üç panel · DnD · şema properties. Save ≠ Publish. Odoo yalnız UX ilhamı (parity yok).",
         Sections =
         [
+            new ZestAdminHelpSection
+            {
+                Title = "Ürün cümlesi",
+                BodyMarkdown = """
+                    **Page Studio** = CMS sayfa / layout stüdyosu (`Zest.Studio`).
+                    Odoo referansı yalnız: element tanınır, şema-driven properties, DnD, üç panel —
+                    **model / view / automation parity yoktur**.
+                    """
+            },
             new ZestAdminHelpSection
             {
                 Title = "Area’lar",
@@ -32,7 +41,7 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
                 Title = "Özellikler",
                 BodyMarkdown = """
                     Seçili satır, hücre veya widget sağ panelde şema-driven alanlarla düzenlenir.
-                    Relation / Related alanlar katalog veya sayfa referansı seçer (model builder yok).
+                    Relation / Related alanlar katalog veya sayfa referansı seçer (model builder / kolon üretimi yok).
                     """
             }
         ]
@@ -42,10 +51,19 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
     {
         PageId = "studio",
         Culture = "en-US",
-        Title = "How to use Studio?",
-        Summary = "Area-based page designer. Save ≠ Publish. Flat designer fallback when Feature is off.",
+        Title = "How to use Page Studio?",
+        Summary = "CMS page / layout studio. Three panels · DnD · schema properties. Save ≠ Publish. Odoo is UX inspiration only (no parity).",
         Sections =
         [
+            new ZestAdminHelpSection
+            {
+                Title = "Product sentence",
+                BodyMarkdown = """
+                    **Page Studio** is the CMS page / layout studio (`Zest.Studio`).
+                    Odoo inspires only recognizable elements, schema-driven properties, DnD, and three panels —
+                    **no model / view / automation parity**.
+                    """
+            },
             new ZestAdminHelpSection
             {
                 Title = "Areas",
@@ -58,7 +76,7 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
                 Title = "Properties",
                 BodyMarkdown = """
                     Selected row, cell, or widget uses schema-driven fields in the side rail.
-                    Relation / Related pickers reference catalog or pages (no model builder).
+                    Relation / Related pickers reference catalog or pages (no model builder / schema columns).
                     """
             }
         ]
