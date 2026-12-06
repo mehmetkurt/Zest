@@ -15,7 +15,7 @@ public sealed class StudioAssetPilotTests
     public void Manifest_declares_admin_assets()
     {
         var manifest = new StudioFeature().Manifest;
-        Assert.Equal("0.2.0", manifest.Version);
+        Assert.Equal("0.2.1", manifest.Version);
         Assert.Equal(2, manifest.Assets.Count);
         Assert.Contains(manifest.Assets, a =>
             a.Path == "admin/css/studio.css" &&
@@ -67,9 +67,14 @@ public sealed class StudioAssetPilotTests
         Assert.True(File.Exists(js), js);
         Assert.True(File.Exists(hub), hub);
         Assert.False(File.Exists(hostHub), "Host Studio hub view orphan olmamalı");
-        Assert.Contains(".zest-studio", File.ReadAllText(css), StringComparison.Ordinal);
-        Assert.Contains(".zest-canvas-mount", File.ReadAllText(css), StringComparison.Ordinal);
-        Assert.Contains("initStudioShell", File.ReadAllText(js), StringComparison.Ordinal);
+        var cssText = File.ReadAllText(css);
+        var jsText = File.ReadAllText(js);
+        Assert.Contains(".zest-studio", cssText, StringComparison.Ordinal);
+        Assert.Contains(".zest-canvas-mount", cssText, StringComparison.Ordinal);
+        Assert.Contains("zest-studio-immersive", cssText, StringComparison.Ordinal);
+        Assert.Contains("zest-canvas-mount--immersive", cssText, StringComparison.Ordinal);
+        Assert.Contains("initStudioShell", jsText, StringComparison.Ordinal);
+        Assert.Contains("data-immersive", jsText, StringComparison.Ordinal);
     }
 
     [Fact]

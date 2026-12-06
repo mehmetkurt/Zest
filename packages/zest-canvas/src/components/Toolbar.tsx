@@ -12,6 +12,9 @@ export function Toolbar(props: {
   autosaveStatus: AutosaveStatus;
   autosaveDetail?: string;
   studioMode?: boolean;
+  /** Immersive Close → liste / returnUrl (Page Studio in-context). */
+  closeUrl?: string;
+  immersive?: boolean;
 }) {
   const pageId = useCanvasStore((s) => s.pageId);
   const dirty = useCanvasStore((s) => s.dirty);
@@ -95,6 +98,27 @@ export function Toolbar(props: {
           <span className="zc-badge">Rev #{latestRevisionNumber}</span>
         </div>
         <div className="zc-toolbar-actions">
+          {props.closeUrl ? (
+            <button
+              type="button"
+              className="zc-btn zc-btn-secondary zc-toolbar-close"
+              onClick={() => {
+                if (
+                  dirty &&
+                  !window.confirm(
+                    "Kaydedilmemiş değişiklikler olabilir. Page Studio’dan çıkılsın mı?",
+                  )
+                ) {
+                  return;
+                }
+                window.location.assign(props.closeUrl!);
+              }}
+              title="Page Studio’yu kapat — liste / önceki sayfa"
+              data-zest-studio-close
+            >
+              Close
+            </button>
+          ) : null}
           <button
             type="button"
             className="zc-btn zc-btn-secondary"

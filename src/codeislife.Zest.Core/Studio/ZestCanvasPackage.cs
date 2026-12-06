@@ -8,5 +8,5 @@ namespace codeislife.Zest.Core.Studio;
 public static class ZestCanvasPackage
 {
     public const string Name = "@codeislife/zest-canvas";
-    public const string Version = "0.10.10";
+    public const string Version = "0.10.11";
 }

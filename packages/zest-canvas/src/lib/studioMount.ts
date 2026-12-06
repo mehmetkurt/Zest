@@ -11,3 +11,20 @@ export function resolveStudioMountMode(
 export function isStudioMode(dataStudio: string | null | undefined): boolean {
   return resolveStudioMountMode(dataStudio) === "studio";
 }
+
+/** Immersive Page Studio shell — `data-immersive=1` (Feature açık edit). */
+export function isImmersiveStudio(
+  dataImmersive: string | null | undefined,
+): boolean {
+  return dataImmersive === "1";
+}
+
+/** Close hedefi — boşsa immersive için sayfa listesi. */
+export function resolveStudioCloseUrl(
+  dataCloseUrl: string | null | undefined,
+  immersive: boolean,
+): string | undefined {
+  const trimmed = dataCloseUrl?.trim();
+  if (trimmed) return trimmed;
+  return immersive ? "/admin/pages" : undefined;
+}

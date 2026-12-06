@@ -8,7 +8,8 @@
     <p class="zest-lead">
         <strong>Page Studio</strong> (Sayfa stüdyosu) — CMS sayfa / layout tasarımcısı.
         Her element tanınır; şema-driven properties; DnD; üç panel (Palette · Canvas · Properties).
-        Kaydetmek yayınlamak değildir. Odoo Studio model/view/automation parity yoktur — yalnız UX ilhamı.
+        Kaydetmek yayınlamak değildir. Odoo Studio model/view/automation parity yoktur — yalnız UX ilhamı
+        (Toggle Studio / Website Edit ruhu: bulunduğun sayfada immersive edit + Close).
         Feature kapalıysa sayfa editörü düz designer (fallback) olarak açılır.
     </p>
 
@@ -32,13 +33,14 @@
     </dl>
 
     <p class="zest-studio-canvas-note">
-        Hub CSS/JS bu Feature paketinde (SWA). React island <code>packages/zest-canvas</code> —
-        host <code>~/assets/zest-canvas.*</code> üzerinden mount edilir; asset-loader kapsamı dışı.
+        Bu hub durum sayfasıdır — asıl çalışma alanı immersive edit’tir
+        (<code>/admin/pages/&#123;id&#125;/edit</code>). Hub CSS/JS bu Feature paketinde (SWA).
+        React island <code>packages/zest-canvas</code> — host <code>~/assets/zest-canvas.*</code>; asset-loader kapsamı dışı.
     </p>
 
-    <h2 class="zest-section-title">Düzenleme</h2>
+    <h2 class="zest-section-title">Studio’yu aç</h2>
     <p class="zest-meta">
-        <a class="zest-btn zest-btn-primary" href="@Model.PagesUrl">Sayfalar</a>
+        <a class="zest-btn zest-btn-primary" href="@Model.PagesUrl" data-zest-studio-open>Sayfalar — Studio’yu aç</a>
         · descriptor: <code>GET /admin/api/studio/pages/&#123;id&#125;/descriptor</code>
     </p>
 </section>

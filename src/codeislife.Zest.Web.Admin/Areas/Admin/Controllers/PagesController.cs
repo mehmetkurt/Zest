@@ -30,6 +30,8 @@ public sealed class PagesController(
     {
         ViewData["Title"] = "Sayfalar";
         ViewData["Nav"] = "pages";
+        // Liste CTA: Feature aktif → «Studio'yu aç»; yoksa «Düzenle» (fallback bozulmaz).
+        ViewData["StudioActive"] = ZestStudioAvailability.IsMountEnabled(features);
         var pages = await drafts.ListDraftsAsync(cancellationToken).ConfigureAwait(false);
         return View(pages);
     }
@@ -65,7 +67,10 @@ public sealed class PagesController(
     }
 
     [HttpGet("{pageId:guid}/edit")]
-    public async Task<IActionResult> Edit(Guid pageId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(
+        Guid pageId,
+        [FromQuery] string? returnUrl,
+        CancellationToken cancellationToken = default)
     {
         var page = await drafts.GetDraftAsync(pageId, cancellationToken).ConfigureAwait(false);
         if (page is null)
@@ -73,6 +78,7 @@ public sealed class PagesController(
 
         // Her edit yüklemesinde kısa ömürlü imzalı token (Save ≠ Publish).
         var token = previewTokens.Issue(pageId.ToString("D"));
+        var studioActive = ZestStudioAvailability.IsMountEnabled(features);
         ViewData["Title"] = page.Title;
         ViewData["Nav"] = "pages";
         ViewData["PageId"] = pageId.ToString("D");
@@ -81,8 +87,19 @@ public sealed class PagesController(
             ?? $"/admin/pages/{pageId:D}/preview?token={Uri.EscapeDataString(token)}";
         ViewData["CanPublish"] = User.CanPublish();
         // B1: Feature yok/deaktif → data-studio=0 (fallback); IsActivated kayıt yokken fırlatmaz.
-        ViewData["StudioActive"] = ZestStudioAvailability.IsMountEnabled(features);
+        ViewData["StudioActive"] = studioActive;
+        // Page Studio in-context: Feature açıkken immersive shell (hub-only değil).
+        ViewData["StudioImmersive"] = studioActive;
+        ViewData["StudioCloseUrl"] = ResolveCloseUrl(returnUrl);
         return View(page);
+    }
+
+    /// <summary>Close → güvenli local returnUrl veya sayfa listesi.</summary>
+    private string ResolveCloseUrl(string? returnUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return returnUrl!;
+        return Url.Action(nameof(Index)) ?? "/admin/pages";
     }
 
     [HttpPost("{pageId:guid}/publish")]
@@ -155,6 +172,9 @@ public sealed class PagesController(
         ViewData["DraftToken"] = token.Trim();
         ViewData["Title"] = "Draft önizleme";
         ViewData["TokenExpiresAtUtc"] = payload.ExpiresAtUtc.ToString("O");
+        ViewData["StudioActive"] = ZestStudioAvailability.IsMountEnabled(features);
+        ViewData["EditUrl"] = Url.Action(nameof(Edit), new { pageId, returnUrl = Url.Action(nameof(Preview), new { pageId, token }) })
+            ?? $"/admin/pages/{pageId}/edit";
         return View();
     }
 }

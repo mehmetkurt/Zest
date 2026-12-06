@@ -13,13 +13,22 @@ Admin Razor host:
   data-draft-token="…"
   data-preview-url="/admin/pages/…/preview?token=…"
   data-hub-url="/hubs/preview"
-  data-studio="1"></div>
+  data-studio="1"
+  data-immersive="1"
+  data-close-url="/admin/pages"></div>
 <script type="module" src="~/assets/zest-canvas.js"></script>
 ```
 
 `data-studio="1"` → Page Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` (display: Page Studio) aktifliği.  
+`data-immersive="1"` + `data-close-url` → in-context shell; toolbar **Close**.  
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
 Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
+
+## v0.10.11 (in-context immersive Close)
+
+- Toolbar **Close** → `data-close-url` (dirty confirm)
+- Mount: `data-immersive` · `resolveStudioCloseUrl` / `isImmersiveStudio`
+- Preview bar CTA host tarafında (Studio’yu aç)
 
 ## v0.10.10 (Page Studio display)
 

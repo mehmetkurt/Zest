@@ -3,7 +3,7 @@
     <IsPackable>true</IsPackable>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <Description>Zest Page Studio Feature — CMS sayfa/layout hub RCL + admin CSS/JS SWA; shared zest-canvas island mount.</Description>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

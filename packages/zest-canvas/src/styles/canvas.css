@@ -22,6 +22,15 @@
   @apply min-h-[min(70vh,40rem)];
 }
 
+.zc-canvas-mount--immersive .zc-root--studio,
+.zest-canvas-mount--immersive .zc-root--studio {
+  @apply min-h-full;
+}
+
+.zc-toolbar-close {
+  @apply border-zest-navy font-semibold;
+}
+
 .zc-studio-shell {
   @apply flex flex-col gap-3;
 }

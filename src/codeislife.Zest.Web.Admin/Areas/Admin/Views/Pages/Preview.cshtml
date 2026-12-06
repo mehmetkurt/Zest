@@ -2,7 +2,24 @@
     Layout = "~/Areas/Admin/Views/Shared/_PreviewLayout.cshtml";
     var pageId = ViewData["PageId"] as string ?? "";
     var draftToken = ViewData["DraftToken"] as string ?? "";
+    var editUrl = ViewData["EditUrl"] as string ?? $"/admin/pages/{pageId}/edit";
+    var studioActive = ViewData["StudioActive"] as bool? == true;
 }
+
+<header class="zest-preview-studio-bar" data-zest-preview-studio-bar>
+    <p class="zest-preview-studio-bar-label">
+        Draft önizleme
+        @if (studioActive)
+        {
+            <span>· Page Studio</span>
+        }
+    </p>
+    <a class="zest-btn zest-btn-primary"
+       href="@editUrl"
+       data-zest-studio-open>
+        @(studioActive ? "Studio’yu aç" : "Düzenlemeye dön")
+    </a>
+</header>
 
 <div
     id="zest-preview"

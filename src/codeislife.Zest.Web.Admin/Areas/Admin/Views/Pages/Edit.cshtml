@@ -8,6 +8,8 @@
     var previewUrl = ViewData["PreviewUrl"] as string ?? "";
     var canPublish = ViewData["CanPublish"] as bool? == true;
     var studioActive = ViewData["StudioActive"] as bool? == true;
+    var immersive = ViewData["StudioImmersive"] as bool? == true;
+    var closeUrl = ViewData["StudioCloseUrl"] as string ?? "/admin/pages";
     var statusLabel = Model.Status switch
     {
         codeislife.Zest.Core.Canvas.PagePublicationStatus.Published => "yayında",
@@ -16,10 +18,21 @@
     };
 }
 
-<section class="zest-canvas-page">
-    <div class="zest-pages-edit-bar">
+<section class="zest-canvas-page@(immersive ? " zest-studio-immersive-workspace" : "")"
+         data-studio-immersive="@(immersive ? "1" : "0")">
+    <div class="zest-pages-edit-bar@(immersive ? " zest-studio-host-bar" : null)">
         <div class="zest-pages-edit-meta">
-            <a class="zest-pages-back" href="/admin/pages">← Sayfalar</a>
+            @if (!immersive)
+            {
+                <a class="zest-pages-back" href="@closeUrl">← Sayfalar</a>
+            }
+            else
+            {
+                <p class="zest-studio-host-title">
+                    <strong>@(studioActive ? "Page Studio" : "Canvas")</strong>
+                    <span class="zest-pages-edit-status">· @Model.Title</span>
+                </p>
+            }
             <p class="zest-pages-edit-status">
                 <code>@Model.Slug</code>
                 · @statusLabel
@@ -30,7 +43,7 @@
             </p>
         </div>
         <div class="zest-pages-edit-actions">
-            <a class="zest-btn" href="@previewUrl" target="_blank" rel="noopener">Önizleme</a>
+            <a class="zest-btn" href="@previewUrl" target="zest-preview" rel="noopener">Önizleme</a>
             @if (canPublish)
             {
                 @if (Model.Status == codeislife.Zest.Core.Canvas.PagePublicationStatus.Published)
@@ -62,9 +75,12 @@
         <p class="zest-flash zest-flash-error">@error</p>
     }
 
-    <p class="zest-lead">
-        Canvas — autosave taslak, revision listesi/geri yükleme, palette, ayar çekmecesi. Save ≠ Publish; imzalı kısa ömürlü PreviewHub token.
-    </p>
+    @if (!immersive)
+    {
+        <p class="zest-lead">
+            Canvas — autosave taslak, revision listesi/geri yükleme, palette, ayar çekmecesi. Save ≠ Publish; imzalı kısa ömürlü PreviewHub token.
+        </p>
+    }
     <div
         id="zest-canvas"
         data-page-id="@pageId"
@@ -72,16 +88,21 @@
         data-preview-url="@previewUrl"
         data-hub-url="/hubs/preview"
         data-studio="@(studioActive ? "1" : "0")"
-        class="zest-canvas-mount@(studioActive ? " zest-canvas-mount--studio" : " zest-canvas-mount--fallback")"
+        data-immersive="@(immersive ? "1" : "0")"
+        data-close-url="@closeUrl"
+        class="zest-canvas-mount@(studioActive ? " zest-canvas-mount--studio" : " zest-canvas-mount--fallback")@(immersive ? " zest-canvas-mount--immersive" : null)"
         aria-label="@(studioActive ? "Page Studio" : "Zest canvas")"></div>
-    <p class="zest-meta">
-        PreviewHub: <code>/hubs/preview</code>
-        · imzalı token (kısa ömürlü)
-        · paylaşılan island: <code>@@codeislife/zest-canvas</code> @ZestCanvasPackage.Version
-        · Studio shell CSS/JS: Feature SWA (<code>Modules.Studio</code>)
-        · Admin API draft: <code>PUT /admin/api/pages/@pageId/draft</code>
-        · revisions: <code>GET /admin/api/pages/@pageId/revisions</code>
-    </p>
+    @if (!immersive)
+    {
+        <p class="zest-meta">
+            PreviewHub: <code>/hubs/preview</code>
+            · imzalı token (kısa ömürlü)
+            · paylaşılan island: <code>@@codeislife/zest-canvas</code> @ZestCanvasPackage.Version
+            · Studio shell CSS/JS: Feature SWA (<code>Modules.Studio</code>)
+            · Admin API draft: <code>PUT /admin/api/pages/@pageId/draft</code>
+            · revisions: <code>GET /admin/api/pages/@pageId/revisions</code>
+        </p>
+    }
 </section>
 
 @section Scripts {

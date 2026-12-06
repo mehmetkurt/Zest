@@ -2,11 +2,18 @@
 @{
     ViewData["Title"] = "Sayfalar";
     ViewData["Nav"] = "pages";
+    var studioActive = ViewData["StudioActive"] as bool? == true;
 }
 
 <section class="zest-pages">
     <p class="zest-lead">
         Site sayfalarını oluşturun ve düzenleyin. Kaydetmek yayınlamak değildir — yayın edit ekranındadır.
+        @if (studioActive)
+        {
+            <text>
+                <strong>Page Studio</strong> açıkken satırdaki «Studio’yu aç» immersive düzenleyiciyi (üç panel) açar.
+            </text>
+        }
     </p>
 
     @if (TempData["Message"] is string message)
@@ -93,7 +100,11 @@
                             };
                             <tr data-zest-dt-row>
                                 <td data-zest-dt-col="title" data-value="@item.Title">
-                                    <a class="zest-dt-title" href="/admin/pages/@(item.Id)/edit">@item.Title</a>
+                                    <a class="zest-dt-title"
+                                       href="@(studioActive
+                                           ? $"/admin/pages/{item.Id}/edit?returnUrl={Uri.EscapeDataString("/admin/pages")}"
+                                           : $"/admin/pages/{item.Id}/edit")"
+                                       data-zest-studio-open="@(studioActive ? "1" : "0")">@item.Title</a>
                                     @if (item.HasUnpublishedChanges)
                                     {
                                         <div class="zest-dt-muted">yayınlanmamış değişiklik</div>
@@ -108,7 +119,18 @@
                                 <td data-zest-dt-col="updated" data-value="@item.UpdatedAtUtc.ToString("o")">@item.UpdatedAtUtc.ToString("u")</td>
                                 <td>
                                     <div class="zest-dt-actions">
-                                        <a class="zest-btn zest-btn-primary" href="/admin/pages/@(item.Id)/edit">Düzenle</a>
+                                        @if (studioActive)
+                                        {
+                                            <a class="zest-btn zest-btn-primary"
+                                               href="/admin/pages/@(item.Id)/edit?returnUrl=@Uri.EscapeDataString("/admin/pages")"
+                                               data-zest-studio-open>
+                                                Studio’yu aç
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a class="zest-btn zest-btn-primary" href="/admin/pages/@(item.Id)/edit">Düzenle</a>
+                                        }
                                     </div>
                                 </td>
                             </tr>
