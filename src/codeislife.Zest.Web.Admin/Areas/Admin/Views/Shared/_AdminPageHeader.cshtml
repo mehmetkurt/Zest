@@ -1,0 +1,27 @@
+@{
+    // Light Able map: .page-header / .page-block / .breadcrumb
+    // Opsiyonel: ViewData["Section"] (üst), ViewData["BreadcrumbCurrent"] (aktif)
+    var sectionLabel = ViewData["Section"] as string;
+    var current = ViewData["BreadcrumbCurrent"] as string ?? ViewData["Title"] as string;
+    var show = !string.IsNullOrWhiteSpace(sectionLabel);
+}
+@if (show)
+{
+    <div class="zest-page-header mb-2 flex flex-col gap-2">
+        <nav class="zest-breadcrumb" aria-label="Sayfa konumu">
+            <ol class="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-sm text-zest-muted">
+                <li>
+                    <a class="text-zest-navy no-underline hover:underline" href="/admin">Admin</a>
+                </li>
+                <li aria-hidden="true" class="opacity-50">/</li>
+                <li>@sectionLabel</li>
+                @if (!string.IsNullOrWhiteSpace(current) &&
+                     !string.Equals(current, sectionLabel, StringComparison.OrdinalIgnoreCase))
+                {
+                    <li aria-hidden="true" class="opacity-50">/</li>
+                    <li class="font-medium text-zest-navy" aria-current="page">@current</li>
+                }
+            </ol>
+        </nav>
+    </div>
+}

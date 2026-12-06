@@ -1,15 +1,5 @@
 // Contextual help — header trigger + right off-canvas
-
-.zest-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--zest-space-4);
-}
-
-.zest-header-start .zest-header-title {
-  min-width: 0;
-}
+// Header flex/gap: Tailwind on _AdminHeader
 
 .zest-help-trigger {
   flex-shrink: 0;

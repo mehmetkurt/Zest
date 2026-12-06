@@ -33,20 +33,24 @@ public sealed class MobileNavSmokeTests
             "styles",
             "components",
             "_shell.scss");
-        var layout = Path.Combine(
+        var shared = Path.Combine(
             root,
             "src",
             "codeislife.Zest.Web.Admin",
             "Areas",
             "Admin",
             "Views",
-            "Shared",
-            "_AdminLayout.cshtml");
+            "Shared");
+        var layout = Path.Combine(shared, "_AdminLayout.cshtml");
+        var sidebar = Path.Combine(shared, "_AdminSidebar.cshtml");
+        var header = Path.Combine(shared, "_AdminHeader.cshtml");
 
         Assert.True(File.Exists(mobileNav), $"Eksik: {mobileNav}");
         Assert.True(File.Exists(adminCore), $"Eksik: {adminCore}");
         Assert.True(File.Exists(shellScss), $"Eksik: {shellScss}");
         Assert.True(File.Exists(layout), $"Eksik: {layout}");
+        Assert.True(File.Exists(sidebar), $"Eksik: {sidebar}");
+        Assert.True(File.Exists(header), $"Eksik: {header}");
 
         var core = File.ReadAllText(adminCore);
         Assert.Contains("initMobileNav", core, StringComparison.Ordinal);
@@ -63,10 +67,16 @@ public sealed class MobileNavSmokeTests
         Assert.Contains("max-width: 960px", scss, StringComparison.Ordinal);
         Assert.Contains("zest-nav-backdrop", scss, StringComparison.Ordinal);
 
-        var razor = File.ReadAllText(layout);
-        Assert.Contains("data-zest-nav-open", razor, StringComparison.Ordinal);
-        Assert.Contains("data-zest-nav-panel", razor, StringComparison.Ordinal);
-        Assert.Contains("data-zest-nav-backdrop", razor, StringComparison.Ordinal);
+        var layoutRazor = File.ReadAllText(layout);
+        Assert.Contains("_AdminSidebar", layoutRazor, StringComparison.Ordinal);
+        Assert.Contains("_AdminHeader", layoutRazor, StringComparison.Ordinal);
+        Assert.Contains("data-zest-nav-backdrop", layoutRazor, StringComparison.Ordinal);
+
+        var sidebarRazor = File.ReadAllText(sidebar);
+        Assert.Contains("data-zest-nav-panel", sidebarRazor, StringComparison.Ordinal);
+
+        var headerRazor = File.ReadAllText(header);
+        Assert.Contains("data-zest-nav-open", headerRazor, StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()

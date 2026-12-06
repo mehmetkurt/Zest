@@ -62,13 +62,7 @@ code {
   box-shadow: var(--zest-shadow-card);
 }
 
-.zest-page-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--zest-space-6);
-  width: 100%;
-}
-
+// .zest-page-block layout: Tailwind on _AdminLayout (flex / gap-6 / w-full)
 .zest-page-block > .zest-lead {
   margin-bottom: 0;
 }

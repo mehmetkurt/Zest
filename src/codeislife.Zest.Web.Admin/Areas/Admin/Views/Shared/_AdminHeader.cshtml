@@ -1,0 +1,17 @@
+@* Light Able map: header.pc-header + header-wrapper → zest-header *@
+<header class="zest-header sticky top-0 z-30 flex min-h-[var(--zest-header-height)] items-center justify-between gap-4">
+    <div class="zest-header-start flex min-w-0 items-center gap-3">
+        <button type="button"
+                class="zest-nav-menu-btn"
+                data-zest-nav-open
+                aria-controls="zest-sidebar"
+                aria-expanded="false">
+            <span class="zest-nav-menu-icon" aria-hidden="true"></span>
+            Menü
+        </button>
+        <h1 class="zest-header-title truncate">@ViewData["Title"]</h1>
+    </div>
+    <div class="zest-header-actions flex shrink-0 items-center gap-2">
+        <partial name="_AdminHelpPanel" />
+    </div>
+</header>

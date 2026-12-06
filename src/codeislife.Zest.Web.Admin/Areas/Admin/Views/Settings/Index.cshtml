@@ -3,6 +3,8 @@
 @inject IZestAdminMenuRegistry AdminMenu
 @{
     ViewData["Title"] = "Ayarlar";
+    ViewData["Section"] = "Ayarlar";
+    ViewData["BreadcrumbCurrent"] = "Hub";
     ViewData["Nav"] = "settings";
     var links = ZestAdminMenuTree.FlattenLinked(
         AdminMenu.GetItemsFor(p => User.HasZestPermission(p))

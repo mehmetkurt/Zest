@@ -1,0 +1,63 @@
+@using codeislife.Zest.Core.Admin
+@using codeislife.Zest.Core.Auth
+@inject IZestAdminMenuRegistry AdminMenu
+@{
+    var displayName = User.GetZestDisplayName() ?? User.Identity?.Name ?? "—";
+    var caps = User.GetZestPermissions();
+    var capsLabel = caps.Count == 0
+        ? "—"
+        : string.Join(" · ", caps.Select(c => c.StartsWith("zest.", StringComparison.Ordinal)
+            ? c["zest.".Length..]
+            : c));
+    var menuTree = AdminMenu.GetTreeFor(p => User.HasZestPermission(p));
+}
+@* Light Able map: nav.pc-sidebar → zest-sidebar (vertical shell) *@
+<aside id="zest-sidebar"
+       class="zest-sidebar flex w-[var(--zest-sidebar-width)] shrink-0 flex-col gap-2"
+       data-zest-nav-panel
+       aria-label="Admin menü">
+    <div class="zest-sidebar-chrome flex items-start justify-between gap-3">
+        <div class="zest-sidebar-brand-block min-w-0">
+            <a class="zest-brand" href="/admin">Zest</a>
+            <p class="zest-brand-sub">code is life</p>
+        </div>
+        <button type="button"
+                class="zest-nav-close"
+                data-zest-nav-close
+                hidden
+                aria-label="Menüyü kapat">
+            Kapat
+        </button>
+    </div>
+    <nav class="zest-nav flex min-h-0 flex-1 flex-col overflow-y-auto">
+@{
+    string? lastSection = null;
+    foreach (var node in menuTree)
+    {
+        var item = node.Item;
+        var section = string.IsNullOrWhiteSpace(item.Section) ? ZestAdminMenuSections.Main : item.Section;
+        if (!string.Equals(lastSection, section, StringComparison.OrdinalIgnoreCase))
+        {
+            var groupLabel = ZestAdminMenuSections.GetGroupLabel(section);
+            if (!string.IsNullOrEmpty(groupLabel))
+            {
+                <p class="zest-nav-group">@groupLabel</p>
+            }
+            lastSection = section;
+        }
+        ViewData["MenuDepth"] = 0;
+        <partial name="_AdminMenuNode" model="node" />
+    }
+}
+    </nav>
+    <div class="zest-sidebar-user mt-auto flex flex-col gap-1">
+        <p class="zest-sidebar-user-name">@displayName</p>
+        <p class="zest-sidebar-user-caps" title="@string.Join(", ", caps)">
+            @capsLabel
+        </p>
+        <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="zest-sidebar-logout">Çıkış</button>
+        </form>
+    </div>
+</aside>

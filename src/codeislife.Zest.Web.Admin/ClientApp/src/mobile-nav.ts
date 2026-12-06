@@ -1,6 +1,6 @@
 /**
  * Admin mobile sidebar — left overlay drawer, escape, backdrop.
- * Markup: data-zest-nav-* on _AdminLayout. Mutual exclusion with help panel.
+ * Markup: data-zest-nav-* on _AdminSidebar / _AdminHeader. Mutual exclusion with help.
  */
 
 const MQ = "(max-width: 960px)";

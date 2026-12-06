@@ -1,18 +1,7 @@
-@using codeislife.Zest.Core.Admin
-@using codeislife.Zest.Core.Auth
 @using codeislife.Zest.Core.Localization
-@inject IZestAdminMenuRegistry AdminMenu
 @inject IZestCultureContext CultureContext
 @{
     var nav = (ViewData["Nav"] as string) ?? "dashboard";
-    var displayName = User.GetZestDisplayName() ?? User.Identity?.Name ?? "—";
-    var caps = User.GetZestPermissions();
-    var capsLabel = caps.Count == 0
-        ? "—"
-        : string.Join(" · ", caps.Select(c => c.StartsWith("zest.", StringComparison.Ordinal)
-            ? c["zest.".Length..]
-            : c));
-    var menuTree = AdminMenu.GetTreeFor(p => User.HasZestPermission(p));
     var htmlLang = CultureContext.UiCultureName switch
     {
         var c when c.StartsWith("en", StringComparison.OrdinalIgnoreCase) => "en",
@@ -30,84 +19,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
 </head>
+@* Light Able vertical: sidebar + topbar + pc-container/pc-content + footer *@
 <body class="zest-admin" data-zest-help-page="@nav">
-    <div class="zest-shell">
-        <aside id="zest-sidebar"
-               class="zest-sidebar"
-               data-zest-nav-panel
-               aria-label="Admin menü">
-            <div class="zest-sidebar-chrome">
-                <div class="zest-sidebar-brand-block">
-                    <a class="zest-brand" href="/admin">Zest</a>
-                    <p class="zest-brand-sub">code is life</p>
-                </div>
-                <button type="button"
-                        class="zest-nav-close"
-                        data-zest-nav-close
-                        hidden
-                        aria-label="Menüyü kapat">
-                    Kapat
-                </button>
-            </div>
-            <nav class="zest-nav">
-@{
-    string? lastSection = null;
-    foreach (var node in menuTree)
-    {
-        var item = node.Item;
-        var section = string.IsNullOrWhiteSpace(item.Section) ? ZestAdminMenuSections.Main : item.Section;
-        if (!string.Equals(lastSection, section, StringComparison.OrdinalIgnoreCase))
-        {
-            var groupLabel = ZestAdminMenuSections.GetGroupLabel(section);
-            if (!string.IsNullOrEmpty(groupLabel))
-            {
-                <p class="zest-nav-group">@groupLabel</p>
-            }
-            lastSection = section;
-        }
-        ViewData["MenuDepth"] = 0;
-        <partial name="_AdminMenuNode" model="node" />
-    }
-}
-            </nav>
-            <div class="zest-sidebar-user">
-                <p class="zest-sidebar-user-name">@displayName</p>
-                <p class="zest-sidebar-user-caps" title="@string.Join(", ", caps)">
-                    @capsLabel
-                </p>
-                <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="zest-sidebar-logout">Çıkış</button>
-                </form>
-            </div>
-        </aside>
+    <div class="zest-shell flex min-h-screen">
+        <partial name="_AdminSidebar" />
         <div class="zest-nav-backdrop" data-zest-nav-backdrop hidden></div>
-        <div class="zest-main">
-            <header class="zest-header">
-                <div class="zest-header-start">
-                    <button type="button"
-                            class="zest-nav-menu-btn"
-                            data-zest-nav-open
-                            aria-controls="zest-sidebar"
-                            aria-expanded="false">
-                        <span class="zest-nav-menu-icon" aria-hidden="true"></span>
-                        Menü
-                    </button>
-                    <h1 class="zest-header-title">@ViewData["Title"]</h1>
-                </div>
-                <div class="zest-header-actions">
-                    <partial name="_AdminHelpPanel" />
-                </div>
-            </header>
-            <main class="zest-content">
-                @if (TempData["Warning"] is string layoutWarning)
-                {
-                    <p class="zest-flash zest-flash-warn" role="status">@layoutWarning</p>
-                }
-                <div class="zest-page-block">
-                    @RenderBody()
-                </div>
-            </main>
+        <div class="zest-main flex min-w-0 flex-1 flex-col">
+            <partial name="_AdminHeader" />
+            <div class="zest-container flex min-h-0 flex-1 flex-col">
+                <main class="zest-content flex-1">
+                    @if (TempData["Warning"] is string layoutWarning)
+                    {
+                        <p class="zest-flash zest-flash-warn" role="status">@layoutWarning</p>
+                    }
+                    <partial name="_AdminPageHeader" />
+                    <div class="zest-page-block flex w-full flex-col gap-6">
+                        @RenderBody()
+                    </div>
+                </main>
+                <partial name="_AdminFooter" />
+            </div>
         </div>
     </div>
     <partial name="_MediaPickerDialog" />
