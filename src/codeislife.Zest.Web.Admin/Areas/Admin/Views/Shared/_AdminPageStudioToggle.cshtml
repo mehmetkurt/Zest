@@ -1,0 +1,19 @@
+@using codeislife.Zest.Core.Auth
+@using codeislife.Zest.Core.Features
+@using codeislife.Zest.Core.Studio
+@inject IZestFeatureRegistry Features
+@{
+    // Sticky «Page Studio» — Feature yok/pasif → hiç render etme (fallback bozulmaz).
+    var show = User.CanEdit() && ZestStudioAvailability.IsMountEnabled(Features);
+    var nav = ViewData["Nav"] as string ?? "";
+    var onStudioHub = string.Equals(nav, "studio", StringComparison.OrdinalIgnoreCase);
+}
+@if (show)
+{
+    <a class="zest-btn zest-btn-secondary zest-page-studio-toggle@(onStudioHub ? " is-active" : null)"
+       href="/admin/pages"
+       title="Page Studio — sayfa listesinden Studio’yu aç"
+       data-zest-page-studio-toggle>
+        Page Studio
+    </a>
+}

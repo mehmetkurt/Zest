@@ -22,25 +22,44 @@
     <link rel="stylesheet" href="~/assets/admin-core.css" asp-append-version="true" />
     @Html.Raw(AdminAssets.RenderCssHtml())
 </head>
+@{
+    var studioImmersive = ViewData["StudioImmersive"] as bool? == true;
+    var bodyClass = studioImmersive ? "zest-admin zest-studio-immersive" : "zest-admin";
+}
 @* Light Able vertical: sidebar + topbar + pc-container/pc-content + footer *@
-<body class="zest-admin" data-zest-help-page="@nav">
+@* Page Studio immersive: Feature açık edit — sidebar/header gizlenir; Close island topbar’da. *@
+<body class="@bodyClass"
+      data-zest-help-page="@nav"
+      data-zest-studio-immersive="@(studioImmersive ? "1" : "0")">
     <div class="zest-shell flex min-h-screen">
-        <partial name="_AdminSidebar" />
-        <div class="zest-nav-backdrop" data-zest-nav-backdrop hidden></div>
+        @if (!studioImmersive)
+        {
+            <partial name="_AdminSidebar" />
+            <div class="zest-nav-backdrop" data-zest-nav-backdrop hidden></div>
+        }
         <div class="zest-main flex min-w-0 flex-1 flex-col">
-            <partial name="_AdminHeader" />
+            @if (!studioImmersive)
+            {
+                <partial name="_AdminHeader" />
+            }
             <div class="zest-container flex min-h-0 flex-1 flex-col">
                 <main class="zest-content flex-1">
                     @if (TempData["Warning"] is string layoutWarning)
                     {
                         <p class="zest-flash zest-flash-warn" role="status">@layoutWarning</p>
                     }
-                    <partial name="_AdminPageHeader" />
+                    @if (!studioImmersive)
+                    {
+                        <partial name="_AdminPageHeader" />
+                    }
                     <div class="zest-page-block flex w-full flex-col gap-6">
                         @RenderBody()
                     </div>
                 </main>
-                <partial name="_AdminFooter" />
+                @if (!studioImmersive)
+                {
+                    <partial name="_AdminFooter" />
+                }
             </div>
         </div>
     </div>

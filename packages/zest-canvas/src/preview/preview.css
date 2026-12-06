@@ -22,6 +22,22 @@ body.zest-preview-body {
   @apply bg-zest-surface;
 }
 
+.zest-preview-studio-bar {
+  @apply sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-zest-line bg-zest-panel px-4 py-3;
+}
+
+.zest-preview-studio-bar-label {
+  @apply m-0 text-sm text-zest-muted;
+}
+
+.zest-preview-studio-bar .zest-btn {
+  @apply inline-flex items-center rounded-md border border-zest-navy bg-zest-navy px-3 py-1.5 text-sm font-medium text-white no-underline;
+}
+
+.zest-preview-studio-bar .zest-btn:hover {
+  @apply border-zest-gold bg-zest-navy;
+}
+
 .zp-shell {
   @apply flex min-h-screen flex-col;
 }

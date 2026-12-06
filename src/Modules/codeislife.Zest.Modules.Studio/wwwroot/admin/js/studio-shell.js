@@ -1,14 +1,20 @@
 /**
- * Page Studio shell — progressive enhancement (hub + canvas mount chrome).
+ * Page Studio shell — progressive enhancement (hub + immersive canvas mount).
  * React island (@codeislife/zest-canvas) ayrı yüklenir; bu dosya mount sınıflarını
- * ve document işaretini senkron tutar.
+ * ve document işaretini senkron tutar. Close navigasyonu island Toolbar’dadır.
  */
 function applyCanvasMountChrome(root) {
   const studio = root.getAttribute("data-studio") === "1";
+  const immersive = root.getAttribute("data-immersive") === "1";
   root.classList.add("zest-canvas-mount");
   root.classList.toggle("zest-canvas-mount--studio", studio);
   root.classList.toggle("zest-canvas-mount--fallback", !studio);
+  root.classList.toggle("zest-canvas-mount--immersive", immersive);
   document.documentElement.dataset.zestStudio = studio ? "1" : "0";
+  if (immersive) {
+    document.body.classList.add("zest-studio-immersive");
+    document.body.dataset.zestStudioImmersive = "1";
+  }
 }
 
 export function initStudioShell(doc = document) {

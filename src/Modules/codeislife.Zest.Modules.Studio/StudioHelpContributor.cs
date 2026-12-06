@@ -30,6 +30,16 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
             },
             new ZestAdminHelpSection
             {
+                Title = "In-context (Toggle Studio)",
+                BodyMarkdown = """
+                    `/admin/pages` satırından **Studio’yu aç** veya draft önizlemeden aynı CTA —
+                    immersive fullscreen shell (`/admin/pages/{id}/edit`). Hub yalnız durum sayfasıdır.
+                    Topbar **Close** → sayfa listesi veya `returnUrl`. Admin üst barda sticky **Page Studio**.
+                    Feature kapalıysa CTA «Düzenle» kalır; edit fallback island ile çalışır.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
                 Title = "Area’lar",
                 BodyMarkdown = """
                     Header / content / footer / pane bölgelerine geçiş yapın. Canvas gövde **content** Area’dadır;
@@ -62,6 +72,16 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
                     **Page Studio** is the CMS page / layout studio (`Zest.Studio`).
                     Odoo inspires only recognizable elements, schema-driven properties, DnD, and three panels —
                     **no model / view / automation parity**.
+                    """
+            },
+            new ZestAdminHelpSection
+            {
+                Title = "In-context (Toggle Studio)",
+                BodyMarkdown = """
+                    From `/admin/pages` use **Open Studio**, or the same CTA on draft preview —
+                    immersive fullscreen shell at `/admin/pages/{id}/edit`. The hub is status-only.
+                    Topbar **Close** returns to the page list or `returnUrl`. Sticky **Page Studio** in Admin header.
+                    Without the Feature, the list keeps **Edit** and the fallback island still works.
                     """
             },
             new ZestAdminHelpSection

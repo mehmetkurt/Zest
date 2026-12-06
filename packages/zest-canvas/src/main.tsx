@@ -37,6 +37,8 @@ if (mount) {
   const previewUrl = mount.dataset.previewUrl ?? "";
   const hubUrl = mount.dataset.hubUrl ?? "/hubs/preview";
   const studioMode = isStudioMode(mount.dataset.studio);
+  const immersive = mount.dataset.immersive === "1";
+  const closeUrl = mount.dataset.closeUrl || (immersive ? "/admin/pages" : undefined);
 
   void (async () => {
     await hydrateWidgetsFromHost();
@@ -49,6 +51,8 @@ if (mount) {
           draftToken={draftToken}
           previewUrl={previewUrl || undefined}
           studioMode={studioMode}
+          immersive={immersive}
+          closeUrl={closeUrl}
         />
       </StrictMode>,
     );

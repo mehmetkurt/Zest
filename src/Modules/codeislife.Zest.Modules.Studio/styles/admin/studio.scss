@@ -1,4 +1,4 @@
-// Page Studio hub + canvas mount chrome — paket-içi (M7 / self-contained).
+// Page Studio hub + immersive canvas chrome — paket-içi (in-context Toggle Studio).
 // React island stilleri packages/zest-canvas içinde kalır (paylaşılan).
 
 .zest-studio {
@@ -36,4 +36,65 @@
 
 .zest-canvas-page .zest-meta code {
   overflow-wrap: anywhere;
+}
+
+.zest-page-studio-toggle.is-active {
+  border-color: var(--zest-color-gold);
+  background: color-mix(in srgb, var(--zest-color-gold) 18%, transparent);
+}
+
+// Immersive workspace — Odoo Toggle Studio / Website Edit ruhu (fullscreen overlay).
+body.zest-studio-immersive {
+  overflow: hidden;
+}
+
+body.zest-studio-immersive .zest-shell {
+  min-height: 100vh;
+}
+
+body.zest-studio-immersive .zest-container,
+body.zest-studio-immersive .zest-content,
+body.zest-studio-immersive .zest-page-block {
+  margin: 0;
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+
+body.zest-studio-immersive .zest-studio-immersive-workspace {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--zest-color-surface, #f7f5f0);
+}
+
+body.zest-studio-immersive .zest-studio-host-bar {
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  z-index: 1;
+}
+
+body.zest-studio-immersive .zest-studio-host-title {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+body.zest-studio-immersive .zest-canvas-mount--immersive {
+  flex: 1 1 auto;
+  margin: 0;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  overflow: auto;
+}
+
+body.zest-studio-immersive .zest-flash {
+  margin: 0;
+  border-radius: 0;
 }

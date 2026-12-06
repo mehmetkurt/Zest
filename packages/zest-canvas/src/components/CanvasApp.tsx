@@ -27,6 +27,9 @@ export interface CanvasAppProps {
   previewUrl?: string;
   /** Zest.Studio aktif → immersive studio chrome; aksi halde fallback */
   studioMode?: boolean;
+  /** Immersive Close hedefi (liste / returnUrl). */
+  closeUrl?: string;
+  immersive?: boolean;
 }
 
 type ActiveDrag =
@@ -243,6 +246,8 @@ export function CanvasApp(props: CanvasAppProps = {}) {
       autosaveStatus={autosaveStatus}
       autosaveDetail={autosaveDetail}
       studioMode={studioMode}
+      closeUrl={props.closeUrl}
+      immersive={props.immersive}
     />
   );
 
