@@ -160,7 +160,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 ### Veritabanı (pluggable persistence)
 
 - Seçim: `Zest:Persistence:Provider` (`Sqlite` varsayılan/dev · `PostgreSql` · `MongoDb` first-class CMS) + `ConnectionStringName` (varsayılan `Zest`)
-- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=../../zest.shared.db` — Admin∥Public ortak; göreli `Data Source` **ContentRoot**’a çözülür, process CWD’ye değil. Bare/mutlak per-host `…/Web.*/zest.db` boot’ta shared’e coerce; leftover `Web.Admin/zest.db` dosyası boot kırmaz. Postgres örn. `Host=…;Database=zest;Username=…;Password=…`; Mongo örn. `mongodb://localhost:27017/zest`)
+- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=../../zest.shared.db` — Admin∥Public ortak; göreli `Data Source` **ContentRoot**’a çözülür, process CWD’ye değil. Bare/mutlak per-host `…/Web.*/zest.db` boot’ta shared’e coerce; leftover `Web.Admin/zest.db` dosyası boot kırmaz; stale `shared-cms.fingerprint.json` legacy peer scrub. Postgres örn. `Host=…;Database=zest;Username=…;Password=…`; Mongo örn. `mongodb://localhost:27017/zest`)
 - Registrar: `EfSqlitePersistenceRegistrar` · `EfPostgreSqlPersistenceRegistrar` (Npgsql) · `MongoPersistenceRegistrar` (MongoDB.Driver; Domain repos; EF `ZestDbContext` yok)
 - Startup: EF `Database.Migrate()` + seed (`ZestDbInitializer`) **veya** Mongo indexes + aynı seed (`MongoZestInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Migrations: Sqlite → `Persistence/Migrations`; Postgres → `Persistence/Migrations/PostgreSql` (`ZEST_EF_PROVIDER=PostgreSql dotnet ef migrations add … --context ZestDbContext --output-dir Persistence/Migrations/PostgreSql`); Mongo schema = indexes + ledger (EF migrate yok)
@@ -269,7 +269,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **README durum tablosu** — Page Studio · CP0–9 + CPH + ZD remaining · deploy/k8s|releases
 - [x] **`CONTRIBUTING.md` + `Documentation/`** — kullanıcı + developer git dokümantasyon sistemi
 - [x] **`Documentation/user/page-studio.md`** — Studio / Sitede Edit / Kaydet≠Yayınla
-- [x] **`Documentation/developer/local-run.md`** — :5289 / :5122 · shared CS · SharedCms
+- [x] **`Documentation/developer/local-run.md`** — :5289 / :5122 · shared CS · SharedCms fingerprint scrub
 - [x] **`Documentation/developer/control-plane.md`** — CP0–CP9 + CPH + ZD-K8s/EMC/OTel/Rel
 - [x] **Module + Widget Control Plane / ZD** — remaining parity iskelet; canlı cutover OUT  
 - [x] **Dinamik paket keşfi** — `ZestPackageAssemblyDiscovery` · glob · `plugins/`; Shared typeof kaldırıldı  

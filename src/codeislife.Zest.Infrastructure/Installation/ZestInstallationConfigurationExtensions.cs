@@ -1,4 +1,5 @@
 using codeislife.Zest.Core.Installation;
+using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -10,6 +11,7 @@ namespace codeislife.Zest.Infrastructure.Installation;
 /// Host <c>AddJsonFile</c> — optional <c>appsettings.Installation.json</c> (D2).
 /// Legacy per-host <c>zest.db</c> overlay → shared <c>../../zest.shared.db</c> (rewrite + memory guard).
 /// Her iki host (Admin + Public) boot’ta aynı coerce yolunu çalıştırır.
+/// Stale <c>shared-cms.fingerprint.json</c> Admin=<c>…/Web.Admin/zest.db</c> kaydı scrub edilir.
 /// </summary>
 public static class ZestInstallationConfigurationExtensions
 {
@@ -32,6 +34,7 @@ public static class ZestInstallationConfigurationExtensions
         ZestInstallationOverlayLegacyFix.TryRewriteLegacySharedSqlite(path, contentRoot);
         builder.Configuration.AddJsonFile(path, optional: true, reloadOnChange: false);
         ForceSharedSqliteIfLegacy(builder.Configuration, contentRoot);
+        ScrubStaleLegacyFingerprintRegistry(builder.Configuration, contentRoot, dataDir);
         return builder;
     }
 
@@ -58,7 +61,43 @@ public static class ZestInstallationConfigurationExtensions
         if (overrides.Count > 0)
             configuration.AddInMemoryCollection(overrides);
 
+        // Coerce sonrası registry scrub (memory override dahil ikinci Build).
+        ScrubStaleLegacyFingerprintRegistry(configuration.Build(), contentRoot, dataDir);
         return configuration;
+    }
+
+    /// <summary>
+    /// Overlay/CS coerce sonrası: DataDir <c>shared-cms.fingerprint.json</c> içindeki
+    /// eski <c>…/Web.*/zest.db</c> peer kayıtlarını shared fp’ye yükselt (Public boot drift yok).
+    /// </summary>
+    internal static void ScrubStaleLegacyFingerprintRegistry(
+        IConfiguration configuration,
+        string contentRoot,
+        string? dataDirConfigured)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentException.ThrowIfNullOrWhiteSpace(contentRoot);
+
+        var provider = configuration["Zest:Persistence:Provider"];
+        if (!ZestInstallationOverlayLegacyFix.IsSqliteOrDefault(provider))
+            return;
+
+        var dataDir = ZestInstallationPaths.ResolveDataDir(
+            string.IsNullOrWhiteSpace(dataDirConfigured)
+                ? configuration[$"{ZestInstallationOptions.SectionName}:DataDir"]
+                : dataDirConfigured,
+            contentRoot);
+        var fileName = configuration["Zest:SharedCms:FileName"];
+        if (string.IsNullOrWhiteSpace(fileName))
+            fileName = "shared-cms.fingerprint.json";
+
+        var registryPath = Path.GetFullPath(Path.Combine(dataDir, fileName.Trim()));
+        var sharedCs = ZestSqliteConnectionString.AbsoluteSharedConnection(contentRoot);
+        var sharedFp = ZestSharedCmsFingerprint.Compute(
+            ZestPersistenceProvider.Sqlite,
+            sharedCs,
+            contentRoot);
+        FileZestSharedCmsGuard.ScrubLegacyFingerprintsInRegistryFile(registryPath, sharedFp);
     }
 
     /// <summary>

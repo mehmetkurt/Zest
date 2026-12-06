@@ -213,4 +213,31 @@ public sealed class ZestSqliteConnectionStringTests
             try { Directory.Delete(repo, recursive: true); } catch { /* best-effort */ }
         }
     }
+
+    [Fact]
+    public void IsLegacyPerHost_detects_bin_output_under_web_admin()
+    {
+        var adminRoot = Path.Combine(
+            Path.GetTempPath(),
+            "zest-bin-legacy-" + Guid.NewGuid().ToString("N"),
+            "src",
+            "codeislife.Zest.Web.Admin");
+        var binDb = Path.Combine(adminRoot, "bin", "Debug", "net11.0", "zest.db");
+        Directory.CreateDirectory(Path.GetDirectoryName(binDb)!);
+        try
+        {
+            var cs = "Data Source=" + binDb;
+            Assert.True(ZestSqliteConnectionString.IsLegacyPerHost(cs));
+            Assert.True(ZestSqliteConnectionString.FingerprintTargetIsLegacyPerHost(
+                "Sqlite|" + Path.GetFullPath(binDb).Replace('\\', '/').ToLowerInvariant()));
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(Path.GetDirectoryName(Path.GetDirectoryName(adminRoot))!, recursive: true);
+            }
+            catch { /* best-effort */ }
+        }
+    }
 }
