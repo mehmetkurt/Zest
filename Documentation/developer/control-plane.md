@@ -54,7 +54,7 @@ app.UseZestPackageControlPlane();
 // Map /health/live + /health/ready
 ```
 
-Lifecycle stop: Drain → Deactivate → Retire (`IHostedService` / `StopAsync`).
+Lifecycle stop (**CPH-D1**): `ApplicationStopping` → process not-ready → `BeginDrain` → grace (`Zest:Drain:GracePeriodMs`) → `StopAsync` Drain→Deactivate→Retire; `HostOptions.ShutdownTimeout` = `Zest:Drain:ShutdownTimeoutSeconds`.
 
 ## OUT (bilinçli)
 

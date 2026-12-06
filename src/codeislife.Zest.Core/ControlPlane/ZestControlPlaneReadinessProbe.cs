@@ -19,6 +19,14 @@ public sealed class ZestControlPlaneReadinessProbe(
         var ready = true;
         IReadOnlyList<string> warmup = [];
 
+        // CPH-D1 — process stopping ⇒ not-ready (proxy cutover öncesi)
+        var processDrain = services.GetService<IZestProcessDrainState>();
+        if (processDrain is { IsStopping: true })
+        {
+            ready = false;
+            messages.Add("Process stopping/draining — trafik verme (CPH-D1).");
+        }
+
         var plane = services.GetService<IZestPackageControlPlane>();
         if (plane is null)
         {
