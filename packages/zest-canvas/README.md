@@ -24,6 +24,13 @@ Admin Razor host:
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
 Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
 
+## v0.10.12 (Website Edit WYSIWYG + yapı)
+
+- **Canlı önizleme:** `WidgetLivePreview` — heading/text/image/callout/hero public tema ruhuna yakın
+- **Yapı palette:** Title / Cover / 2–3 sütun (`structure-*` kalıplar, mevcut widget’lar)
+- **Seçim chrome:** ↑↓ taşı · çoğalt · sil + dropzone `is-drop-target` göstergesi
+- Satır grid: hücre `span` → `gridTemplateColumns` / `--zest-span`
+
 ## v0.10.11 (in-context immersive Close)
 
 - Toolbar **Close** → `data-close-url` (dirty confirm)

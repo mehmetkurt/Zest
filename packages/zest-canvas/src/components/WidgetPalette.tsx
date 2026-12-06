@@ -1,9 +1,12 @@
 import { useDraggable } from "@dnd-kit/core";
 import { LAYOUT_AREA_LABELS } from "../core/layoutAreas";
+import {
+  listCanvasPatternsByCategory,
+  type CanvasPatternDefinition,
+} from "../patterns";
 import { useCanvasStore } from "../store/canvasStore";
 import { widgetRegistry } from "../widgets/registry";
 import type { WidgetDefinition } from "../widgets/types";
-import { PatternInserter } from "./PatternInserter";
 
 export const PALETTE_PREFIX = "palette:";
 
@@ -50,28 +53,103 @@ function PaletteItem({ definition }: { definition: WidgetDefinition }) {
   );
 }
 
+function PatternButton({
+  pattern,
+  icon,
+}: {
+  pattern: CanvasPatternDefinition;
+  icon: string;
+}) {
+  const insertPattern = useCanvasStore((s) => s.insertPattern);
+  return (
+    <li>
+      <button
+        type="button"
+        className="zc-palette-item zc-pattern-item"
+        title={`${pattern.label} — draft sonuna ekle`}
+        onClick={() => insertPattern(pattern.id)}
+      >
+        <span className="zc-palette-grip" aria-hidden>
+          {icon}
+        </span>
+        <span className="zc-palette-item-body">
+          <span className="zc-palette-item-label">{pattern.label}</span>
+          <span className="zc-palette-item-desc">{pattern.description}</span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
 export function WidgetPalette() {
   const activeArea = useCanvasStore((s) => s.activeArea);
   const widgets = widgetRegistry.listForArea(activeArea);
+  const structure =
+    activeArea === "content" ? listCanvasPatternsByCategory("structure") : [];
+  const contentPatterns =
+    activeArea === "content" ? listCanvasPatternsByCategory("content") : [];
 
   return (
     <aside className="zc-palette" aria-label="Widget paleti">
-      <h2 className="zc-palette-title">Widget’lar</h2>
-      <p className="zc-palette-hint">
-        {LAYOUT_AREA_LABELS[activeArea]} Area — StudioDropPolicy filtreli
-      </p>
-      <ul className="zc-palette-list">
-        {widgets.map((definition) => (
-          <PaletteItem key={definition.type} definition={definition} />
-        ))}
-      </ul>
-      {widgets.length === 0 ? (
-        <p className="zc-muted">Bu Area için uygun widget yok.</p>
+      {structure.length > 0 ? (
+        <section className="zc-palette-section" aria-label="Yapı blokları">
+          <h2 className="zc-palette-title">Yapı</h2>
+          <p className="zc-palette-hint">
+            Title / Cover / Columns — mevcut widget’larla
+          </p>
+          <ul className="zc-palette-list">
+            {structure.map((pattern) => (
+              <PatternButton
+                key={pattern.id}
+                pattern={pattern}
+                icon={
+                  pattern.id.includes("columns")
+                    ? "▥"
+                    : pattern.id.includes("cover")
+                      ? "▣"
+                      : "☰"
+                }
+              />
+            ))}
+          </ul>
+        </section>
       ) : null}
-      <p className="zc-palette-footer">
-        Marketplace yok — allowInAreas/allowedParents.
-      </p>
-      {activeArea === "content" ? <PatternInserter /> : null}
+
+      <section className="zc-palette-section" aria-label="Widget’lar">
+        <h2 className="zc-palette-title">Widget’lar</h2>
+        <p className="zc-palette-hint">
+          {LAYOUT_AREA_LABELS[activeArea]} Area — StudioDropPolicy filtreli
+        </p>
+        <ul className="zc-palette-list">
+          {widgets.map((definition) => (
+            <PaletteItem key={definition.type} definition={definition} />
+          ))}
+        </ul>
+        {widgets.length === 0 ? (
+          <p className="zc-muted">Bu Area için uygun widget yok.</p>
+        ) : null}
+      </section>
+
+      {contentPatterns.length > 0 ? (
+        <section className="zc-palette-section" aria-label="İçerik kalıpları">
+          <h2 className="zc-palette-title">Kalıplar</h2>
+          <p className="zc-palette-hint">Hazır satır ekle — draft’a append</p>
+          <ul className="zc-palette-list">
+            {contentPatterns.map((pattern) => (
+              <PatternButton key={pattern.id} pattern={pattern} icon="⊞" />
+            ))}
+          </ul>
+          <p className="zc-palette-footer">
+            Marketplace yok — contribution:{" "}
+            <code>registerCanvasPattern</code> · {structure.length + contentPatterns.length}{" "}
+            kalıp.
+          </p>
+        </section>
+      ) : (
+        <p className="zc-palette-footer">
+          Marketplace yok — allowInAreas/allowedParents.
+        </p>
+      )}
     </aside>
   );
 }
