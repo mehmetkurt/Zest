@@ -35,7 +35,7 @@ export function extractStructure(
   rows: CanvasRow[],
   selection: Selection,
 ): StructureClipboardPayload | null {
-  if (!selection) return null;
+  if (!selection || selection.kind === "area") return null;
 
   if (selection.kind === "row") {
     const row = rows.find((r) => r.id === selection.rowId);
@@ -60,9 +60,10 @@ export function pasteStructureBelow(
   selection: Selection,
   payload: StructureClipboardPayload,
 ): { rows: CanvasRow[]; selection: Selection } | null {
-  const anchor = selection ?? inferAnchor(rows);
-  if (!anchor) {
-    // boş board — row paste
+  const anchor =
+    selection && selection.kind !== "area" ? selection : inferAnchor(rows);
+  if (!anchor || anchor.kind === "area") {
+    // boş board / Area seçimi — row paste
     if (payload.kind !== "row") return null;
     const row = rematerializeRow(payload.row);
     return { rows: [row], selection: { kind: "row", rowId: row.id } };

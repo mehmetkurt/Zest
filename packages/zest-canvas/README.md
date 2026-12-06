@@ -19,6 +19,11 @@ Admin Razor host:
 
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.
 
+## v0.10.4 (B4 Area inspect)
+
+- Tüm `StudioElementKind` inspectable — **Area** + row/cell/widget
+- AreaSwitcher → `selection: { kind: "area" }` + structure fields
+
 ## v0.10.3 (B3 üç panel)
 
 - **Studio rail** — Properties sabit üçüncü kolon (`variant="rail"`); fallback drawer

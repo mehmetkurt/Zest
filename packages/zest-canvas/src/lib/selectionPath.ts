@@ -1,16 +1,34 @@
+import {
+  LAYOUT_AREA_LABELS,
+  type LayoutArea,
+} from "../core/layoutAreas";
 import type { CanvasRow } from "../types/canvas";
 import type { Selection } from "../types/selection";
 import { widgetRegistry } from "../widgets/registry";
 
 export type PathSegment = { kind: string; id: string; label: string };
 
-/** Seçim → breadcrumb path (content/rows[i]/cells[j]/widgets[k]). */
+function areaSegment(area: LayoutArea): PathSegment {
+  return {
+    kind: "area",
+    id: area,
+    label: LAYOUT_AREA_LABELS[area],
+  };
+}
+
+/** Seçim → breadcrumb (area[/rows[i]/cells[j]/widgets[k]]). */
 export function selectionPath(
   rows: CanvasRow[],
   selection: Selection | null,
+  activeArea: LayoutArea = "content",
 ): PathSegment[] {
-  const root: PathSegment = { kind: "area", id: "content", label: "İçerik" };
-  if (!selection) return [root];
+  if (!selection) return [areaSegment(activeArea)];
+
+  if (selection.kind === "area") {
+    return [areaSegment(selection.area)];
+  }
+
+  const root = areaSegment(activeArea);
 
   if (selection.kind === "row") {
     const ri = rows.findIndex((r) => r.id === selection.rowId);
@@ -63,9 +81,7 @@ export function selectionPath(
     {
       kind: "widget",
       id: selection.widgetId,
-      label: widget
-        ? widgetRegistry.labelFor(widget.type)
-        : "Widget",
+      label: widget ? widgetRegistry.labelFor(widget.type) : "Widget",
     },
   ];
 }

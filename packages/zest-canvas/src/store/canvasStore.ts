@@ -219,7 +219,14 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   future: [],
   structureClipboard: null,
 
-  setActiveArea: (area) => set({ activeArea: normalizeLayoutArea(area) }),
+  setActiveArea: (area) => {
+    const next = normalizeLayoutArea(area);
+    set({
+      activeArea: next,
+      // B4: Area inspect — switcher seçimi Properties rail’e taşır
+      selection: { kind: "area", area: next },
+    });
+  },
 
   setPageId: (pageId) => set({ pageId }),
 

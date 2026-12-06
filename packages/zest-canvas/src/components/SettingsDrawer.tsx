@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { attachFocusTrap } from "../a11y/focusTrap";
+import { LAYOUT_AREA_LABELS } from "../core/layoutAreas";
+import {
+  CELL_STRUCTURE_FIELDS,
+  ROW_STRUCTURE_FIELDS,
+  areaStructureFields,
+} from "../core/structureFields";
 import { useCanvasStore } from "../store/canvasStore";
 import { listWidgetOptions, widgetRegistry } from "../widgets/registry";
-import type { WidgetField } from "../widgets/types";
 import type { MediaAssetDto } from "../lib/mediaApi";
 import { MediaPicker } from "./MediaPicker";
 import { WidgetFieldControl } from "./WidgetFieldControl";
@@ -19,52 +24,11 @@ function parseConfig(configJson?: string | null): Record<string, unknown> {
   }
 }
 
-const ROW_FIELDS: WidgetField[] = [
-  {
-    key: "gap",
-    label: "Boşluk",
-    kind: "select",
-    group: "Düzen",
-    options: [
-      { value: "none", label: "Yok" },
-      { value: "sm", label: "Küçük" },
-      { value: "md", label: "Orta" },
-      { value: "lg", label: "Büyük" },
-    ],
-  },
-  {
-    key: "visibility",
-    label: "Görünürlük",
-    kind: "select",
-    group: "Düzen",
-    options: [
-      { value: "visible", label: "Görünür" },
-      { value: "hidden", label: "Gizli" },
-    ],
-  },
-];
-
-const CELL_FIELDS: WidgetField[] = [
-  {
-    key: "span",
-    label: "Genişlik (span)",
-    kind: "number",
-    group: "Düzen",
-    hint: "1–12 grid birimi",
-  },
-  {
-    key: "align",
-    label: "Hizalama",
-    kind: "align",
-    group: "Düzen",
-  },
-];
-
 export type PropertiesVariant = "drawer" | "rail";
 
 /**
- * Özellikler paneli — Studio **rail** (üçüncü kolon, her zaman görünür);
- * fallback **drawer** (seçimde açılır).
+ * Özellikler — tüm StudioElementKind inspectable (area|row|cell|widget).
+ * Studio rail / fallback drawer.
  */
 export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
   const variant = props.variant ?? "drawer";
@@ -82,11 +46,17 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
 
   useEffect(() => {
     if (!open) setPickerOpen(false);
-    setStructureConfig({});
-  }, [open, selection?.kind]);
+    if (selection?.kind === "area") {
+      setStructureConfig({
+        area: selection.area,
+        label: LAYOUT_AREA_LABELS[selection.area],
+      });
+    } else {
+      setStructureConfig({});
+    }
+  }, [open, selection]);
 
   useEffect(() => {
-    // Rail her zaman görünür — focus trap yalnız drawer + media picker
     if (isRail || !open || !panelRef.current) return;
     return attachFocusTrap(panelRef.current, {
       onEscape: () => select(null),
@@ -106,11 +76,13 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
   const options = listWidgetOptions();
 
   const structureFields =
-    selection?.kind === "row"
-      ? ROW_FIELDS
-      : selection?.kind === "cell"
-        ? CELL_FIELDS
-        : null;
+    selection?.kind === "area"
+      ? areaStructureFields(selection.area)
+      : selection?.kind === "row"
+        ? ROW_STRUCTURE_FIELDS
+        : selection?.kind === "cell"
+          ? CELL_STRUCTURE_FIELDS
+          : null;
 
   const fieldGroups = useMemo(() => {
     const fields =
@@ -151,18 +123,20 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
   };
 
   const title =
-    selection?.kind === "row"
-      ? "Satır"
-      : selection?.kind === "cell"
-        ? "Hücre"
-        : selection?.kind === "widget"
-          ? "Widget"
-          : "Özellikler";
+    selection?.kind === "area"
+      ? `Area · ${LAYOUT_AREA_LABELS[selection.area]}`
+      : selection?.kind === "row"
+        ? "Satır"
+        : selection?.kind === "cell"
+          ? "Hücre"
+          : selection?.kind === "widget"
+            ? "Widget"
+            : "Özellikler";
 
   const body =
     !open ? (
       <p className="zc-muted zc-drawer-empty">
-        Düzenlemek için satır, hücre veya widget seçin.
+        Area, satır, hücre veya widget seçin.
       </p>
     ) : selection?.kind === "widget" && widget ? (
       <div className="zc-drawer-body">
@@ -230,8 +204,10 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
       </div>
     ) : (
       <div className="zc-drawer-body">
-        <p className="zc-muted">
-          Yapı özellikleri (StudioElementDocument structure DTO mirror).
+        <p className="zc-muted" data-kind={selection?.kind}>
+          {selection?.kind === "area"
+            ? "StudioElementKind.Area — yapı özellikleri (kabuk; kalıcılık B5)."
+            : "Yapı özellikleri (StudioElementDocument structure DTO mirror)."}
         </p>
         {fieldGroups.map((group, index) => (
           <section
@@ -264,6 +240,7 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
       aria-label="Özellikler"
       aria-hidden={isRail ? false : !open}
       data-variant={variant}
+      data-selection-kind={selection?.kind ?? "none"}
     >
       <div
         className={isRail ? "zc-properties-rail-panel" : "zc-drawer-panel"}
@@ -271,7 +248,7 @@ export function SettingsDrawer(props: { variant?: PropertiesVariant } = {}) {
       >
         <header className="zc-drawer-head">
           <h2 className="zc-drawer-title">
-            {isRail ? (open ? `${title}` : "Özellikler") : `${title} ayarları`}
+            {isRail ? (open ? title : "Özellikler") : `${title} ayarları`}
           </h2>
           {open ? (
             <button

@@ -9,7 +9,10 @@ import { useCanvasStore } from "../store/canvasStore";
 /** Layout Area seçici — header|content|footer|pane (MVC Area değil). */
 export function AreaSwitcher() {
   const activeArea = useCanvasStore((s) => s.activeArea);
+  const selection = useCanvasStore((s) => s.selection);
   const setActiveArea = useCanvasStore((s) => s.setActiveArea);
+  const inspectingArea =
+    selection?.kind === "area" ? selection.area : activeArea;
 
   return (
     <div
@@ -18,7 +21,7 @@ export function AreaSwitcher() {
       aria-label="Layout Area"
     >
       {LAYOUT_AREAS.map((area) => {
-        const selected = activeArea === area;
+        const selected = inspectingArea === area;
         return (
           <button
             key={area}
@@ -29,8 +32,8 @@ export function AreaSwitcher() {
             data-area={area}
             title={
               area === DEFAULT_LAYOUT_AREA
-                ? "Birincil canvas gövde"
-                : "Kabuk Area — palette / drop policy"
+                ? "Birincil canvas gövde — inspect + drop"
+                : "Kabuk Area — inspect + palette/drop policy"
             }
             onClick={(e) => {
               e.stopPropagation();

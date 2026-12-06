@@ -232,8 +232,8 @@ export function CanvasApp(props: CanvasAppProps = {}) {
 
   const studioMode = props.studioMode === true;
   const path = useMemo(
-    () => selectionPath(rows, selection),
-    [rows, selection],
+    () => selectionPath(rows, selection, activeArea),
+    [rows, selection, activeArea],
   );
 
   const toolbar = (
