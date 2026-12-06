@@ -110,6 +110,7 @@ builder.Services.AddZestWidgetStrategiesFromAssemblies(
     typeof(TestimonialWidgetStrategy).Assembly,
     typeof(ProductGridWidgetStrategy).Assembly,
     typeof(SpecListWidgetStrategy).Assembly);
+builder.Services.AddZestAssetCatalog();
 builder.Services.AddZestAdminAuth(builder.Configuration);
 
 var app = builder.Build();

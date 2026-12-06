@@ -10,9 +10,11 @@ namespace codeislife.Zest.Infrastructure.Themes;
 
 /// <summary>
 /// Basit HTML layout renderer — zone’ları semantic section olarak basar + SEO head meta +
-/// JSON-LD SSR + breadcrumb chrome + opsiyonel KVKK disclosure band.
+/// JSON-LD SSR + breadcrumb chrome + opsiyonel KVKK disclosure band + catalog public assets.
 /// </summary>
-public sealed class DefaultThemePageRenderer(IZestSettings? injectedSettings = null) : IThemePageRenderer
+public sealed class DefaultThemePageRenderer(
+    IZestSettings? injectedSettings = null,
+    IZestPublicAssetInjector? publicAssets = null) : IThemePageRenderer
 {
     private static readonly Lazy<IZestSettings> EmbeddedSettings =
         new(() => ZestSettingsLoader.LoadEmbedded());
@@ -62,6 +64,9 @@ public sealed class DefaultThemePageRenderer(IZestSettings? injectedSettings = n
                 .Append(Encode(asset.Path))
                 .Append("\" />\n");
         }
+
+        if (publicAssets is not null)
+            sb.Append(publicAssets.RenderCssHtml());
 
         sb.Append("</head>\n<body class=\"zest-theme\" data-theme-id=\"")
             .Append(Encode(manifest.Id))
@@ -123,6 +128,9 @@ public sealed class DefaultThemePageRenderer(IZestSettings? injectedSettings = n
                 .Append(Encode(asset.Path))
                 .Append("\" defer></script>\n");
         }
+
+        if (publicAssets is not null)
+            sb.Append(publicAssets.RenderJsHtml());
 
         sb.Append("</body>\n</html>\n");
         return sb.ToString();
