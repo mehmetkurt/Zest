@@ -1,17 +1,16 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Studio;
-using codeislife.Zest.Modules.Studio;
-using codeislife.Zest.Web.Admin.Admin;
+using codeislife.Zest.Modules.Studio.Admin.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace codeislife.Zest.Web.Admin.Areas.Admin.Controllers;
+namespace codeislife.Zest.Modules.Studio.Admin.Controllers;
 
 /// <summary>
 /// Page Studio Admin hub — Feature durumu + sayfa düzenlemeye deep-link.
-/// Asıl designer <c>#zest-canvas</c> island (data-studio=1). Feature id <c>Zest.Studio</c>.
+/// Asıl designer <c>#zest-canvas</c> island (<c>data-studio=1</c>); shared <see cref="ZestCanvasPackage"/>.
 /// </summary>
 [Area("Admin")]
 [Route("admin/studio")]
@@ -47,16 +46,4 @@ public sealed class StudioController(
     [HttpGet("pages/{pageId:guid}")]
     public IActionResult EditPage(Guid pageId) =>
         Redirect($"/admin/pages/{pageId:D}/edit");
-}
-
-public sealed class StudioAdminViewModel
-{
-    public required string FeatureId { get; init; }
-    public required string FeatureName { get; init; }
-    public required string Version { get; init; }
-    public bool IsRegistered { get; init; }
-    public bool IsActive { get; init; }
-    public required string PagesUrl { get; init; }
-    public required string CanvasPackage { get; init; }
-    public required string CanvasVersion { get; init; }
 }

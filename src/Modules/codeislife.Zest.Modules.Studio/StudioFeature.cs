@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace codeislife.Zest.Modules.Studio;
 
 /// <summary>
-/// Opsiyonel Page Studio Feature (<c>Zest.Studio</c>) — CMS sayfa/layout; descriptor + Admin menü; kalıcılık Contents.
+/// Opsiyonel Page Studio Feature (<c>Zest.Studio</c>) — CMS sayfa/layout;
+/// hub RCL + admin CSS/JS SWA; descriptor + Admin menü; kalıcılık Contents.
+/// Shared <c>packages/zest-canvas</c> island mount (loader dışı).
 /// </summary>
 public sealed class StudioFeature : ZestFeatureBase, IZestStudioFeatureMarker
 {
@@ -17,5 +19,6 @@ public sealed class StudioFeature : ZestFeatureBase, IZestStudioFeatureMarker
         services.AddSingleton<IStudioPlacementValidator, StudioDropPolicy>();
         services.AddSingleton<IZestStudioDocumentComposer, ZestStudioDocumentComposer>();
         services.AddZestAdminHelpContributor<StudioHelpContributor>();
+        services.AddZestFeatureMvcPart(typeof(StudioFeature).Assembly);
     }
 }
