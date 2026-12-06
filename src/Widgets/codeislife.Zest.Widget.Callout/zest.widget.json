@@ -1,8 +1,8 @@
 {
   "id": "callout",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "label": "Vurgu kutusu",
-  "description": "Önemli not veya uyarı metni (örnek widget paketi)",
+  "description": "Önemli not veya uyarı metni (örnek widget paketi); public/css baseline SWA",
   "requiresZest": ">=0.1.0",
   "defaultConfig": {
     "title": "Not",
@@ -27,5 +27,13 @@
     "content",
     "pane",
     "footer"
+  ],
+  "assets": [
+    {
+      "path": "public/css/callout.css",
+      "kind": "css",
+      "surface": "public",
+      "order": 50
+    }
   ]
 }

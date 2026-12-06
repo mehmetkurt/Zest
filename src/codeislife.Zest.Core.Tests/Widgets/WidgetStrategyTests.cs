@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.Widgets;
@@ -17,9 +18,33 @@ public sealed class WidgetStrategyTests
         var manifest = ZestWidgetManifestLoader.LoadFromAssembly(typeof(CalloutWidgetStrategy).Assembly);
         Assert.Equal("callout", manifest.Id);
         Assert.Equal("Vurgu kutusu", manifest.Label);
-        Assert.Equal("0.1.0", manifest.Version);
+        Assert.Equal("0.2.0", manifest.Version);
         Assert.Contains(manifest.Fields, f => f.Key == "title");
         Assert.Contains(manifest.Fields, f => f.Key == "text");
+        Assert.Single(manifest.Assets);
+        Assert.Equal("public/css/callout.css", manifest.Assets[0].Path);
+        Assert.Equal(ZestAssetKind.Css, manifest.Assets[0].Kind);
+        Assert.Equal(ZestAssetSurface.Public, manifest.Assets[0].Surface);
+        Assert.Equal(50, manifest.Assets[0].Order);
+    }
+
+    [Fact]
+    public async Task Catalog_includes_callout_public_css_for_public_surface()
+    {
+        var services = new ServiceCollection();
+        services.AddZestThemes();
+        services.AddZestWidgetStrategiesFromAssemblies(typeof(CalloutWidgetStrategy).Assembly);
+        services.AddZestAssetCatalog();
+        await using var sp = services.BuildServiceProvider();
+
+        var assets = await sp.GetRequiredService<IZestAssetCatalog>()
+            .GetForSurfaceAsync(ZestAssetSurface.Public);
+        Assert.Contains(assets, a =>
+            a.SourceKind == "widget" &&
+            a.SourceId == "callout" &&
+            a.Asset.Path == "public/css/callout.css" &&
+            a.Url.Contains("/_content/", StringComparison.Ordinal) &&
+            a.Url.Contains("public/css/callout.css", StringComparison.Ordinal));
     }
 
     [Fact]

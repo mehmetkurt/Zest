@@ -1,0 +1,20 @@
+/* Callout widget — paket baseline (tema skin override edebilir) */
+.zest-widget-callout {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid #3d6b4f;
+  background: color-mix(in srgb, #3d6b4f 8%, transparent);
+}
+
+.zest-widget-callout-title {
+  display: block;
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  color: #3d6b4f;
+}
+
+.zest-widget-callout-text {
+  margin: 0;
+  line-height: 1.5;
+  max-width: 42rem;
+}
