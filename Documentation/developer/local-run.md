@@ -16,6 +16,7 @@
 | Anahtar | Kural |
 |---------|--------|
 | `ConnectionStrings:Zest` | Admin **ve** Public **aynı** değer |
+| `Zest:SharedCms` | Dual-host fingerprint (`IZestSharedCmsGuard`); drift ⇒ boot fail / ready 503 |
 | `Zest:Persistence:Provider` | Admin **ve** Public **aynı** (`Sqlite` · `PostgreSql` · `MongoDb`) |
 | Sqlite dosya | Host’lar `../../zest.shared.db` paylaşır; göreli yol **ContentRoot**’a çözülür (CWD drift → ayrı DB → Public Studio 404 riski) |
 | `ConnectionStrings:ZestIdentity` | Yalnız Admin; CMS’ten bağımsız olabilir |

@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Features;
+using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace codeislife.Zest.Core.ControlPlane;
@@ -56,6 +57,21 @@ public sealed class ZestControlPlaneReadinessProbe(IServiceProvider services) : 
                 ready = false;
                 messages.Add($"Retired module var: {string.Join(", ", retired)}");
             }
+        }
+
+        // CPH-DB0 — dual-host shared-CS/Provider
+        var sharedCms = services.GetService<IZestSharedCmsGuard>();
+        if (sharedCms is not null)
+        {
+            var cms = await sharedCms.EvaluateAsync(cancellationToken).ConfigureAwait(false);
+            if (!string.IsNullOrWhiteSpace(cms.Message))
+                messages.Add(cms.Message);
+            if (cms.Enabled && !cms.Consistent)
+                ready = false;
+        }
+        else
+        {
+            messages.Add("Shared-CMS guard yok — drift kontrolü atlandı.");
         }
 
         var assets = services.GetService<IZestAssetCatalog>();
