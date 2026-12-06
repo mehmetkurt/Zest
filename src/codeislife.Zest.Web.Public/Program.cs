@@ -42,6 +42,8 @@ builder.Services.AddSingleton<IPublicEditorSessionService>(sp =>
 });
 
 builder.Services.AddZestInfrastructure(builder.Configuration);
+builder.Services.ConfigureZestDrain(builder.Configuration);
+builder.Services.ConfigureZestReadiness(builder.Configuration);
 builder.Services.Configure<ZestRecipeOptions>(options =>
 {
     options.RootPath ??= Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "recipes"));

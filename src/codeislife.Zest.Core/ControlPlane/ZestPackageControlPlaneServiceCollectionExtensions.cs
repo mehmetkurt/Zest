@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -16,8 +17,12 @@ public static class ZestPackageControlPlaneServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddOptions<ZestReadinessOptions>();
-        // Host appsettings ile ezilir; testlerde DB ping varsayılan kapalı değil — probe optsiz çalışsın diye Configure no-op.
         services.Configure<ZestReadinessOptions>(_ => { });
+        services.AddOptions<ZestDrainOptions>();
+        services.Configure<ZestDrainOptions>(_ => { });
+        services.TryAddSingleton<IZestProcessDrainState, ZestProcessDrainState>();
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IHostedService, ZestProcessDrainHostedService>());
         services.TryAddSingleton<ZestPackageControlPlane>();
         services.TryAddSingleton<IZestPackageControlPlane>(sp =>
             sp.GetRequiredService<ZestPackageControlPlane>());
@@ -25,6 +30,21 @@ public static class ZestPackageControlPlaneServiceCollectionExtensions
             sp.GetRequiredService<ZestPackageControlPlane>());
         services.TryAddSingleton<IZestReleasePreflight, ZestReleasePreflight>();
         services.TryAddSingleton<IZestReadinessProbe, ZestControlPlaneReadinessProbe>();
+        return services;
+    }
+
+    /// <summary>CPH-D1 — Drain options + <c>HostOptions.ShutdownTimeout</c>.</summary>
+    public static IServiceCollection ConfigureZestDrain(
+        this IServiceCollection services,
+        Microsoft.Extensions.Configuration.IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+        services.Configure<ZestDrainOptions>(configuration.GetSection(ZestDrainOptions.SectionName));
+        var section = configuration.GetSection(ZestDrainOptions.SectionName);
+        var seconds = section.GetValue("ShutdownTimeoutSeconds", 30);
+        services.Configure<HostOptions>(o =>
+            o.ShutdownTimeout = TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 300)));
         return services;
     }
 
