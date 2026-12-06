@@ -30,6 +30,9 @@ Thumbs.db
 ## Project / agent docs (public repo’da yok; Context store’da tutulur)
 docs/
 
+## Local commercial Admin HTML template reference (not shipped)
+templates/
+
 ## SQLite / local DB
 *.db
 *.db-shm

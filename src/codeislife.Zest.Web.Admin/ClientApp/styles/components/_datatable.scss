@@ -60,6 +60,7 @@
   border: 1px solid var(--zest-color-line);
   border-radius: var(--zest-radius-lg);
   background: var(--zest-color-panel);
+  box-shadow: var(--zest-shadow-card);
 }
 
 .zest-dt-table {
@@ -88,7 +89,7 @@
 }
 
 .zest-dt-table tbody tr:hover td {
-  background: rgb(247 245 240 / 55%);
+  background: color-mix(in srgb, var(--zest-color-navy) 4%, white);
 }
 
 .zest-dt-sort {

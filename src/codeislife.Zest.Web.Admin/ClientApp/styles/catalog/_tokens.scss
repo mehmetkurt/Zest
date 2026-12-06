@@ -1,4 +1,6 @@
 // Zest Admin — non-color design tokens
+// Rhythm adapted from Light Able vertical shell (280px sidebar / 74px header);
+// ownership stays in this catalog — Bootstrap not imported.
 
 :root,
 .zest-admin {
@@ -17,7 +19,10 @@
   --zest-space-6: 1.5rem;
   --zest-space-8: 2rem;
 
-  --zest-sidebar-width: 15rem;
+  --zest-sidebar-width: 17.5rem;
+  --zest-header-height: 4.625rem;
+  --zest-shadow-card: 0 8px 24px rgb(11 31 58 / 8%);
+  --zest-shadow-sidebar: 0 0 24px rgb(11 31 58 / 12%);
   --zest-shadow-dialog: 0 20px 40px rgb(11 31 58 / 18%);
   --zest-focus-ring: 0 0 0 2px var(--zest-color-panel), 0 0 0 4px var(--zest-color-gold);
 }

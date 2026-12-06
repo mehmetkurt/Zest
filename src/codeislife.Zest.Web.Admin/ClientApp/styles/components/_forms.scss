@@ -21,22 +21,50 @@
 .zest-field input[type="text"],
 .zest-field input[type="number"],
 .zest-field input[type="search"],
+.zest-field input[type="password"],
+.zest-field input[type="email"],
+.zest-field input[type="url"],
 .zest-field textarea,
 .zest-field select {
   border: 1px solid var(--zest-color-line);
   border-radius: var(--zest-radius-md);
   background: var(--zest-color-white);
-  padding: var(--zest-space-2) var(--zest-space-3);
+  padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 400;
   color: var(--zest-color-ink);
   outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zest-field input:hover:not(:disabled):not(:focus),
+.zest-field textarea:hover:not(:disabled):not(:focus),
+.zest-field select:hover:not(:disabled):not(:focus) {
+  background: color-mix(in srgb, var(--zest-color-surface) 70%, white);
+}
+
+.zest-field select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.25rem;
 }
 
 .zest-field input:focus,
 .zest-field textarea:focus,
 .zest-field select:focus {
   border-color: var(--zest-color-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--zest-color-gold) 28%, transparent);
+}
+
+.zest-field input:disabled,
+.zest-field textarea:disabled,
+.zest-field select:disabled,
+.zest-field input[readonly] {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .zest-form-grid {
