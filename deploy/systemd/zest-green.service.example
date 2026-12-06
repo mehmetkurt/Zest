@@ -1,14 +1,17 @@
-# Zest green slot (CPH-P1) — şablon; prod deploy yok.
+# Zest green slot (CPH-P1 + ZD-Rel) — şablon; prod deploy yok.
+# WorkingDirectory = immutable /opt/zest/releases/{id}.
 [Unit]
 Description=Zest CMS green slot
 After=network.target
 
 [Service]
 Type=notify
-WorkingDirectory=/opt/zest/releases/green
-ExecStart=/usr/bin/dotnet /opt/zest/releases/green/codeislife.Zest.Web.Public.dll
+WorkingDirectory=/opt/zest/releases/1.5.0
+ExecStart=/usr/bin/dotnet /opt/zest/releases/1.5.0/codeislife.Zest.Web.Public.dll
 Environment=ASPNETCORE_URLS=http://127.0.0.1:8082
 Environment=ZEST_SLOT=green
+Environment=Zest__Observability__ReleaseId=1.5.0
+Environment=Zest__Observability__Slot=green
 Restart=on-failure
 KillSignal=SIGTERM
 TimeoutStopSec=45

@@ -38,6 +38,10 @@ public sealed class ZestReleasePreflight(IServiceProvider services) : IZestRelea
         passed &= await ValidateRequiredSchemaAsync(manifest, messages, cancellationToken)
             .ConfigureAwait(false);
 
+        // ZD-EMC — Expand–Migrate–Contract checklist
+        passed &= await ValidateExpandMigrateContractAsync(manifest, messages, cancellationToken)
+            .ConfigureAwait(false);
+
         var plane = services.GetService<IZestPackageControlPlane>();
         if (plane is null)
         {
@@ -105,6 +109,26 @@ public sealed class ZestReleasePreflight(IServiceProvider services) : IZestRelea
 
         messages.Add($"requiredSchemaVersion uyuşmuyor / eksik: {required} (CPH-S1 enforce).");
         return false;
+    }
+
+    private async Task<bool> ValidateExpandMigrateContractAsync(
+        ZestReleaseManifest manifest,
+        List<string> messages,
+        CancellationToken cancellationToken)
+    {
+        var checklist = services.GetService<IZestExpandMigrateContractChecklist>();
+        if (checklist is null)
+        {
+            messages.Add("EMC checklist kayıtlı değil — atlandı.");
+            return true;
+        }
+
+        var result = await checklist.EvaluateAsync(manifest, cancellationToken).ConfigureAwait(false);
+        messages.AddRange(result.Messages);
+        if (result.ChecklistItems.Count > 0 && manifest.SchemaPhase != ZestSchemaPhase.None)
+            messages.Add($"EMC checklist maddeleri: {result.ChecklistItems.Count}");
+
+        return result.Passed;
     }
 
     private static bool ValidatePins(

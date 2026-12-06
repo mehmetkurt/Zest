@@ -1,0 +1,23 @@
+{
+  "releaseId": "1.5.0",
+  "hostVersion": "1.0.0",
+  "contractsVersion": "1.1.0",
+  "requiredSchemaVersion": "20261206-expand",
+  "schemaPhase": "Expand",
+  "modules": [
+    {
+      "id": "Zest.Contents",
+      "version": "0.5.0",
+      "entryAssembly": "codeislife.Zest.Modules.Contents.dll",
+      "dependencies": ["Zest.Media"]
+    },
+    {
+      "id": "Zest.Media",
+      "version": "0.6.0",
+      "dependencies": []
+    }
+  ],
+  "widgets": [
+    { "id": "callout", "version": "0.2.0" }
+  ]
+}

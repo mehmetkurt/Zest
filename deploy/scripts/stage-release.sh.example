@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Zest immutable release stage (ZD-Rel) — örnek; prod deploy / cutover yok.
+# Kullanım: ./stage-release.sh.example 1.5.0 /path/to/publish-out
+set -euo pipefail
+
+RELEASE_ID="${1:?release id (ör. 1.5.0)}"
+SOURCE_DIR="${2:?publish output dizini}"
+ROOT="${ZEST_ROOT:-/opt/zest}"
+TARGET="${ROOT}/releases/${RELEASE_ID}"
+
+if [[ -e "${TARGET}" ]]; then
+  echo "HATA: ${TARGET} zaten var — immutable; üzerine yazma." >&2
+  exit 1
+fi
+
+umask 022
+mkdir -p "${TARGET}"
+# cp -a kaynak → hedef (örnek). Gerçek ortamda checksum doğrula.
+cp -a "${SOURCE_DIR}/." "${TARGET}/"
+
+if [[ ! -f "${TARGET}/release.json" ]]; then
+  echo "UYARI: release.json yok — ZestReleaseManifest ekle (preflight)." >&2
+fi
+
+echo "Staged immutable release: ${TARGET}"
+echo "Sonraki: idle slot WorkingDirectory=${TARGET}; /health/ready; proxy cutover."
+echo "Prod cutover yalnız Mehmet onayıyla."

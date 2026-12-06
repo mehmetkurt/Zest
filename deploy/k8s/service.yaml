@@ -1,0 +1,17 @@
+# Zest K8s Service şablonu (ZD-K8s) — şablon only; cluster apply / prod deploy yok.
+apiVersion: v1
+kind: Service
+metadata:
+  name: zest-public
+  labels:
+    app: zest
+    zest.slot: public
+spec:
+  selector:
+    app: zest
+    zest.slot: public
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  type: ClusterIP
