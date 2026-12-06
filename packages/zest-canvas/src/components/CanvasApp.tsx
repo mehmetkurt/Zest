@@ -7,6 +7,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useEffect, useMemo, useState } from "react";
+import { LAYOUT_AREA_LABELS } from "../core/layoutAreas";
 import { useCanvasDndSensors } from "../dnd/sensors";
 import { useAutosave } from "../hooks/useAutosave";
 import { usePreviewPublisher } from "../hooks/usePreviewPublisher";
@@ -74,6 +75,7 @@ function resolveDropTarget(overId: string): {
 export function CanvasApp(props: CanvasAppProps = {}) {
   const rows = useCanvasStore((s) => s.rows);
   const pageId = useCanvasStore((s) => s.pageId);
+  const activeArea = useCanvasStore((s) => s.activeArea);
   const selection = useCanvasStore((s) => s.selection);
   const select = useCanvasStore((s) => s.select);
   const addRow = useCanvasStore((s) => s.addRow);
@@ -251,7 +253,14 @@ export function CanvasApp(props: CanvasAppProps = {}) {
   ) : null;
 
   const board = (
-    <div className="zc-board">
+    <div className="zc-board" data-area={activeArea}>
+      {activeArea !== "content" ? (
+        <p className="zc-area-banner" role="status">
+          {LAYOUT_AREA_LABELS[activeArea]} kabuğu — canvas gövde{" "}
+          <strong>content</strong> Area’da kalır; palette/drop bu Area’ya göre
+          filtrelenir (pane köprüsü B5).
+        </p>
+      ) : null}
       {rows.length === 0 ? (
         <div className="zc-empty-board">
           <p>Henüz satır yok. Boş satır ekleyin veya soldan bir kalıp seçin.</p>

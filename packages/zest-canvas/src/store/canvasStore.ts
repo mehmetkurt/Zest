@@ -8,10 +8,12 @@ import {
 } from "../lib/structureClipboard";
 import { buildPatternRows, getCanvasPattern } from "../patterns";
 import {
-  allowsArea,
-  allowsParent,
-  widgetRegistry,
-} from "../widgets/registry";
+  DEFAULT_LAYOUT_AREA,
+  normalizeLayoutArea,
+  type LayoutArea,
+} from "../core/layoutAreas";
+import { canDrop } from "../registry/dropPolicies";
+import { widgetRegistry } from "../widgets/registry";
 import type { CanvasRow, CanvasWidget, WidgetType } from "../types/canvas";
 import type { Selection } from "../types/selection";
 
@@ -73,6 +75,8 @@ interface CanvasState {
   slug: string;
   rows: CanvasRow[];
   selection: Selection;
+  /** Layout Area — palette + StudioDropPolicy (content birincil). */
+  activeArea: LayoutArea;
   dirty: boolean;
   hydrated: boolean;
   hydrateError?: string;
@@ -82,6 +86,7 @@ interface CanvasState {
   future: CanvasRow[][];
   /** Yapı panosu (row/cell/widget) — OS clipboard değil. */
   structureClipboard: StructureClipboardPayload | null;
+  setActiveArea: (area: LayoutArea | string) => void;
   setPageId: (pageId: string) => void;
   loadRows: (rows: CanvasRow[]) => void;
   applyServerDraft: (meta: ServerDraftMeta) => void;
@@ -204,6 +209,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   slug: "",
   rows: [],
   selection: null,
+  activeArea: DEFAULT_LAYOUT_AREA,
   dirty: false,
   hydrated: false,
   hydrateError: undefined,
@@ -212,6 +218,8 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   past: [],
   future: [],
   structureClipboard: null,
+
+  setActiveArea: (area) => set({ activeArea: normalizeLayoutArea(area) }),
 
   setPageId: (pageId) => set({ pageId }),
 
@@ -304,11 +312,8 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     withHistory(set, get, (state) => {
       const definition = widgetRegistry.get(type);
       if (!definition) return state;
-      // Canvas hücre kökü — content area + cell parent
-      if (
-        !allowsArea(definition, "content") ||
-        !allowsParent(definition, null)
-      ) {
+      // StudioDropPolicy — aktif Layout Area × cell root parent
+      if (!canDrop(definition, state.activeArea, null)) {
         return state;
       }
       const widget: CanvasWidget = {

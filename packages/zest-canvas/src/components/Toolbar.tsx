@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useCanvasStore } from "../store/canvasStore";
 import type { AutosaveStatus } from "../hooks/useAutosave";
 import type { PublisherStatus } from "../hooks/usePreviewPublisher";
+import { AreaSwitcher } from "./AreaSwitcher";
 import { PageSwitcher } from "./PageSwitcher";
 import { RevisionHistory } from "./RevisionHistory";
 
@@ -66,6 +67,7 @@ export function Toolbar(props: {
               Fallback
             </span>
           )}
+          {props.studioMode ? <AreaSwitcher /> : null}
           <span className="zc-muted">pageId: {pageId || "—"}</span>
           <span
             className={

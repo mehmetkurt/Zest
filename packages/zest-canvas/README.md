@@ -19,6 +19,11 @@ Admin Razor host:
 
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.
 
+## v0.10.2 (B2 Area)
+
+- **Area switcher** — header|content|footer|pane; palette + `canDrop(activeArea)`
+- DropPolicy FE = Core empty-list semantics; content birincil canvas gövde
+
 ## v0.10.1 (B1 mount)
 
 - **Mount** — `isStudioMode(data-studio)`; Feature yok/`0` → fallback kesin

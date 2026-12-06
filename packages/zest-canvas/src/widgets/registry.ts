@@ -90,8 +90,11 @@ export function allowsParent(
   );
 }
 
-export function listWidgetOptions(): { type: WidgetType; label: string }[] {
-  return widgetRegistry.listForArea("content").map((d) => ({
+export function listWidgetOptions(area = "content"): {
+  type: WidgetType;
+  label: string;
+}[] {
+  return widgetRegistry.listForArea(area).map((d) => ({
     type: d.type,
     label: d.label,
   }));

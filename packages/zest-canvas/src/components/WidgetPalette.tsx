@@ -1,4 +1,6 @@
 import { useDraggable } from "@dnd-kit/core";
+import { LAYOUT_AREA_LABELS } from "../core/layoutAreas";
+import { useCanvasStore } from "../store/canvasStore";
 import { widgetRegistry } from "../widgets/registry";
 import type { WidgetDefinition } from "../widgets/types";
 import { PatternInserter } from "./PatternInserter";
@@ -49,23 +51,27 @@ function PaletteItem({ definition }: { definition: WidgetDefinition }) {
 }
 
 export function WidgetPalette() {
-  const widgets = widgetRegistry.listForArea("content");
+  const activeArea = useCanvasStore((s) => s.activeArea);
+  const widgets = widgetRegistry.listForArea(activeArea);
 
   return (
     <aside className="zc-palette" aria-label="Widget paleti">
       <h2 className="zc-palette-title">Widget’lar</h2>
       <p className="zc-palette-hint">
-        Sürükleyip hücreye bırakın — content area + parent kısıtları
+        {LAYOUT_AREA_LABELS[activeArea]} Area — StudioDropPolicy filtreli
       </p>
       <ul className="zc-palette-list">
         {widgets.map((definition) => (
           <PaletteItem key={definition.type} definition={definition} />
         ))}
       </ul>
+      {widgets.length === 0 ? (
+        <p className="zc-muted">Bu Area için uygun widget yok.</p>
+      ) : null}
       <p className="zc-palette-footer">
-        Marketplace yok — allowInAreas/allowedParents filtreli.
+        Marketplace yok — allowInAreas/allowedParents.
       </p>
-      <PatternInserter />
+      {activeArea === "content" ? <PatternInserter /> : null}
     </aside>
   );
 }
