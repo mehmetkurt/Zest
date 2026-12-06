@@ -81,6 +81,12 @@ public sealed class ZestAssetControlPlaneBridgeTests
         ]));
         services.AddZestAssetCatalog();
         services.AddZestPackageControlPlane();
+        // Birim test: persistence yok — DB ping kapalı (CPH-R1)
+        services.Configure<ZestReadinessOptions>(o =>
+        {
+            o.RequireDbPing = false;
+            o.WarmupHttpGet = false;
+        });
         await using var sp = services.BuildServiceProvider();
 
         var probe = sp.GetRequiredService<IZestReadinessProbe>();
