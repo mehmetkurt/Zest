@@ -34,7 +34,7 @@
     },
     "fields": {
       "type": "array",
-      "description": "Canvas SettingsDrawer alanları — HtmlContent-benzeri polish (align/boolean/color/select/icon). Marketplace builder OUT.",
+      "description": "Studio / canvas settings alanları — Core ZestWidgetFieldKind. Marketplace builder OUT.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -52,7 +52,12 @@
               "boolean",
               "color",
               "align",
-              "icon"
+              "icon",
+              "number",
+              "url",
+              "relation",
+              "related",
+              "list"
             ]
           },
           "options": {
@@ -68,9 +73,18 @@
           },
           "group": { "type": "string" },
           "resetLabel": { "type": "string" },
-          "hint": { "type": "string" }
+          "hint": { "type": "string" },
+          "relation": { "type": "string" }
         }
       }
+    },
+    "allowedParents": {
+      "type": ["array", "null"],
+      "items": { "type": "string" }
+    },
+    "allowInAreas": {
+      "type": ["array", "null"],
+      "items": { "type": "string" }
     }
   }
 }

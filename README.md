@@ -34,7 +34,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | `codeislife.Zest.Infrastructure` | Pluggable persistence (`Zest:Persistence:Provider` + `IZestPersistenceRegistrar`; EF **SQLite** + **PostgreSQL**/Npgsql; **MongoDB** document CMS), ContentType registry, pane assignment, update pipeline, ledger, **disk blob** (`DiskBlobStorage`), theme registry, recipe executor, widget strategies, **Public SEO** (OG/Twitter/canonical + sitemap/robots + **JSON-LD** Organization/Product/BreadcrumbList + breadcrumb chrome), site/culture context |
 | `codeislife.Zest.Web.Admin` | Yönetim host (shell + canvas mount + hubs + medya picker + update tetik) |
 | `codeislife.Zest.Web.Public` | Genel site host (tema + widget render + recipe teşhis) |
-| `Modules.Contents` / `Media` / `Forms` / `PageBuilder` / `Payments` / `WidgetKit` | Feature paketleri + `zest.module.json` (`kind` + `adminMenu`); Payments/WidgetKit alt tip iskelet |
+| `Modules.Contents` / `Media` / `Forms` / `Studio` / `PageBuilder` / `Payments` / `WidgetKit` | Feature paketleri + `zest.module.json`; Studio birincil designer; PageBuilder legacy redirect |
 | `Theme.Default` / `Theme.Harbor` / `Theme.UstaYapi` | Tema paketleri + `zest.theme.json` (Default + Harbor örnek + müşteri UstaYapi) |
 | `Widget.Callout` (örnek) / `Hero` / `CategoryTiles` / `QuoteForm` / `TrustCounters` / `ProjectGallery` / `ProductGrid` / `SpecList` / `Faq` / `Testimonial` | Widget paketleri + `zest.widget.json` + `IWidgetRenderingStrategy` |
 | `codeislife.Zest.Core.Tests` | Manifest / lifecycle / Contents / ContentTypes / Media / Forms / Themes / Recipes / Widgets / Update / Persistence / Site+Culture birim testleri |
@@ -55,9 +55,9 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 
 | Parça | Durum |
 |-------|--------|
-| Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/PageBuilder/Payments/WidgetKit Activate |
+| Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/Studio/PageBuilder/Payments/WidgetKit Activate |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
-| **PageBuilder Feature (opsiyonel)** | `Zest.PageBuilder` **0.2.0** + canvas **0.9.12** (chrome · clipboard · switcher · settings · studio hub · help + clipboard tests); Faz 0–5 + debt A |
+| **Studio Feature (opsiyonel)** | `Zest.Studio` **0.1.0** + canvas **0.10.0** (descriptor · propertyControls · hydrate · Studio/fallback · DnD sensors); legacy PageBuilder **0.3.0** → `/admin/studio` |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; platform seed `page`; katalog CT (`article` / `product` / `product-category` / `project`) **Contents Feature** `IContentTypeSeedContributor` (**0.5.0**); `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` Contents MVC (RCL + ApplicationPart; menü + tip-özel thin redirect; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` + **`/projeler`** + **`/yazi`**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
@@ -73,7 +73,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Admin host | Razor Area `/admin` shell-only (Dashboard/Settings/Users/Auth/Installation/Updates + Pages canvas mount + CT/Panes/Media/Forms host MVC); **katalog UI** Contents Feature’da (`/admin/catalog/{alias}`); **headless menü** (nested expand/collapse + aktif/hover) + **nav bağımsız scroll** (sticky brand chrome + thin scrollbar) + **mobil sidebar drawer** (≤960px hamburger + safe-area + body scroll lock + focus/ESC + overlay; help sağ paneliyle karşılıklı kapanma) + **bağlamsal yardım**; operatör lead’leri sade; seed parola / medya picker demosu **Development**; login; **Light Able v1.2.0 vertical shell** (partials + sticky rail + micon/mtext/arrow; navy/gold/surface token; `tailwind.css` `@source` Razor + SCSS katalog; Bootstrap runtime yok) + DataTable; canvas island; PreviewHub; `/admin/api/*` |
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + theme CSS; FloatingContact; draft yok |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** (queryMode) /`ProductGrid` **0.2.0** / `SpecList`/`Faq`/`Testimonial` **0.1.0** (quote/name/role; sahte yıldız yok); marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.9.12** — widget settings polish (align/boolean/color/select/icon) + page switcher + clipboard + chrome + autosave + revision + palette + patterns + drawer + media + PreviewHub; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.10.0** — Studio modes + control registry + host Fields hydrate + Pointer/Touch/Keyboard DnD + browserslist; autosave/revision/palette/patterns; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -104,6 +104,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 │   ├── codeislife.Zest.Modules.Contents/
 │   ├── codeislife.Zest.Modules.Media/
 │   ├── codeislife.Zest.Modules.Forms/
+│   ├── codeislife.Zest.Modules.Studio/
 │   ├── codeislife.Zest.Modules.PageBuilder/
 │   ├── codeislife.Zest.Modules.Payments/     # PaymentModule stub
 │   └── codeislife.Zest.Modules.WidgetKit/    # WidgetModule iskelet

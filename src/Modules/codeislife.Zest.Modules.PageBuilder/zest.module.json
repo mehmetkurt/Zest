@@ -1,20 +1,9 @@
 {
   "id": "Zest.PageBuilder",
   "name": "PageBuilder",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "requiresZest": ">=0.1.0",
   "dependencies": ["Zest.Contents"],
-  "description": "Opsiyonel page designer Feature — Area chrome, structure clipboard, page switcher, widget settings; Contents canvas birincil; Admin studio hub + menü contribution",
-  "adminMenu": [
-    {
-      "id": "pagebuilder.studio",
-      "label": "Sayfa tasarımcısı",
-      "href": "/admin/page-builder",
-      "navKey": "page-builder",
-      "section": "main",
-      "order": 25,
-      "permission": "zest.edit",
-      "icon": "pages"
-    }
-  ]
+  "description": "Legacy PageBuilder hub — /admin/page-builder → /admin/studio yönlendirir; birincil yüzey Zest.Studio. Menü Studio Feature’da.",
+  "adminMenu": []
 }

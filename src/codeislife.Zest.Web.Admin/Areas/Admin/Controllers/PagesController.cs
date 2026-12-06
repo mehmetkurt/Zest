@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Media;
 using codeislife.Zest.Web.Admin.Media;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +20,8 @@ public sealed class PagesController(
     IPageDraftEditor drafts,
     IPagePublisher publisher,
     IPreviewDraftTokenService previewTokens,
-    IMediaAltInventory altInventory) : Controller
+    IMediaAltInventory altInventory,
+    IZestFeatureRegistry features) : Controller
 {
     [HttpGet("")]
     [HttpGet("index")]
@@ -77,6 +79,7 @@ public sealed class PagesController(
         ViewData["PreviewUrl"] = Url.Action(nameof(Preview), new { pageId, token })
             ?? $"/admin/pages/{pageId:D}/preview?token={Uri.EscapeDataString(token)}";
         ViewData["CanPublish"] = User.CanPublish();
+        ViewData["StudioActive"] = features.IsActivated("Zest.Studio");
         return View(page);
     }
 

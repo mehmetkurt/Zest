@@ -12,6 +12,7 @@ using codeislife.Zest.Core.Media;
 using codeislife.Zest.Core.Persistence;
 using codeislife.Zest.Core.Settings;
 using codeislife.Zest.Core.Sites;
+using codeislife.Zest.Core.Studio;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
 using codeislife.Zest.Core.Widgets;
@@ -35,6 +36,7 @@ public static class AdminApiEndpoints
         MapMe(api);
         MapFeatures(api);
         MapPages(api);
+        MapStudio(api);
         MapMedia(api);
         MapForms(api);
         MapContentTypes(api);
@@ -45,6 +47,21 @@ public static class AdminApiEndpoints
         MapUsers(api);
 
         return app;
+    }
+
+    private static void MapStudio(RouteGroupBuilder api)
+    {
+        var studio = api.MapGroup("/studio")
+            .RequireAuthorization(ZestAuthPolicies.CanEdit);
+
+        studio.MapGet("/pages/{pageId:guid}/descriptor", async (
+            Guid pageId,
+            IZestStudioDocumentComposer composer,
+            CancellationToken cancellationToken) =>
+        {
+            var doc = await composer.ComposeAsync(pageId, cancellationToken).ConfigureAwait(false);
+            return doc is null ? Results.NotFound() : Results.Json(doc);
+        });
     }
 
     private static void MapMe(RouteGroupBuilder api)
@@ -1140,6 +1157,18 @@ public static class AdminApiEndpoints
                     version = s.Manifest.Version,
                     description = s.Manifest.Description,
                     fieldCount = s.Manifest.Fields.Count,
+                    fields = s.Manifest.Fields.Select(f => new
+                    {
+                        key = f.Key,
+                        label = f.Label,
+                        kind = f.Kind.ToString().ToLowerInvariant(),
+                        options = f.Options,
+                        group = f.Group,
+                        resetLabel = f.ResetLabel,
+                        hint = f.Hint,
+                        relation = f.Relation
+                    }),
+                    defaultConfig = s.Manifest.DefaultConfig,
                     enabled = enablement.IsEnabled(s.WidgetType),
                     allowedParents = s.Manifest.AllowedParents,
                     allowInAreas = s.Manifest.AllowInAreas

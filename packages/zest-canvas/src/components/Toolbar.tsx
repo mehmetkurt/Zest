@@ -10,6 +10,7 @@ export function Toolbar(props: {
   publisherStatus: PublisherStatus;
   autosaveStatus: AutosaveStatus;
   autosaveDetail?: string;
+  studioMode?: boolean;
 }) {
   const pageId = useCanvasStore((s) => s.pageId);
   const dirty = useCanvasStore((s) => s.dirty);
@@ -54,8 +55,17 @@ export function Toolbar(props: {
     <div className="zc-toolbar-wrap">
       <div className="zc-toolbar">
         <div className="zc-toolbar-meta">
-          <strong>Zest Canvas</strong>
+          <strong>{props.studioMode ? "Zest Studio" : "Zest Canvas"}</strong>
           <PageSwitcher />
+          {props.studioMode ? (
+            <span className="zc-badge is-live" title="Zest.Studio aktif">
+              Studio
+            </span>
+          ) : (
+            <span className="zc-badge" title="Düz designer fallback">
+              Fallback
+            </span>
+          )}
           <span className="zc-muted">pageId: {pageId || "—"}</span>
           <span
             className={
