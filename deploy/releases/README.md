@@ -8,7 +8,7 @@
 │   ├── 1.4.0/                 # immutable artefact (yazma yok)
 │   │   ├── codeislife.Zest.Web.Public.dll
 │   │   ├── codeislife.Zest.Web.Admin.dll   # veya ayrı host publish
-│   │   ├── plugins/                         # opsiyonel paketler
+│   │   ├── plugins/                         # opsiyonel paketler (startup keşif)
 │   │   └── release.json                     # ZestReleaseManifest
 │   └── 1.5.0/
 │       ├── …

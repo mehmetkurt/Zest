@@ -13,8 +13,11 @@ public sealed class ZestPackageControlPlaneHostSmokeTests
 
         Assert.Contains("AddZestPackageStack", admin, StringComparison.Ordinal);
         Assert.Contains("AddZestPackageStack", pub, StringComparison.Ordinal);
-        Assert.Contains("ZestStandardPackageAssemblies", admin, StringComparison.Ordinal);
-        Assert.Contains("ZestStandardPackageAssemblies", pub, StringComparison.Ordinal);
+        // Dinamik keşif — sabit typeof listesi / Shared Link yok
+        Assert.DoesNotContain("ZestStandardPackageAssemblies", admin, StringComparison.Ordinal);
+        Assert.DoesNotContain("ZestStandardPackageAssemblies", pub, StringComparison.Ordinal);
+        Assert.Contains("builder.Environment", admin, StringComparison.Ordinal);
+        Assert.Contains("builder.Environment", pub, StringComparison.Ordinal);
         Assert.Contains("UseZestPackageControlPlane", admin, StringComparison.Ordinal);
         Assert.Contains("UseZestPackageControlPlane", pub, StringComparison.Ordinal);
         Assert.Contains("/health/ready", admin, StringComparison.Ordinal);
