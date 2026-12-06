@@ -1,9 +1,9 @@
 {
   "name": "@codeislife/zest-canvas",
-  "version": "0.10.17",
+  "version": "0.10.18",
   "private": true,
   "type": "module",
-  "description": "Zest canvas / Page Studio island — column resize/presets, NestedRows polish, dirty/Save≠Publish, clipboard, Area polish, Website Edit",
+  "description": "Zest canvas / Page Studio island — properties selection clear fix, column resize/presets, NestedRows polish, dirty/Save≠Publish, clipboard, Area polish, Website Edit",
   "license": "UNLICENSED",
   "browserslist": [
     "last 2 Chrome versions",

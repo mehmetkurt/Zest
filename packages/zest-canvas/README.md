@@ -24,6 +24,11 @@ Admin Razor host:
 Legacy `Zest.PageBuilder` hub (`/admin/page-builder`) → Page Studio (B6); island sürümü değişmez.
 Odoo = UX ilhamı (element / şema properties / DnD / üç panel); model/view/automation parity **yok**.
 
+## v0.10.18 (Properties offcanvas selection fix)
+
+- **Fix:** özellik rail/drawer içi tık seçimi temizlemiyor / paneli kapatmıyor (kök `zc-root` click-outside → board-only F3)
+- `SettingsDrawer` stopPropagation; `clickTargetClearsSelection` sözleşme testi
+
 ## v0.10.17 (Sütun resize + NestedRows polish)
 
 - **Sütun genişlik:** hücreler arası drag handle · oran presets `1/1` · `1/2` · `1/3·2/3` · `2/3·1/3` · `1/3` · `1/4…` · `+ Sütun` (max 4)
