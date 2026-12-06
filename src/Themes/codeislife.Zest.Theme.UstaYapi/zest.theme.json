@@ -11,7 +11,7 @@
     { "id": "FloatingContact", "displayName": "Floating Contact", "role": "pane" }
   ],
   "assets": [
-    { "path": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap", "kind": "css" },
-    { "path": "/themes/ustayapi/theme.css", "kind": "css" }
+    { "path": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap", "kind": "css", "surface": "public", "order": 0 },
+    { "path": "/themes/ustayapi/theme.css", "kind": "css", "surface": "public", "order": 10 }
   ]
 }

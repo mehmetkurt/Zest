@@ -1,9 +1,10 @@
 using System.Text.Json.Serialization;
+using codeislife.Zest.Core.Assets;
 
 namespace codeislife.Zest.Core.Themes;
 
 /// <summary>
-/// <c>zest.theme.json</c> karşılığı — zones/panes + asset girişleri.
+/// <c>zest.theme.json</c> karşılığı — zones/panes + ortak <see cref="ZestAssetDocument"/> asset girişi.
 /// </summary>
 public sealed class ZestThemeManifest
 {
@@ -30,8 +31,10 @@ public sealed class ZestThemeManifest
         new() { Id = "Footer", DisplayName = "Footer", Role = ZestThemeZoneRole.Footer }
     ];
 
+    /// <summary>Tema asset’leri — Module/Widget ile aynı DTO; eksik surface → public.</summary>
     [JsonPropertyName("assets")]
-    public IReadOnlyList<ZestThemeAsset> Assets { get; init; } = [];
+    [JsonConverter(typeof(ZestAssetDocumentListConverter))]
+    public IReadOnlyList<ZestAssetDocument> Assets { get; init; } = [];
 
     /// <summary>Zone id listesi (kısa bakış / geriye uyumlu teşhis).</summary>
     [JsonIgnore]

@@ -1,10 +1,11 @@
 using System.Text.Json.Serialization;
+using codeislife.Zest.Core.Assets;
 
 namespace codeislife.Zest.Core.Widgets;
 
 /// <summary>
 /// <c>zest.widget.json</c> karşılığı — widget keşif / Public render / canvas registry sözleşmesi.
-/// Marketplace yok.
+/// Marketplace yok. Opsiyonel <see cref="Assets"/> Module ile aynı şema.
 /// </summary>
 public sealed class ZestWidgetManifest
 {
@@ -43,4 +44,11 @@ public sealed class ZestWidgetManifest
     /// </summary>
     [JsonPropertyName("allowInAreas")]
     public IReadOnlyList<string>? AllowInAreas { get; init; }
+
+    /// <summary>
+    /// Widget paket asset’leri — Module ile özdeş <c>assets[]</c> şeması (çoğunluk public).
+    /// </summary>
+    [JsonPropertyName("assets")]
+    [JsonConverter(typeof(ZestAssetDocumentListConverter))]
+    public IReadOnlyList<ZestAssetDocument> Assets { get; init; } = [];
 }

@@ -288,7 +288,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Module manifest** — Contents `0.5.0` CT seed contribution (önceki)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.9** (C6 cross-browser smoke)
-- [x] **Breaking API / sözleşme** — yok (`IZestAdminMenuRegistry` / Help / DataTable / Vite admin-core aynı)
+- [x] **Breaking API / sözleşme** — `ZestThemeAsset`/`ZestThemeAssetKind` → ortak `ZestAssetDocument`/`ZestAssetKind` (+ `surface`/`order`); Module/Widget `assets[]`
 - [ ] **Solution hijyeni** — dokunulmadı
 - [ ] **Context Installation** — dokunulmadı
 

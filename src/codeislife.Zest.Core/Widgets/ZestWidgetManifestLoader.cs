@@ -76,5 +76,11 @@ public static class ZestWidgetManifestLoader
             if (string.IsNullOrWhiteSpace(field.Label))
                 throw new InvalidOperationException("zest.widget.json: field 'label' zorunlu.");
         }
+
+        foreach (var asset in manifest.Assets)
+        {
+            if (string.IsNullOrWhiteSpace(asset.Path))
+                throw new InvalidOperationException("zest.widget.json: asset 'path' zorunlu.");
+        }
     }
 }
