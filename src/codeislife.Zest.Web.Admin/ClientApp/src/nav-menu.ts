@@ -57,6 +57,10 @@ function syncItem(item: HTMLElement, open: boolean): void {
   children.setAttribute("aria-hidden", open ? "false" : "true");
   if (open) {
     children.removeAttribute("inert");
+    // Keep expanded branch visible inside the independent nav scroller.
+    requestAnimationFrame(() => {
+      item.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    });
   } else {
     children.setAttribute("inert", "");
   }

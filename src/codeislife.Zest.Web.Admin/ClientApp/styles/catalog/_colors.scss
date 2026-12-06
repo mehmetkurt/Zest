@@ -19,12 +19,15 @@
   --zest-color-line: #e3e8ef;
   --zest-color-white: #ffffff;
 
-  // Alpha helpers
+  // Alpha helpers (navy/gold shell — no Light Able purple/primary)
   --zest-color-white-10: rgb(255 255 255 / 10%);
+  --zest-color-white-16: rgb(255 255 255 / 16%);
   --zest-color-white-70: rgb(255 255 255 / 70%);
   --zest-color-white-80: rgb(255 255 255 / 80%);
   --zest-color-gold-soft-40: rgb(232 213 163 / 40%);
+  --zest-color-gold-tint: rgb(196 163 90 / 18%);
   --zest-color-overlay: rgb(11 31 58 / 50%);
+  --zest-color-header-glass: rgb(244 247 251 / 82%);
 
   // Semantic
   --zest-color-success-bg: #ecfdf5;
