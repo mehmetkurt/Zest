@@ -7,14 +7,17 @@
     var active = item.IsActive(nav) ? "is-active" : null;
     var iconKey = SanitizeIcon(item.Icon);
 }
+@* Light Able map: .pc-link + .pc-micon / .pc-mtext (registry HTML hooks unchanged) *@
 @if (item.HasHref)
 {
     <a class="zest-nav-link @depthClass @active" href="@item.Href">
         @if (!string.IsNullOrEmpty(iconKey))
         {
-            <span class="zest-nav-icon zest-nav-icon--@iconKey" aria-hidden="true"></span>
+            <span class="zest-nav-micon" aria-hidden="true">
+                <span class="zest-nav-icon zest-nav-icon--@iconKey"></span>
+            </span>
         }
-        @item.Label
+        <span class="zest-nav-mtext">@item.Label</span>
     </a>
 }
 else
@@ -22,9 +25,11 @@ else
     <span class="zest-nav-label @depthClass">
         @if (!string.IsNullOrEmpty(iconKey))
         {
-            <span class="zest-nav-icon zest-nav-icon--@iconKey" aria-hidden="true"></span>
+            <span class="zest-nav-micon" aria-hidden="true">
+                <span class="zest-nav-icon zest-nav-icon--@iconKey"></span>
+            </span>
         }
-        @item.Label
+        <span class="zest-nav-mtext">@item.Label</span>
     </span>
 }
 @if (Model.Children.Count > 0)

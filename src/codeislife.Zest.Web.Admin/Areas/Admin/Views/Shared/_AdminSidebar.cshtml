@@ -11,12 +11,12 @@
             : c));
     var menuTree = AdminMenu.GetTreeFor(p => User.HasZestPermission(p));
 }
-@* Light Able map: nav.pc-sidebar → zest-sidebar (vertical shell) *@
+@* Light Able map: nav.pc-sidebar → zest-sidebar (m-header + navbar-content + pc-user-card) *@
 <aside id="zest-sidebar"
-       class="zest-sidebar flex w-[var(--zest-sidebar-width)] shrink-0 flex-col gap-2"
+       class="zest-sidebar flex w-[var(--zest-sidebar-width)] shrink-0 flex-col"
        data-zest-nav-panel
        aria-label="Admin menü">
-    <div class="zest-sidebar-chrome flex items-start justify-between gap-3">
+    <div class="zest-sidebar-chrome flex items-center justify-between gap-3">
         <div class="zest-sidebar-brand-block min-w-0">
             <a class="zest-brand" href="/admin">Zest</a>
             <p class="zest-brand-sub">code is life</p>
@@ -50,7 +50,7 @@
     }
 }
     </nav>
-    <div class="zest-sidebar-user mt-auto flex flex-col gap-1">
+    <div class="zest-sidebar-user flex flex-col gap-1">
         <p class="zest-sidebar-user-name">@displayName</p>
         <p class="zest-sidebar-user-caps" title="@string.Join(", ", caps)">
             @capsLabel

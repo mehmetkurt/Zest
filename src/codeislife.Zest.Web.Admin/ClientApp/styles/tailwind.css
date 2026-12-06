@@ -1,0 +1,19 @@
+/* Tailwind v4 entry — plain CSS (not SCSS): @source / @theme must live here.
+   Catalog tokens stay in SCSS; this file only bridges utilities + Razor scan. */
+@import "tailwindcss";
+
+/* #118 moved shell flex/sticky onto Razor TW classes; scan Views or they vanish. */
+@source "../../Areas/Admin/Views";
+
+@theme {
+  --font-sans: var(--zest-font-sans);
+  --color-zest-navy: var(--zest-color-navy);
+  --color-zest-navy-soft: var(--zest-color-navy-soft);
+  --color-zest-gold: var(--zest-color-gold);
+  --color-zest-gold-soft: var(--zest-color-gold-soft);
+  --color-zest-ink: var(--zest-color-ink);
+  --color-zest-muted: var(--zest-color-muted);
+  --color-zest-surface: var(--zest-color-surface);
+  --color-zest-panel: var(--zest-color-panel);
+  --color-zest-line: var(--zest-color-line);
+}

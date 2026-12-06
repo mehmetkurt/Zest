@@ -1,18 +1,46 @@
 // Admin vertical shell — visual catalog (navy sidebar, sticky header blur, mobile drawer).
-// Structural flex/gap largely lives on Razor markup via Tailwind utilities + CSS vars.
+// Semantic .zest-* classes own critical layout (Light Able fixed sidebar / sticky header rhythm).
+// Tailwind utilities on Razor markup remain primary for flex/gap fine-tuning once @source scans cshtml.
+
+.zest-shell {
+  display: flex;
+  min-height: 100vh;
+}
 
 .zest-sidebar {
+  // Light Able .pc-sidebar: fixed full-height rail
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  width: var(--zest-sidebar-width);
+  height: 100vh;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--zest-space-2);
+  overflow: hidden;
   border-right: 1px solid var(--zest-color-navy-soft);
   background: var(--zest-color-navy);
-  padding: var(--zest-space-5) var(--zest-space-4) var(--zest-space-6);
+  padding: 0;
   color: var(--zest-color-white);
   box-shadow: var(--zest-shadow-sidebar);
 }
 
 .zest-sidebar-chrome {
-  min-height: calc(var(--zest-header-height) - var(--zest-space-4));
-  margin-bottom: var(--zest-space-4);
-  padding: 0 var(--zest-space-2);
+  // Light Able .m-header — height matches sticky header
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zest-space-3);
+  flex-shrink: 0;
+  height: var(--zest-header-height);
+  min-height: var(--zest-header-height);
+  margin-bottom: 0;
+  padding: var(--zest-space-4) var(--zest-space-6);
+}
+
+.zest-sidebar-brand-block {
+  min-width: 0;
 }
 
 .zest-brand {
@@ -86,19 +114,46 @@
   display: none;
 }
 
+.zest-header-start {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--zest-space-3);
+}
+
+.zest-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--zest-space-2);
+}
+
 .zest-nav {
+  // Light Able .navbar-content — scrollable middle; user card pinned below
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 0.125rem;
-  padding: 0 var(--zest-space-1);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--zest-space-2) var(--zest-space-3) var(--zest-space-4);
 }
 
 .zest-nav-group {
+  // Light Able .pc-caption
   margin: var(--zest-space-4) 0 var(--zest-space-1);
-  padding: 0 var(--zest-space-4);
-  font-size: 0.6875rem;
-  font-weight: 600;
+  padding: 0.5rem var(--zest-space-4) 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--zest-color-gold-muted);
+}
+
+.zest-nav-group:first-child {
+  margin-top: var(--zest-space-1);
+  padding-top: 0;
 }
 
 .zest-nav-link,
@@ -106,9 +161,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--zest-space-3);
+  gap: 0;
+  margin: 0 0.125rem;
   border-radius: var(--zest-radius-md);
-  padding: 0.875rem 1.1rem;
+  padding: 0.875rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 400;
   color: var(--zest-color-white-80);
@@ -149,37 +205,84 @@
   background: var(--zest-color-gold);
 }
 
-.zest-nav-link > * {
+.zest-nav-link > *,
+.zest-nav-label > * {
   position: relative;
   z-index: 1;
 }
 
+// Light Able .pc-micon / .pc-mtext slots
+.zest-nav-micon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.9375rem;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.zest-nav-mtext {
+  display: inline-flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+}
+
 .zest-nav-children {
+  // Light Able .pc-submenu rail
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
-  margin: 0 0 var(--zest-space-1);
-  padding-left: var(--zest-space-2);
+  margin: 0 0 var(--zest-space-1) var(--zest-space-4);
+  padding-left: 0;
   border-left: 1px solid var(--zest-color-white-10);
-  margin-left: var(--zest-space-4);
+}
+
+.zest-nav-children .zest-nav-link,
+.zest-nav-children .zest-nav-label {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.zest-nav-children .zest-nav-link::before {
+  // Light Able submenu bullet
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.35rem;
+  z-index: 1;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--zest-color-white-10);
+  transform: translateY(-50%);
+}
+
+.zest-nav-children .zest-nav-link:hover::before,
+.zest-nav-children .zest-nav-link.is-active::before {
+  background: var(--zest-color-gold);
 }
 
 .zest-nav-depth-1 {
   font-size: 0.8125rem;
-  padding-left: var(--zest-space-3);
+  padding-left: 2.5rem;
 }
 
 .zest-nav-depth-2,
 .zest-nav-depth-3 {
   font-size: 0.8125rem;
-  padding-left: var(--zest-space-4);
+  padding-left: 3.25rem;
 }
 
 .zest-nav-icon {
   display: inline-block;
   flex-shrink: 0;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.75rem;
+  height: 0.75rem;
   border-radius: 1px;
   background: var(--zest-color-gold-muted);
   opacity: 0.85;
@@ -201,20 +304,43 @@
 
 .zest-nav-icon--forms,
 .zest-nav-icon--inbox {
-  width: 0.55rem;
-  height: 0.4rem;
+  width: 0.8rem;
+  height: 0.55rem;
   border-radius: 1px 1px 2px 2px;
 }
 
+.zest-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.zest-container {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
 .zest-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zest-space-4);
+  min-height: var(--zest-header-height);
   border-bottom: 1px solid var(--zest-color-line);
   background: rgb(255 255 255 / 78%);
-  padding: 0 var(--zest-space-8);
+  padding: 0 1.5625rem; // Light Able header-wrapper ≈ 25px
   backdrop-filter: blur(7px);
 }
 
 .zest-header-title {
   margin: 0;
+  min-width: 0;
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -223,14 +349,66 @@
 
 .zest-content {
   // Light Able .pc-content ≈ 40px horizontal / 20px top
+  flex: 1;
   padding: 1.25rem 2.5rem 2.5rem;
 }
 
+.zest-page-header {
+  margin-bottom: var(--zest-space-2);
+}
+
+.zest-page-header-title {
+  margin: 0.25rem 0 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--zest-color-navy);
+}
+
+.zest-breadcrumb ol {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--zest-color-muted);
+}
+
+.zest-breadcrumb a {
+  color: var(--zest-color-navy);
+  text-decoration: none;
+}
+
+.zest-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.zest-breadcrumb [aria-current="page"] {
+  font-weight: 500;
+  color: var(--zest-color-navy);
+}
+
+.zest-page-block {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--zest-space-6);
+}
+
 .zest-sidebar-user {
+  // Light Able .pc-user-card — pinned bottom
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--zest-space-1);
+  margin-top: auto;
   border-top: 1px solid var(--zest-color-white-10);
-  border-radius: var(--zest-radius-lg);
-  background: var(--zest-color-navy-soft);
-  padding: var(--zest-space-4);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.9375rem var(--zest-space-5);
 }
 
 .zest-sidebar-user-name {
@@ -246,6 +424,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--zest-color-gold-muted);
+  opacity: 0.85;
 }
 
 .zest-sidebar-logout {
@@ -266,7 +445,31 @@
 }
 
 .zest-footer {
+  flex-shrink: 0;
   background: transparent;
+  border-top: 1px solid var(--zest-color-line);
+}
+
+.zest-footer-inner {
+  // Light Able .footer-wrapper — match .pc-content horizontal pad
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zest-space-2);
+  padding: 0.9375rem 2.5rem;
+  font-size: 0.875rem;
+  color: var(--zest-color-muted);
+}
+
+.zest-footer-brand {
+  margin: 0;
+  font-weight: 500;
+  color: var(--zest-color-navy);
+}
+
+.zest-footer-meta {
+  margin: 0;
 }
 
 .zest-dashboard-links {
