@@ -19,6 +19,11 @@ Admin Razor host:
 
 `data-studio="1"` → Studio üç panel; `"0"` veya yok → ince fallback. Host: `Zest.Studio` aktifliği.
 
+## v0.10.5 (B5 Area bridge)
+
+- Header/Footer/Pane → descriptor children from pane assignments
+- `AreaBridgeBoard` + `/admin/panes` deep-link; content canvas ayrı
+
 ## v0.10.4 (B4 Area inspect)
 
 - Tüm `StudioElementKind` inspectable — **Area** + row/cell/widget

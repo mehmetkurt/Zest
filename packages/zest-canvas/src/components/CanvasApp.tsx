@@ -7,7 +7,6 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useEffect, useMemo, useState } from "react";
-import { LAYOUT_AREA_LABELS } from "../core/layoutAreas";
 import { useCanvasDndSensors } from "../dnd/sensors";
 import { useAutosave } from "../hooks/useAutosave";
 import { usePreviewPublisher } from "../hooks/usePreviewPublisher";
@@ -16,6 +15,7 @@ import { FallbackShell, StudioShell } from "../modes";
 import { useCanvasStore } from "../store/canvasStore";
 import type { CanvasWidget } from "../types/canvas";
 import { widgetRegistry } from "../widgets/registry";
+import { AreaBridgeBoard } from "./AreaBridgeBoard";
 import { RowBlock } from "./RowBlock";
 import { SettingsDrawer } from "./SettingsDrawer";
 import { Toolbar } from "./Toolbar";
@@ -252,15 +252,8 @@ export function CanvasApp(props: CanvasAppProps = {}) {
     </p>
   ) : null;
 
-  const board = (
-    <div className="zc-board" data-area={activeArea}>
-      {activeArea !== "content" ? (
-        <p className="zc-area-banner" role="status">
-          {LAYOUT_AREA_LABELS[activeArea]} kabuğu — canvas gövde{" "}
-          <strong>content</strong> Area’da kalır; palette/drop bu Area’ya göre
-          filtrelenir (pane köprüsü B5).
-        </p>
-      ) : null}
+  const contentBoard = (
+    <>
       {rows.length === 0 ? (
         <div className="zc-empty-board">
           <p>Henüz satır yok. Boş satır ekleyin veya soldan bir kalıp seçin.</p>
@@ -298,6 +291,16 @@ export function CanvasApp(props: CanvasAppProps = {}) {
             }
           />
         ))
+      )}
+    </>
+  );
+
+  const board = (
+    <div className="zc-board" data-area={activeArea}>
+      {activeArea === "content" ? (
+        contentBoard
+      ) : (
+        <AreaBridgeBoard area={activeArea} />
       )}
     </div>
   );

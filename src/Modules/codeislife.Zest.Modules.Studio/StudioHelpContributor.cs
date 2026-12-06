@@ -23,7 +23,8 @@ public sealed class StudioHelpContributor : IZestAdminHelpContributor
             {
                 Title = "Area’lar",
                 BodyMarkdown = """
-                    Header / content / footer / pane bölgelerine geçiş yapın. Canvas gövde **content** Area’dadır.
+                    Header / content / footer / pane bölgelerine geçiş yapın. Canvas gövde **content** Area’dadır;
+                    header/footer/pane pane atamalarıyla köprülüdür (`/admin/panes`).
                     """
             },
             new ZestAdminHelpSection
