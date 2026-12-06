@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -44,6 +45,9 @@ public static class ZestReleaseLogScopeExtensions
         ArgumentNullException.ThrowIfNull(configuration);
         services.Configure<ZestObservabilityOptions>(
             configuration.GetSection(ZestObservabilityOptions.SectionName));
+        services.Configure<ZestReleaseMetricGateOptions>(
+            configuration.GetSection(ZestReleaseMetricGateOptions.SectionName));
+        services.TryAddSingleton<IZestReleaseMetricGate, ZestReleaseMetricGateEvaluator>();
         return services;
     }
 }

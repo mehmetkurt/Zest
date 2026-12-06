@@ -1,16 +1,18 @@
-# Zest blue slot (CPH-P1) — şablon; prod deploy yok.
+# Zest blue slot (CPH-P1 + ZD-Rel) — şablon; prod deploy yok.
+# WorkingDirectory = immutable /opt/zest/releases/{id} (symlink current-blue opsiyonel).
 [Unit]
 Description=Zest CMS blue slot
 After=network.target
 
 [Service]
 Type=notify
-WorkingDirectory=/opt/zest/releases/blue
-ExecStart=/usr/bin/dotnet /opt/zest/releases/blue/codeislife.Zest.Web.Public.dll
+WorkingDirectory=/opt/zest/releases/1.4.0
+ExecStart=/usr/bin/dotnet /opt/zest/releases/1.4.0/codeislife.Zest.Web.Public.dll
 Environment=ASPNETCORE_URLS=http://127.0.0.1:8081
 Environment=ZEST_SLOT=blue
-# Shared CMS + DataDir + DP keys (CPH-K1) — aynı volume.
-# Environment=Zest__Installation__DataDir=/var/zest/data
+Environment=Zest__Observability__ReleaseId=1.4.0
+Environment=Zest__Observability__Slot=blue
+# Shared DataDir / DP keys — EnvironmentFile veya bind mount ile (CPH-K1)
 Restart=on-failure
 KillSignal=SIGTERM
 TimeoutStopSec=45

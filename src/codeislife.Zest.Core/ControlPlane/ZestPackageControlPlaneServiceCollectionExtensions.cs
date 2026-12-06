@@ -20,6 +20,8 @@ public static class ZestPackageControlPlaneServiceCollectionExtensions
         services.Configure<ZestReadinessOptions>(_ => { });
         services.AddOptions<ZestDrainOptions>();
         services.Configure<ZestDrainOptions>(_ => { });
+        services.AddOptions<ZestExpandMigrateContractOptions>();
+        services.Configure<ZestExpandMigrateContractOptions>(_ => { });
         services.TryAddSingleton<IZestProcessDrainState, ZestProcessDrainState>();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IHostedService, ZestProcessDrainHostedService>());
@@ -28,8 +30,21 @@ public static class ZestPackageControlPlaneServiceCollectionExtensions
             sp.GetRequiredService<ZestPackageControlPlane>());
         services.TryAddSingleton<IZestPackageCatalog>(sp =>
             sp.GetRequiredService<ZestPackageControlPlane>());
+        services.TryAddSingleton<IZestExpandMigrateContractChecklist, ZestExpandMigrateContractChecklist>();
         services.TryAddSingleton<IZestReleasePreflight, ZestReleasePreflight>();
         services.TryAddSingleton<IZestReadinessProbe, ZestControlPlaneReadinessProbe>();
+        return services;
+    }
+
+    /// <summary>ZD-EMC — <c>Zest:Schema</c> (AllowContract / drain / rollback penceresi).</summary>
+    public static IServiceCollection ConfigureZestSchema(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+        services.Configure<ZestExpandMigrateContractOptions>(
+            configuration.GetSection(ZestExpandMigrateContractOptions.SectionName));
         return services;
     }
 

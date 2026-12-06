@@ -1,6 +1,7 @@
-# Observability + metric gate (CPH-O1)
+# Observability + metric release gate (CPH-O1 + ZD-OTel)
 
-**CI takip prefs kapalı** — eşikler doküman; otomatik pipeline gate yok.
+**CI takip prefs kapalı** — eşikler kod + doküman iskeleti; otomatik GitHub Actions gate bağlanmaz.  
+OTel collector / prod exporter kurulumu OUT (Mehmet onayı).
 
 ## Live ≠ Ready
 
@@ -16,15 +17,46 @@
 - `zest.releaseId` (`Zest:Observability:ReleaseId`)
 - `zest.slot` (`Zest:Observability:Slot`)
 
-Blue-Green cutover’da slot/release log’da ayırt edilir.
+Blue-Green / K8s annotation ile slot/release ayırt edilir.
 
-## Önerilen metric gate (manuel / operatör)
+## Metric gate iskelet (kod)
 
-| Sinyal | Eşik önerisi | Aksiyon |
-|--------|--------------|---------|
-| Ready 5xx oranı (yeni slot) | &gt; 1% / 2 dk | Cutover geri al |
-| 5xx uygulama | &gt; baseline ×2 | Gözlem + rollback hazır |
-| Drain süresi | &gt; `ShutdownTimeout` | Timeout artır / uzun istek incele |
-| Shared-CS drift log | herhangi | Boot/ready fail — CS düzelt |
+| Tip | Rol |
+|-----|-----|
+| `ZestReleaseMetricGateOptions` | `Zest:Observability:MetricGate` eşikleri |
+| `ZestReleaseMetricSample` | Collector/job’dan gelen ölçüm |
+| `IZestReleaseMetricGate` / `ZestReleaseMetricGateEvaluator` | Eşik karşılaştırma |
 
-Prod deploy / OTel collector OUT (Mehmet onayı yoksa).
+Önerilen varsayılanlar (politika örneği, evrensel standart değil):
+
+| Sinyal | Eşik | Aksiyon |
+|--------|------|---------|
+| Ready 5xx oranı (yeni slot) | &gt; 1% / ~2 dk | Cutover geri al |
+| App 5xx vs baseline | &gt; ×2 | Duraklat + rollback hazır |
+| P95 latency vs baseline | &gt; ×1.2 | Duraklat + incele |
+| Örneklem | n=0 | Gate FAIL (erken başarı yok) |
+
+```csharp
+// Operatör / harici job örneği (CI takip yok)
+var gate = sp.GetRequiredService<IZestReleaseMetricGate>();
+var result = gate.Evaluate(sample);
+if (!result.Passed) { /* upstream geri */ }
+```
+
+## OTel attribute haritası (iskelet)
+
+| Attribute | Kaynak |
+|-----------|--------|
+| `service.version` / `zest.releaseId` | `Zest:Observability:ReleaseId` |
+| `deployment.environment.slot` / `zest.slot` | `Zest:Observability:Slot` |
+| http.server request metrics | Host / ASP.NET instrumentation (collector OUT) |
+
+## Rollback runbook (özet)
+
+1. Metric gate FAIL veya smoke kırığı → trafik genişletmesini durdur.  
+2. Upstream’i önceki immutable `/releases/{eskiId}` slot’una al.  
+3. Drain yeni (başarısız) slot; job sahipliğini geri al.  
+4. HTTP + iş metrikleri + DB bütünlüğü doğrula.  
+5. Contract uygulanmadıysa schema geriye uyumlu kalır.
+
+Prod deploy / OTel collector OUT.

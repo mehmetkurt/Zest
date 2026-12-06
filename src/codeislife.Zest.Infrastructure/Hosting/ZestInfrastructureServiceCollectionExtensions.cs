@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
+using codeislife.Zest.Core.ControlPlane;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Forms;
 using codeislife.Zest.Core.Media;
@@ -180,7 +181,8 @@ public static class ZestInfrastructureServiceCollectionExtensions
             var features = sp.GetService<IZestFeatureRegistry>();
             var themeValidator = sp.GetService<IThemeActivationValidator>();
             var themes = sp.GetService<IZestThemeRegistry>();
-            return new FeatureAwareUpdatePreflight(features, themeValidator, themes);
+            var emc = sp.GetService<IZestExpandMigrateContractChecklist>();
+            return new FeatureAwareUpdatePreflight(features, themeValidator, themes, emc);
         });
         services.AddSingleton<IUpdatePipeline, UpdatePipeline>();
         if (includeInMemoryBlob)

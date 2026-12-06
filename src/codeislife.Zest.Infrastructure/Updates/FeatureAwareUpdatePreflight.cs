@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.ControlPlane;
 using codeislife.Zest.Core.Features;
 using codeislife.Zest.Core.Themes;
 using codeislife.Zest.Core.Updates;
@@ -6,15 +7,16 @@ namespace codeislife.Zest.Infrastructure.Updates;
 
 /// <summary>
 /// Preflight: Feature bağımlılıkları + aktif tema validator.
-/// Paket pin / checksum / widget çakışma: <c>IZestReleasePreflight</c> (Control Plane CP6) ile çapraz.
+/// Paket pin / checksum / widget / EMC: <c>IZestReleasePreflight</c> + <c>IZestExpandMigrateContractChecklist</c> çapraz.
 /// RequiresZest imza sonraki faz.
 /// </summary>
 public sealed class FeatureAwareUpdatePreflight(
     IZestFeatureRegistry? features = null,
     IThemeActivationValidator? themeValidator = null,
-    IZestThemeRegistry? themes = null) : IUpdatePreflight
+    IZestThemeRegistry? themes = null,
+    IZestExpandMigrateContractChecklist? emcChecklist = null) : IUpdatePreflight
 {
-    public Task<PreflightResult> RunAsync(CancellationToken cancellationToken = default)
+    public async Task<PreflightResult> RunAsync(CancellationToken cancellationToken = default)
     {
         var messages = new List<string>();
         var passed = true;
@@ -70,7 +72,27 @@ public sealed class FeatureAwareUpdatePreflight(
             messages.Add("Tema validator yok — tema kontrolü atlandı.");
         }
 
+        if (emcChecklist is not null)
+        {
+            // Advisory: tam enforce release manifest + IZestReleasePreflight (ZD-EMC).
+            var advisory = await emcChecklist.EvaluateAsync(
+                    new ZestReleaseManifest
+                    {
+                        ReleaseId = "update-pipeline",
+                        HostVersion = "0.0.0",
+                        SchemaPhase = ZestSchemaPhase.None
+                    },
+                    cancellationToken)
+                .ConfigureAwait(false);
+            messages.Add(
+                $"EMC çapraz: checklist hazır ({advisory.ChecklistItems.Count} madde); enforce → IZestReleasePreflight + schemaPhase.");
+        }
+        else
+        {
+            messages.Add("EMC checklist yok — Expand–Migrate–Contract release preflight’a bak.");
+        }
+
         messages.Add("Preflight tamamlandı (RequiresZest imza sonraki faz).");
-        return Task.FromResult(new PreflightResult(passed, messages));
+        return new PreflightResult(passed, messages);
     }
 }

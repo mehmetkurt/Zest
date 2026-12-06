@@ -74,6 +74,7 @@ builder.Services.AddZestDataProtection(builder.Configuration, builder.Environmen
 builder.Services.AddZestObservability(builder.Configuration);
 builder.Services.ConfigureZestDrain(builder.Configuration);
 builder.Services.ConfigureZestReadiness(builder.Configuration);
+builder.Services.ConfigureZestSchema(builder.Configuration);
 builder.Services.Configure<ZestRecipeOptions>(options =>
 {
     options.RootPath ??= Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "recipes"));

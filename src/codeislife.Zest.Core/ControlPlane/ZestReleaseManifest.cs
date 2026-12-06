@@ -20,6 +20,10 @@ public sealed class ZestReleaseManifest
     [JsonPropertyName("requiredSchemaVersion")]
     public string? RequiredSchemaVersion { get; init; }
 
+    /// <summary>Expand–Migrate–Contract aşaması (ZD-EMC). Yoksa EMC checklist atlanır.</summary>
+    [JsonPropertyName("schemaPhase")]
+    public ZestSchemaPhase SchemaPhase { get; init; } = ZestSchemaPhase.None;
+
     [JsonPropertyName("checksum")]
     public string? Checksum { get; init; }
 
