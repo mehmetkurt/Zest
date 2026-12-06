@@ -14,7 +14,6 @@ using codeislife.Zest.Infrastructure.Installation;
 using codeislife.Zest.Infrastructure.Observability;
 using codeislife.Zest.Infrastructure.Security;
 using codeislife.Zest.Infrastructure.Sites;
-using codeislife.Zest.Hosting;
 using codeislife.Zest.Modules.Contents.Recipes;
 using codeislife.Zest.Web.Admin.Admin;
 using codeislife.Zest.Web.Admin.Api;
@@ -80,11 +79,8 @@ builder.Services.Configure<ZestRecipeOptions>(options =>
     options.RootPath ??= Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "recipes"));
 });
 builder.Services.AddSingleton<IContentSeedHook, ContentsContentSeedHook>();
-// CP8 — thin bootstrap: Themes + Features + Widgets + Asset + Control Plane
-builder.Services.AddZestPackageStack(
-    ZestStandardPackageAssemblies.Features,
-    ZestStandardPackageAssemblies.Widgets,
-    ZestStandardPackageAssemblies.Themes);
+// CP8 — thin bootstrap: dinamik paket keşfi + Asset + Control Plane
+builder.Services.AddZestPackageStack(builder.Environment, builder.Configuration);
 builder.Services.AddZestAdminMenu();
 builder.Services.AddZestAdminMenuContributor<ZestAdminShellMenuContributor>();
 builder.Services.AddZestAdminHelp();

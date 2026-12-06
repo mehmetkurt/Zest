@@ -47,6 +47,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 - Widget: `IWidgetRenderingStrategy` + gömülü `zest.widget.json`; keşif `AddZestWidgetStrategiesFromAssemblies` / `AddZestWidgetStrategy<T>` / `AddZestWidgets` / `UseZestWidgets`; **markup şablon** `templates/widgets/{id}.html` (+ `.item` / partial) + tema override; **global** `zest.settings.json` (`IZestSettings` + EF overlay) widget defaults + **`chrome.brand` / `headerNav` / `footerNav` / `disclosureBand` / `organization` / `floatingContact`**
 - Feature keşif: `AddZestFeaturesFromAssemblies` / `AddZestFeature<T>` / `AddZestFeatures`
 - **Control Plane (CP0–CP9 + CPH + ZD remaining):** shared-CS · readiness · drain · tek migrator · schema/EMC preflight · metric gate iskelet · `deploy/nginx|systemd|k8s|releases` şablon · shared DP · releaseId log; marketplace / hot-swap / **prod deploy OUT**. **≠ canlı cutover** — [`Documentation/developer/control-plane.md`](Documentation/developer/control-plane.md)
+- **Dinamik paket keşfi:** `ZestPackageAssemblyDiscovery` — host output + `plugins/` convention (`Modules.*` / `Widget.*` / `Theme.*`); `AddZestPackageStack(env, config)`; sabit Shared typeof listesi yok; process restart birincil
 - Tema keşif: `AddZestThemes` / `AddZestTheme<T>` / `AddZestThemesFromAssemblies` / `UseZestThemes` + `IZestThemeRegistry.SetActive` (aktif Default; Harbor örnek; isteğe bağlı müşteri tema paketi; marketplace yok)
 - Recipe: `AddZestRecipes` + `Zest:Recipes:RootPath` / `ApplyOnStartup` (boş = kör auto-apply yok)
 - Yaşam döngüsü: Install → Activate → Drain → Deactivate → Retire (host `IHostedService` + `UseZestFeatures`)
@@ -58,6 +59,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/Studio/PageBuilder/Payments/WidgetKit Activate |
 | **Module + Widget Control Plane** | **CP0–CP9 + CPH-DB0→X1 + ZD remaining** — shared-CS · ready DB/schema/warm-up · drain · tek migrator · `requiredSchemaVersion` + `schemaPhase` EMC · `IZestReleaseMetricGate` iskelet · `deploy/nginx\|systemd\|k8s\|releases/{id}` şablon · shared DP · releaseId log; hot-swap / **prod deploy OUT**. Canlı cutover operatör ([`blue-green-cutover.md`](Documentation/developer/blue-green-cutover.md) · [`observability-gates.md`](Documentation/developer/observability-gates.md)) |
+| **Dinamik paket keşfi** | `ZestPackageAssemblyDiscovery` + host csproj glob (`Modules/*` · `Widgets/*` · `Themes/*`) · `plugins/` ALC (non-collectible); Admin=Public; Catalog hizalı; Shared typeof **yok** |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
 | **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.2** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (sütun resize/presets · NestedRows · dirty/**Kaydet≠Yayınla** · Yayınla flush · Close `?zest_draft` · satır stil Public HTML · clipboard · Area · stil · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · **Sitede Edit** · Public **`/admin/pages/open-studio`** slug köprüsü · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.19**; Odoo yalnız UX ilhamı (parity yok); legacy PageBuilder **0.3.1** → `/admin/studio`. Kullanıcı: [`Documentation/user/page-studio.md`](Documentation/user/page-studio.md) |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
@@ -269,14 +271,15 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **`Documentation/user/page-studio.md`** — Studio / Sitede Edit / Kaydet≠Yayınla
 - [x] **`Documentation/developer/local-run.md`** — :5289 / :5122 · shared CS · SharedCms
 - [x] **`Documentation/developer/control-plane.md`** — CP0–CP9 + CPH + ZD-K8s/EMC/OTel/Rel
-- [x] **Module + Widget Control Plane / ZD** — remaining parity iskelet; canlı cutover OUT
-- [x] **Page Studio / open-studio** — Public slug köprüsü (#156)
-- [x] **Shared Admin/Public DB notu** — ContentRoot-relative Sqlite + CPH-DB0
-- [x] **Context agent-rules / audit** — ZD remaining plan + audit matrisi (Context)
-- [ ] **`Directory.Build.props` / TFM** — dokunulmadı
-- [ ] **Solution hijyeni** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm** — **0.10.19** (structure persist / Yayınla flush / Close `?zest_draft`)
-- [x] **Module manifest** — Studio **0.2.2** Page Studio (Yayınla flush + stil Public)
+- [x] **Module + Widget Control Plane / ZD** — remaining parity iskelet; canlı cutover OUT  
+- [x] **Dinamik paket keşfi** — `ZestPackageAssemblyDiscovery` · glob · `plugins/`; Shared typeof kaldırıldı  
+- [x] **Page Studio / open-studio** — Public slug köprüsü (#156)  
+- [x] **Shared Admin/Public DB notu** — ContentRoot-relative Sqlite + CPH-DB0  
+- [x] **Context agent-rules / audit** — ZD remaining plan + audit matrisi (Context)  
+- [ ] **`Directory.Build.props` / TFM** — dokunulmadı  
+- [ ] **Solution hijyeni** — dokunulmadı  
+- [x] **`packages/zest-canvas` sürüm** — **0.10.19** (structure persist / Yayınla flush / Close `?zest_draft`)  
+- [x] **Module manifest** — Studio **0.2.2** Page Studio (Yayınla flush + stil Public)  
 - [x] **`deploy/`** — k8s probes · immutable releases · metric/EMC iskelet
 
 ## Notlar

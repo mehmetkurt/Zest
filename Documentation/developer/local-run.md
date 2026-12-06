@@ -48,7 +48,7 @@ Boot artık boş/legacy CS’yi shared’e coerce eder ve overlay’i yeniden ya
 
 Her host `Program.cs` içinde paket yığını + Control Plane:
 
-- `AddZestPackageStack` / `ZestStandardPackageAssemblies`  
+- `AddZestPackageStack(env, config)` — dinamik paket keşfi (output + `plugins/`; sabit typeof listesi yok)  
 - `AddZestPackageControlPlane` + `UseZestPackageControlPlane`  
 - Health: `/health/live` · `/health/ready`  
 - Teşhis: `GET /_zest/packages` (yüzeye göre)

@@ -9,7 +9,8 @@ Kod: `src/codeislife.Zest.Core/ControlPlane/` · şablon: `deploy/`.
 
 ```text
 Web.Admin / Web.Public
-  └─ AddZestPackageStack(…)
+  └─ AddZestPackageStack(env, config)
+        ZestPackageAssemblyDiscovery  → Modules.*/Widget.*/Theme.*.dll + plugins/
         + IZestSharedCmsGuard (CPH-DB0)
         + readiness DB/schema/warm-up (CPH-R1)
         + ApplicationStopping drain (CPH-D1)
@@ -22,6 +23,8 @@ Web.Admin / Web.Public
   GET /_zest/packages
 deploy/nginx · systemd · k8s · releases/{id}  (şablon; prod deploy yok)
 ```
+
+**Paket keşfi:** process start + klasör taraması (ZD); in-process hot-swap OUT. Yeni paket = `src/Modules|Widgets|Themes/…` + slnx (+ isteğe bağlı `plugins/` drop-in); Shared typeof listesi yok.
 
 | Faz | Rol |
 |-----|-----|

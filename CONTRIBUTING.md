@@ -50,7 +50,8 @@ Anlamlı her değişiklikten sonra:
 
 ## Control Plane
 
-Host bootstrap: `AddZestPackageStack` + `AddZestPackageControlPlane` / `UseZestPackageControlPlane`.  
+Host bootstrap: `AddZestPackageStack(env, config)` (dinamik keşif) + Control Plane.  
+Yeni paket: `src/Modules|Widgets|Themes/…` scaffold + slnx; host csproj glob — Program/Shared typeof listesi yok.  
 **CP0–CP9 kapalı ≠ zero-downtime (ZD) parity.** Özet: [`Documentation/developer/control-plane.md`](Documentation/developer/control-plane.md).
 
 ## Page Studio (geliştirici kısa)

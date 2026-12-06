@@ -1,30 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <ItemGroup>
-    <Compile Include="..\Shared\ZestStandardPackageAssemblies.cs" Link="Hosting\ZestStandardPackageAssemblies.cs" />
-  </ItemGroup>
+  <!-- Dinamik paket: convention glob — Shared typeof listesi yok. Yeni paket = klasör + slnx. -->
   <ItemGroup>
     <ProjectReference Include="..\codeislife.Zest.Core\codeislife.Zest.Core.csproj" />
     <ProjectReference Include="..\codeislife.Zest.Domain\codeislife.Zest.Domain.csproj" />
     <ProjectReference Include="..\codeislife.Zest.Infrastructure\codeislife.Zest.Infrastructure.csproj" />
-    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Contents\codeislife.Zest.Modules.Contents.csproj" />
-    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Media\codeislife.Zest.Modules.Media.csproj" />
-    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Forms\codeislife.Zest.Modules.Forms.csproj" />
-    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.PageBuilder\codeislife.Zest.Modules.PageBuilder.csproj" />
-    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Studio\codeislife.Zest.Modules.Studio.csproj" />
-    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.Payments\codeislife.Zest.Modules.Payments.csproj" />
-    <ProjectReference Include="..\Modules\codeislife.Zest.Modules.WidgetKit\codeislife.Zest.Modules.WidgetKit.csproj" />
-    <ProjectReference Include="..\Themes\codeislife.Zest.Theme.Default\codeislife.Zest.Theme.Default.csproj" />
-    <ProjectReference Include="..\Themes\codeislife.Zest.Theme.Harbor\codeislife.Zest.Theme.Harbor.csproj" />
-    <ProjectReference Include="..\Themes\codeislife.Zest.Theme.UstaYapi\codeislife.Zest.Theme.UstaYapi.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Callout\codeislife.Zest.Widget.Callout.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Hero\codeislife.Zest.Widget.Hero.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.CategoryTiles\codeislife.Zest.Widget.CategoryTiles.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.QuoteForm\codeislife.Zest.Widget.QuoteForm.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.TrustCounters\codeislife.Zest.Widget.TrustCounters.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.ProjectGallery\codeislife.Zest.Widget.ProjectGallery.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Faq\codeislife.Zest.Widget.Faq.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.Testimonial\codeislife.Zest.Widget.Testimonial.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.ProductGrid\codeislife.Zest.Widget.ProductGrid.csproj" />
-    <ProjectReference Include="..\Widgets\codeislife.Zest.Widget.SpecList\codeislife.Zest.Widget.SpecList.csproj" />
+    <ProjectReference Include="..\Modules\*\*.csproj" />
+    <ProjectReference Include="..\Themes\*\*.csproj" />
+    <ProjectReference Include="..\Widgets\*\*.csproj" />
   </ItemGroup>
 </Project>
