@@ -55,6 +55,20 @@ public sealed class MobileNavSmokeTests
         var core = File.ReadAllText(adminCore);
         Assert.Contains("initMobileNav", core, StringComparison.Ordinal);
         Assert.Contains("initHelpPanel", core, StringComparison.Ordinal);
+        Assert.Contains("initNavMenu", core, StringComparison.Ordinal);
+
+        var navMenu = Path.Combine(
+            root,
+            "src",
+            "codeislife.Zest.Web.Admin",
+            "ClientApp",
+            "src",
+            "nav-menu.ts");
+        Assert.True(File.Exists(navMenu), $"Eksik: {navMenu}");
+        var nested = File.ReadAllText(navMenu);
+        Assert.Contains("data-zest-nav-toggle", nested, StringComparison.Ordinal);
+        Assert.Contains("data-zest-nav-ready", nested, StringComparison.Ordinal);
+        Assert.Contains("is-open", nested, StringComparison.Ordinal);
 
         var nav = File.ReadAllText(mobileNav);
         Assert.Contains("data-zest-nav-panel", nav, StringComparison.Ordinal);
@@ -68,6 +82,9 @@ public sealed class MobileNavSmokeTests
         Assert.Contains("zest-nav-backdrop", scss, StringComparison.Ordinal);
         Assert.Contains("position: sticky", scss, StringComparison.Ordinal);
         Assert.Contains("zest-nav-micon", scss, StringComparison.Ordinal);
+        Assert.Contains("zest-nav-item--has-children", scss, StringComparison.Ordinal);
+        Assert.Contains("zest-nav-chevron", scss, StringComparison.Ordinal);
+        Assert.Contains("data-zest-nav-ready", scss, StringComparison.Ordinal);
 
         var twCss = Path.Combine(
             root,
@@ -105,6 +122,10 @@ public sealed class MobileNavSmokeTests
         var menuRazor = File.ReadAllText(menuNode);
         Assert.Contains("zest-nav-micon", menuRazor, StringComparison.Ordinal);
         Assert.Contains("zest-nav-mtext", menuRazor, StringComparison.Ordinal);
+        Assert.Contains("data-zest-nav-item", menuRazor, StringComparison.Ordinal);
+        Assert.Contains("data-zest-nav-toggle", menuRazor, StringComparison.Ordinal);
+        Assert.Contains("zest-nav-item--has-children", menuRazor, StringComparison.Ordinal);
+        Assert.Contains("IsActiveBranch", menuRazor, StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()
