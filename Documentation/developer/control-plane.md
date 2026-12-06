@@ -40,7 +40,7 @@ Control Plane, ZD rehberindeki *Release Registry + Module Engine + readiness/dra
 | Process stop içinde Drain | Proxy-öncesi not-ready + grace |
 | Admin ∥ Public iki process | Bunlar sürüm slotu değil; ürün yüzeyi |
 
-Admin + Public **aynı CMS CS** politikası config disiplinidir; CP connection string owner değildir. Ayrıntı: [local-run.md](local-run.md).
+Admin + Public **aynı CMS CS** politikası: config + **CPH-DB0** `IZestSharedCmsGuard` (DataDir fingerprint; drift ⇒ boot fail / ready 503). CP connection string owner değildir. Ayrıntı: [local-run.md](local-run.md).
 
 ## Host bootstrap
 

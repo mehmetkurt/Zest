@@ -1,6 +1,7 @@
 using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace codeislife.Zest.Infrastructure.Persistence;
 
@@ -14,6 +15,7 @@ public static class ZestPersistenceServiceCollectionExtensions
     /// Wired: <see cref="ZestPersistenceProvider.Sqlite"/> (dev) ·
     /// <see cref="ZestPersistenceProvider.PostgreSql"/> · <see cref="ZestPersistenceProvider.MongoDb"/> (first-class CMS).
     /// Feature in-memory üzerine yazar (host’ta Features’tan önce çağır).
+    /// CPH-DB0: <see cref="IZestSharedCmsGuard"/> + boot hosted service.
     /// </summary>
     public static IServiceCollection AddZestPersistence(
         this IServiceCollection services,
@@ -27,6 +29,15 @@ public static class ZestPersistenceServiceCollectionExtensions
             o.Provider = options.Provider;
             o.ConnectionStringName = options.ConnectionStringName;
         });
+
+        if (configuration is not null)
+            services.Configure<ZestSharedCmsOptions>(configuration.GetSection(ZestSharedCmsOptions.SectionName));
+        else
+            services.Configure<ZestSharedCmsOptions>(_ => { });
+
+        services.TryAddSingleton<IZestSharedCmsGuard, FileZestSharedCmsGuard>();
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestSharedCmsGuardHostedService>());
 
         var connectionName = string.IsNullOrWhiteSpace(options.ConnectionStringName)
             ? DefaultConnectionName
