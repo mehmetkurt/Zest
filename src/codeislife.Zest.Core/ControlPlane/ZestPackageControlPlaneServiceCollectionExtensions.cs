@@ -15,6 +15,9 @@ public static class ZestPackageControlPlaneServiceCollectionExtensions
     public static IServiceCollection AddZestPackageControlPlane(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddOptions<ZestReadinessOptions>();
+        // Host appsettings ile ezilir; testlerde DB ping varsayılan kapalı değil — probe optsiz çalışsın diye Configure no-op.
+        services.Configure<ZestReadinessOptions>(_ => { });
         services.TryAddSingleton<ZestPackageControlPlane>();
         services.TryAddSingleton<IZestPackageControlPlane>(sp =>
             sp.GetRequiredService<ZestPackageControlPlane>());
@@ -22,6 +25,17 @@ public static class ZestPackageControlPlaneServiceCollectionExtensions
             sp.GetRequiredService<ZestPackageControlPlane>());
         services.TryAddSingleton<IZestReleasePreflight, ZestReleasePreflight>();
         services.TryAddSingleton<IZestReadinessProbe, ZestControlPlaneReadinessProbe>();
+        return services;
+    }
+
+    /// <summary>CPH-R1 — <c>Zest:Readiness</c> bind (host Program / Infrastructure).</summary>
+    public static IServiceCollection ConfigureZestReadiness(
+        this IServiceCollection services,
+        Microsoft.Extensions.Configuration.IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+        services.Configure<ZestReadinessOptions>(configuration.GetSection(ZestReadinessOptions.SectionName));
         return services;
     }
 }

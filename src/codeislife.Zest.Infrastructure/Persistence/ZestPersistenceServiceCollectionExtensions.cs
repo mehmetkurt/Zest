@@ -38,6 +38,10 @@ public static class ZestPersistenceServiceCollectionExtensions
         services.TryAddSingleton<IZestSharedCmsGuard, FileZestSharedCmsGuard>();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, ZestSharedCmsGuardHostedService>());
+        services.TryAddSingleton<IZestCmsConnectivity, ZestCmsConnectivity>();
+        if (configuration is not null)
+            services.Configure<codeislife.Zest.Core.ControlPlane.ZestReadinessOptions>(
+                configuration.GetSection(codeislife.Zest.Core.ControlPlane.ZestReadinessOptions.SectionName));
 
         var connectionName = string.IsNullOrWhiteSpace(options.ConnectionStringName)
             ? DefaultConnectionName

@@ -36,11 +36,13 @@ Control Plane, ZD rehberindeki *Release Registry + Module Engine + readiness/dra
 |---------------|------------------|
 | `/health/live`·`/ready`, Drain FSM, manifest/preflight | Reverse proxy Blue-Green cutover |
 | Paket catalog/registry | Shared-CS drift’in ready’de enforce’u |
-| Warm-up URL listesi | Warm-up HTTP fetch |
-| Process stop içinde Drain | Proxy-öncesi not-ready + grace |
+| Warm-up URL + HTTP GET (CPH-R1) | Metric gate / OTel |
+| Process stop içinde Drain | Proxy-öncesi not-ready + grace (CPH-D1) |
 | Admin ∥ Public iki process | Bunlar sürüm slotu değil; ürün yüzeyi |
 
 Admin + Public **aynı CMS CS** politikası: config + **CPH-DB0** `IZestSharedCmsGuard` (DataDir fingerprint; drift ⇒ boot fail / ready 503). CP connection string owner değildir. Ayrıntı: [local-run.md](local-run.md).
+
+**CPH-R1 readiness:** DB ping (`IZestCmsConnectivity`) · opsiyonel `RequiredSchemaVersion` ↔ `IMigrationLedger` · warm-up HTTP GET (`Zest:Readiness`) · `/health/ready` 503 gövdesi sade.
 
 ## Host bootstrap
 

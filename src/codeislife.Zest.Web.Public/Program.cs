@@ -69,9 +69,12 @@ app.MapGet("/health/live", () => Results.Ok(new { status = "live" }));
 app.MapGet("/health/ready", async (IZestReadinessProbe probe, CancellationToken ct) =>
 {
     var result = await probe.CheckAsync(ct);
+    // CPH-R1: 503 gövdesi sade (hassas mesaj/warmup sızdırma yok); 200’de teşhis detayı kalır.
     return result.Ready
         ? Results.Ok(result)
-        : Results.Json(result, statusCode: StatusCodes.Status503ServiceUnavailable);
+        : Results.Json(
+            ZestReadinessHttp.NotReady(result.Messages.LastOrDefault()),
+            statusCode: StatusCodes.Status503ServiceUnavailable);
 });
 
 // Teşhis — kayıtlı widget strategies (marketplace yok)
