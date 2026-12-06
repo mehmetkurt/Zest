@@ -57,7 +57,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 |-------|--------|
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/Studio/PageBuilder/Payments/WidgetKit Activate |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
-| **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.1** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (dirty/Kaydet≠Yayınla · satır/widget clipboard · Area header/main/footer · stil chrome · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · public Edit · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.16**; Odoo yalnız UX ilhamı (parity yok); NestedRows · C6 · Area bridge · hydrate · Studio/fallback · DnD; legacy PageBuilder **0.3.1** → `/admin/studio` |
+| **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.1** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (sütun resize/presets · NestedRows polish · dirty/Kaydet≠Yayınla · clipboard · Area · stil · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · public Edit · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.17**; Odoo yalnız UX ilhamı (parity yok); NestedRows · C6 · Area bridge · hydrate · Studio/fallback · DnD; legacy PageBuilder **0.3.1** → `/admin/studio` |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; platform seed `page`; katalog CT (`article` / `product` / `product-category` / `project`) **Contents Feature** `IContentTypeSeedContributor` (**0.5.0**); `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` Contents MVC (RCL + ApplicationPart; menü + tip-özel thin redirect; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` + **`/projeler`** + **`/yazi`**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
@@ -74,7 +74,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Public host | Live DynamicPage + tema zones + atanmış pane’ler (`/` → `home`, `/{slug}`) + **katalog discovery** `/urunler?q=&kategori=&sirala=` + `/urunler/{slug}` + **projeler** `/projeler` + `/projeler/{slug}` + **yazılar** `/yazi` + `/yazi/{slug}` + **`/teklif`** + **`/partner`** + **`/kvkk`** + **`/robots.txt`** + **`/sitemap.xml`** (+ proje/makale URL’leri) + OG/Twitter/canonical + **JSON-LD SSR** (Product/Article) + **breadcrumb chrome** + Header/Footer IA + KVKK band + perf/a11y MVP + `/_zest/*` + Content API + **theme/module CSS SWA** (`MapZestStaticAssets`); FloatingContact; draft yok |
 | **Modül asset loader** | Ortak `assets[]` + surface `admin\|public\|both` + RCL SWA; catalog inject; pilots Media admin / Forms public / Callout public / Themes SWA (M6) / Studio admin+RCL (M7); Base/Widget/Payment package helpers; **seri kapalı** (M4/M5 sonraki) |
 | Widget paketleri | `IWidgetRenderingStrategy` + registry + enablement + templates + settings; builtin + `Callout`/`Hero`/`CategoryTiles`/`QuoteForm`/`TrustCounters`/`ProjectGallery` **0.2.0** / `ProductGrid` **0.2.1** / `SpecList` / `Faq` **0.1.1** / `Testimonial` **0.1.1** (list Fields); marketplace yok |
-| `packages/zest-canvas` | React 19 island **0.10.16** — dirty/Kaydet≠Yayınla toolbar + beforeunload + row/widget Ctrl+C/V + Area header/main/footer polish + stil chrome + medya + klavye + inline + snippets + device + undo + WYSIWYG + Close + NestedRows + C6; marketplace yok |
+| `packages/zest-canvas` | React 19 island **0.10.17** — sütun drag resize + oran presets + NestedRows layout polish + dirty/Kaydet≠Yayınla + clipboard + Area polish + stil/medya/klavye + inline + snippets + device + undo + WYSIWYG + Close + C6; marketplace yok |
 | **CI + NuGet pack** | GitHub Actions `.github/workflows/ci.yml` — PR/`master` push: restore→build→test; pack job nupkg artifact (push/feed **yok**); Admin kör auto-update **yok**; prod deploy **yok** |
 
 ## Ağaç
@@ -276,9 +276,9 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Context `docs/zest-page-builder-feature.md`** — B6 Studio absorbe / legacy redirect
 - [x] **Context `docs/zest-page-builder-tech-debt.md`** — B6 kapanış notu
 - [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — Feature SWA + no-SPA / canvas loader dışı (seri kapanış)
-- [x] **Context `docs/zest-agent-rules/05-canvas.md`** — Page Studio 0.10.16 dirty/clipboard/Area polish
-- [x] **Context `docs/zest-studio-feature.md`** — Website Edit bitirme (dirty · clipboard · Area)
-- [x] **Context `docs/zest-studio-user-action-tests.md`** — Kaydet/Yayınla · kopyala · Area boş state checklist
+- [x] **Context `docs/zest-agent-rules/05-canvas.md`** — Page Studio 0.10.17 sütun resize + NestedRows polish
+- [x] **Context `docs/zest-studio-feature.md`** — Website Edit bitirme (sütun resize · NestedRows · dirty · clipboard · Area)
+- [x] **Context `docs/zest-studio-user-action-tests.md`** — Sütun resize/presets · NestedRows · Kaydet/Yayınla · kopyala · Area
 - [x] **Context `docs/zest-studio-odoo-gap-analysis.md`** — Mehmet karar **B** kilit
 - [x] **Plan `zest-studio-page-builder`** — checklist notu in-context ZES-172
 - [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (önceki)
@@ -293,7 +293,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
 - [x] **Module manifest** — Studio **0.2.1** display **Page Studio** / immersive shell SWA (id `Zest.Studio`)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
-- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.16** paylaşılan island (dirty/Save≠Publish · clipboard · Area; loader dışı)
+- [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.17** paylaşılan island (sütun resize/presets · NestedRows polish · dirty/Save≠Publish; loader dışı)
 - [x] **Breaking API / sözleşme** — Media **0.6.0**; Forms **0.8.0**; Themes **0.3.x** SWA; Studio **0.2.1** in-context; W0 helpers
 - [x] **Context `docs/zest-module-subtypes.md`** — asset + surface scaffold (W0)
 - [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + tema SWA + Studio M7 self-contained
