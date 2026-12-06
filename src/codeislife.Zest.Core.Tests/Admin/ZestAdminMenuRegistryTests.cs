@@ -193,7 +193,7 @@ public sealed class ZestAdminMenuRegistryTests
     {
         Assert.Equal("0.5.0", new ContentsFeature().Manifest.Version);
         Assert.Equal("0.6.0", new MediaFeature().Manifest.Version);
-        Assert.Equal("0.7.2", new FormsFeature().Manifest.Version);
+        Assert.Equal("0.8.0", new FormsFeature().Manifest.Version);
         Assert.NotEmpty(new ContentsFeature().Manifest.AdminMenu);
         Assert.NotEmpty(new MediaFeature().Manifest.AdminMenu);
         Assert.NotEmpty(new FormsFeature().Manifest.AdminMenu);
