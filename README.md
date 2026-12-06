@@ -282,13 +282,13 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Context `docs/zest-admin-shell-modernize.md`** — bu PR özeti
 - [ ] **Context `docs/zest-admin-panel-audit.md` / remediation checklist** — coordinator günceller (dokunma)
 - [ ] **Context `docs/zest-installation-roadmap.md`** — dokunulmadı
-- [ ] **Context `docs/zest-agent-rules/01-architecture.md`** — dokunulmadı
+- [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Admin/Public `MapZestStaticAssets` + Public admin SWA block (L3)
 - [ ] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
 - [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
 - [x] **Module manifest** — Contents `0.5.0` CT seed contribution (önceki)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı
 - [x] **`packages/zest-canvas` sürüm / giriş notu** — **0.10.9** (C6 cross-browser smoke)
-- [x] **Breaking API / sözleşme** — L1 asset DTO; M0 conventions; L4 `AddZestFeatureMvcPart` (Contents private helper → Core)
+- [x] **Breaking API / sözleşme** — L1–L4 asset/MVC; L3 `MapZestStaticAssets` + Public admin SWA block (breaking yok)
 - [x] **Context `docs/zest-module-asset-layout.md`** — conventional layout + versioning (M0)
 - [x] **Context `docs/zest-agent-rules/03-themes.md`** — Theme assets → `ZestAssetDocument` hizası
 - [ ] **Solution hijyeni** — dokunulmadı

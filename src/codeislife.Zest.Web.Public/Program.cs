@@ -1,3 +1,4 @@
+using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Contents;
 using codeislife.Zest.Core.ContentTypes;
@@ -79,6 +80,8 @@ app.UseZestFeatures();
 app.UseZestSiteAndCulture();
 app.UseZestThemes();
 app.UseZestWidgets();
+// P5: Public’te /_content/…/admin/… sızıntısını kes (SWA + inject öncesi)
+app.UseZestPublicAdminAssetBlock();
 app.UseStaticFiles();
 
 // Teşhis — kayıtlı widget strategies (marketplace yok)
@@ -813,12 +816,16 @@ app.MapGet("/{slug}", async (
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
+// RCL Static Web Assets (P2) — host wwwroot UseStaticFiles yanında
+app.MapZestStaticAssets();
+
 app.Run();
 
 static bool IsReservedPublicPath(string slug) =>
     slug.StartsWith('_') ||
     string.Equals(slug, "api", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "themes", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(slug, "_content", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "hubs", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "urunler", StringComparison.OrdinalIgnoreCase) ||
     string.Equals(slug, "projeler", StringComparison.OrdinalIgnoreCase) ||

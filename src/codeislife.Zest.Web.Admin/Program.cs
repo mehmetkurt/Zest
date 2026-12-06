@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Admin;
 using codeislife.Zest.Core.Admin.Help;
+using codeislife.Zest.Core.Assets;
 using codeislife.Zest.Core.Auth;
 using codeislife.Zest.Core.Canvas;
 using codeislife.Zest.Core.Features;
@@ -140,5 +141,7 @@ app.MapAreaControllerRoute(
 
 app.MapControllers();
 app.MapHub<PreviewHub>("/hubs/preview").RequireAuthorization();
+// RCL Static Web Assets (P2) — host wwwroot UseStaticFiles yanında
+app.MapZestStaticAssets();
 
 app.Run();
