@@ -59,7 +59,7 @@ Bağımsız solution kökü: Feature/Theme host sözleşmeleri, Admin/Public stu
 | Feature host (`IZestFeature`, discovery/DI, lifecycle) | Gerçek wiring — Contents/Media/Forms/Studio/PageBuilder/Payments/WidgetKit Activate |
 | **Module + Widget Control Plane** | **CP0–CP9 COMPLETE** — Catalog + Registry + Asset upstream (`GetWarmupUrlsAsync`) + Lifecycle Drain/Retired + `ZestReleaseManifest`/`IZestReleasePreflight` + `IZestReadinessProbe` `/health/ready`·`/live`; host `AddZestPackageStack` + `ZestStandardPackageAssemblies`; `GET /_zest/packages`; process Blue-Green; hot-swap OUT; Studio Karar B |
 | **Modül alt tipleri** | `kind` + `IZestBaseModule` / `IZestPaymentModule` / `IZestWidgetModule`; `Zest.Payments.Stub` **0.1.0** + `Zest.WidgetKit` **0.1.0**; Theme Feature değil |
-| **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.1** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (sütun resize/presets · NestedRows polish · dirty/Kaydet≠Yayınla · clipboard · Area · stil · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · public Edit · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.18** (properties offcanvas selection fix); Odoo yalnız UX ilhamı (parity yok); NestedRows · C6 · Area bridge · hydrate · Studio/fallback · DnD; legacy PageBuilder **0.3.1** → `/admin/studio` |
+| **Page Studio Feature (opsiyonel)** | `Zest.Studio` **0.2.1** (display: **Page Studio** / Sayfa stüdyosu) — in-context immersive + **Website Edit** (sütun resize/presets · NestedRows polish · dirty/Kaydet≠Yayınla · clipboard · Area · stil · medya · klavye · inline · snippet · tema ruhu · WYSIWYG · public Edit · `open-studio` slug köprüsü · cihaz · undo); Close; hub RCL + SWA; sticky CTA; shared canvas **0.10.18** (properties offcanvas selection fix); Odoo yalnız UX ilhamı (parity yok); NestedRows · C6 · Area bridge · hydrate · Studio/fallback · DnD; legacy PageBuilder **0.3.1** → `/admin/studio` |
 | Contents çekirdeği (`DynamicPage` Row/Cell/Widget) | Domain + `IPageDraftEditor` / `IPagePublisher` (Save ≠ Publish; **revision list/restore**); Admin shell `/admin/pages` liste+oluştur+edit (canvas) + `/admin/api/pages` (+ `/revisions`); Content `/api/pages/{slug}`; **EF SQLite kalıcı** |
 | **ContentType registry + katalog** | `IContentTypeRegistry` + EF `ContentTypes` + JSON katalog; platform seed `page`; katalog CT (`article` / `product` / `product-category` / `project`) **Contents Feature** `IContentTypeSeedContributor` (**0.5.0**); `ICatalogStore` + EF `CatalogEntries`; Admin **birincil** `/admin/catalog/{alias}` Contents MVC (RCL + ApplicationPart; menü + tip-özel thin redirect; `ZestCatalogFieldKeys`) + `/admin/api/catalog`; Public `/urunler` + **`/projeler`** + **`/yazi`**; Content `/api/products*` + **`/api/projects*`** + **`/api/articles*`**; `product-grid` / `project-gallery` **queryMode**; full CPT / cart yok |
 | Media kütüphanesi | **Disk** `IBlobStorage` + `IMediaLibrary` + **ImageSharp WebP** + Admin `/admin/media` picker + **alt envanter** (`?altMissing=1`); soft uyarı + opsiyonel **`RequireAlt`** / **`BlockPublishOnMissingAlt`**; `thumbUrl`/`mediumUrl`; EF SQLite; S3 yok |
@@ -176,7 +176,7 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 ### Veritabanı (pluggable persistence)
 
 - Seçim: `Zest:Persistence:Provider` (`Sqlite` varsayılan/dev · `PostgreSql` · `MongoDb` first-class CMS) + `ConnectionStringName` (varsayılan `Zest`)
-- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=zest.db`; host’lar `../../zest.shared.db` paylaşır; Postgres örn. `Host=…;Database=zest;Username=…;Password=…`; Mongo örn. `mongodb://localhost:27017/zest`)
+- Connection string: `ConnectionStrings:Zest` (Sqlite varsayılan `Data Source=zest.db`; host’lar `../../zest.shared.db` paylaşır — göreli `Data Source` **ContentRoot**’a çözülür, process CWD’ye değil; Postgres örn. `Host=…;Database=zest;Username=…;Password=…`; Mongo örn. `mongodb://localhost:27017/zest`)
 - Registrar: `EfSqlitePersistenceRegistrar` · `EfPostgreSqlPersistenceRegistrar` (Npgsql) · `MongoPersistenceRegistrar` (MongoDB.Driver; Domain repos; EF `ZestDbContext` yok)
 - Startup: EF `Database.Migrate()` + seed (`ZestDbInitializer`) **veya** Mongo indexes + aynı seed (`MongoZestInitializer`) — **EnsureCreated yok**, kör update-pipeline yok
 - Migrations: Sqlite → `Persistence/Migrations`; Postgres → `Persistence/Migrations/PostgreSql` (`ZEST_EF_PROVIDER=PostgreSql dotnet ef migrations add … --context ZestDbContext --output-dir Persistence/Migrations/PostgreSql`); Mongo schema = indexes + ledger (EF migrate yok)
@@ -185,8 +185,8 @@ Hedef framework: `net11.0` (`Directory.Build.props`).
 
 ### Admin + Public shared connection-string politikası
 
-- **Aynı ad:** her iki host `ConnectionStrings:Zest` + `Zest:Persistence:Provider` / `ConnectionStringName` paylaşır (appsettings’te Sqlite → `../../zest.shared.db`).
-- **Aynı sunucu/DB:** Postgres ve Mongo’da Admin ile Public **aynı** connection string’i kullanmalı; aksi halde draft/live ayrışır.
+- **Aynı ad:** her iki host `ConnectionStrings:Zest` + `Zest:Persistence:Provider` / `ConnectionStringName` paylaşır (appsettings’te Sqlite → `../../zest.shared.db`, ContentRoot-relative).
+- **Aynı sunucu/DB:** Postgres ve Mongo’da Admin ile Public **aynı** connection string’i kullanmalı; aksi halde draft/live ayrışır. Public Studio CTA `open-studio?slug=` ile ID drift’te bile Admin draft’ı slug’dan açar.
 - **Identity ayrı:** `ConnectionStrings:ZestIdentity` yalnız Admin; CMS Mongo + `IdentityStore=Relational` iken Identity Sqlite/Postgres dosya/DB’si CMS’ten bağımsız kalabilir.
 - **Blob/Backup kökleri** de host’lar arasında paylaşılır (`../../zest-blobs`, `../../zest-backups`).
 
@@ -279,8 +279,8 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Context `docs/zest-page-builder-tech-debt.md`** — B6 kapanış notu
 - [x] **Context `docs/zest-agent-rules/04-admin-frontend.md`** — Feature SWA + no-SPA / canvas loader dışı (seri kapanış)
 - [x] **Context `docs/zest-agent-rules/05-canvas.md`** — Page Studio 0.10.18 properties offcanvas selection fix
-- [x] **Context `docs/zest-studio-feature.md`** — Website Edit + properties offcanvas focus fix (0.10.18)
-- [x] **Context `docs/zest-studio-user-action-tests.md`** — F3 board-only clear · F3b properties tık korunur
+- [x] **Context `docs/zest-studio-feature.md`** — Website Edit + `open-studio` slug köprüsü (Public Studio 404)
+- [x] **Context `docs/zest-studio-user-action-tests.md`** — I2 open-studio slug; F3 board-only clear
 - [x] **Context `docs/zest-studio-odoo-gap-analysis.md`** — Mehmet karar **B** kilit
 - [x] **Plan `zest-studio-page-builder`** — checklist notu in-context ZES-172
 - [x] **Context `docs/zest-admin-contextual-help.md`** — Faz 2–3 done (önceki)
@@ -291,7 +291,7 @@ Anlamlı her değişiklikten sonra bu checklist’i gözden geçir; dokunulan ma
 - [x] **Context `docs/zest-agent-rules/01-architecture.md`** — Admin/Public `MapZestStaticAssets` + Public admin SWA block (L3)
 - [x] **Context `docs/zest-agent-rules/02-modules.md`** — Zest.Studio = Page Studio display
 - [x] **Context `docs/zest-agent-rules/07-coding-standards.md`** — SWA convention + canvas loader dışı (seri kapanış)
-- [ ] **Context `docs/zest-platform-operator-runbook.md`** — dokunulmadı
+- [x] **Context `docs/zest-platform-operator-runbook.md`** — Sqlite ContentRoot-relative shared DB
 - [ ] **Context `docs/zest-mvp.md`** — dokunulmadı
 - [x] **Module manifest** — Studio **0.2.1** display **Page Studio** / immersive shell SWA (id `Zest.Studio`)
 - [ ] **`Directory.Build.props` / TFM** — dokunulmadı

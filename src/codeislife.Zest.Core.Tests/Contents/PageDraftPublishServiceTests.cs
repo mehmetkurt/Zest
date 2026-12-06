@@ -87,6 +87,21 @@ public sealed class PageDraftPublishServiceTests
     }
 
     [Fact]
+    public async Task GetDraftBySlug_returns_seeded_or_created_page()
+    {
+        await using var provider = BuildProvider();
+        var drafts = provider.GetRequiredService<IPageDraftEditor>();
+
+        var created = await drafts.CreateAsync("SlugLook", "slug-look");
+        var bySlug = await drafts.GetDraftBySlugAsync("slug-look");
+        var missing = await drafts.GetDraftBySlugAsync("yok-slug");
+
+        Assert.NotNull(bySlug);
+        Assert.Equal(created.Id, bySlug!.Id);
+        Assert.Null(missing);
+    }
+
+    [Fact]
     public async Task List_and_restore_revision_does_not_publish()
     {
         await using var provider = BuildProvider();

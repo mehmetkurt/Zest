@@ -44,6 +44,16 @@ public sealed class PageDraftEditor(IDynamicPageRepository repository) : IPageDr
         return page is null ? null : PageCanvasMapper.ToDocument(page);
     }
 
+    public async Task<DynamicPageDocument?> GetDraftBySlugAsync(
+        string slug,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slug);
+        await EnsureSeedAsync(cancellationToken).ConfigureAwait(false);
+        var page = await repository.GetBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+        return page is null ? null : PageCanvasMapper.ToDocument(page);
+    }
+
     public async Task<IReadOnlyList<DynamicPageDocument>> ListDraftsAsync(
         CancellationToken cancellationToken = default)
     {

@@ -1,5 +1,6 @@
 using codeislife.Zest.Core.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace codeislife.Zest.Infrastructure.Persistence;
 
@@ -13,8 +14,15 @@ public sealed class EfSqlitePersistenceRegistrar : IZestPersistenceRegistrar
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(context);
 
-        var cs = context.ConnectionString;
-        services.AddDbContextFactory<ZestDbContext>(options => options.UseZestSqlite(cs));
+        var configured = context.ConnectionString;
+        services.AddDbContextFactory<ZestDbContext>((sp, options) =>
+        {
+            var env = sp.GetService<IHostEnvironment>();
+            var cs = env is null
+                ? configured
+                : ZestSqliteConnectionString.Resolve(configured, env.ContentRootPath);
+            options.UseZestSqlite(cs);
+        });
         ZestPersistenceStoreRegistration.AddEfCmsStores(services);
     }
 }

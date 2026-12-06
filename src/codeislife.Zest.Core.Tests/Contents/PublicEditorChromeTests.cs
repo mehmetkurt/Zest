@@ -15,7 +15,7 @@ public sealed class PublicEditorChromeTests
                 Guid.Parse("11111111-1111-1111-1111-111111111111"),
                 "Ana Sayfa",
                 "/",
-                "http://localhost:5289/admin/pages/11111111-1111-1111-1111-111111111111/edit?returnUrl=http%3A%2F%2Flocalhost%3A5122%2F",
+                "http://localhost:5289/admin/pages/open-studio?slug=home&pageId=11111111-1111-1111-1111-111111111111&returnUrl=http%3A%2F%2Flocalhost%3A5122%2F",
                 StudioActive: true,
                 ShowingDraft: false,
                 ExitUrl: "/_zest/editor/exit?return=%2F"));
@@ -28,14 +28,17 @@ public sealed class PublicEditorChromeTests
     }
 
     [Fact]
-    public void BuildAdminEditUrl_encodes_public_return()
+    public void BuildAdminEditUrl_encodes_public_return_via_open_studio()
     {
         var url = PublicEditorChrome.BuildAdminEditUrl(
             "http://localhost:5289/",
             Guid.Parse("22222222-2222-2222-2222-222222222222"),
             "http://localhost:5122/about?zest_draft=1",
-            studioActive: true);
-        Assert.Contains("/admin/pages/22222222-2222-2222-2222-222222222222/edit?", url, StringComparison.Ordinal);
+            studioActive: true,
+            slug: "about");
+        Assert.Contains("/admin/pages/open-studio?", url, StringComparison.Ordinal);
+        Assert.Contains("slug=about", url, StringComparison.Ordinal);
+        Assert.Contains("pageId=22222222-2222-2222-2222-222222222222", url, StringComparison.Ordinal);
         Assert.Contains("returnUrl=", url, StringComparison.Ordinal);
         Assert.Contains("5122", url, StringComparison.Ordinal);
     }

@@ -83,13 +83,17 @@ body{padding-bottom:3.5rem}
         string adminBaseUrl,
         Guid pageId,
         string publicReturnAbsoluteUrl,
-        bool studioActive)
+        bool studioActive,
+        string? slug = null)
     {
         var root = adminBaseUrl.Trim().TrimEnd('/');
         var returnQs = Uri.EscapeDataString(publicReturnAbsoluteUrl);
         // Studio/fallback aynı immersive edit; Feature kapalıysa da edit açılır (data-studio=0).
         _ = studioActive;
-        return $"{root}/admin/pages/{pageId:D}/edit?returnUrl={returnQs}";
+        // open-studio: slug ile Admin draft çöz — GUID drift / ayrı seed DB → boş 404 olmasın.
+        var slugQs = Uri.EscapeDataString(
+            string.IsNullOrWhiteSpace(slug) ? "home" : slug.Trim());
+        return $"{root}/admin/pages/open-studio?slug={slugQs}&pageId={pageId:D}&returnUrl={returnQs}";
     }
 
     private static string WithDraftQuery(string path)
